@@ -19,6 +19,7 @@ import Konva from "konva";
 import { useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
 import { useItemActions } from "./useItemActions";
+import { useViewActions } from "./useViewActions";
 
 export function useCanvas() {
     const { createEvent } = useEventStore();
@@ -38,13 +39,8 @@ export function useCanvas() {
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
     const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
 
-    const itemActions = useItemActions({
-        stageRef,
-        layerRef,
-        trRef,
-        a1Ref,
-        a2Ref,
-    });
+    const itemActions = useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref });
+    const viewActions = useViewActions({ stageRef });
 
     const throttledMouseMove = useThrottledCallback((e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
         const stage = stageRef.current;
@@ -112,10 +108,9 @@ export function useCanvas() {
             e,
             stage,
             isEditing,
-            createEvent,
             setTool,
-            setZoom,
             ...itemActions,
+            ...viewActions,
         });
     }, 50);
 
@@ -230,5 +225,5 @@ export function useCanvas() {
         setCurrentObject,
     ]);
 
-    return { stageRef, selectedToolRef, ...itemActions };
+    return { stageRef, selectedToolRef, ...itemActions, ...viewActions };
 }

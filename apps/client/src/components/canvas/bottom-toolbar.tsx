@@ -10,9 +10,8 @@ import {
 } from "@/components/icons";
 import Modal from "@/components/ui/modal";
 import { useCanvasState } from "@/stores/canvas/useCanvasState";
-import { useEventStore } from "@/stores/canvas/useEventStore";
+import type { BottomToolbarProps } from "@/types";
 import { downloadMedia } from "@/utils/download";
-import { handleCreateEvent } from "@/utils/event";
 import { handleMediaError } from "@/utils/utils";
 import { Button, Divider, IconButton, Sheet, styled, Tooltip } from "@mui/joy";
 import Konva from "konva";
@@ -20,9 +19,8 @@ import { useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { ReactMediaRecorder } from "react-media-recorder";
 
-export default function BottomToolbar({ stage }: { stage: Konva.Stage }) {
-    const { zoom, setZoom, setUserMedia } = useCanvasState();
-    const { createEvent, canUndo, canRedo } = useEventStore();
+export default function BottomToolbar({ stage, handleZoom, handleUndo, handleRedo }: BottomToolbarProps) {
+    const { zoom, setUserMedia } = useCanvasState();
 
     return (
         <>
@@ -69,66 +67,28 @@ export default function BottomToolbar({ stage }: { stage: Konva.Stage }) {
                     <ScreenRecorder />
                 </ErrorBoundary>
                 <Divider orientation="vertical" />
-                <IconButton
-                    onClick={() =>
-                        handleCreateEvent({
-                            action: "UNDO",
-                            object: null,
-                            createEvent,
-                        })
-                    }
-                    disabled={!canUndo()}
-                >
+                <IconButton onClick={() => handleUndo()}>
                     <UndoIcon />
                 </IconButton>
-                <IconButton
-                    onClick={() =>
-                        handleCreateEvent({
-                            action: "REDO",
-                            object: null,
-                            createEvent,
-                        })
-                    }
-                    disabled={!canRedo()}
-                >
+                <IconButton onClick={() => handleRedo()}>
                     <RedoIcon />
                 </IconButton>
             </BottomToolbarSheet>
             <BottomToolbarSheet position="right">
-                <IconButton
-                    onClick={() => {
-                        if (Number(zoom.toFixed(1)) <= 10) {
-                            setZoom(zoom + 0.1);
-                            stage.scale({ x: zoom + 0.1, y: zoom + 0.1 });
-                        }
-                    }}
-                    disabled={Number(zoom.toFixed(1)) >= 10}
-                >
+                <IconButton onClick={() => handleZoom("zoomIn")} disabled={zoom === 1000}>
                     <PlusIcon />
                 </IconButton>
-
                 <Divider orientation="vertical" sx={{ display: { xs: "none", sm: "block" } }} />
                 <Button
                     color="neutral"
                     variant="plain"
                     sx={{ display: { xs: "none", sm: "block" }, width: 96 }}
-                    onClick={() => {
-                        setZoom(2);
-                        stage.scale({ x: 2, y: 2 });
-                    }}
+                    onClick={() => handleZoom("resetZoom")}
                 >
-                    {Math.round(zoom * 100)}%
+                    {zoom}%
                 </Button>
                 <Divider orientation="vertical" />
-                <IconButton
-                    onClick={() => {
-                        if (Number(zoom.toFixed(1)) >= 1) {
-                            setZoom(zoom - 0.1);
-                            stage.scale({ x: zoom - 0.1, y: zoom - 0.1 });
-                        }
-                    }}
-                    disabled={Number(zoom.toFixed(1)) <= 1}
-                >
+                <IconButton onClick={() => handleZoom("zoomOut")} disabled={zoom === 10}>
                     <MinusIcon />
                 </IconButton>
             </BottomToolbarSheet>

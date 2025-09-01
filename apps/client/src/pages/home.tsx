@@ -22,7 +22,7 @@ export default function HomePage() {
 
     const { refresh, setRefresh } = useCanvasState();
     const { shapes, createEvent, resetEvent } = useEventStore();
-    const { stageRef, selectedToolRef, handleDuplicate, handleDelete } = useCanvas();
+    const { stageRef, selectedToolRef, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas();
     const { currUser, createCurrUser, deleteCurrUser, createUser, updateUser, deleteUser, resetUser } = useUserStore();
 
     const [searchParam, setSearchParam] = useSearchParams();
@@ -72,7 +72,7 @@ export default function HomePage() {
     return (
         <div>
             <Navbar {...{ stageRef, setIsGuideModalOpen, setIsShareModalOpen, room, device, setDevice }} />
-            <Canvas {...{ stageRef, selectedToolRef, room, device, handleDuplicate, handleDelete }} />
+            <Canvas {...{ stageRef, selectedToolRef, room, device, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo }} />
 
             <GuideModal isOpen={isGuideModalOpen} setIsOpen={setIsGuideModalOpen} />
             <ShareModal isOpen={isShareModalOpen} setIsOpen={setIsShareModalOpen} />

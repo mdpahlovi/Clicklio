@@ -44,6 +44,9 @@ export type CanvasProps = {
     device: Device | null;
     handleDuplicate: () => void;
     handleDelete: () => void;
+    handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
+    handleUndo: () => void;
+    handleRedo: () => void;
 };
 
 export type ImageUpload = {
@@ -83,6 +86,13 @@ export type ActionsProps = {
 export type ToolbarProps = {
     stage: Konva.Stage;
     selectedToolRef: React.RefObject<Tool | null>;
+};
+
+export type BottomToolbarProps = {
+    stage: Konva.Stage;
+    handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
+    handleUndo: () => void;
+    handleRedo: () => void;
 };
 
 export type InitializeKonva = {
@@ -197,14 +207,15 @@ export type WindowKeyDown = {
     e: KeyboardEvent;
     stage: Konva.Stage | null;
     isEditing: React.RefObject<boolean>;
-    createEvent: (event: ShapeEvent, isPrivate: boolean) => void;
     setTool: (tool: Tool) => void;
-    setZoom: (zoom: number) => void;
     handleCopy: () => void;
     handleCut: () => void;
     handlePaste: () => void;
     handleDuplicate: () => void;
     handleDelete: () => void;
+    handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
+    handleUndo: () => void;
+    handleRedo: () => void;
 };
 
 export type StoreCreateEvent = {

@@ -23,7 +23,7 @@ export const useCanvasState = create<CanvasStateStore>()(
         (set) => ({
             user: uuid(),
             tool: "select",
-            zoom: 1,
+            zoom: 100,
             refresh: null,
             currentObject: null,
             userMedia: null,

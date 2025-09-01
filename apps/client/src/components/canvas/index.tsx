@@ -6,7 +6,17 @@ import Conference from "./conference/index";
 import FloatingMenu from "./floating-menu";
 import Toolbar from "./toolbar";
 
-export default function Canvas({ stageRef, selectedToolRef, room, device, handleDuplicate, handleDelete }: CanvasProps) {
+export default function Canvas({
+    stageRef,
+    selectedToolRef,
+    room,
+    device,
+    handleDuplicate,
+    handleDelete,
+    handleZoom,
+    handleUndo,
+    handleRedo,
+}: CanvasProps) {
     return (
         <CanvasContainer>
             <div id="canvas" />
@@ -15,7 +25,7 @@ export default function Canvas({ stageRef, selectedToolRef, room, device, handle
                 <>
                     <FloatingMenu stage={stageRef.current} handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
                     <Toolbar stage={stageRef.current} selectedToolRef={selectedToolRef} />
-                    <BottomToolbar stage={stageRef.current} />
+                    <BottomToolbar stage={stageRef.current} handleZoom={handleZoom} handleUndo={handleUndo} handleRedo={handleRedo} />
                     {room ? (
                         <>
                             <RemoteCursor room={room} />

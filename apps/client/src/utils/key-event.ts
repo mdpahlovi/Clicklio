@@ -1,22 +1,21 @@
 import type { WindowKeyDown } from "@/types";
-import { handleCreateEvent } from "@/utils/event";
 
 export const handleKeyDown = ({
     e,
     stage,
     isEditing,
-    createEvent,
     setTool,
-    setZoom,
     handleCopy,
     handleCut,
     handlePaste,
     handleDuplicate,
     handleDelete,
+    handleZoom,
+    handleUndo,
+    handleRedo,
 }: WindowKeyDown) => {
     if (!stage || isEditing.current) return;
 
-    const zoom = stage.scaleX();
     const key = e.key.toLowerCase();
 
     if ((e.ctrlKey || e.metaKey) && !e.altKey) {
@@ -25,23 +24,14 @@ export const handleKeyDown = ({
         switch (key) {
             case "+":
             case "add":
-                {
-                    const newZoom = Math.min(10, zoom + 0.1);
-                    setZoom(newZoom);
-                    stage.scale({ x: newZoom, y: newZoom });
-                }
+                handleZoom("zoomIn");
                 break;
             case "-":
             case "subtract":
-                {
-                    const newZoom = Math.max(0.1, zoom - 0.1);
-                    setZoom(newZoom);
-                    stage.scale({ x: newZoom, y: newZoom });
-                }
+                handleZoom("zoomOut");
                 break;
             case "0":
-                setZoom(1);
-                stage.scale({ x: 1, y: 1 });
+                handleZoom("resetZoom");
                 break;
             case "c":
                 handleCopy();
@@ -57,9 +47,9 @@ export const handleKeyDown = ({
                 break;
             case "z":
                 if (e.shiftKey) {
-                    handleCreateEvent({ action: "REDO", object: null, createEvent });
+                    handleRedo();
                 } else {
-                    handleCreateEvent({ action: "UNDO", object: null, createEvent });
+                    handleUndo();
                 }
                 break;
         }

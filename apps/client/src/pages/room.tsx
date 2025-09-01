@@ -44,7 +44,7 @@ function Room({ room, currUser, roomUser, events }: RoomProps) {
     const { shapes, createEvent, resetEvent } = useEventStore();
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
 
-    const { stageRef, selectedToolRef, handleDuplicate, handleDelete } = useCanvas();
+    const { stageRef, selectedToolRef, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas();
 
     // persist events
     usePersist({ stageRef });
@@ -85,7 +85,19 @@ function Room({ room, currUser, roomUser, events }: RoomProps) {
     return (
         <>
             <RoomNavbar {...{ room, setIsGuideModalOpen }} />
-            <Canvas {...{ stageRef, selectedToolRef, room: room.id, device: null, handleDelete, handleDuplicate }} />
+            <Canvas
+                {...{
+                    stageRef,
+                    selectedToolRef,
+                    room: room.id,
+                    device: null,
+                    handleDelete,
+                    handleDuplicate,
+                    handleZoom,
+                    handleUndo,
+                    handleRedo,
+                }}
+            />
 
             <GuideModal isOpen={isGuideModalOpen} setIsOpen={setIsGuideModalOpen} />
         </>
