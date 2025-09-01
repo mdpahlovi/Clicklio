@@ -119,7 +119,7 @@ export const setTransformer = (
     nodes: Konva.Node[],
     setCurrentObject: (object: Konva.Shape | null) => void,
 ) => {
-    if (nodes.length > 1) {
+    if (nodes.length !== 1) {
         tr.moveToTop();
         tr.nodes(nodes);
         a1.setAttrs({ shapeId: null, visible: false });

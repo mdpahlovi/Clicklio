@@ -42,6 +42,8 @@ export type CanvasProps = {
     selectedToolRef: React.RefObject<Tool | null>;
     room: string | null;
     device: Device | null;
+    handleDuplicate: () => void;
+    handleDelete: () => void;
 };
 
 export type ImageUpload = {
@@ -56,6 +58,8 @@ export type SidebarProps = {
 
 export type FloatingMenuProps = {
     stage: Konva.Stage;
+    handleDuplicate: () => void;
+    handleDelete: () => void;
 };
 
 export type FloatingMenuItemProps = {
@@ -71,8 +75,9 @@ export type FloatingMenuSubItemProps = {
 };
 
 export type ActionsProps = {
-    stage: Konva.Stage;
     currentObject: CurrentObject;
+    handleDuplicate: () => void;
+    handleDelete: () => void;
 };
 
 export type ToolbarProps = {
@@ -82,6 +87,11 @@ export type ToolbarProps = {
 
 export type InitializeKonva = {
     stageRef: React.RefObject<Konva.Stage | null>;
+    layerRef: React.RefObject<Konva.Layer | null>;
+    srRef: React.RefObject<Konva.Rect | null>;
+    trRef: React.RefObject<Konva.Transformer | null>;
+    a1Ref: React.RefObject<Konva.Circle | null>;
+    a2Ref: React.RefObject<Konva.Circle | null>;
 };
 
 export type CanvasMouseDown = {
@@ -131,9 +141,6 @@ export type CanvasMouseUp = {
 
 export type CanvasClick = {
     e: Konva.KonvaEventObject<MouseEvent | TouchEvent>;
-    stage: Konva.Stage;
-    layer: Konva.Layer;
-    sr: Konva.Rect;
     tr: Konva.Transformer;
     a1: Konva.Circle;
     a2: Konva.Circle;
@@ -144,7 +151,6 @@ export type CanvasDoubleClick = {
     e: Konva.KonvaEventObject<MouseEvent | TouchEvent>;
     stage: Konva.Stage;
     layer: Konva.Layer;
-    sr: Konva.Rect;
     tr: Konva.Transformer;
     isEditing: React.RefObject<boolean>;
     createEvent: (event: ShapeEvent, isPrivate: boolean) => void;
@@ -191,11 +197,14 @@ export type WindowKeyDown = {
     e: KeyboardEvent;
     stage: Konva.Stage | null;
     isEditing: React.RefObject<boolean>;
-    copiedObjectRef: React.RefObject<Konva.Shape[] | null>;
     createEvent: (event: ShapeEvent, isPrivate: boolean) => void;
     setTool: (tool: Tool) => void;
     setZoom: (zoom: number) => void;
-    setCurrentObject: (object: Konva.Shape | null) => void;
+    handleCopy: () => void;
+    handleCut: () => void;
+    handlePaste: () => void;
+    handleDuplicate: () => void;
+    handleDelete: () => void;
 };
 
 export type StoreCreateEvent = {

@@ -13,7 +13,7 @@ import { useDebouncedCallback } from "use-debounce";
 
 type Dropdown = "text" | "fill" | "stroke" | "opacity";
 
-export default function FloatingMenu({ stage }: FloatingMenuProps) {
+export default function FloatingMenu({ stage, handleDuplicate, handleDelete }: FloatingMenuProps) {
     const { createEvent } = useEventStore();
     const { currentObject } = useCanvasState();
     const [isOpen, setIsOpen] = useState<Dropdown | null>(null);
@@ -116,7 +116,7 @@ export default function FloatingMenu({ stage }: FloatingMenuProps) {
                         {...{ currentObject, handleInputChange }}
                     />
                     <Divider orientation="vertical" sx={{ mx: 0.5 }} />
-                    <Actions {...{ stage, currentObject }} />
+                    <Actions {...{ currentObject, handleDuplicate, handleDelete }} />
                 </>
             ) : null}
         </FloatingMenuSheet>

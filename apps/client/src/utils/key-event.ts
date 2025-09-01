@@ -1,107 +1,19 @@
 import type { WindowKeyDown } from "@/types";
-import type { ShapeEvent } from "@/types/event";
 import { handleCreateEvent } from "@/utils/event";
-import { setTransformer } from "@/utils/utils";
-import Konva from "konva";
-import { v4 as uuid } from "uuid";
 
-export const handleCopy = (stage: Konva.Stage, copiedObjectRef: React.RefObject<Konva.Node[] | null>) => {
-    const tr = stage.findOne("Transformer") as Konva.Transformer | null;
-    if (!tr || tr.nodes().length === 0) return;
-
-    copiedObjectRef.current = tr.nodes();
-};
-
-export const handlePaste = async (
-    stage: Konva.Stage,
-    copiedObjectRef: React.RefObject<Konva.Node[] | null>,
-    createEvent: (event: ShapeEvent, isPrivate: boolean) => void,
-    setCurrentObject: (object: Konva.Shape | null) => void,
-) => {
-    const tr = stage.findOne("Transformer") as Konva.Transformer | null;
-    const a1 = stage.findOne("Anchor_1") as Konva.Circle | null;
-    const a2 = stage.findOne("Anchor_2") as Konva.Circle | null;
-    if (!tr || !a1 || !a2 || !copiedObjectRef.current?.length) return;
-
-    const clonedObjs: Konva.Node[] = [];
-    copiedObjectRef.current.forEach((node) => {
-        const clonedObj = node.clone({
-            x: node.x() + 20,
-            y: node.y() + 20,
-        });
-
-        clonedObj.id(uuid());
-        stage.getLayers()[0].add(clonedObj);
-        clonedObjs.push(clonedObj);
-
-        handleCreateEvent({
-            action: "CREATE",
-            object: clonedObj,
-            createEvent,
-        });
-    });
-
-    copiedObjectRef.current = null;
-
-    setTransformer(tr, a1, a2, clonedObjs, setCurrentObject);
-};
-
-export const handleDuplicate = async (
-    stage: Konva.Stage,
-    createEvent: (event: ShapeEvent, isPrivate: boolean) => void,
-    setCurrentObject: (object: Konva.Shape | null) => void,
-) => {
-    const tr = stage.findOne("Transformer") as Konva.Transformer | null;
-    const a1 = stage.findOne("Anchor_1") as Konva.Circle | null;
-    const a2 = stage.findOne("Anchor_2") as Konva.Circle | null;
-    if (!tr || !a1 || !a2 || tr.nodes().length === 0) return;
-
-    const clonedObjs: Konva.Node[] = [];
-    tr.nodes().forEach((node) => {
-        const clonedObj = node.clone({
-            x: node.x() + 20,
-            y: node.y() + 20,
-        });
-
-        clonedObj.id(uuid());
-        stage.getLayers()[0].add(clonedObj);
-        clonedObjs.push(clonedObj);
-
-        handleCreateEvent({
-            action: "CREATE",
-            object: clonedObj,
-            createEvent,
-        });
-    });
-
-    setTransformer(tr, a1, a2, clonedObjs, setCurrentObject);
-};
-
-export const handleDelete = (
-    stage: Konva.Stage,
-    createEvent: (event: ShapeEvent, isPrivate: boolean) => void,
-    setCurrentObject: (object: Konva.Shape | null) => void,
-) => {
-    const tr = stage.findOne("Transformer") as Konva.Transformer | null;
-    if (!tr || tr.nodes().length === 0) return;
-
-    tr.nodes().forEach((node) => {
-        if (node.id()) {
-            node.destroy();
-            handleCreateEvent({
-                action: "DELETE",
-                object: node,
-                createEvent,
-            });
-        }
-    });
-
-    tr.nodes([]);
-    setCurrentObject(null);
-};
-
-// create a handleKeyDown function that listen to different keydown events
-export const handleKeyDown = ({ e, stage, isEditing, copiedObjectRef, createEvent, setTool, setZoom, setCurrentObject }: WindowKeyDown) => {
+export const handleKeyDown = ({
+    e,
+    stage,
+    isEditing,
+    createEvent,
+    setTool,
+    setZoom,
+    handleCopy,
+    handleCut,
+    handlePaste,
+    handleDuplicate,
+    handleDelete,
+}: WindowKeyDown) => {
     if (!stage || isEditing.current) return;
 
     const zoom = stage.scaleX();
@@ -132,17 +44,16 @@ export const handleKeyDown = ({ e, stage, isEditing, copiedObjectRef, createEven
                 stage.scale({ x: 1, y: 1 });
                 break;
             case "c":
-                handleCopy(stage, copiedObjectRef);
+                handleCopy();
                 break;
             case "v":
-                handlePaste(stage, copiedObjectRef, createEvent, setCurrentObject);
+                handlePaste();
                 break;
             case "d":
-                handleDuplicate(stage, createEvent, setCurrentObject);
+                handleDuplicate();
                 break;
             case "x":
-                handleCopy(stage, copiedObjectRef);
-                handleDelete(stage, createEvent, setCurrentObject);
+                handleCut();
                 break;
             case "z":
                 if (e.shiftKey) {
@@ -156,7 +67,7 @@ export const handleKeyDown = ({ e, stage, isEditing, copiedObjectRef, createEven
         switch (key) {
             case "delete":
                 e.preventDefault();
-                handleDelete(stage, createEvent, setCurrentObject);
+                handleDelete();
                 break;
             case " ":
                 e.preventDefault();

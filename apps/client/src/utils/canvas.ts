@@ -22,15 +22,13 @@ import Konva from "konva";
  * Creates stage, layer, transformer, and selection rectangle
  * Returns stage with all utilities ready
  */
-export const initializeKonva = ({ stageRef }: InitializeKonva) => {
+export const initializeKonva = ({ stageRef, layerRef, srRef, trRef, a1Ref, a2Ref }: InitializeKonva) => {
     // Create stage
     const stage = new Konva.Stage({
         container: "canvas",
         width: window.innerWidth,
         height: window.innerHeight,
     });
-
-    stageRef.current = stage;
 
     // Create layer
     const layer = new Konva.Layer();
@@ -40,6 +38,14 @@ export const initializeKonva = ({ stageRef }: InitializeKonva) => {
     const tr = new Konva.Transformer(transformerConfig);
     const a1 = new Konva.Circle({ ...anchorConfig, name: "Anchor_1" });
     const a2 = new Konva.Circle({ ...anchorConfig, name: "Anchor_2" });
+
+    // Set refs
+    stageRef.current = stage;
+    layerRef.current = layer;
+    srRef.current = sr;
+    trRef.current = tr;
+    a1Ref.current = a1;
+    a2Ref.current = a2;
 
     layer.add(sr);
     layer.add(tr);
