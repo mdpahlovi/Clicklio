@@ -15,7 +15,7 @@ import {
 } from "@/components/icons";
 import type { Tool } from "@/types";
 import { Divider } from "@mui/joy";
-import type Konva from "konva";
+import Konva from "konva";
 
 export const navElements: {
     value?: Tool;

@@ -82,7 +82,7 @@ export default function BottomToolbar({ stage, handleZoom, handleUndo, handleRed
                 <Button
                     color="neutral"
                     variant="plain"
-                    sx={{ display: { xs: "none", sm: "block" }, width: 96 }}
+                    sx={{ display: { xs: "none", sm: "block" }, width: 76 }}
                     onClick={() => handleZoom("resetZoom")}
                 >
                     {zoom}%

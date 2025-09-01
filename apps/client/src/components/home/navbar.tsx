@@ -1,7 +1,6 @@
 import RoomUsers from "@/components/home/room-users";
 import { ChattingIcon, ShareIcon, SigninIcon } from "@/components/icons";
 import AuthDropdown from "@/components/ui/auth-dropdown";
-import Menubar from "@/components/ui/menubar";
 import { useAuthState } from "@/stores/auth/useAuthStore";
 import { socketResponse } from "@/utils/socket";
 import { Button, IconButton, Sheet, styled, Tooltip } from "@mui/joy";
@@ -10,25 +9,21 @@ import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 
 type NavbarProps = {
-    setIsGuideModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    setIsShareModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
     room: string | null;
     device: Device | null;
+    setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
     setDevice: React.Dispatch<React.SetStateAction<Device | null>>;
 };
 
 type CreateRouterResponse = { rtpCapabilities: types.RtpCapabilities };
 
-export default function Navbar({ setIsGuideModalOpen, setIsShareModalOpen, room, device, setDevice }: NavbarProps) {
+export default function Navbar({ room, device, setIsOpen, setDevice }: NavbarProps) {
     const { user } = useAuthState();
 
     return (
         <>
-            <NavbarSheet position="left">
-                <Menubar {...{ setIsGuideModalOpen }} />
-            </NavbarSheet>
             {room ? (
-                <NavbarSheet position="center">
+                <NavbarSheet sx={{ right: 178 }}>
                     <Tooltip title="Chat">
                         <IconButton
                             onClick={async () => {
@@ -51,12 +46,12 @@ export default function Navbar({ setIsGuideModalOpen, setIsShareModalOpen, room,
                     <RoomUsers />
                 </NavbarSheet>
             ) : null}
-            <NavbarSheet position="right">
+            <NavbarSheet sx={{ right: 16 }}>
                 <Button
                     variant={room ? "solid" : "plain"}
                     color={room ? "success" : "neutral"}
                     startDecorator={<ShareIcon />}
-                    onClick={() => setIsShareModalOpen(true)}
+                    onClick={() => setIsOpen(true)}
                 >
                     {room ? "Sharing" : "Share"}
                 </Button>
@@ -74,10 +69,9 @@ export default function Navbar({ setIsGuideModalOpen, setIsShareModalOpen, room,
     );
 }
 
-const NavbarSheet = styled(Sheet)<{ position: "left" | "right" | "center" }>(({ position }) => ({
+const NavbarSheet = styled(Sheet)(() => ({
     position: "fixed",
     top: 16,
-    ...(position === "center" ? { right: 178 } : { [position]: 16 }),
     zIndex: 10,
     padding: 4,
     borderRadius: 99,

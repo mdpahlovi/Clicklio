@@ -1,5 +1,4 @@
 import Canvas from "@/components/canvas";
-import GuideModal from "@/components/canvas/guide-modal";
 import ShareModal from "@/components/canvas/share-modal";
 import Navbar from "@/components/home/navbar";
 import { useCanvas } from "@/hooks/useCanvas";
@@ -16,8 +15,7 @@ import { useSearchParams } from "react-router-dom";
 type JoinRoomResponse = { users: Record<string, string>; events: string[] };
 
 export default function HomePage() {
-    const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
-    const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);
     const [device, setDevice] = useState<Device | null>(null);
 
     const { refresh, setRefresh } = useCanvasState();
@@ -71,11 +69,10 @@ export default function HomePage() {
 
     return (
         <div>
-            <Navbar {...{ stageRef, setIsGuideModalOpen, setIsShareModalOpen, room, device, setDevice }} />
+            <Navbar {...{ room, device, setIsOpen, setDevice }} />
             <Canvas {...{ stageRef, selectedToolRef, room, device, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo }} />
 
-            <GuideModal isOpen={isGuideModalOpen} setIsOpen={setIsGuideModalOpen} />
-            <ShareModal isOpen={isShareModalOpen} setIsOpen={setIsShareModalOpen} />
+            <ShareModal isOpen={isOpen} setIsOpen={setIsOpen} />
         </div>
     );
 }
