@@ -116,7 +116,7 @@ export default function FloatingMenu({ stage, handleDuplicate, handleDelete }: F
                         {...{ currentObject, handleInputChange }}
                     />
                     <Divider orientation="vertical" sx={{ mx: 0.5 }} />
-                    <Actions {...{ currentObject, handleDuplicate, handleDelete }} />
+                    <Actions {...{ handleDuplicate, handleDelete }} />
                 </>
             ) : null}
         </FloatingMenuSheet>

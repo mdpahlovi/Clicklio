@@ -1,32 +1,17 @@
 import { CopyIcon, DeleteIcon } from "@/components/icons";
-import { useCanvasState } from "@/stores/canvas/useCanvasState";
 import type { ActionsProps } from "@/types";
 import { IconButton, Tooltip } from "@mui/joy";
 
-export default function Actions({ currentObject, handleDuplicate, handleDelete }: ActionsProps) {
-    const { userMedia, setUserMedia } = useCanvasState();
-
+export default function Actions({ handleDuplicate, handleDelete }: ActionsProps) {
     return (
         <>
-            {currentObject?.name !== "Webcam" ? (
-                <Tooltip title="Duplicate">
-                    <IconButton color="primary" variant="soft" onClick={() => handleDuplicate()}>
-                        <CopyIcon />
-                    </IconButton>
-                </Tooltip>
-            ) : null}
+            <Tooltip title="Duplicate">
+                <IconButton color="primary" variant="soft" onClick={() => handleDuplicate()}>
+                    <CopyIcon />
+                </IconButton>
+            </Tooltip>
             <Tooltip title="Delete">
-                <IconButton
-                    color="danger"
-                    variant="soft"
-                    onClick={() => {
-                        handleDelete();
-                        if (currentObject?.name === "Webcam" && userMedia) {
-                            userMedia.getTracks().forEach((track) => track.stop());
-                        }
-                        setUserMedia(null);
-                    }}
-                >
+                <IconButton color="danger" variant="soft" onClick={() => handleDelete()}>
                     <DeleteIcon />
                 </IconButton>
             </Tooltip>

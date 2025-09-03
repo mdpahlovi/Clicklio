@@ -78,7 +78,6 @@ export type FloatingMenuSubItemProps = {
 };
 
 export type ActionsProps = {
-    currentObject: CurrentObject;
     handleDuplicate: () => void;
     handleDelete: () => void;
 };
@@ -89,7 +88,6 @@ export type ToolbarProps = {
 };
 
 export type BottomToolbarProps = {
-    stage: Konva.Stage;
     handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
     handleUndo: () => void;
     handleRedo: () => void;

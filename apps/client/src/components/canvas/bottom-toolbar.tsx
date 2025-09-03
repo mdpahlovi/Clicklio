@@ -1,60 +1,19 @@
-import {
-    MinusIcon,
-    PlusIcon,
-    PreviewIcon,
-    RedoIcon,
-    ScreenRecordStartIcon,
-    ScreenRecordStopIcon,
-    UndoIcon,
-    WebcamIcon,
-} from "@/components/icons";
+import { MinusIcon, PlusIcon, PreviewIcon, RedoIcon, ScreenRecordStartIcon, ScreenRecordStopIcon, UndoIcon } from "@/components/icons";
 import Modal from "@/components/ui/modal";
 import { useCanvasState } from "@/stores/canvas/useCanvasState";
 import type { BottomToolbarProps } from "@/types";
 import { downloadMedia } from "@/utils/download";
-import { handleMediaError } from "@/utils/utils";
 import { Button, Divider, IconButton, Sheet, styled, Tooltip } from "@mui/joy";
-import Konva from "konva";
 import { useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { ReactMediaRecorder } from "react-media-recorder";
 
-export default function BottomToolbar({ stage, handleZoom, handleUndo, handleRedo }: BottomToolbarProps) {
-    const { zoom, setUserMedia } = useCanvasState();
+export default function BottomToolbar({ handleZoom, handleUndo, handleRedo }: BottomToolbarProps) {
+    const { zoom } = useCanvasState();
 
     return (
         <>
             <BottomToolbarSheet position="left">
-                <Tooltip title="Webcam" placement="top">
-                    <IconButton
-                        onClick={() => {
-                            navigator.mediaDevices
-                                .getUserMedia({ video: { width: 320, height: 320 } })
-                                .then((stream) => {
-                                    setUserMedia(stream);
-
-                                    const webcam = document.getElementById("webcam") as HTMLVideoElement;
-                                    webcam.srcObject = stream;
-
-                                    webcam.onloadedmetadata = () => {
-                                        const image = new Konva.Image({
-                                            name: "Webcam",
-                                            image: webcam,
-                                            width: 160,
-                                            height: 160,
-                                            draggable: true,
-                                        });
-
-                                        const layer = stage.getLayers()[0];
-                                        layer.add(image);
-                                    };
-                                })
-                                .catch((error) => handleMediaError(error));
-                        }}
-                    >
-                        <WebcamIcon />
-                    </IconButton>
-                </Tooltip>
                 <ErrorBoundary
                     fallback={
                         <Tooltip title="Not supported" placement="top">

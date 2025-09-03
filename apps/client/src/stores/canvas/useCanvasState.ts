@@ -10,12 +10,10 @@ type CanvasStateStore = {
     zoom: number;
     refresh: number | null;
     currentObject: CurrentObject | null;
-    userMedia: MediaStream | null;
     setTool: (tool: Tool) => void;
     setZoom: (zoom: number) => void;
     setRefresh: () => void;
     setCurrentObject: (object: Konva.Shape | null) => void;
-    setUserMedia: (media: MediaStream | null) => void;
 };
 
 export const useCanvasState = create<CanvasStateStore>()(
@@ -26,7 +24,6 @@ export const useCanvasState = create<CanvasStateStore>()(
             zoom: 100,
             refresh: null,
             currentObject: null,
-            userMedia: null,
             setTool: (tool) => set({ tool }),
             setZoom: (zoom) => set({ zoom }),
             setRefresh: () => set({ refresh: Math.random() * 100 }),
@@ -61,7 +58,6 @@ export const useCanvasState = create<CanvasStateStore>()(
                     set({ currentObject: null });
                 }
             },
-            setUserMedia: (media) => set({ userMedia: media }),
         }),
         {
             name: "clicklio-canvas",

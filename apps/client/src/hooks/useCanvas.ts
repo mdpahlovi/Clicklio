@@ -213,17 +213,7 @@ export function useCanvas() {
             throttledResize.cancel();
             throttledKeyDown.cancel();
         };
-    }, [
-        throttledMouseMove,
-        throttledDragMove,
-        throttledZoom,
-        throttledResize,
-        throttledKeyDown,
-        createEvent,
-        setTool,
-        setZoom,
-        setCurrentObject,
-    ]);
+    }, []);
 
     return { stageRef, selectedToolRef, ...itemActions, ...viewActions };
 }
