@@ -55,6 +55,7 @@ export default extendTheme({
                     borderBottom: "1px solid",
                     borderBottomColor: "neutral.outlinedBorder",
                     "&:last-child": { borderBottom: "none" },
+                    fontSize: 14,
                 },
             },
             styleOverrides: { root: { paddingBlock: 8 } },

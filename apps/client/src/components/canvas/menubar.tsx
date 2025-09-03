@@ -65,7 +65,7 @@ export default function Menubar({ stage, setIsOpen }: MenubarProps) {
                 <MenuButton component={IconButton} sx={{ p: 0, border: "none" }}>
                     <MenuIcon />
                 </MenuButton>
-                <Menu placement="bottom-start" sx={{ zIndex: 99 }}>
+                <Menu placement="bottom-start" sx={{ width: 224, zIndex: 99 }}>
                     {menuItems.map((item, idx) => (
                         <MenuItem key={idx} color={item.color} onClick={item.onClick} disabled={item.disabled}>
                             {item.icon}

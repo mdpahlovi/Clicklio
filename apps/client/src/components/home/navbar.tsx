@@ -52,6 +52,7 @@ export default function Navbar({ room, device, setIsOpen, setDevice }: NavbarPro
                     color={room ? "success" : "neutral"}
                     startDecorator={<ShareIcon />}
                     onClick={() => setIsOpen(true)}
+                    sx={{ p: 0.75, width: 100 }}
                 >
                     {room ? "Sharing" : "Share"}
                 </Button>
@@ -76,5 +77,4 @@ const NavbarSheet = styled(Sheet)(() => ({
     padding: 4,
     borderRadius: 99,
     display: "flex",
-    gap: 4,
 }));

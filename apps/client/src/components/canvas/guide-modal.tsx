@@ -11,8 +11,8 @@ export default function GuideModal({ isOpen, setIsOpen }: { isOpen: boolean; set
             title="Keyboard shortcuts"
             sx={{ maxWidth: 768, maxHeight: "80vh", overflowY: "scroll" }}
         >
-            <Box sx={{ display: "grid", gridTemplateColumns: { lg: "1fr 1fr" }, gap: 3 }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+            <Box sx={{ display: "grid", gridTemplateColumns: { lg: "1fr 1fr" }, gap: 2 }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                     <KeyboardShortcuts title="Tool" shortcuts={tools} />
                     <KeyboardShortcuts title="View" shortcuts={views} />
                 </div>
@@ -32,15 +32,15 @@ function KeyboardShortcuts({ title, shortcuts }: { title: string; shortcuts: { n
                 {shortcuts.map(({ name, key }, idx) => (
                     <React.Fragment key={idx}>
                         <div style={{ padding: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                            <Typography>{name}</Typography>
+                            <Typography fontSize={14}>{name}</Typography>
 
                             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                                 {key.split(" ").map((key, idx) => (
                                     <Typography
                                         key={idx}
                                         variant={idx % 2 !== 0 ? undefined : "soft"}
-                                        color={idx % 2 !== 0 ? undefined : "primary"}
-                                        fontSize={14}
+                                        color={idx % 2 !== 0 ? undefined : "neutral"}
+                                        fontSize={12}
                                     >
                                         {key}
                                     </Typography>

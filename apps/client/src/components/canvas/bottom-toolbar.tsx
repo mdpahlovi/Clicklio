@@ -3,7 +3,7 @@ import Modal from "@/components/ui/modal";
 import { useCanvasState } from "@/stores/canvas/useCanvasState";
 import type { BottomToolbarProps } from "@/types";
 import { downloadMedia } from "@/utils/download";
-import { Button, Divider, IconButton, Sheet, styled, Tooltip } from "@mui/joy";
+import { Button, IconButton, Sheet, styled, Tooltip } from "@mui/joy";
 import { useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { ReactMediaRecorder } from "react-media-recorder";
@@ -13,7 +13,7 @@ export default function BottomToolbar({ handleZoom, handleUndo, handleRedo }: Bo
 
     return (
         <>
-            <BottomToolbarSheet position="left">
+            <BottomToolbarSheet sx={{ left: 16 }}>
                 <ErrorBoundary
                     fallback={
                         <Tooltip title="Not supported" placement="top">
@@ -25,7 +25,8 @@ export default function BottomToolbar({ handleZoom, handleUndo, handleRedo }: Bo
                 >
                     <ScreenRecorder />
                 </ErrorBoundary>
-                <Divider orientation="vertical" />
+            </BottomToolbarSheet>
+            <BottomToolbarSheet sx={{ right: 178 }}>
                 <IconButton onClick={() => handleUndo()}>
                     <UndoIcon />
                 </IconButton>
@@ -33,20 +34,18 @@ export default function BottomToolbar({ handleZoom, handleUndo, handleRedo }: Bo
                     <RedoIcon />
                 </IconButton>
             </BottomToolbarSheet>
-            <BottomToolbarSheet position="right">
+            <BottomToolbarSheet sx={{ right: 16 }}>
                 <IconButton onClick={() => handleZoom("zoomIn")} disabled={zoom === 1000}>
                     <PlusIcon />
                 </IconButton>
-                <Divider orientation="vertical" sx={{ display: { xs: "none", sm: "block" } }} />
                 <Button
                     color="neutral"
                     variant="plain"
-                    sx={{ display: { xs: "none", sm: "block" }, width: 76 }}
+                    sx={{ display: { xs: "none", sm: "block" }, p: 0.75, width: 64 }}
                     onClick={() => handleZoom("resetZoom")}
                 >
                     {zoom}%
                 </Button>
-                <Divider orientation="vertical" />
                 <IconButton onClick={() => handleZoom("zoomOut")} disabled={zoom === 10}>
                     <MinusIcon />
                 </IconButton>
@@ -123,13 +122,11 @@ const ScreenRecorder = () => {
     );
 };
 
-const BottomToolbarSheet = styled(Sheet)<{ position: "left" | "right" }>(({ position }) => ({
+const BottomToolbarSheet = styled(Sheet)(() => ({
     position: "fixed",
-    [position]: 16,
     bottom: 16,
     zIndex: 10,
     padding: 4,
     borderRadius: 99,
     display: "flex",
-    gap: 4,
 }));

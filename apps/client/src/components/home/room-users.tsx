@@ -1,5 +1,5 @@
 import { useUserStore } from "@/stores/room/useUserStore";
-import { Avatar, AvatarGroup, Dropdown, ListDivider, Menu, MenuButton } from "@mui/joy";
+import { Avatar, AvatarGroup, Dropdown, ListDivider, Menu, MenuButton, MenuItem, Typography } from "@mui/joy";
 import { ArrowDownIcon } from "../icons";
 
 export default function RoomUsers() {
@@ -20,35 +20,18 @@ export default function RoomUsers() {
                     </AvatarGroup>
                 </MenuButton>
                 <Menu placement="bottom-end" sx={{ width: 256 }}>
-                    <div
-                        style={{
-                            paddingBlock: 4,
-                            paddingInline: 8,
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 8,
-                        }}
-                    >
-                        <Avatar alt={currUser.name} />
-                        <div>{currUser.name}</div>
-                    </div>
+                    <MenuItem sx={{ py: 0.55 }}>
+                        <Avatar alt={currUser.name} sx={{ "--Avatar-size": "28px" }} />
+                        <Typography fontSize={14}>{currUser.name}</Typography>
+                    </MenuItem>
                     {users?.length ? (
                         <>
                             <ListDivider />
                             {users.map((user) => (
-                                <div
-                                    key={user.id}
-                                    style={{
-                                        paddingBlock: 4,
-                                        paddingInline: 8,
-                                        display: "flex",
-                                        alignItems: "center",
-                                        gap: 8,
-                                    }}
-                                >
+                                <MenuItem id={user.id} sx={{ py: 0.55 }}>
                                     <Avatar alt={user.name} />
-                                    <div>{user.name}</div>
-                                </div>
+                                    <Typography fontSize={14}>{user.name}</Typography>
+                                </MenuItem>
                             ))}
                         </>
                     ) : null}
