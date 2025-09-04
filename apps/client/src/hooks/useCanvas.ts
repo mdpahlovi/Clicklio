@@ -1,5 +1,4 @@
 import { useCanvasState } from "@/stores/canvas/useCanvasState";
-import { useEventStore } from "@/stores/canvas/useEventStore";
 import type { Tool } from "@/types";
 import {
     handleCanvasClick,
@@ -22,7 +21,6 @@ import { useItemActions } from "./useItemActions";
 import { useViewActions } from "./useViewActions";
 
 export function useCanvas() {
-    const { createEvent } = useEventStore();
     const { setTool, setZoom, setCurrentObject } = useCanvasState();
 
     const stageRef = useRef<Konva.Stage | null>(null);
@@ -139,7 +137,6 @@ export function useCanvas() {
                 shapeRef,
                 deleteObjectRef,
                 setTool,
-                createEvent,
                 setCurrentObject,
             });
         });
@@ -161,7 +158,6 @@ export function useCanvas() {
                 layer: konva.layer,
                 tr: konva.tr,
                 isEditing,
-                createEvent,
             });
         });
 
@@ -176,7 +172,6 @@ export function useCanvas() {
                 e,
                 stage: konva.stage,
                 layer: konva.layer,
-                createEvent,
                 setCurrentObject,
             });
         });
@@ -188,7 +183,6 @@ export function useCanvas() {
         konva.tr.on("transformend", (e) => {
             handleCanvasTransformEnd({
                 e,
-                createEvent,
                 setCurrentObject,
             });
         });
@@ -215,5 +209,5 @@ export function useCanvas() {
         };
     }, []);
 
-    return { stageRef, selectedToolRef, ...itemActions, ...viewActions };
+    return { stageRef, layerRef, selectedToolRef, ...itemActions, ...viewActions };
 }

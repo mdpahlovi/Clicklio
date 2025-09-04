@@ -1,11 +1,10 @@
 import { useAuthState } from "@/stores/auth/useAuthStore";
-import { useCanvasState } from "@/stores/canvas/useCanvasState";
 import { getRandomName } from "@/utils/utils";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 export type RoomUserRole = "ADMIN" | "MODERATOR" | "USER";
-export type RoomUser = { id: string; name: string; role: RoomUserRole; roomId: string; joinAt: string };
+export type RoomUser = { name: string; role: RoomUserRole; roomId: string; joinAt: string };
 
 type UserState = {
     currUser: RoomUser | null;
@@ -16,7 +15,6 @@ type UserState = {
     deleteCurrUser: () => void;
 
     createUser: (key: string, value: RoomUser) => void;
-    updateUser: (key: string, value: RoomUser) => void;
     deleteUser: (key: string) => void;
 
     setInitialData: (data: { currUser: RoomUser; roomUser: Record<string, string> }) => void;
@@ -31,7 +29,6 @@ export const useUserStore = create<UserState>()(
 
             createCurrUser: (room: string, role: RoomUserRole) => {
                 const currUser: RoomUser = {
-                    id: useCanvasState.getState().user,
                     name: useAuthState.getState().user?.name || getRandomName(),
                     role,
                     roomId: room,
@@ -46,14 +43,11 @@ export const useUserStore = create<UserState>()(
             deleteCurrUser: () => set({ currUser: null }),
 
             createUser: (key: string, value: RoomUser) =>
-                set((state) => ({
-                    roomUser: new Map(state.roomUser).set(key, value),
-                })),
-
-            updateUser: (key: string, value: RoomUser) =>
-                set((state) => ({
-                    roomUser: new Map(state.roomUser).set(key, value),
-                })),
+                set((state) => {
+                    const newRoomUser = new Map(state.roomUser);
+                    newRoomUser.set(key, value);
+                    return { roomUser: newRoomUser };
+                }),
 
             deleteUser: (key: string) =>
                 set((state) => {

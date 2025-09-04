@@ -192,7 +192,7 @@ export const updateSpecificShape = (shape: Tool, startPoint: Vector2d, pointer: 
     }
 };
 
-export const handleImageUpload = ({ file, stage, createEvent }: ImageUpload) => {
+export const handleImageUpload = ({ file, stage }: ImageUpload) => {
     const reader = new FileReader();
 
     reader.onload = () => {
@@ -211,11 +211,7 @@ export const handleImageUpload = ({ file, stage, createEvent }: ImageUpload) => 
 
             stage.getLayers()[0].add(image);
 
-            handleCreateEvent({
-                action: "CREATE",
-                object: image,
-                createEvent,
-            });
+            handleCreateEvent({ action: "CREATE", object: image });
         });
     };
 

@@ -5,13 +5,11 @@ import ApiError from "@/components/ui/api-error";
 import Loader from "@/components/ui/loader";
 import { useCanvas } from "@/hooks/useCanvas";
 import { usePersist } from "@/hooks/usePersist";
-import { useCanvasState } from "@/stores/canvas/useCanvasState";
-import { useEventStore } from "@/stores/canvas/useEventStore";
+import { useEventStore, type ShapeEvent } from "@/stores/canvas/useEventStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
-import type { ShapeEvent } from "@/types/event";
 import type { ApiResponse, Room } from "@/types/room";
 import axios from "@/utils/axios";
-import { renderCanvas } from "@/utils/canvas";
+import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -39,27 +37,18 @@ export default function RoomPage() {
     if (data?.data) return <Room {...data.data} />;
 }
 
-function Room({ room, currUser, roomUser, events }: RoomProps) {
-    const { refresh, setRefresh } = useCanvasState();
-    const { shapes, createEvent, resetEvent } = useEventStore();
+function Room({ room, currUser, roomUser }: RoomProps) {
+    const { createShape, deleteShape, resetEvent } = useEventStore();
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
-
-    const { stageRef, selectedToolRef, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas();
+    const { stageRef, layerRef, selectedToolRef, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas();
 
     // persist events
     usePersist({ stageRef });
 
     const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    useEffect(() => renderCanvas({ shapes, stageRef }), [refresh]);
-
     useEffect(() => {
         setInitialData({ currUser, roomUser });
-        if (events.length > 0) {
-            events.forEach((event) => createEvent(event, false));
-            setRefresh();
-        }
 
         socket.emit("join:room_private", { room: room.id, user: currUser });
 
@@ -67,8 +56,10 @@ function Room({ room, currUser, roomUser, events }: RoomProps) {
         socket.on("delete:user", ({ key }: { key: string }) => deleteUser(key));
 
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
-            createEvent(event, false);
-            setRefresh();
+            const layer = layerRef.current;
+            if (layer) {
+                renderShape({ layer, event, createShape, deleteShape });
+            }
         });
 
         return () => {

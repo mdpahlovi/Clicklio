@@ -11,10 +11,10 @@ import RemoteCursor from "./remote-cursor";
 import Toolbar from "./toolbar";
 
 export default function Canvas({
-    stageRef,
-    selectedToolRef,
     room,
     device,
+    stageRef,
+    selectedToolRef,
     handleDuplicate,
     handleDelete,
     handleZoom,

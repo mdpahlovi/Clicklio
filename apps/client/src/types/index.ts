@@ -1,8 +1,8 @@
+import type { ShapeEvent } from "@/stores/canvas/useEventStore";
 import Konva from "konva";
 import type { Device } from "mediasoup-client";
-import type { ShapeEvent } from "./event";
 
-type Action = "CREATE" | "UPDATE" | "DELETE" | "UNDO" | "REDO";
+type Action = "CREATE" | "UPDATE" | "DELETE";
 
 export type CurrentObject = {
     id: string;
@@ -38,10 +38,10 @@ export type Tool =
     | "eraser";
 
 export type CanvasProps = {
-    stageRef: React.RefObject<Konva.Stage | null>;
-    selectedToolRef: React.RefObject<Tool | null>;
     room: string | null;
     device: Device | null;
+    stageRef: React.RefObject<Konva.Stage | null>;
+    selectedToolRef: React.RefObject<Tool | null>;
     handleDuplicate: () => void;
     handleDelete: () => void;
     handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
@@ -52,7 +52,6 @@ export type CanvasProps = {
 export type ImageUpload = {
     file: File;
     stage: Konva.Stage;
-    createEvent: (event: ShapeEvent, isPrivate: boolean) => void;
 };
 
 export type SidebarProps = {
@@ -143,7 +142,6 @@ export type CanvasMouseUp = {
     shapeRef: React.RefObject<Konva.Shape | null>;
     deleteObjectRef: React.RefObject<Map<string, Konva.Shape> | null>;
     setTool: (tool: Tool) => void;
-    createEvent: (event: ShapeEvent, isPrivate: boolean) => void;
     setCurrentObject: (object: Konva.Shape | null) => void;
 };
 
@@ -161,7 +159,6 @@ export type CanvasDoubleClick = {
     layer: Konva.Layer;
     tr: Konva.Transformer;
     isEditing: React.RefObject<boolean>;
-    createEvent: (event: ShapeEvent, isPrivate: boolean) => void;
 };
 
 export type CanvasDragMove = {
@@ -176,7 +173,6 @@ export type CanvasDragEnd = {
     e: Konva.KonvaEventObject<DragEvent>;
     stage: Konva.Stage;
     layer: Konva.Layer;
-    createEvent: (event: ShapeEvent, isPrivate: boolean) => void;
     setCurrentObject: (object: Konva.Shape | null) => void;
 };
 
@@ -186,13 +182,14 @@ export type CanvasTransformMove = {
 
 export type CanvasTransformEnd = {
     e: Konva.KonvaEventObject<any>;
-    createEvent: (event: ShapeEvent, isPrivate: boolean) => void;
     setCurrentObject: (object: Konva.Shape | null) => void;
 };
 
-export type RenderCanvas = {
-    shapes: Map<string, Record<string, unknown>>;
-    stageRef: React.RefObject<Konva.Stage | null>;
+export type RenderShape = {
+    layer: Konva.Layer;
+    event: ShapeEvent;
+    createShape: (key: string, shapeData: any) => void;
+    deleteShape: (key: string) => void;
 };
 
 export type CanvasZoom = {
@@ -218,6 +215,5 @@ export type WindowKeyDown = {
 
 export type StoreCreateEvent = {
     action: Action;
-    object: Konva.Node | null;
-    createEvent: (event: ShapeEvent, isPrivate: boolean) => void;
+    object: Konva.Node;
 };

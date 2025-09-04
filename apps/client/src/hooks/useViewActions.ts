@@ -1,11 +1,8 @@
 import { useCanvasState } from "@/stores/canvas/useCanvasState";
-import { useEventStore } from "@/stores/canvas/useEventStore";
-import { handleCreateEvent } from "@/utils/event";
 import Konva from "konva";
 import React, { useCallback } from "react";
 
 export function useViewActions({ stageRef }: { stageRef: React.RefObject<Konva.Stage | null> }) {
-    const { createEvent } = useEventStore();
     const { zoom, setZoom } = useCanvasState();
 
     const handleZoom = useCallback(
@@ -37,19 +34,11 @@ export function useViewActions({ stageRef }: { stageRef: React.RefObject<Konva.S
     );
 
     const handleUndo = useCallback(() => {
-        handleCreateEvent({
-            action: "UNDO",
-            object: null,
-            createEvent,
-        });
+        // TODO handle undo
     }, []);
 
     const handleRedo = useCallback(() => {
-        handleCreateEvent({
-            action: "REDO",
-            object: null,
-            createEvent,
-        });
+        // TODO handle redo
     }, []);
 
     return {

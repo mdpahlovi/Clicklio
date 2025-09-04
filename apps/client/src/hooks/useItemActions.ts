@@ -1,5 +1,4 @@
 import { useCanvasState } from "@/stores/canvas/useCanvasState";
-import { useEventStore } from "@/stores/canvas/useEventStore";
 import { handleCreateEvent } from "@/utils/event";
 import { setTransformer } from "@/utils/utils";
 import Konva from "konva";
@@ -15,7 +14,6 @@ type ItemActionsProps = {
 };
 
 export function useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref }: ItemActionsProps) {
-    const { createEvent } = useEventStore();
     const { setCurrentObject } = useCanvasState();
 
     const copiedObjectRef = React.useRef<Konva.Shape[] | null>(null);
@@ -68,11 +66,7 @@ export function useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref }: Item
 
             if (shape?.id()) {
                 newShape.id(uuid());
-                handleCreateEvent({
-                    action: "CREATE",
-                    object: newShape,
-                    createEvent,
-                });
+                handleCreateEvent({ action: "CREATE", object: newShape });
             }
 
             init.layer.add(newShape);
@@ -92,11 +86,7 @@ export function useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref }: Item
         shapes.forEach((shape) => {
             shape.destroy();
             if (shape?.id()) {
-                handleCreateEvent({
-                    action: "DELETE",
-                    object: shape,
-                    createEvent,
-                });
+                handleCreateEvent({ action: "DELETE", object: shape });
             }
         });
 

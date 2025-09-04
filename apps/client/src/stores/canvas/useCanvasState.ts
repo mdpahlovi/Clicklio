@@ -1,32 +1,25 @@
 import type { CurrentObject, Tool } from "@/types";
 import Konva from "konva";
-import { v4 as uuid } from "uuid";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 type CanvasStateStore = {
-    user: string;
     tool: Tool;
     zoom: number;
-    refresh: number | null;
     currentObject: CurrentObject | null;
     setTool: (tool: Tool) => void;
     setZoom: (zoom: number) => void;
-    setRefresh: () => void;
     setCurrentObject: (object: Konva.Shape | null) => void;
 };
 
 export const useCanvasState = create<CanvasStateStore>()(
     persist(
         (set) => ({
-            user: uuid(),
             tool: "select",
             zoom: 100,
-            refresh: null,
             currentObject: null,
             setTool: (tool) => set({ tool }),
             setZoom: (zoom) => set({ zoom }),
-            setRefresh: () => set({ refresh: Math.random() * 100 }),
             setCurrentObject: (object) => {
                 if (object) {
                     const clientRect = object.getClientRect();
@@ -62,7 +55,6 @@ export const useCanvasState = create<CanvasStateStore>()(
         {
             name: "clicklio-canvas",
             storage: createJSONStorage(() => sessionStorage),
-            partialize: (state) => ({ user: state.user }),
         },
     ),
 );

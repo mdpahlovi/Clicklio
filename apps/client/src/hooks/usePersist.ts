@@ -1,5 +1,4 @@
-import { useEventStore } from "@/stores/canvas/useEventStore";
-import type { ShapeEvent } from "@/types/event";
+import { useEventStore, type ShapeEvent } from "@/stores/canvas/useEventStore";
 import axios from "@/utils/axios";
 import { useMutation } from "@tanstack/react-query";
 import Konva from "konva";

@@ -1,13 +1,11 @@
 import { circle, navElements } from "@/constants";
 import { useCanvasState } from "@/stores/canvas/useCanvasState";
-import { useEventStore } from "@/stores/canvas/useEventStore";
 import type { ToolbarProps } from "@/types";
 import { handleImageUpload } from "@/utils/shapes";
 import { Dropdown, IconButton, Menu, MenuButton, MenuItem, Sheet, styled, Tooltip } from "@mui/joy";
 import { Fragment, useEffect, useRef } from "react";
 
 export default function Toolbar({ stage, selectedToolRef }: ToolbarProps) {
-    const { createEvent } = useEventStore();
     const { tool, setTool } = useCanvasState();
     const imageInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -104,7 +102,7 @@ export default function Toolbar({ stage, selectedToolRef }: ToolbarProps) {
                     const files = e?.target?.files;
 
                     if (files && e?.target?.files?.length) {
-                        handleImageUpload({ file: files[0], stage, createEvent });
+                        handleImageUpload({ file: files[0], stage });
                         if (imageInputRef.current) imageInputRef.current.value = "";
                     }
                 }}

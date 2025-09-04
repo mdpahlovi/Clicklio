@@ -12,7 +12,7 @@ import { Server, Socket } from "socket.io";
 import { RoomService } from "src/common/service/room.service";
 import { Pointer, RoomUser } from "src/types/user";
 
-type CreateRoom = { room: string; user: RoomUser; events: Record<string, unknown>[] };
+type CreateRoom = { room: string; user: RoomUser; shapes: any };
 type JoinRoom = { room: string; user: RoomUser };
 type JoinRoomPvt = { room: string; user: RoomUser };
 type UpdateUser = { room: string; user: RoomUser };
@@ -37,10 +37,10 @@ export class UserGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
 
     @SubscribeMessage("create:room")
-    async handleCreateRoom(@ConnectedSocket() client: Socket, @MessageBody() { room, user, events }: CreateRoom) {
+    async handleCreateRoom(@ConnectedSocket() client: Socket, @MessageBody() { room, user, shapes }: CreateRoom) {
         if (!room) return { success: false, message: "Room is required" };
 
-        return await this.roomService.createRoom(client, room, user, events);
+        return await this.roomService.createRoom(client, room, user, shapes);
     }
 
     @SubscribeMessage("join:room")
@@ -64,7 +64,7 @@ export class UserGateway implements OnGatewayConnection, OnGatewayDisconnect {
         return await this.roomService.leaveRoom(client);
     }
 
-    @SubscribeMessage("update:user")
+    @SubscribeMessage("create:user")
     async handleUpdateName(@ConnectedSocket() client: Socket, @MessageBody() { room, user }: UpdateUser) {
         if (!room) return { success: false, message: "Room is required" };
 

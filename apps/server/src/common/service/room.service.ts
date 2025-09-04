@@ -1,6 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Socket } from "socket.io";
-import { RoomUser } from "../../types/user";
+import { ShapeEvent } from "src/types/event";
+import { RoomUser } from "src/types/user";
 import { MediasoupService } from "./mediasoup.service";
 import { RedisService } from "./redis.service";
 
@@ -17,8 +18,8 @@ export class RoomService {
         return `room:${room}:users`;
     }
 
-    private getRoomEventsKey(room: string): string {
-        return `room:${room}:events`;
+    private getRoomShapesKey(room: string): string {
+        return `room:${room}:shapes`;
     }
 
     private getClientRoomKey(clientId: string): string {
@@ -33,7 +34,7 @@ export class RoomService {
         return await this.redisService.client.get(this.getRoomExistsKey(room));
     }
 
-    async createRoom(client: Socket, room: string, user: RoomUser, events: Record<string, unknown>[]) {
+    async createRoom(client: Socket, room: string, user: RoomUser, shapes: any) {
         try {
             if (await this.roomExists(room)) return { success: false, message: "Room already exists" };
 
@@ -45,8 +46,8 @@ export class RoomService {
             pipeline.hset(this.getRoomUsersKey(room), client.id, JSON.stringify(user));
             pipeline.set(this.getClientRoomKey(client.id), room);
 
-            if (events.length > 0) {
-                pipeline.lpush(this.getRoomEventsKey(room), ...events.map((event) => JSON.stringify(event)));
+            for (const [key, value] of shapes) {
+                pipeline.hset(this.getRoomShapesKey(room), key, JSON.stringify(value));
             }
 
             await pipeline.exec();
@@ -71,9 +72,9 @@ export class RoomService {
 
             await pipeline.exec();
 
-            const [users, events] = await Promise.all([
+            const [users, shapes] = await Promise.all([
                 this.redisService.client.hgetall(this.getRoomUsersKey(room)),
-                this.redisService.client.lrange(this.getRoomEventsKey(room), 0, -1),
+                this.redisService.client.hgetall(this.getRoomShapesKey(room)),
             ]);
 
             client.to(room).emit("create:user", { key: client.id, value: user });
@@ -82,7 +83,7 @@ export class RoomService {
             return {
                 success: true,
                 message: "Room joined successfully",
-                data: { users, events },
+                data: { users, shapes },
             };
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {
@@ -124,7 +125,7 @@ export class RoomService {
 
             await this.redisService.client.hset(this.getRoomUsersKey(room), client.id, JSON.stringify(user));
 
-            client.to(room).emit("update:user", { key: client.id, value: user });
+            client.to(room).emit("create:user", { key: client.id, value: user });
 
             return { success: true, message: "User updated successfully" };
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -133,11 +134,15 @@ export class RoomService {
         }
     }
 
-    async createEvent(client: Socket, room: string, event: Record<string, unknown>) {
+    async createEvent(client: Socket, room: string, event: ShapeEvent) {
         try {
             if (!(await this.roomExists(room))) return { success: false, message: "Room not found" };
 
-            await this.redisService.client.lpush(this.getRoomEventsKey(room), JSON.stringify(event));
+            if (event.type === "DELETE") {
+                await this.redisService.client.hdel(this.getRoomShapesKey(room), event.shapeId);
+            } else {
+                await this.redisService.client.hset(this.getRoomShapesKey(room), event.shapeId, JSON.stringify(event.shapeData));
+            }
 
             client.to(room).emit("create:event", { event });
 

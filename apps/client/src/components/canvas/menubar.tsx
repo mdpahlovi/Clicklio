@@ -1,6 +1,4 @@
 import { DeleteIcon, DownloadIcon, HelpIcon, ImageDownloadIcon, MenuIcon, UploadIcon } from "@/components/icons";
-import { useCanvasState } from "@/stores/canvas/useCanvasState";
-import { useEventStore } from "@/stores/canvas/useEventStore";
 import { downloadImage } from "@/utils/download";
 import { Dropdown, IconButton, Menu, MenuButton, MenuItem, Sheet, styled } from "@mui/joy";
 import Konva from "konva";
@@ -19,9 +17,6 @@ type MenuItemProps = {
 };
 
 export default function Menubar({ stage, setIsOpen }: MenubarProps) {
-    const { resetEvent } = useEventStore();
-    const { setRefresh } = useCanvasState();
-
     const menuItems: MenuItemProps[] = [
         {
             label: "Open",
@@ -52,10 +47,7 @@ export default function Menubar({ stage, setIsOpen }: MenubarProps) {
             label: "Reset canvas",
             icon: <DeleteIcon />,
             color: "danger",
-            onClick: () => {
-                resetEvent();
-                setRefresh();
-            },
+            disabled: true,
         },
     ];
 

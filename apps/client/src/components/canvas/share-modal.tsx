@@ -2,7 +2,7 @@ import { CopyIcon, PlayFillIcon, SquareFillIcon } from "@/components/icons";
 import Modal from "@/components/ui/modal";
 import { useEventStore } from "@/stores/canvas/useEventStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
-import { socket, type SocketResponse } from "@/utils/socket";
+import { socket, socketResponse } from "@/utils/socket";
 import { Button, Divider, Input, Stack, Typography } from "@mui/joy";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
@@ -15,7 +15,7 @@ type ShareModalProps = {
 };
 
 export default function ShareModal({ isOpen, setIsOpen }: ShareModalProps) {
-    const { events } = useEventStore();
+    const { shapes } = useEventStore();
     const { currUser, createCurrUser, updateCurrUser, deleteCurrUser } = useUserStore();
 
     const [searchParam, setSearchParam] = useSearchParams();
@@ -23,7 +23,7 @@ export default function ShareModal({ isOpen, setIsOpen }: ShareModalProps) {
 
     const debouncedUpdate = useDebouncedCallback((user: RoomUser) => {
         updateCurrUser(user);
-        socket.emit("update:user", { room, user });
+        socket.emit("create:user", { room, user });
     }, 500);
 
     return (
@@ -56,16 +56,16 @@ export default function ShareModal({ isOpen, setIsOpen }: ShareModalProps) {
                         <Button
                             startDecorator={<SquareFillIcon />}
                             color="danger"
-                            onClick={() => {
+                            onClick={async () => {
                                 setIsOpen(false);
-                                socket.emit("leave:room", {}, (response: SocketResponse) => {
-                                    if (response.success) {
-                                        deleteCurrUser();
-                                        setSearchParam({});
-                                    } else {
-                                        toast.error("Failed to leave room");
-                                    }
-                                });
+
+                                try {
+                                    await socketResponse("leave:room", {});
+                                    deleteCurrUser();
+                                    setSearchParam({});
+                                } catch (error) {
+                                    toast.error("Failed to leave room");
+                                }
                             }}
                         >
                             Stop Session
@@ -80,20 +80,16 @@ export default function ShareModal({ isOpen, setIsOpen }: ShareModalProps) {
                     </Typography>
                     <Stack mt={1.75} flexDirection="row" justifyContent="center">
                         <Button
-                            onClick={() => {
+                            onClick={async () => {
                                 const room = uuid();
 
-                                if (socket.connected) {
+                                try {
                                     const user = createCurrUser(room, "ADMIN");
-
-                                    socket.emit("create:room", { room, user, events }, (response: SocketResponse) => {
-                                        if (response.success) {
-                                            setSearchParam({ room });
-                                        } else {
-                                            deleteCurrUser();
-                                            toast.error("Failed to create room");
-                                        }
-                                    });
+                                    await socketResponse("create:room", { room, user, shapes: Array.from(shapes) });
+                                    setSearchParam({ room });
+                                } catch (error) {
+                                    deleteCurrUser();
+                                    toast.error("Failed to create room");
                                 }
                             }}
                             startDecorator={<PlayFillIcon />}

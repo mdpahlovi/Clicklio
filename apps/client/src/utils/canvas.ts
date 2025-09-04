@@ -10,7 +10,7 @@ import type {
     CanvasTransformEnd,
     CanvasZoom,
     InitializeKonva,
-    RenderCanvas,
+    RenderShape,
 } from "@/types";
 import { handleCreateEvent } from "@/utils/event";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
@@ -159,7 +159,6 @@ export const handleCanvasMouseUp = ({
     shapeRef,
     deleteObjectRef,
     setTool,
-    createEvent,
     setCurrentObject,
 }: CanvasMouseUp) => {
     if (selectedToolRef.current === "panning") {
@@ -194,11 +193,8 @@ export const handleCanvasMouseUp = ({
         deleteObjectRef.current.forEach((object) => {
             if (object.id()) {
                 object.destroy();
-                handleCreateEvent({
-                    action: "DELETE",
-                    object,
-                    createEvent,
-                });
+
+                handleCreateEvent({ action: "DELETE", object });
             }
         });
 
@@ -208,11 +204,7 @@ export const handleCanvasMouseUp = ({
     // sync shape in storage
     if (shapeRef.current?.id()) {
         if (shapeRef.current.width() > 5 || shapeRef.current.height() > 5) {
-            handleCreateEvent({
-                action: "CREATE",
-                object: shapeRef.current,
-                createEvent,
-            });
+            handleCreateEvent({ action: "CREATE", object: shapeRef.current });
 
             setTransformer(tr, a1, a2, [shapeRef.current], setCurrentObject);
         } else {
@@ -263,7 +255,7 @@ export const handleCanvasClick = ({ e, tr, a1, a2, setCurrentObject }: CanvasCli
 /**
  * handle double click event on canvas to edit text
  */
-export const handleCanvasDoubleClick = ({ e, stage, layer, tr, isEditing, createEvent }: CanvasDoubleClick) => {
+export const handleCanvasDoubleClick = ({ e, stage, layer, tr, isEditing }: CanvasDoubleClick) => {
     if (isEditing.current) return;
     if (!(e.target instanceof Konva.Text)) return;
 
@@ -343,11 +335,7 @@ export const handleCanvasDoubleClick = ({ e, stage, layer, tr, isEditing, create
         if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
             tNode.text(textarea.value);
-            handleCreateEvent({
-                action: "UPDATE",
-                object: tNode,
-                createEvent,
-            });
+            handleCreateEvent({ action: "UPDATE", object: tNode });
             removeTextarea();
         }
         if (e.key === "Escape") {
@@ -365,11 +353,7 @@ export const handleCanvasDoubleClick = ({ e, stage, layer, tr, isEditing, create
     function handleOutsideClick(e: MouseEvent | TouchEvent) {
         if (e.target !== textarea) {
             tNode.text(textarea.value);
-            handleCreateEvent({
-                action: "UPDATE",
-                object: tNode,
-                createEvent,
-            });
+            handleCreateEvent({ action: "UPDATE", object: tNode });
             removeTextarea();
         }
     }
@@ -414,7 +398,7 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2 }: CanvasDragMove) => {
     }
 };
 
-export const handleCanvasDragEnd = ({ e, layer, createEvent, setCurrentObject }: CanvasDragEnd) => {
+export const handleCanvasDragEnd = ({ e, layer, setCurrentObject }: CanvasDragEnd) => {
     const node = e.target;
 
     if (node.name() === "Anchor_1") {
@@ -437,18 +421,14 @@ export const handleCanvasDragEnd = ({ e, layer, createEvent, setCurrentObject }:
 
     if (node instanceof Konva.Shape) {
         if (node.id()) {
-            handleCreateEvent({
-                action: "UPDATE",
-                object: e.target,
-                createEvent,
-            });
+            handleCreateEvent({ action: "UPDATE", object: e.target });
         }
 
         setCurrentObject(node);
     }
 };
 
-export const handleCanvasTransformEnd = ({ e, createEvent, setCurrentObject }: CanvasTransformEnd) => {
+export const handleCanvasTransformEnd = ({ e, setCurrentObject }: CanvasTransformEnd) => {
     const node = e.target;
 
     if (node instanceof Konva.Shape) {
@@ -460,32 +440,34 @@ export const handleCanvasTransformEnd = ({ e, createEvent, setCurrentObject }: C
         });
 
         if (node.id()) {
-            handleCreateEvent({
-                action: "UPDATE",
-                object: e.target,
-                createEvent,
-            });
+            handleCreateEvent({ action: "UPDATE", object: e.target });
         }
 
         setCurrentObject(node);
     }
 };
 
-// render canvas objects coming from storage on canvas
-export const renderCanvas = ({ stageRef, shapes }: RenderCanvas) => {
-    if (!stageRef.current) return;
-
-    const layer = stageRef.current.getLayers()[0];
-
-    layer.find("Shape").forEach((shape) => {
-        if (shape.id()) shape.destroy();
-    });
-
-    shapes.forEach((object, key) => {
-        const shape = Konva.Node.create(object, undefined);
-        shape.setAttr("id", key);
-        stageRef.current?.getLayers()[0].add(shape);
-    });
+// render shape on canvas
+export const renderShape = ({ layer, event, createShape, deleteShape }: RenderShape) => {
+    if (event.type === "CREATE") {
+        const shape = Konva.Node.create(event.shapeData!, undefined);
+        if (shape) {
+            layer.add(shape);
+            createShape(event.shapeId, event.shapeData!);
+        }
+    } else if (event.type === "UPDATE") {
+        const shape = layer.findOne(`#${event.shapeId}`);
+        if (shape) {
+            shape.setAttrs(event.shapeData!);
+            createShape(event.shapeId, event.shapeData!);
+        }
+    } else if (event.type === "DELETE") {
+        const shape = layer.findOne(`#${event.shapeId}`);
+        if (shape) {
+            shape.destroy();
+            deleteShape(event.shapeId);
+        }
+    }
 };
 
 // resize canvas dimensions on window resize

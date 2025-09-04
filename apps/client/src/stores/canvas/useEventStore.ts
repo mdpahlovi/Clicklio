@@ -1,133 +1,78 @@
-import { useCanvasState } from "@/stores/canvas/useCanvasState";
-import type { ShapeEvent } from "@/types/event";
 import { create } from "zustand";
 
-interface EventStore {
-    events: ShapeEvent[];
+export type ShapeEvent = {
+    id: string;
+    type: "CREATE" | "UPDATE" | "DELETE";
+    shapeId: string;
+    shapeData: Record<string, unknown> | null;
+    timestamp: string;
+};
+
+export type EventStore = {
+    events: Map<string, ShapeEvent>;
     shapes: Map<string, Record<string, unknown>>;
     unPersistEvent: ShapeEvent[];
 
-    userUndoStacks: Map<string, string[]>;
-    userRedoStacks: Map<string, string[]>;
-
     createEvent: (event: ShapeEvent, isPrivate: boolean) => void;
-    canUndo: () => boolean;
-    canRedo: () => boolean;
+    createShape: (key: string, value: Record<string, unknown>) => void;
+    deleteShape: (key: string) => void;
 
     resetEvent: () => void;
 
     onPersistEvent: (events: string[]) => void;
-}
+};
 
-export const useEventStore = create<EventStore>((set, get) => ({
-    events: [],
+export const useEventStore = create<EventStore>((set) => ({
+    events: new Map(),
     shapes: new Map(),
     unPersistEvent: [],
-    userUndoStacks: new Map(),
-    userRedoStacks: new Map(),
 
     createEvent: (event: ShapeEvent, isPrivate: boolean) => {
-        const state = get();
-        const newEvents = [...state.events, event];
+        set((state) => {
+            const newEvents = new Map(state.events);
+            const newShapes = new Map(state.shapes);
 
-        const newUserUndoStacks = new Map(state.userUndoStacks);
-        const newUserRedoStacks = new Map(state.userRedoStacks);
+            newEvents.set(event.id, event);
 
-        switch (event.type) {
-            case "CREATE":
-            case "UPDATE":
-            case "DELETE": {
-                const undoStack = [...(newUserUndoStacks.get(event.userId) || [])];
-                undoStack.push(event.id);
-                newUserUndoStacks.set(event.userId, undoStack);
-
-                newUserRedoStacks.set(event.userId, []);
-                break;
-            }
-
-            case "UNDO": {
-                const userUndoStack = [...(newUserUndoStacks.get(event.userId) || [])];
-                const userRedoStack = [...(newUserRedoStacks.get(event.userId) || [])];
-
-                if (userUndoStack.length > 0) {
-                    const lastOpId = userUndoStack.pop()!;
-                    userRedoStack.push(lastOpId);
-                    newUserUndoStacks.set(event.userId, userUndoStack);
-                    newUserRedoStacks.set(event.userId, userRedoStack);
-                }
-                break;
-            }
-
-            case "REDO": {
-                const userRedoStack = [...(newUserRedoStacks.get(event.userId) || [])];
-                const userUndoStack = [...(newUserUndoStacks.get(event.userId) || [])];
-
-                if (userRedoStack.length > 0) {
-                    const lastOpId = userRedoStack.pop()!;
-                    userUndoStack.push(lastOpId);
-                    newUserRedoStacks.set(event.userId, userRedoStack);
-                    newUserUndoStacks.set(event.userId, userUndoStack);
-                }
-                break;
-            }
-        }
-
-        const undoneEvents = new Set<string>();
-
-        for (const op of newEvents) {
-            if (op.type === "UNDO" && op.eventId) {
-                undoneEvents.add(op.eventId);
-            } else if (op.type === "REDO" && op.eventId) {
-                undoneEvents.delete(op.eventId);
-            }
-        }
-
-        const newShapes = new Map<string, Record<string, unknown>>();
-
-        for (const op of newEvents) {
-            if (undoneEvents.has(op.id)) {
-                continue;
-            }
-
-            switch (op.type) {
+            switch (event.type) {
                 case "CREATE":
                 case "UPDATE":
-                    newShapes.set(op.shapeId!, op.data!);
+                    newShapes.set(event.shapeId, event.shapeData!);
                     break;
                 case "DELETE":
-                    newShapes.delete(op.shapeId!);
+                    newShapes.delete(event.shapeId);
                     break;
             }
-        }
 
-        set({
-            events: newEvents,
-            shapes: newShapes,
-            ...(isPrivate ? { unPersistEvent: [...state.unPersistEvent, event] } : {}),
-            userUndoStacks: newUserUndoStacks,
-            userRedoStacks: newUserRedoStacks,
+            return {
+                events: newEvents,
+                shapes: newShapes,
+                ...(isPrivate ? { unPersistEvent: [...state.unPersistEvent, event] } : {}),
+            };
         });
     },
 
-    canUndo: () => {
-        const userId = useCanvasState.getState().user;
-        const userStack = get().userUndoStacks.get(userId) || [];
-        return userStack.length > 0;
+    createShape: (key: string, value: Record<string, unknown>) => {
+        set((state) => {
+            const newShapes = new Map(state.shapes);
+            newShapes.set(key, value);
+            return { shapes: newShapes };
+        });
     },
 
-    canRedo: () => {
-        const userId = useCanvasState.getState().user;
-        const userStack = get().userRedoStacks.get(userId) || [];
-        return userStack.length > 0;
+    deleteShape: (key: string) => {
+        set((state) => {
+            const newShapes = new Map(state.shapes);
+            newShapes.delete(key);
+            return { shapes: newShapes };
+        });
     },
 
     resetEvent: () => {
         set({
-            events: [],
+            events: new Map(),
             shapes: new Map(),
             unPersistEvent: [],
-            userUndoStacks: new Map(),
-            userRedoStacks: new Map(),
         });
     },
 

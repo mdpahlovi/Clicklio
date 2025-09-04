@@ -1,8 +1,9 @@
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
 import { RoomService } from "src/common/service/room.service";
+import { ShapeEvent } from "src/types/event";
 
-type CreateMessage = { room: string; event: Record<string, unknown> };
+type CreateMessage = { room: string; event: ShapeEvent };
 
 @WebSocketGateway({ cors: { origin: "*" } })
 export class CanvasGateway {
