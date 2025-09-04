@@ -6,7 +6,7 @@ export default function RoomUsers() {
     const { currUser, roomUser } = useUserStore();
 
     if (currUser) {
-        const users = Array.from(roomUser.values());
+        const users = Array.from(roomUser.entries());
 
         return (
             <Dropdown>
@@ -27,10 +27,10 @@ export default function RoomUsers() {
                     {users?.length ? (
                         <>
                             <ListDivider />
-                            {users.map((user) => (
-                                <MenuItem id={user.id} sx={{ py: 0.55 }}>
-                                    <Avatar alt={user.name} />
-                                    <Typography fontSize={14}>{user.name}</Typography>
+                            {users.map(([key, value]) => (
+                                <MenuItem id={key} sx={{ py: 0.55 }}>
+                                    <Avatar alt={value.name} />
+                                    <Typography fontSize={14}>{value.name}</Typography>
                                 </MenuItem>
                             ))}
                         </>
