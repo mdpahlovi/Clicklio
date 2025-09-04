@@ -1,18 +1,16 @@
 import Canvas from "@/components/canvas";
-import GuideModal from "@/components/canvas/guide-modal";
 import RoomNavbar from "@/components/rooms/room-navbar";
 import ApiError from "@/components/ui/api-error";
 import Loader from "@/components/ui/loader";
 import { useCanvas } from "@/hooks/useCanvas";
-import { usePersist } from "@/hooks/usePersist";
-import { useEventStore, type ShapeEvent } from "@/stores/canvas/useEventStore";
+import { useShapesStore, type ShapeEvent } from "@/stores/canvas/useShapesStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import type { ApiResponse, Room } from "@/types/room";
 import axios from "@/utils/axios";
 import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 
 type RoomProps = {
@@ -38,14 +36,9 @@ export default function RoomPage() {
 }
 
 function Room({ room, currUser, roomUser }: RoomProps) {
-    const { createShape, deleteShape, resetEvent } = useEventStore();
+    const { createShape, deleteShape, resetShapes } = useShapesStore();
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
     const { stageRef, layerRef, selectedToolRef, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas();
-
-    // persist events
-    usePersist({ stageRef });
-
-    const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
 
     useEffect(() => {
         setInitialData({ currUser, roomUser });
@@ -68,14 +61,14 @@ function Room({ room, currUser, roomUser }: RoomProps) {
             socket.off("delete:user");
             socket.off("create:event");
             resetUser();
-            resetEvent();
+            resetShapes();
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (
         <>
-            <RoomNavbar {...{ room, setIsGuideModalOpen }} />
+            <RoomNavbar {...{ room }} />
             <Canvas
                 {...{
                     stageRef,
@@ -89,8 +82,6 @@ function Room({ room, currUser, roomUser }: RoomProps) {
                     handleRedo,
                 }}
             />
-
-            <GuideModal isOpen={isGuideModalOpen} setIsOpen={setIsGuideModalOpen} />
         </>
     );
 }

@@ -2,7 +2,7 @@ import Canvas from "@/components/canvas";
 import ShareModal from "@/components/canvas/share-modal";
 import Navbar from "@/components/home/navbar";
 import { useCanvas } from "@/hooks/useCanvas";
-import { useEventStore, type ShapeEvent } from "@/stores/canvas/useEventStore";
+import { useShapesStore, type ShapeEvent } from "@/stores/canvas/useShapesStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import { renderShape } from "@/utils/canvas";
 import { socket, type SocketResponse } from "@/utils/socket";
@@ -17,7 +17,7 @@ export default function HomePage() {
     const [isOpen, setIsOpen] = useState(false);
     const [device, setDevice] = useState<Device | null>(null);
 
-    const { createShape, deleteShape, resetEvent } = useEventStore();
+    const { createShape, deleteShape, resetShapes } = useShapesStore();
     const { currUser, createCurrUser, deleteCurrUser, createUser, deleteUser, resetUser } = useUserStore();
     const { stageRef, layerRef, selectedToolRef, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas();
 
@@ -66,7 +66,7 @@ export default function HomePage() {
             socket.off("delete:user");
             socket.off("create:event");
             resetUser();
-            resetEvent();
+            resetShapes();
         };
     }, []);
 

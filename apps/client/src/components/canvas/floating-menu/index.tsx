@@ -8,7 +8,6 @@ import { handleCreateEvent } from "@/utils/event";
 import { Divider, Sheet, styled } from "@mui/joy";
 import Konva from "konva";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { useDebouncedCallback } from "use-debounce";
 
 type Dropdown = "text" | "fill" | "stroke" | "opacity";
 
@@ -20,10 +19,6 @@ export default function FloatingMenu({ stage, handleDuplicate, handleDelete }: F
     const onOpenChange = useCallback((name: Dropdown) => {
         setIsOpen((prev) => (prev === name ? null : name));
     }, []);
-
-    const debouncedUpdate = useDebouncedCallback((object: Konva.Node) => {
-        handleCreateEvent({ action: "UPDATE", object });
-    }, 300);
 
     const handleInputChange = useCallback(
         (property: keyof CurrentObject, value: string) => {
@@ -61,7 +56,9 @@ export default function FloatingMenu({ stage, handleDuplicate, handleDelete }: F
                     break;
             }
 
-            if (selectedElement.id()) debouncedUpdate(selectedElement);
+            if (selectedElement.id()) {
+                handleCreateEvent({ action: "UPDATE", object: selectedElement });
+            }
         },
         [currentObject?.id],
     );

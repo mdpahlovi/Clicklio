@@ -2,9 +2,44 @@ import { CursorIcon } from "@/components/icons";
 import { usePointerStore, type Pointer } from "@/stores/room/usePointerStore";
 import { useUserStore } from "@/stores/room/useUserStore";
 import { socket } from "@/utils/socket";
-import { Box, Sheet, Typography } from "@mui/joy";
+import { Typography } from "@mui/joy";
 import { useCallback, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
+
+const CURSOR_COLORS = [
+    "#FF6B6B",
+    "#4ECDC4",
+    "#45B7D1",
+    "#96CEB4",
+    "#FFEAA7",
+    "#DDA0DD",
+    "#98D8C8",
+    "#F7DC6F",
+    "#BB8FCE",
+    "#85C1E9",
+    "#82E0AA",
+    "#F8C471",
+    "#EC7063",
+    "#5DADE2",
+    "#58D68D",
+    "#F06292",
+    "#26C6DA",
+    "#AB47BC",
+    "#66BB6A",
+    "#FFA726",
+];
+
+const getUserColor = (userKey: string): string => {
+    let hash = 0;
+    for (let i = 0; i < userKey.length; i++) {
+        const char = userKey.charCodeAt(i);
+        hash = (hash << 5) - hash + char;
+        hash = hash & hash;
+    }
+
+    const index = Math.abs(hash) % CURSOR_COLORS.length;
+    return CURSOR_COLORS[index];
+};
 
 export default function RemoteCursor({ room }: { room: string }) {
     const { roomUser } = useUserStore();
@@ -67,31 +102,36 @@ export default function RemoteCursor({ room }: { room: string }) {
 
     return Array.from(pointers.entries()).map(([key, pointer]) => {
         const user = roomUser.get(key);
+        const color = getUserColor(key);
 
         return (
             <div
                 key={key}
                 style={{
                     position: "fixed",
+                    left: pointer.x,
+                    top: pointer.y,
                     zIndex: 1000,
-                    transform: `translate(${pointer.x}px, ${pointer.y}px)`,
                     pointerEvents: "none",
+                    transition: "all 0.1s ease-out",
                 }}
             >
-                <Box
-                    style={{
-                        width: "max-content",
-                        color: "white",
-                        rotate: "-7.5deg",
-                    }}
-                >
-                    <CursorIcon />
-                </Box>
-                {user?.name && (
-                    <Sheet sx={{ borderRadius: 9999, margin: "-10px 10px", padding: "1px 8px 0" }}>
-                        <Typography level="title-sm">{user.name}</Typography>
-                    </Sheet>
-                )}
+                <CursorIcon color={color} />
+                {user?.name ? (
+                    <div
+                        style={{
+                            borderRadius: 9999,
+                            margin: "-10px 10px",
+                            padding: "1px 8px 0",
+                            backgroundColor: color,
+                            border: "none",
+                        }}
+                    >
+                        <Typography fontSize={12} whiteSpace="nowrap">
+                            {user.name}
+                        </Typography>
+                    </div>
+                ) : null}
             </div>
         );
     });

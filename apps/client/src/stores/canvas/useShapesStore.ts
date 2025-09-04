@@ -1,38 +1,26 @@
 import { create } from "zustand";
 
 export type ShapeEvent = {
-    id: string;
     type: "CREATE" | "UPDATE" | "DELETE";
     shapeId: string;
     shapeData: Record<string, unknown> | null;
-    timestamp: string;
 };
 
 export type EventStore = {
-    events: Map<string, ShapeEvent>;
     shapes: Map<string, Record<string, unknown>>;
-    unPersistEvent: ShapeEvent[];
 
-    createEvent: (event: ShapeEvent, isPrivate: boolean) => void;
+    createEvent: (event: ShapeEvent) => void;
     createShape: (key: string, value: Record<string, unknown>) => void;
     deleteShape: (key: string) => void;
-
-    resetEvent: () => void;
-
-    onPersistEvent: (events: string[]) => void;
+    resetShapes: () => void;
 };
 
-export const useEventStore = create<EventStore>((set) => ({
-    events: new Map(),
+export const useShapesStore = create<EventStore>((set) => ({
     shapes: new Map(),
-    unPersistEvent: [],
 
-    createEvent: (event: ShapeEvent, isPrivate: boolean) => {
+    createEvent: (event: ShapeEvent) => {
         set((state) => {
-            const newEvents = new Map(state.events);
             const newShapes = new Map(state.shapes);
-
-            newEvents.set(event.id, event);
 
             switch (event.type) {
                 case "CREATE":
@@ -44,11 +32,7 @@ export const useEventStore = create<EventStore>((set) => ({
                     break;
             }
 
-            return {
-                events: newEvents,
-                shapes: newShapes,
-                ...(isPrivate ? { unPersistEvent: [...state.unPersistEvent, event] } : {}),
-            };
+            return { shapes: newShapes };
         });
     },
 
@@ -68,19 +52,5 @@ export const useEventStore = create<EventStore>((set) => ({
         });
     },
 
-    resetEvent: () => {
-        set({
-            events: new Map(),
-            shapes: new Map(),
-            unPersistEvent: [],
-        });
-    },
-
-    onPersistEvent: (events: string[]) => {
-        set((state) => ({
-            unPersistEvent: state.unPersistEvent.filter((event) => {
-                return !events.includes(event.id);
-            }),
-        }));
-    },
+    resetShapes: () => set({ shapes: new Map() }),
 }));

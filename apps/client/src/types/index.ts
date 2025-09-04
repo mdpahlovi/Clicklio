@@ -1,4 +1,4 @@
-import type { ShapeEvent } from "@/stores/canvas/useEventStore";
+import type { ShapeEvent } from "@/stores/canvas/useShapesStore";
 import Konva from "konva";
 import type { Device } from "mediasoup-client";
 
@@ -106,9 +106,6 @@ export type CanvasMouseDown = {
     stage: Konva.Stage;
     layer: Konva.Layer;
     sr: Konva.Rect;
-    tr: Konva.Transformer;
-    a1: Konva.Circle;
-    a2: Konva.Circle;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
     shapeRef: React.RefObject<Konva.Shape | null>;
@@ -118,11 +115,7 @@ export type CanvasMouseDown = {
 export type CanvasMouseMove = {
     e: Konva.KonvaEventObject<MouseEvent | TouchEvent>;
     stage: Konva.Stage;
-    layer: Konva.Layer;
     sr: Konva.Rect;
-    tr: Konva.Transformer;
-    a1: Konva.Circle;
-    a2: Konva.Circle;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
     shapeRef: React.RefObject<Konva.Shape | null>;
@@ -171,17 +164,22 @@ export type CanvasDragMove = {
 
 export type CanvasDragEnd = {
     e: Konva.KonvaEventObject<DragEvent>;
-    stage: Konva.Stage;
     layer: Konva.Layer;
+    tr: Konva.Transformer;
+    a1: Konva.Circle;
+    a2: Konva.Circle;
     setCurrentObject: (object: Konva.Shape | null) => void;
 };
 
-export type CanvasTransformMove = {
-    e: Konva.KonvaEventObject<any>;
+export type CanvasTransform = {
+    e: Konva.KonvaEventObject<Konva.Transformer>;
 };
 
 export type CanvasTransformEnd = {
-    e: Konva.KonvaEventObject<any>;
+    e: Konva.KonvaEventObject<Konva.Transformer>;
+    tr: Konva.Transformer;
+    a1: Konva.Circle;
+    a2: Konva.Circle;
     setCurrentObject: (object: Konva.Shape | null) => void;
 };
 

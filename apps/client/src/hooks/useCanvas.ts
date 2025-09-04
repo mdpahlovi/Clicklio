@@ -11,6 +11,7 @@ import {
     handleCanvasTransformEnd,
     handleCanvasZoom,
     handleResize,
+    handleTransform,
     initializeKonva,
 } from "@/utils/canvas";
 import { handleKeyDown } from "@/utils/key-event";
@@ -42,21 +43,13 @@ export function useCanvas() {
 
     const throttledMouseMove = useThrottledCallback((e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
         const stage = stageRef.current;
-        const layer = layerRef.current;
         const sr = srRef.current;
-        const tr = trRef.current;
-        const a1 = a1Ref.current;
-        const a2 = a2Ref.current;
-        if (!stage || !layer || !sr || !tr || !a1 || !a2) return;
+        if (!stage || !sr) return;
 
         handleCanvasMouseMove({
             e,
             stage,
-            layer,
             sr,
-            tr,
-            a1,
-            a2,
             startPointRef,
             selectedToolRef,
             shapeRef,
@@ -78,6 +71,10 @@ export function useCanvas() {
             a1,
             a2,
         });
+    }, 16);
+
+    const throttledTransform = useThrottledCallback((e: Konva.KonvaEventObject<Konva.Transformer>) => {
+        handleTransform({ e });
     }, 16);
 
     const throttledZoom = useThrottledCallback((options: Konva.KonvaEventObject<WheelEvent>) => {
@@ -118,7 +115,9 @@ export function useCanvas() {
         konva.stage.on("mousedown touchstart", (e) => {
             handleCanvasMouseDown({
                 e,
-                ...konva,
+                stage: konva.stage,
+                layer: konva.layer,
+                sr: konva.sr,
                 startPointRef,
                 selectedToolRef,
                 shapeRef,
@@ -170,8 +169,10 @@ export function useCanvas() {
         konva.stage.on("dragend", (e) => {
             handleCanvasDragEnd({
                 e,
-                stage: konva.stage,
                 layer: konva.layer,
+                tr: konva.tr,
+                a1: konva.a1,
+                a2: konva.a2,
                 setCurrentObject,
             });
         });
@@ -180,9 +181,14 @@ export function useCanvas() {
             setCurrentObject(null);
         });
 
+        konva.tr.on("transform", throttledTransform);
+
         konva.tr.on("transformend", (e) => {
             handleCanvasTransformEnd({
                 e,
+                tr: konva.tr,
+                a1: konva.a1,
+                a2: konva.a2,
                 setCurrentObject,
             });
         });

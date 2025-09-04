@@ -1,6 +1,6 @@
 import { CopyIcon, PlayFillIcon, SquareFillIcon } from "@/components/icons";
 import Modal from "@/components/ui/modal";
-import { useEventStore } from "@/stores/canvas/useEventStore";
+import { useShapesStore } from "@/stores/canvas/useShapesStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import { socket, socketResponse } from "@/utils/socket";
 import { Button, Divider, Input, Stack, Typography } from "@mui/joy";
@@ -15,7 +15,7 @@ type ShareModalProps = {
 };
 
 export default function ShareModal({ isOpen, setIsOpen }: ShareModalProps) {
-    const { shapes } = useEventStore();
+    const { shapes } = useShapesStore();
     const { currUser, createCurrUser, updateCurrUser, deleteCurrUser } = useUserStore();
 
     const [searchParam, setSearchParam] = useSearchParams();

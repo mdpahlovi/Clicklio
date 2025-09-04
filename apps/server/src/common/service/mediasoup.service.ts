@@ -224,8 +224,8 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
                     },
                 };
             }
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {
-            console.log(error);
             return { success: false, message: "Failed to create router" };
         }
     }
@@ -270,7 +270,6 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
                 }
             });
 
-            console.log(`${client.id} | SEND | ${transport.id}`);
             return {
                 success: true,
                 message: "Transport created successfully",
@@ -368,7 +367,6 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
             });
             clientInfo.transports.add(transport.id);
 
-            console.log(`${client.id} | RECEIVE | ${transport.id}`);
             return {
                 success: true,
                 message: "Transport created successfully",
