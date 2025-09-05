@@ -1,6 +1,6 @@
 import { Circle, Diamond, Triangle } from "@/constants/konva";
 import type { ImageUpload, Tool } from "@/types";
-import { handleCreateEvent } from "@/utils/event";
+import { handleBuildRecord, handleCreateEvent } from "@/utils/event";
 import { getVisibleCenter } from "@/utils/utils";
 import Konva from "konva";
 import type { Vector2d } from "konva/lib/types";
@@ -212,6 +212,7 @@ export const handleImageUpload = ({ file, stage }: ImageUpload) => {
             stage.getLayers()[0].add(image);
 
             handleCreateEvent({ action: "CREATE", object: image });
+            handleBuildRecord({ action: "CREATE", record: [image] });
         });
     };
 

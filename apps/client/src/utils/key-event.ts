@@ -23,11 +23,9 @@ export const handleKeyDown = ({
 
         switch (key) {
             case "+":
-            case "add":
                 handleZoom("zoomIn");
                 break;
             case "-":
-            case "subtract":
                 handleZoom("zoomOut");
                 break;
             case "0":
@@ -45,12 +43,11 @@ export const handleKeyDown = ({
             case "x":
                 handleCut();
                 break;
+            case "y":
+                handleRedo();
+                break;
             case "z":
-                if (e.shiftKey) {
-                    handleRedo();
-                } else {
-                    handleUndo();
-                }
+                handleUndo();
                 break;
         }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {

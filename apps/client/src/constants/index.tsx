@@ -25,7 +25,7 @@ export const navElements: {
     type: "tool" | "divider" | "dropdown";
     children?: { value: Tool; name: string; icon: React.ReactNode }[];
 }[] = [
-    { icon: <HandIcon />, name: "Panning - V", value: "panning", type: "tool" },
+    { icon: <HandIcon />, name: "Panning - H", value: "panning", type: "tool" },
     { icon: <CursorIcon />, name: "Select - V", value: "select", type: "tool" },
     { icon: <Divider orientation="horizontal" />, type: "divider" },
     {
@@ -81,7 +81,6 @@ export const views = [
     { name: "Zoom In", key: "Ctrl + +" },
     { name: "Zoom Out", key: "Ctrl + -" },
     { name: "Reset Zoom", key: "Ctrl + 0" },
-    { name: "Toggle Theme", key: "Ctrl + Alt + D" },
 ];
 
 export const editors = [
@@ -92,7 +91,7 @@ export const editors = [
     { name: "Paste", key: "Ctrl + V" },
     { name: "Duplicate", key: "Ctrl + D" },
     { name: "Undo", key: "Ctrl + Z" },
-    { name: "Redo", key: "Ctrl + Shift + Z" },
+    { name: "Redo", key: "Ctrl + Y" },
     { name: "Decrease font size", key: "Ctrl + Shift + <" },
     { name: "Increase font size", key: "Ctrl + Shift + >" },
 ];

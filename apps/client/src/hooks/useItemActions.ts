@@ -1,5 +1,5 @@
 import { useCanvasState } from "@/stores/canvas/useCanvasState";
-import { handleCreateEvent } from "@/utils/event";
+import { handleBuildRecord, handleCreateEvent } from "@/utils/event";
 import { setTransformer } from "@/utils/utils";
 import Konva from "konva";
 import React, { useCallback } from "react";
@@ -73,6 +73,7 @@ export function useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref }: Item
             copiedObjects.push(newShape);
         });
 
+        handleBuildRecord({ action: "CREATE", record: copiedObjects });
         setTransformer(init.tr, init.a1, init.a2, copiedObjects, setCurrentObject);
         return copiedObjects;
     }, []);
@@ -90,6 +91,7 @@ export function useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref }: Item
             }
         });
 
+        handleBuildRecord({ action: "DELETE", record: shapes });
         setTransformer(init.tr, init.a1, init.a2, [], setCurrentObject);
     }, []);
 

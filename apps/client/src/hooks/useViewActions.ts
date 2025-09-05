@@ -1,9 +1,19 @@
 import { useCanvasState } from "@/stores/canvas/useCanvasState";
+import { useShapesStore } from "@/stores/canvas/useShapesStore";
+import { renderShape } from "@/utils/canvas";
+import { socket } from "@/utils/socket";
 import Konva from "konva";
 import React, { useCallback } from "react";
 
-export function useViewActions({ stageRef }: { stageRef: React.RefObject<Konva.Stage | null> }) {
+type ViewActionsProps = {
+    stageRef: React.RefObject<Konva.Stage | null>;
+    layerRef: React.RefObject<Konva.Layer | null>;
+    room: string | null;
+};
+
+export function useViewActions({ stageRef, layerRef, room }: ViewActionsProps) {
     const { zoom, setZoom } = useCanvasState();
+    const { createShape, deleteShape, undo, redo, canUndo, canRedo } = useShapesStore();
 
     const handleZoom = useCallback(
         (type: "zoomIn" | "zoomOut" | "resetZoom") => {
@@ -34,12 +44,36 @@ export function useViewActions({ stageRef }: { stageRef: React.RefObject<Konva.S
     );
 
     const handleUndo = useCallback(() => {
-        // TODO handle undo
-    }, []);
+        const layer = layerRef.current;
+        if (!layer || !canUndo()) return;
+
+        const undoEvent = undo();
+        if (undoEvent) {
+            undoEvent.forEach((event) => {
+                renderShape({ layer, event, createShape, deleteShape });
+
+                if (socket.connected && room) {
+                    socket.emit("create:event", { room, event });
+                }
+            });
+        }
+    }, [room]);
 
     const handleRedo = useCallback(() => {
-        // TODO handle redo
-    }, []);
+        const layer = layerRef.current;
+        if (!layer || !canRedo()) return;
+
+        const redoEvent = redo();
+        if (redoEvent) {
+            redoEvent.forEach((event) => {
+                renderShape({ layer, event, createShape, deleteShape });
+
+                if (socket.connected && room) {
+                    socket.emit("create:event", { room, event });
+                }
+            });
+        }
+    }, [room]);
 
     return {
         handleZoom,

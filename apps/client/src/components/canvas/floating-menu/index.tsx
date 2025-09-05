@@ -4,7 +4,7 @@ import Properties from "@/components/canvas/floating-menu/Properties";
 import Text from "@/components/canvas/floating-menu/Text";
 import { useCanvasState } from "@/stores/canvas/useCanvasState";
 import type { CurrentObject, FloatingMenuProps } from "@/types";
-import { handleCreateEvent } from "@/utils/event";
+import { handleBuildRecord, handleCreateEvent } from "@/utils/event";
 import { Divider, Sheet, styled } from "@mui/joy";
 import Konva from "konva";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -58,6 +58,17 @@ export default function FloatingMenu({ stage, handleDuplicate, handleDelete }: F
 
             if (selectedElement.id()) {
                 handleCreateEvent({ action: "UPDATE", object: selectedElement });
+                handleBuildRecord({
+                    action: "UPDATE",
+                    record: [selectedElement],
+                    prevRecord: [
+                        {
+                            type: "UPDATE",
+                            shapeId: selectedElement.id(),
+                            shapeData: selectedElement.toObject(),
+                        },
+                    ],
+                });
             }
         },
         [currentObject?.id],

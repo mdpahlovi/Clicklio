@@ -13,7 +13,7 @@ import type {
     InitializeKonva,
     RenderShape,
 } from "@/types";
-import { handleCreateEvent } from "@/utils/event";
+import { handleBuildRecord, handleCreateEvent } from "@/utils/event";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { setTransformer } from "@/utils/utils";
 import Konva from "konva";
@@ -195,22 +195,25 @@ export const handleCanvasMouseUp = ({
         sr.visible(false);
     }
 
-    if (selectedToolRef.current === "eraser" && deleteObjectRef.current !== null) {
-        if (deleteObjectRef.current.size === 0) return;
+    const deletedObject = deleteObjectRef.current;
+    if (selectedToolRef.current === "eraser" && deletedObject !== null) {
+        if (deletedObject.size === 0) return;
 
-        tr.nodes(tr.nodes().filter((node) => !deleteObjectRef.current!.has(node.id())));
-        deleteObjectRef.current.forEach((object) => {
+        tr.nodes(tr.nodes().filter((node) => !deletedObject.has(node.id())));
+        deletedObject.forEach((object) => {
             if (object.id()) {
                 object.destroy();
                 handleCreateEvent({ action: "DELETE", object });
             }
         });
 
+        handleBuildRecord({ action: "DELETE", record: Array.from(deletedObject.values()) });
         deleteObjectRef.current = null;
     }
 
     if (shapeRef.current) {
         if (shapeRef.current.width() > 5 || shapeRef.current.height() > 5) {
+            handleBuildRecord({ action: "CREATE", record: [shapeRef.current] });
             setTransformer(tr, a1, a2, [shapeRef.current], setCurrentObject);
         } else {
             shapeRef.current.destroy();
@@ -340,6 +343,17 @@ export const handleCanvasDoubleClick = ({ e, stage, layer, tr, isEditing }: Canv
             e.preventDefault();
             tNode.text(textarea.value);
             handleCreateEvent({ action: "UPDATE", object: tNode });
+            handleBuildRecord({
+                action: "UPDATE",
+                record: [tNode],
+                prevRecord: [
+                    {
+                        type: "UPDATE",
+                        shapeId: tNode.id(),
+                        shapeData: tNode.toObject(),
+                    },
+                ],
+            });
             removeTextarea();
         }
         if (e.key === "Escape") {
@@ -358,6 +372,17 @@ export const handleCanvasDoubleClick = ({ e, stage, layer, tr, isEditing }: Canv
         if (e.target !== textarea) {
             tNode.text(textarea.value);
             handleCreateEvent({ action: "UPDATE", object: tNode });
+            handleBuildRecord({
+                action: "UPDATE",
+                record: [tNode],
+                prevRecord: [
+                    {
+                        type: "UPDATE",
+                        shapeId: tNode.id(),
+                        shapeData: tNode.toObject(),
+                    },
+                ],
+            });
             removeTextarea();
         }
     }
@@ -381,9 +406,7 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2 }: CanvasDragMove) => {
 
             (shape as Konva.Line).points([relativeX1, relativeY1, x2, y2]);
 
-            if (shape.id()) {
-                handleCreateEvent({ action: "UPDATE", object: shape });
-            }
+            handleCreateEvent({ action: "UPDATE", object: shape });
         }
     }
 
@@ -397,9 +420,7 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2 }: CanvasDragMove) => {
 
             (shape as Konva.Line).points([x1, y1, relativeX2, relativeY2]);
 
-            if (shape.id()) {
-                handleCreateEvent({ action: "UPDATE", object: shape });
-            }
+            handleCreateEvent({ action: "UPDATE", object: shape });
         }
     }
 
@@ -414,12 +435,19 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2 }: CanvasDragMove) => {
     }
 };
 
-export const handleCanvasDragEnd = ({ e, layer, tr, a1, a2, setCurrentObject }: CanvasDragEnd) => {
+export const handleCanvasDragEnd = ({ e, layer, tr, a1, a2, prevRecordRef, setCurrentObject }: CanvasDragEnd) => {
     const node = e.target;
 
     if (node.name() === "Anchor_1") {
         const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
         if (shape) {
+            if (prevRecordRef.current) {
+                handleBuildRecord({
+                    action: "UPDATE",
+                    record: [shape],
+                    prevRecord: prevRecordRef.current,
+                });
+            }
             setCurrentObject(shape as Konva.Shape);
         }
 
@@ -429,6 +457,13 @@ export const handleCanvasDragEnd = ({ e, layer, tr, a1, a2, setCurrentObject }: 
     if (node.name() === "Anchor_2") {
         const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
         if (shape) {
+            if (prevRecordRef.current) {
+                handleBuildRecord({
+                    action: "UPDATE",
+                    record: [shape],
+                    prevRecord: prevRecordRef.current,
+                });
+            }
             setCurrentObject(shape as Konva.Shape);
         }
 
@@ -436,6 +471,14 @@ export const handleCanvasDragEnd = ({ e, layer, tr, a1, a2, setCurrentObject }: 
     }
 
     if (node instanceof Konva.Shape) {
+        if (node.id() && prevRecordRef.current) {
+            handleBuildRecord({
+                action: "UPDATE",
+                record: [node],
+                prevRecord: prevRecordRef.current,
+            });
+        }
+
         setTransformer(tr, a1, a2, [node], setCurrentObject);
     }
 };
@@ -457,10 +500,18 @@ export const handleTransform = ({ e }: CanvasTransform) => {
     }
 };
 
-export const handleCanvasTransformEnd = ({ e, tr, a1, a2, setCurrentObject }: CanvasTransformEnd) => {
+export const handleCanvasTransformEnd = ({ e, tr, a1, a2, prevRecordRef, setCurrentObject }: CanvasTransformEnd) => {
     const node = e.target;
 
     if (node instanceof Konva.Shape) {
+        if (node.id() && prevRecordRef.current) {
+            handleBuildRecord({
+                action: "UPDATE",
+                record: [node],
+                prevRecord: prevRecordRef.current,
+            });
+        }
+
         setTransformer(tr, a1, a2, [node], setCurrentObject);
     }
 };

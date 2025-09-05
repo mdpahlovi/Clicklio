@@ -17,12 +17,12 @@ export default function HomePage() {
     const [isOpen, setIsOpen] = useState(false);
     const [device, setDevice] = useState<Device | null>(null);
 
-    const { createShape, deleteShape, resetShapes } = useShapesStore();
-    const { currUser, createCurrUser, deleteCurrUser, createUser, deleteUser, resetUser } = useUserStore();
-    const { stageRef, layerRef, selectedToolRef, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas();
-
     const [searchParam, setSearchParam] = useSearchParams();
     const room = searchParam.get("room");
+
+    const { createShape, deleteShape, resetShapes } = useShapesStore();
+    const { currUser, createCurrUser, deleteCurrUser, createUser, deleteUser, resetUser } = useUserStore();
+    const { stageRef, layerRef, selectedToolRef, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas({ room });
 
     useEffect(() => {
         if (room) {

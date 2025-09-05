@@ -1,4 +1,5 @@
 import { useCanvasState } from "@/stores/canvas/useCanvasState";
+import type { ShapeEvent } from "@/stores/canvas/useShapesStore";
 import type { Tool } from "@/types";
 import {
     handleCanvasClick,
@@ -21,7 +22,7 @@ import { useThrottledCallback } from "use-debounce";
 import { useItemActions } from "./useItemActions";
 import { useViewActions } from "./useViewActions";
 
-export function useCanvas() {
+export function useCanvas({ room }: { room: string | null }) {
     const { setTool, setZoom, setCurrentObject } = useCanvasState();
 
     const stageRef = useRef<Konva.Stage | null>(null);
@@ -37,9 +38,10 @@ export function useCanvas() {
     const selectedToolRef = useRef<Tool>("select");
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
     const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
+    const prevRecordRef = useRef<ShapeEvent[] | null>(null);
 
     const itemActions = useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref });
-    const viewActions = useViewActions({ stageRef });
+    const viewActions = useViewActions({ stageRef, layerRef, room });
 
     const throttledMouseMove = useThrottledCallback((e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
         const stage = stageRef.current;
@@ -160,7 +162,46 @@ export function useCanvas() {
             });
         });
 
-        konva.stage.on("dragstart", () => {
+        konva.stage.on("dragstart", (e) => {
+            const node = e.target;
+            const layer = konva.layer;
+
+            if (node.name() === "Anchor_1") {
+                const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
+                if (shape) {
+                    prevRecordRef.current = [
+                        {
+                            type: "UPDATE",
+                            shapeId: shape.id(),
+                            shapeData: shape.toObject(),
+                        },
+                    ];
+                }
+            }
+
+            if (node.name() === "Anchor_2") {
+                const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
+                if (shape) {
+                    prevRecordRef.current = [
+                        {
+                            type: "UPDATE",
+                            shapeId: shape.id(),
+                            shapeData: shape.toObject(),
+                        },
+                    ];
+                }
+            }
+
+            if (node.id()) {
+                prevRecordRef.current = [
+                    {
+                        type: "UPDATE",
+                        shapeId: node.id(),
+                        shapeData: node.toObject(),
+                    },
+                ];
+            }
+
             setCurrentObject(null);
         });
 
@@ -173,11 +214,24 @@ export function useCanvas() {
                 tr: konva.tr,
                 a1: konva.a1,
                 a2: konva.a2,
+                prevRecordRef,
                 setCurrentObject,
             });
         });
 
-        konva.tr.on("transformstart", () => {
+        konva.tr.on("transformstart", (e) => {
+            const node = e.target;
+
+            if (node.id()) {
+                prevRecordRef.current = [
+                    {
+                        type: "UPDATE",
+                        shapeId: node.id(),
+                        shapeData: node.toObject(),
+                    },
+                ];
+            }
+
             setCurrentObject(null);
         });
 
@@ -189,6 +243,7 @@ export function useCanvas() {
                 tr: konva.tr,
                 a1: konva.a1,
                 a2: konva.a2,
+                prevRecordRef,
                 setCurrentObject,
             });
         });

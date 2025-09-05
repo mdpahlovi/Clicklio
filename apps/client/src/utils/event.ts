@@ -1,9 +1,9 @@
 import { useAuthState } from "@/stores/auth/useAuthStore";
 import { useShapesStore, type ShapeEvent } from "@/stores/canvas/useShapesStore";
-import type { StoreCreateEvent } from "@/types";
+import type { BuildRecord, CreateEvent } from "@/types";
 import { socket } from "./socket";
 
-export const handleCreateEvent = ({ action, object }: StoreCreateEvent) => {
+export const handleCreateEvent = ({ action, object }: CreateEvent) => {
     const id = useAuthState.getState().user?.id;
 
     const wPathname = document.location.pathname.split("/");
@@ -23,5 +23,60 @@ export const handleCreateEvent = ({ action, object }: StoreCreateEvent) => {
     // emit event to server
     if (socket.connected && room) {
         socket.emit("create:event", { room, event: shapeEvent });
+    }
+};
+
+export const handleBuildRecord = ({ action, record, prevRecord }: BuildRecord) => {
+    let event: ShapeEvent[] = [];
+    let inverseEvent: ShapeEvent[] = [];
+    switch (action) {
+        case "CREATE":
+            event = record.map((object) => {
+                return {
+                    type: action,
+                    shapeId: object.id(),
+                    shapeData: object.toObject(),
+                };
+            });
+            inverseEvent = record.map((object) => {
+                return {
+                    type: "DELETE",
+                    shapeId: object.id(),
+                    shapeData: null,
+                };
+            });
+            break;
+        case "UPDATE":
+            if (prevRecord) {
+                event = record.map((object) => {
+                    return {
+                        type: action,
+                        shapeId: object.id(),
+                        shapeData: object.toObject(),
+                    };
+                });
+                inverseEvent = prevRecord;
+            }
+            break;
+        case "DELETE":
+            event = record.map((object) => {
+                return {
+                    type: action,
+                    shapeId: object.id(),
+                    shapeData: null,
+                };
+            });
+            inverseEvent = record.map((object) => {
+                return {
+                    type: "CREATE",
+                    shapeId: object.id(),
+                    shapeData: object.toObject(),
+                };
+            });
+            break;
+    }
+
+    if (event.length > 0 && inverseEvent.length > 0) {
+        useShapesStore.getState().buildRecord(event, inverseEvent);
     }
 };

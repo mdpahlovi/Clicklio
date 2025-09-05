@@ -2,7 +2,7 @@ import type { ShapeEvent } from "@/stores/canvas/useShapesStore";
 import Konva from "konva";
 import type { Device } from "mediasoup-client";
 
-type Action = "CREATE" | "UPDATE" | "DELETE";
+export type Action = "CREATE" | "UPDATE" | "DELETE";
 
 export type CurrentObject = {
     id: string;
@@ -168,6 +168,7 @@ export type CanvasDragEnd = {
     tr: Konva.Transformer;
     a1: Konva.Circle;
     a2: Konva.Circle;
+    prevRecordRef: React.RefObject<ShapeEvent[] | null>;
     setCurrentObject: (object: Konva.Shape | null) => void;
 };
 
@@ -180,6 +181,7 @@ export type CanvasTransformEnd = {
     tr: Konva.Transformer;
     a1: Konva.Circle;
     a2: Konva.Circle;
+    prevRecordRef: React.RefObject<ShapeEvent[] | null>;
     setCurrentObject: (object: Konva.Shape | null) => void;
 };
 
@@ -211,7 +213,13 @@ export type WindowKeyDown = {
     handleRedo: () => void;
 };
 
-export type StoreCreateEvent = {
+export type CreateEvent = {
     action: Action;
     object: Konva.Node;
+};
+
+export type BuildRecord = {
+    action: Action;
+    record: Konva.Node[];
+    prevRecord?: ShapeEvent[];
 };
