@@ -1,0 +1,115 @@
+import { circle } from "@/constants";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
+import { handleBuildRecord, handleCreateEvent } from "@/utils/event";
+import { getVisibleCenter } from "@/utils/utils";
+import Konva from "konva";
+import { useCallback, useEffect } from "react";
+import { toast } from "react-hot-toast";
+import { v4 as uuid } from "uuid";
+
+type ToolActionsProps = {
+    stageRef: React.RefObject<Konva.Stage | null>;
+    layerRef: React.RefObject<Konva.Layer | null>;
+    selectedToolRef: React.RefObject<string | null>;
+};
+
+export function useToolActions({ stageRef, layerRef, selectedToolRef }: ToolActionsProps) {
+    const { tool, setTool } = useCanvasStore();
+
+    const handleImageUpload = useCallback(() => {
+        const stage = stageRef.current;
+        const layer = layerRef.current;
+        if (!stage || !layer) return;
+
+        const fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.accept = "image/*";
+        fileInput.style.display = "none";
+
+        fileInput.onchange = (event) => {
+            const file = (event.target as HTMLInputElement).files?.[0];
+            if (!file) return;
+
+            if (!file.type.startsWith("image/")) {
+                toast.error("Please select a valid image file");
+                return;
+            }
+
+            const maxSize = 10 * 1024 * 1024;
+            if (file.size > maxSize) {
+                toast.error("File size too large. Please select an image under 10MB");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                Konva.Image.fromURL(reader.result as string, (image) => {
+                    const canvasCenter = getVisibleCenter(stage);
+                    const height = 160 * (image.height() / image.width());
+
+                    image.setAttrs({
+                        x: canvasCenter.x - 160 / 2,
+                        y: canvasCenter.y - height / 2,
+                        width: 160,
+                        height: height,
+                        id: uuid(),
+                        draggable: true,
+                        perfectDrawEnabled: false,
+                    });
+
+                    layer.add(image);
+
+                    handleCreateEvent({ action: "CREATE", object: image });
+                    handleBuildRecord({ action: "CREATE", record: [image] });
+                });
+            };
+
+            reader.onerror = () => {
+                toast.error("Failed to read file. Please try again.");
+            };
+
+            reader.readAsDataURL(file);
+        };
+
+        const cleanup = () => {
+            document.body.removeChild(fileInput);
+            setTool("select");
+        };
+
+        fileInput.oncancel = cleanup;
+
+        document.body.appendChild(fileInput);
+        fileInput.click();
+
+        setTimeout(cleanup, 1000);
+    }, []);
+
+    useEffect(() => {
+        const stage = stageRef.current;
+        if (!stage) return;
+
+        switch (tool) {
+            case "panning":
+                stage.container().style.cursor = "grab";
+                selectedToolRef.current = tool;
+                break;
+            case "select":
+                stage.container().style.cursor = "default";
+                selectedToolRef.current = tool;
+                break;
+            case "image":
+                handleImageUpload();
+                break;
+            case "eraser":
+                stage.container().style.cursor = circle;
+                selectedToolRef.current = tool;
+                break;
+            default:
+                stage.container().style.cursor = "crosshair";
+                selectedToolRef.current = tool;
+                break;
+        }
+    }, [tool]);
+
+    return null;
+}

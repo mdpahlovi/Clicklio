@@ -38,9 +38,7 @@ export default function RoomPage() {
 function Room({ room, currUser, roomUser }: RoomProps) {
     const { createShape, deleteShape, resetShapes } = useShapesStore();
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
-    const { stageRef, layerRef, selectedToolRef, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas({
-        room: room.id,
-    });
+    const { stageRef, layerRef, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas({ room: room.id });
 
     useEffect(() => {
         setInitialData({ currUser, roomUser });
@@ -71,19 +69,7 @@ function Room({ room, currUser, roomUser }: RoomProps) {
     return (
         <>
             <RoomNavbar {...{ room }} />
-            <Canvas
-                {...{
-                    stageRef,
-                    selectedToolRef,
-                    room: room.id,
-                    device: null,
-                    handleDelete,
-                    handleDuplicate,
-                    handleZoom,
-                    handleUndo,
-                    handleRedo,
-                }}
-            />
+            <Canvas {...{ room: room.id, device: null, stageRef, handleDelete, handleDuplicate, handleZoom, handleUndo, handleRedo }} />
         </>
     );
 }

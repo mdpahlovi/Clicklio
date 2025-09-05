@@ -1,4 +1,4 @@
-import { useCanvasState } from "@/stores/canvas/useCanvasState";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { CanvasProps } from "@/types";
 import { Box, styled } from "@mui/joy";
 import { useState } from "react";
@@ -10,18 +10,8 @@ import Menubar from "./menubar";
 import RemoteCursor from "./remote-cursor";
 import Toolbar from "./toolbar";
 
-export default function Canvas({
-    room,
-    device,
-    stageRef,
-    selectedToolRef,
-    handleDuplicate,
-    handleDelete,
-    handleZoom,
-    handleUndo,
-    handleRedo,
-}: CanvasProps) {
-    const { zoom } = useCanvasState();
+export default function Canvas({ room, device, stageRef, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo }: CanvasProps) {
+    const { zoom } = useCanvasStore();
     const [isOpen, setIsOpen] = useState(false);
 
     return (
@@ -32,7 +22,7 @@ export default function Canvas({
                 <>
                     <Menubar stage={stageRef.current} setIsOpen={setIsOpen} />
                     <FloatingMenu stage={stageRef.current} handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
-                    <Toolbar stage={stageRef.current} selectedToolRef={selectedToolRef} />
+                    <Toolbar />
                     <BottomToolbar handleZoom={handleZoom} handleUndo={handleUndo} handleRedo={handleRedo} />
                     {room ? (
                         <>

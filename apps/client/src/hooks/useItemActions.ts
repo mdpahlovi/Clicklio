@@ -1,4 +1,4 @@
-import { useCanvasState } from "@/stores/canvas/useCanvasState";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { handleBuildRecord, handleCreateEvent } from "@/utils/event";
 import { setTransformer } from "@/utils/utils";
 import Konva from "konva";
@@ -14,7 +14,7 @@ type ItemActionsProps = {
 };
 
 export function useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref }: ItemActionsProps) {
-    const { setCurrentObject } = useCanvasState();
+    const { setCurrentObject } = useCanvasStore();
 
     const copiedObjectRef = React.useRef<Konva.Shape[] | null>(null);
 

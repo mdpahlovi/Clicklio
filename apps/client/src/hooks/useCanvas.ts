@@ -1,4 +1,4 @@
-import { useCanvasState } from "@/stores/canvas/useCanvasState";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { ShapeEvent } from "@/stores/canvas/useShapesStore";
 import type { Tool } from "@/types";
 import {
@@ -20,10 +20,11 @@ import Konva from "konva";
 import { useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
 import { useItemActions } from "./useItemActions";
+import { useToolActions } from "./useToolActions";
 import { useViewActions } from "./useViewActions";
 
 export function useCanvas({ room }: { room: string | null }) {
-    const { setTool, setZoom, setCurrentObject } = useCanvasState();
+    const { setTool, setZoom, setCurrentObject } = useCanvasStore();
 
     const stageRef = useRef<Konva.Stage | null>(null);
     const layerRef = useRef<Konva.Layer | null>(null);
@@ -40,6 +41,7 @@ export function useCanvas({ room }: { room: string | null }) {
     const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
     const prevRecordRef = useRef<ShapeEvent[] | null>(null);
 
+    const toolActions = useToolActions({ stageRef, layerRef, selectedToolRef });
     const itemActions = useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref });
     const viewActions = useViewActions({ stageRef, layerRef, room });
 
@@ -270,5 +272,5 @@ export function useCanvas({ room }: { room: string | null }) {
         };
     }, []);
 
-    return { stageRef, layerRef, selectedToolRef, ...itemActions, ...viewActions };
+    return { stageRef, layerRef, ...itemActions, ...viewActions };
 }

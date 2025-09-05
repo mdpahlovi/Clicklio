@@ -1,38 +1,10 @@
-import { circle, navElements } from "@/constants";
-import { useCanvasState } from "@/stores/canvas/useCanvasState";
-import type { ToolbarProps } from "@/types";
-import { handleImageUpload } from "@/utils/shapes";
+import { navElements } from "@/constants";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { Dropdown, IconButton, Menu, MenuButton, MenuItem, Sheet, styled, Tooltip } from "@mui/joy";
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment } from "react";
 
-export default function Toolbar({ stage, selectedToolRef }: ToolbarProps) {
-    const { tool, setTool } = useCanvasState();
-    const imageInputRef = useRef<HTMLInputElement | null>(null);
-
-    useEffect(() => {
-        switch (tool) {
-            case "panning":
-                stage.container().style.cursor = "grab";
-                selectedToolRef.current = tool;
-                break;
-            case "select":
-                stage.container().style.cursor = "default";
-                selectedToolRef.current = tool;
-                break;
-            case "image":
-                imageInputRef.current?.click();
-                setTimeout(() => setTool("select"), 500);
-                break;
-            case "eraser":
-                stage.container().style.cursor = circle("dark");
-                selectedToolRef.current = tool;
-                break;
-            default:
-                stage.container().style.cursor = "crosshair";
-                selectedToolRef.current = tool;
-                break;
-        }
-    }, [tool]);
+export default function Toolbar() {
+    const { tool, setTool } = useCanvasStore();
 
     return (
         <ToolbarSheet>
@@ -92,21 +64,6 @@ export default function Toolbar({ stage, selectedToolRef }: ToolbarProps) {
                         return <Fragment key={idx}>{icon}</Fragment>;
                 }
             })}
-
-            <input
-                hidden
-                type="file"
-                accept="image/*"
-                ref={imageInputRef}
-                onChange={(e) => {
-                    const files = e?.target?.files;
-
-                    if (files && e?.target?.files?.length) {
-                        handleImageUpload({ file: files[0], stage });
-                        if (imageInputRef.current) imageInputRef.current.value = "";
-                    }
-                }}
-            />
         </ToolbarSheet>
     );
 }

@@ -1,7 +1,7 @@
 import { MinusIcon, PlusIcon, PreviewIcon, RedoIcon, ScreenRecordStartIcon, ScreenRecordStopIcon, UndoIcon } from "@/components/icons";
 import Modal from "@/components/ui/modal";
-import { useCanvasState } from "@/stores/canvas/useCanvasState";
-import { useShapesStore } from "@/stores/canvas/useShapesStore";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
+import { useRecordStore } from "@/stores/canvas/useRecordStore";
 import type { BottomToolbarProps } from "@/types";
 import { downloadMedia } from "@/utils/download";
 import { Button, IconButton, Sheet, styled, Tooltip } from "@mui/joy";
@@ -10,8 +10,8 @@ import { ErrorBoundary } from "react-error-boundary";
 import { ReactMediaRecorder } from "react-media-recorder";
 
 export default function BottomToolbar({ handleZoom, handleUndo, handleRedo }: BottomToolbarProps) {
-    const { zoom } = useCanvasState();
-    const { canUndo, canRedo } = useShapesStore();
+    const { zoom } = useCanvasStore();
+    const { canUndo, canRedo } = useRecordStore();
 
     return (
         <>

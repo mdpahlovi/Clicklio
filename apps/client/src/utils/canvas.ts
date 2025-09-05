@@ -18,29 +18,20 @@ import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { setTransformer } from "@/utils/utils";
 import Konva from "konva";
 
-/**
- * Initialize Konva stage with all essential components
- * Creates stage, layer, transformer, and selection rectangle
- * Returns stage with all utilities ready
- */
 export const initializeKonva = ({ stageRef, layerRef, srRef, trRef, a1Ref, a2Ref }: InitializeKonva) => {
-    // Create stage
     const stage = new Konva.Stage({
         container: "canvas",
         width: window.innerWidth,
         height: window.innerHeight,
     });
 
-    // Create layer
     const layer = new Konva.Layer();
 
-    // Create select rect and transformer
     const sr = new Konva.Rect(selectRectConfig);
     const tr = new Konva.Transformer(transformerConfig);
     const a1 = new Konva.Circle({ ...anchorConfig, name: "Anchor_1" });
     const a2 = new Konva.Circle({ ...anchorConfig, name: "Anchor_2" });
 
-    // Set refs
     stageRef.current = stage;
     layerRef.current = layer;
     srRef.current = sr;
@@ -57,10 +48,6 @@ export const initializeKonva = ({ stageRef, layerRef, srRef, trRef, a1Ref, a2Ref
     return { stage, layer, sr, tr, a1, a2 };
 };
 
-/**
- * handle mouse down event on canvas to start drawing shapes
- * create shape and add it to Konva layer
- */
 export const handleCanvasMouseDown = ({
     e,
     stage,
@@ -109,11 +96,6 @@ export const handleCanvasMouseDown = ({
     }
 };
 
-/**
- * handle mouse move event on canvas to draw shapes
- * update shape position
- * update Konva layer
- */
 export const handleCanvasMouseMove = ({ e, stage, sr, startPointRef, selectedToolRef, shapeRef, deleteObjectRef }: CanvasMouseMove) => {
     const pointer = stage.getRelativePointerPosition();
     if (!pointer || !startPointRef.current) return;
@@ -150,12 +132,6 @@ export const handleCanvasMouseMove = ({ e, stage, sr, startPointRef, selectedToo
     }
 };
 
-/**
- * handle mouse up event on canvas to stop drawing shapes
- * if tool is eraser, delete shapes form deleteObjectRef
- * set shapeRef to actual Konva shape
- * set shapeRef and selectedToolRef to null
- */
 export const handleCanvasMouseUp = ({
     stage,
     layer,
@@ -228,7 +204,6 @@ export const handleCanvasMouseUp = ({
 };
 
 export const handleCanvasClick = ({ e, tr, a1, a2, setCurrentObject }: CanvasClick) => {
-    // If clicking on empty area
     if (e.target instanceof Konva.Stage) {
         tr.nodes([]);
         a1.setAttrs({ shapeId: null, visible: false });
@@ -238,7 +213,6 @@ export const handleCanvasClick = ({ e, tr, a1, a2, setCurrentObject }: CanvasCli
         return;
     }
 
-    // If clicking on a shape
     if (e.target instanceof Konva.Shape) {
         const isMPressed = e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey;
         const isSelected = tr.nodes().includes(e.target);
@@ -260,9 +234,6 @@ export const handleCanvasClick = ({ e, tr, a1, a2, setCurrentObject }: CanvasCli
     }
 };
 
-/**
- * handle double click event on canvas to edit text
- */
 export const handleCanvasDoubleClick = ({ e, stage, layer, tr, isEditing }: CanvasDoubleClick) => {
     if (isEditing.current || !(e.target instanceof Konva.Text)) return;
 
@@ -270,12 +241,10 @@ export const handleCanvasDoubleClick = ({ e, stage, layer, tr, isEditing }: Canv
 
     const tNode = e.target;
 
-    // Hide the text node and its transformer
     tNode.hide();
     tr.hide();
     layer.draw();
 
-    // Get position relative to the stage container
     const textPosition = tNode.absolutePosition();
     const stageBox = stage.container().getBoundingClientRect();
 
@@ -284,7 +253,6 @@ export const handleCanvasDoubleClick = ({ e, stage, layer, tr, isEditing }: Canv
         y: stageBox.top + textPosition.y,
     };
 
-    // Create textarea for editing
     const textarea = document.createElement("textarea");
     document.body.appendChild(textarea);
 
@@ -516,7 +484,6 @@ export const handleCanvasTransformEnd = ({ e, tr, a1, a2, prevRecordRef, setCurr
     }
 };
 
-// render shape on canvas
 export const renderShape = ({ layer, event, createShape, deleteShape }: RenderShape) => {
     if (event.type === "CREATE") {
         const shape = Konva.Node.create(event.shapeData!, undefined);
@@ -539,7 +506,6 @@ export const renderShape = ({ layer, event, createShape, deleteShape }: RenderSh
     }
 };
 
-// resize canvas dimensions on window resize
 export const handleResize = ({ stage }: { stage: Konva.Stage | null }) => {
     const canvasElement = document.getElementById("canvas");
     if (!stage || !canvasElement) return;
@@ -548,7 +514,6 @@ export const handleResize = ({ stage }: { stage: Konva.Stage | null }) => {
     stage.height(canvasElement.clientHeight);
 };
 
-// zoom canvas on mouse scroll
 export const handleCanvasZoom = ({ options, stage, setZoom }: CanvasZoom) => {
     const scaleBy = 1.1;
     const oldZoom = stage.scaleX() * 100;

@@ -1,4 +1,5 @@
 import { useAuthState } from "@/stores/auth/useAuthStore";
+import { useRecordStore } from "@/stores/canvas/useRecordStore";
 import { useShapesStore, type ShapeEvent } from "@/stores/canvas/useShapesStore";
 import type { BuildRecord, CreateEvent } from "@/types";
 import { socket } from "./socket";
@@ -20,7 +21,6 @@ export const handleCreateEvent = ({ action, object }: CreateEvent) => {
 
     useShapesStore.getState().createEvent(shapeEvent);
 
-    // emit event to server
     if (socket.connected && room) {
         socket.emit("create:event", { room, event: shapeEvent });
     }
@@ -77,6 +77,6 @@ export const handleBuildRecord = ({ action, record, prevRecord }: BuildRecord) =
     }
 
     if (event.length > 0 && inverseEvent.length > 0) {
-        useShapesStore.getState().buildRecord(event, inverseEvent);
+        useRecordStore.getState().buildRecord(event, inverseEvent);
     }
 };

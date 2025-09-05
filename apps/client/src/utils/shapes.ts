@@ -1,7 +1,5 @@
 import { Circle, Diamond, Triangle } from "@/constants/konva";
-import type { ImageUpload, Tool } from "@/types";
-import { handleBuildRecord, handleCreateEvent } from "@/utils/event";
-import { getVisibleCenter } from "@/utils/utils";
+import type { Tool } from "@/types";
 import Konva from "konva";
 import type { Vector2d } from "konva/lib/types";
 import { v4 as uuid } from "uuid";
@@ -190,31 +188,4 @@ export const updateSpecificShape = (shape: Tool, startPoint: Vector2d, pointer: 
             break;
         }
     }
-};
-
-export const handleImageUpload = ({ file, stage }: ImageUpload) => {
-    const reader = new FileReader();
-
-    reader.onload = () => {
-        Konva.Image.fromURL(reader.result as string, (image) => {
-            const canvasCenter = getVisibleCenter(stage);
-
-            const height = 160 * (image.height() / image.width());
-
-            image.x(canvasCenter.x - 160 / 2);
-            image.y(canvasCenter.y - height / 2);
-            image.width(160);
-            image.height(height);
-            image.id(uuid());
-            image.draggable(true);
-            image.perfectDrawEnabled(false);
-
-            stage.getLayers()[0].add(image);
-
-            handleCreateEvent({ action: "CREATE", object: image });
-            handleBuildRecord({ action: "CREATE", record: [image] });
-        });
-    };
-
-    reader.readAsDataURL(file);
 };

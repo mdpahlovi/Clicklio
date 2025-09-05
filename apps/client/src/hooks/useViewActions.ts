@@ -1,4 +1,5 @@
-import { useCanvasState } from "@/stores/canvas/useCanvasState";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
+import { useRecordStore } from "@/stores/canvas/useRecordStore";
 import { useShapesStore } from "@/stores/canvas/useShapesStore";
 import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
@@ -12,8 +13,9 @@ type ViewActionsProps = {
 };
 
 export function useViewActions({ stageRef, layerRef, room }: ViewActionsProps) {
-    const { zoom, setZoom } = useCanvasState();
-    const { createShape, deleteShape, undo, redo, canUndo, canRedo } = useShapesStore();
+    const { zoom, setZoom } = useCanvasStore();
+    const { createShape, deleteShape } = useShapesStore();
+    const { undo, redo, canUndo, canRedo } = useRecordStore();
 
     const handleZoom = useCallback(
         (type: "zoomIn" | "zoomOut" | "resetZoom") => {

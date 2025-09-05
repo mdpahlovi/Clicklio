@@ -2,7 +2,7 @@ import Actions from "@/components/canvas/floating-menu/Actions";
 import Colors from "@/components/canvas/floating-menu/Colors";
 import Properties from "@/components/canvas/floating-menu/Properties";
 import Text from "@/components/canvas/floating-menu/Text";
-import { useCanvasState } from "@/stores/canvas/useCanvasState";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { CurrentObject, FloatingMenuProps } from "@/types";
 import { handleBuildRecord, handleCreateEvent } from "@/utils/event";
 import { Divider, Sheet, styled } from "@mui/joy";
@@ -12,7 +12,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 type Dropdown = "text" | "fill" | "stroke" | "opacity";
 
 export default function FloatingMenu({ stage, handleDuplicate, handleDelete }: FloatingMenuProps) {
-    const { currentObject } = useCanvasState();
+    const { currentObject } = useCanvasStore();
     const [isOpen, setIsOpen] = useState<Dropdown | null>(null);
     const floatingMenuRef = useRef<HTMLDivElement | null>(null);
 

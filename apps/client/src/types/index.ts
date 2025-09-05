@@ -41,17 +41,11 @@ export type CanvasProps = {
     room: string | null;
     device: Device | null;
     stageRef: React.RefObject<Konva.Stage | null>;
-    selectedToolRef: React.RefObject<Tool | null>;
     handleDuplicate: () => void;
     handleDelete: () => void;
     handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
     handleUndo: () => void;
     handleRedo: () => void;
-};
-
-export type ImageUpload = {
-    file: File;
-    stage: Konva.Stage;
 };
 
 export type SidebarProps = {
@@ -79,11 +73,6 @@ export type FloatingMenuSubItemProps = {
 export type ActionsProps = {
     handleDuplicate: () => void;
     handleDelete: () => void;
-};
-
-export type ToolbarProps = {
-    stage: Konva.Stage;
-    selectedToolRef: React.RefObject<Tool | null>;
 };
 
 export type BottomToolbarProps = {
