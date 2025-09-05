@@ -7,7 +7,7 @@ import { Dropdown, IconButton, Menu, MenuButton, Stack, Tooltip, Typography } fr
 
 type ColorProps = { name: "fill" | "stroke" } & FloatingMenuItemProps;
 
-export default function Colors({ name, open, onOpenChange, currentObject, handleInputChange }: ColorProps) {
+export default function Colors({ name, open, onOpenChange, currentObject, handleEdit }: ColorProps) {
     return (
         <Dropdown open={open} onOpenChange={onOpenChange}>
             <Tooltip title={name.charAt(0).toUpperCase() + name.slice(1)}>
@@ -20,14 +20,14 @@ export default function Colors({ name, open, onOpenChange, currentObject, handle
                 </MenuButton>
             </Tooltip>
             <Menu placement="bottom" sx={{ p: 2, m: "4px 0 !important", gap: 1.5 }}>
-                {name === "stroke" ? <StrokeWidth {...{ currentObject, handleInputChange }} /> : null}
+                {name === "stroke" ? <StrokeWidth {...{ currentObject, handleEdit }} /> : null}
                 <Stack gap={0.5}>
                     <Typography level="title-sm" textTransform="uppercase">
                         {name} Color
                     </Typography>
                     <ColorPicker
                         value={name === "fill" ? currentObject?.fill || "#FFFFFF" : currentObject?.stroke || "#FFFFFF"}
-                        onChange={(color) => handleInputChange(name, color)}
+                        onChange={(color) => handleEdit({ property: name, key: currentObject.id, value: color })}
                         presetColors={presetColors[name]}
                     />
                 </Stack>

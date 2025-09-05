@@ -13,7 +13,6 @@ import type {
     InitializeKonva,
     RenderShape,
 } from "@/types";
-import { handleBuildRecord, handleCreateEvent } from "@/utils/event";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { setTransformer } from "@/utils/utils";
 import Konva from "konva";
@@ -57,6 +56,7 @@ export const handleCanvasMouseDown = ({
     selectedToolRef,
     shapeRef,
     deleteObjectRef,
+    throttledSyncShape,
 }: CanvasMouseDown) => {
     const pointer = stage.getRelativePointerPosition();
     if (!pointer) return;
@@ -92,11 +92,24 @@ export const handleCanvasMouseDown = ({
     shapeRef.current = createSpecificShape(selectedToolRef.current, pointer) || null;
     if (shapeRef.current) {
         layer.add(shapeRef.current);
-        handleCreateEvent({ action: "CREATE", object: shapeRef.current });
+        throttledSyncShape({
+            type: "CREATE",
+            shapeId: shapeRef.current.id(),
+            shapeData: shapeRef.current.toObject(),
+        });
     }
 };
 
-export const handleCanvasMouseMove = ({ e, stage, sr, startPointRef, selectedToolRef, shapeRef, deleteObjectRef }: CanvasMouseMove) => {
+export const handleCanvasMouseMove = ({
+    e,
+    stage,
+    sr,
+    startPointRef,
+    selectedToolRef,
+    shapeRef,
+    deleteObjectRef,
+    throttledSyncShape,
+}: CanvasMouseMove) => {
     const pointer = stage.getRelativePointerPosition();
     if (!pointer || !startPointRef.current) return;
 
@@ -121,14 +134,22 @@ export const handleCanvasMouseMove = ({ e, stage, sr, startPointRef, selectedToo
         if (e.target.id()) {
             e.target.opacity(0.5);
             deleteObjectRef.current.set(e.target.id(), e.target as Konva.Shape);
-            handleCreateEvent({ action: "UPDATE", object: e.target as Konva.Shape });
+            throttledSyncShape({
+                type: "UPDATE",
+                shapeId: e.target.id(),
+                shapeData: e.target.toObject(),
+            });
         }
         return;
     }
 
     if (shapeRef.current) {
         updateSpecificShape(selectedToolRef.current, startPointRef.current, pointer, shapeRef.current, e.evt.shiftKey);
-        handleCreateEvent({ action: "UPDATE", object: shapeRef.current });
+        throttledSyncShape({
+            type: "UPDATE",
+            shapeId: shapeRef.current.id(),
+            shapeData: shapeRef.current.toObject(),
+        });
     }
 };
 
@@ -143,6 +164,8 @@ export const handleCanvasMouseUp = ({
     selectedToolRef,
     shapeRef,
     deleteObjectRef,
+    throttledSyncShape,
+    handleBuildRecords,
     setTool,
     setCurrentObject,
 }: CanvasMouseUp) => {
@@ -179,21 +202,28 @@ export const handleCanvasMouseUp = ({
         deletedObject.forEach((object) => {
             if (object.id()) {
                 object.destroy();
-                handleCreateEvent({ action: "DELETE", object });
+                throttledSyncShape({
+                    type: "DELETE",
+                    shapeId: object.id(),
+                    shapeData: null,
+                });
             }
         });
 
-        handleBuildRecord({ action: "DELETE", record: Array.from(deletedObject.values()) });
         deleteObjectRef.current = null;
     }
 
     if (shapeRef.current) {
         if (shapeRef.current.width() > 5 || shapeRef.current.height() > 5) {
-            handleBuildRecord({ action: "CREATE", record: [shapeRef.current] });
+            handleBuildRecords({ type: "CREATE", shapes: [shapeRef.current] });
             setTransformer(tr, a1, a2, [shapeRef.current], setCurrentObject);
         } else {
             shapeRef.current.destroy();
-            handleCreateEvent({ action: "DELETE", object: shapeRef.current });
+            throttledSyncShape({
+                type: "DELETE",
+                shapeId: shapeRef.current.id(),
+                shapeData: null,
+            });
         }
     }
 
@@ -234,18 +264,15 @@ export const handleCanvasClick = ({ e, tr, a1, a2, setCurrentObject }: CanvasCli
     }
 };
 
-export const handleCanvasDoubleClick = ({ e, stage, layer, tr, isEditing }: CanvasDoubleClick) => {
+export const handleCanvasDoubleClick = ({ e, stage, tr, isEditing, throttledSyncShape, handleBuildRecords }: CanvasDoubleClick) => {
     if (isEditing.current || !(e.target instanceof Konva.Text)) return;
 
     isEditing.current = true;
-
-    const tNode = e.target;
-
-    tNode.hide();
+    const textNode = e.target;
+    textNode.hide();
     tr.hide();
-    layer.draw();
 
-    const textPosition = tNode.absolutePosition();
+    const textPosition = textNode.absolutePosition();
     const stageBox = stage.container().getBoundingClientRect();
 
     const areaPosition = {
@@ -256,13 +283,13 @@ export const handleCanvasDoubleClick = ({ e, stage, layer, tr, isEditing }: Canv
     const textarea = document.createElement("textarea");
     document.body.appendChild(textarea);
 
-    textarea.value = tNode.text();
+    textarea.value = textNode.text();
     textarea.style.position = "absolute";
     textarea.style.top = areaPosition.y + "px";
     textarea.style.left = areaPosition.x + "px";
-    textarea.style.width = tNode.width() - tNode.padding() * 2 + "px";
-    textarea.style.height = tNode.height() - tNode.padding() * 2 + 5 + "px";
-    textarea.style.fontSize = tNode.fontSize() + "px";
+    textarea.style.width = textNode.width() - textNode.padding() * 2 + "px";
+    textarea.style.height = textNode.height() - textNode.padding() * 2 + 5 + "px";
+    textarea.style.fontSize = textNode.fontSize() + "px";
     textarea.style.border = "none";
     textarea.style.padding = "0px";
     textarea.style.margin = "0px";
@@ -270,18 +297,18 @@ export const handleCanvasDoubleClick = ({ e, stage, layer, tr, isEditing }: Canv
     textarea.style.background = "none";
     textarea.style.outline = "none";
     textarea.style.resize = "none";
-    textarea.style.lineHeight = tNode.lineHeight()?.toString() || "1";
-    textarea.style.fontFamily = tNode.fontFamily();
+    textarea.style.lineHeight = textNode.lineHeight().toString();
+    textarea.style.fontFamily = textNode.fontFamily();
     textarea.style.transformOrigin = "left top";
-    textarea.style.textAlign = tNode.align();
-    textarea.style.color = tNode.fill()?.toString() || "#000";
+    textarea.style.textAlign = textNode.align();
+    textarea.style.color = textNode.fill().toString();
 
-    const rotation = tNode.rotation();
+    const rotation = textNode.rotation();
     let transform = "";
     if (rotation) {
         transform += "rotateZ(" + rotation + "deg)";
     }
-    transform += "translateY(-2px)";
+    transform += "translateY(-" + 2 + "px)";
     textarea.style.transform = transform;
 
     textarea.style.height = "auto";
@@ -293,75 +320,62 @@ export const handleCanvasDoubleClick = ({ e, stage, layer, tr, isEditing }: Canv
         textarea.parentNode?.removeChild(textarea);
         window.removeEventListener("click", handleOutsideClick);
         window.removeEventListener("touchstart", handleOutsideClick);
-        tNode.show();
-        if (tr) tr.show();
-
-        isEditing.current = false;
+        textNode.show();
+        tr.show();
+        tr.forceUpdate();
     }
 
     function setTextareaWidth(newWidth = 0) {
         if (!newWidth) {
-            newWidth = tNode.text().length * tNode.fontSize();
+            newWidth = textNode.text().length * textNode.fontSize();
         }
         textarea.style.width = newWidth + "px";
     }
 
     textarea.addEventListener("keydown", function (e) {
         if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            tNode.text(textarea.value);
-            handleCreateEvent({ action: "UPDATE", object: tNode });
-            handleBuildRecord({
-                action: "UPDATE",
-                record: [tNode],
-                prevRecord: [
-                    {
-                        type: "UPDATE",
-                        shapeId: tNode.id(),
-                        shapeData: tNode.toObject(),
-                    },
-                ],
+            textNode.text(textarea.value);
+            throttledSyncShape({
+                type: "UPDATE",
+                shapeId: textNode.id(),
+                shapeData: textNode.toObject(),
             });
+            handleBuildRecords({ type: "UPDATE", shapes: [textNode] });
+            isEditing.current = false;
             removeTextarea();
         }
         if (e.key === "Escape") {
+            isEditing.current = false;
             removeTextarea();
         }
     });
 
-    textarea.addEventListener("input", function () {
-        const scale = tNode.getAbsoluteScale().x;
-        setTextareaWidth(tNode.width() * scale);
+    textarea.addEventListener("keydown", function () {
+        const scale = textNode.getAbsoluteScale().x;
+        setTextareaWidth(textNode.width() * scale);
         textarea.style.height = "auto";
-        textarea.style.height = textarea.scrollHeight + tNode.fontSize() + "px";
+        textarea.style.height = textarea.scrollHeight + textNode.fontSize() + "px";
     });
 
-    function handleOutsideClick(e: MouseEvent | TouchEvent) {
+    function handleOutsideClick(e: PointerEvent | TouchEvent) {
         if (e.target !== textarea) {
-            tNode.text(textarea.value);
-            handleCreateEvent({ action: "UPDATE", object: tNode });
-            handleBuildRecord({
-                action: "UPDATE",
-                record: [tNode],
-                prevRecord: [
-                    {
-                        type: "UPDATE",
-                        shapeId: tNode.id(),
-                        shapeData: tNode.toObject(),
-                    },
-                ],
+            textNode.text(textarea.value);
+            throttledSyncShape({
+                type: "UPDATE",
+                shapeId: textNode.id(),
+                shapeData: textNode.toObject(),
             });
+            handleBuildRecords({ type: "UPDATE", shapes: [textNode] });
+            isEditing.current = false;
             removeTextarea();
         }
     }
-
     setTimeout(() => {
         window.addEventListener("click", handleOutsideClick);
-        window.addEventListener("touchstart", handleOutsideClick);
-    }, 0);
+    });
 };
 
-export const handleCanvasDragMove = ({ e, layer, a1, a2 }: CanvasDragMove) => {
+export const handleCanvasDragMove = ({ e, layer, a1, a2, throttledSyncShape }: CanvasDragMove) => {
     const node = e.target;
 
     if (node.name() === "Anchor_1") {
@@ -374,7 +388,11 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2 }: CanvasDragMove) => {
 
             (shape as Konva.Line).points([relativeX1, relativeY1, x2, y2]);
 
-            handleCreateEvent({ action: "UPDATE", object: shape });
+            throttledSyncShape({
+                type: "UPDATE",
+                shapeId: shape.id(),
+                shapeData: shape.toObject(),
+            });
         }
     }
 
@@ -388,7 +406,11 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2 }: CanvasDragMove) => {
 
             (shape as Konva.Line).points([x1, y1, relativeX2, relativeY2]);
 
-            handleCreateEvent({ action: "UPDATE", object: shape });
+            throttledSyncShape({
+                type: "UPDATE",
+                shapeId: shape.id(),
+                shapeData: shape.toObject(),
+            });
         }
     }
 
@@ -399,20 +421,24 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2 }: CanvasDragMove) => {
     }
 
     if (node.id()) {
-        handleCreateEvent({ action: "UPDATE", object: e.target });
+        throttledSyncShape({
+            type: "UPDATE",
+            shapeId: node.id(),
+            shapeData: node.toObject(),
+        });
     }
 };
 
-export const handleCanvasDragEnd = ({ e, layer, tr, a1, a2, prevRecordRef, setCurrentObject }: CanvasDragEnd) => {
+export const handleCanvasDragEnd = ({ e, layer, tr, a1, a2, prevRecordRef, setCurrentObject, handleBuildRecords }: CanvasDragEnd) => {
     const node = e.target;
 
     if (node.name() === "Anchor_1") {
         const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
         if (shape) {
             if (prevRecordRef.current) {
-                handleBuildRecord({
-                    action: "UPDATE",
-                    record: [shape],
+                handleBuildRecords({
+                    type: "UPDATE",
+                    shapes: [shape as Konva.Shape],
                     prevRecord: prevRecordRef.current,
                 });
             }
@@ -426,9 +452,9 @@ export const handleCanvasDragEnd = ({ e, layer, tr, a1, a2, prevRecordRef, setCu
         const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
         if (shape) {
             if (prevRecordRef.current) {
-                handleBuildRecord({
-                    action: "UPDATE",
-                    record: [shape],
+                handleBuildRecords({
+                    type: "UPDATE",
+                    shapes: [shape as Konva.Shape],
                     prevRecord: prevRecordRef.current,
                 });
             }
@@ -440,9 +466,9 @@ export const handleCanvasDragEnd = ({ e, layer, tr, a1, a2, prevRecordRef, setCu
 
     if (node instanceof Konva.Shape) {
         if (node.id() && prevRecordRef.current) {
-            handleBuildRecord({
-                action: "UPDATE",
-                record: [node],
+            handleBuildRecords({
+                type: "UPDATE",
+                shapes: [node],
                 prevRecord: prevRecordRef.current,
             });
         }
@@ -451,7 +477,7 @@ export const handleCanvasDragEnd = ({ e, layer, tr, a1, a2, prevRecordRef, setCu
     }
 };
 
-export const handleTransform = ({ e }: CanvasTransform) => {
+export const handleTransform = ({ e, throttledSyncShape }: CanvasTransform) => {
     const node = e.target;
 
     if (node instanceof Konva.Shape) {
@@ -463,19 +489,23 @@ export const handleTransform = ({ e }: CanvasTransform) => {
         });
 
         if (node.id()) {
-            handleCreateEvent({ action: "UPDATE", object: node });
+            throttledSyncShape({
+                type: "UPDATE",
+                shapeId: node.id(),
+                shapeData: node.toObject(),
+            });
         }
     }
 };
 
-export const handleCanvasTransformEnd = ({ e, tr, a1, a2, prevRecordRef, setCurrentObject }: CanvasTransformEnd) => {
+export const handleCanvasTransformEnd = ({ e, tr, a1, a2, prevRecordRef, setCurrentObject, handleBuildRecords }: CanvasTransformEnd) => {
     const node = e.target;
 
     if (node instanceof Konva.Shape) {
         if (node.id() && prevRecordRef.current) {
-            handleBuildRecord({
-                action: "UPDATE",
-                record: [node],
+            handleBuildRecords({
+                type: "UPDATE",
+                shapes: [node],
                 prevRecord: prevRecordRef.current,
             });
         }

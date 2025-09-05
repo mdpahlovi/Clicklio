@@ -1,3 +1,4 @@
+import type { Action } from "@/types";
 import Konva from "konva";
 import toast from "react-hot-toast";
 
@@ -156,5 +157,16 @@ export const setTransformer = (
         a2.setAttrs({ shapeId: null, visible: false });
 
         setCurrentObject(null);
+    }
+};
+
+export const getReverseType = (type: Action): Action => {
+    switch (type) {
+        case "CREATE":
+            return "DELETE";
+        case "UPDATE":
+            return "UPDATE";
+        case "DELETE":
+            return "CREATE";
     }
 };

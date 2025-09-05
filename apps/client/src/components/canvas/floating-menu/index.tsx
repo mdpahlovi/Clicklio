@@ -3,15 +3,13 @@ import Colors from "@/components/canvas/floating-menu/Colors";
 import Properties from "@/components/canvas/floating-menu/Properties";
 import Text from "@/components/canvas/floating-menu/Text";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import type { CurrentObject, FloatingMenuProps } from "@/types";
-import { handleBuildRecord, handleCreateEvent } from "@/utils/event";
+import type { FloatingMenuProps } from "@/types";
 import { Divider, Sheet, styled } from "@mui/joy";
-import Konva from "konva";
 import { useCallback, useMemo, useRef, useState } from "react";
 
 type Dropdown = "text" | "fill" | "stroke" | "opacity";
 
-export default function FloatingMenu({ stage, handleDuplicate, handleDelete }: FloatingMenuProps) {
+export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete }: FloatingMenuProps) {
     const { currentObject } = useCanvasStore();
     const [isOpen, setIsOpen] = useState<Dropdown | null>(null);
     const floatingMenuRef = useRef<HTMLDivElement | null>(null);
@@ -19,60 +17,6 @@ export default function FloatingMenu({ stage, handleDuplicate, handleDelete }: F
     const onOpenChange = useCallback((name: Dropdown) => {
         setIsOpen((prev) => (prev === name ? null : name));
     }, []);
-
-    const handleInputChange = useCallback(
-        (property: keyof CurrentObject, value: string) => {
-            const selectedElement = stage.findOne("#" + currentObject?.id);
-            if (!selectedElement) return;
-
-            switch (property) {
-                case "fontSize":
-                    (selectedElement as Konva.Text).fontSize(Number(value));
-                    break;
-                case "fontFamily":
-                    (selectedElement as Konva.Text).fontFamily(value);
-                    break;
-                case "fill":
-                    (selectedElement as Konva.Rect).fill(value ? value : null);
-                    break;
-                case "stroke":
-                    (selectedElement as Konva.Rect).stroke(value ? value : null);
-                    break;
-                case "strokeWidth":
-                    (selectedElement as Konva.Rect).strokeWidth(Number(value));
-                    break;
-                case "strokeStyle":
-                    if (value === "solid") {
-                        (selectedElement as Konva.Rect).dash([]);
-                    } else {
-                        (selectedElement as Konva.Rect).dash([10, 5]);
-                    }
-                    break;
-                case "cornerRadius":
-                    selectedElement.setAttr("cornerRadius", Number(value));
-                    break;
-                case "opacity":
-                    (selectedElement as Konva.Rect).opacity(Number(value));
-                    break;
-            }
-
-            if (selectedElement.id()) {
-                handleCreateEvent({ action: "UPDATE", object: selectedElement });
-                handleBuildRecord({
-                    action: "UPDATE",
-                    record: [selectedElement],
-                    prevRecord: [
-                        {
-                            type: "UPDATE",
-                            shapeId: selectedElement.id(),
-                            shapeData: selectedElement.toObject(),
-                        },
-                    ],
-                });
-            }
-        },
-        [currentObject?.id],
-    );
 
     const menuPosition = useMemo(() => {
         const floatingMenu = floatingMenuRef?.current;
@@ -94,28 +38,26 @@ export default function FloatingMenu({ stage, handleDuplicate, handleDelete }: F
             {currentObject ? (
                 <>
                     {currentObject?.type === "Text" ? (
-                        <Text
-                            open={isOpen === "text"}
-                            onOpenChange={() => onOpenChange("text")}
-                            {...{ currentObject, handleInputChange }}
+                        <Text open={isOpen === "text"} onOpenChange={() => onOpenChange("text")} {...{ currentObject, handleEdit }} />
+                    ) : null}
+                    {!["Line", "Arrow"].includes(currentObject?.type) ? (
+                        <Colors
+                            name="fill"
+                            open={isOpen === "fill"}
+                            onOpenChange={() => onOpenChange("fill")}
+                            {...{ currentObject, handleEdit }}
                         />
                     ) : null}
-                    <Colors
-                        name="fill"
-                        open={isOpen === "fill"}
-                        onOpenChange={() => onOpenChange("fill")}
-                        {...{ currentObject, handleInputChange }}
-                    />
                     <Colors
                         name="stroke"
                         open={isOpen === "stroke"}
                         onOpenChange={() => onOpenChange("stroke")}
-                        {...{ currentObject, handleInputChange }}
+                        {...{ currentObject, handleEdit }}
                     />
                     <Properties
                         open={isOpen === "opacity"}
                         onOpenChange={() => onOpenChange("opacity")}
-                        {...{ currentObject, handleInputChange }}
+                        {...{ currentObject, handleEdit }}
                     />
                     <Divider orientation="vertical" sx={{ mx: 0.5 }} />
                     <Actions {...{ handleDuplicate, handleDelete }} />

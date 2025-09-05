@@ -10,7 +10,17 @@ import Menubar from "./menubar";
 import RemoteCursor from "./remote-cursor";
 import Toolbar from "./toolbar";
 
-export default function Canvas({ room, device, stageRef, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo }: CanvasProps) {
+export default function Canvas({
+    room,
+    device,
+    stageRef,
+    handleEdit,
+    handleDuplicate,
+    handleDelete,
+    handleZoom,
+    handleUndo,
+    handleRedo,
+}: CanvasProps) {
     const { zoom } = useCanvasStore();
     const [isOpen, setIsOpen] = useState(false);
 
@@ -21,7 +31,7 @@ export default function Canvas({ room, device, stageRef, handleDuplicate, handle
             {stageRef.current ? (
                 <>
                     <Menubar stage={stageRef.current} setIsOpen={setIsOpen} />
-                    <FloatingMenu stage={stageRef.current} handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
+                    <FloatingMenu handleEdit={handleEdit} handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
                     <Toolbar />
                     <BottomToolbar handleZoom={handleZoom} handleUndo={handleUndo} handleRedo={handleRedo} />
                     {room ? (

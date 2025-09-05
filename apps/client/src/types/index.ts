@@ -1,6 +1,9 @@
+import type { BuildRecords } from "@/hooks/useCanvas";
+import type { EditProps } from "@/hooks/useItemActions";
 import type { ShapeEvent } from "@/stores/canvas/useShapesStore";
 import Konva from "konva";
 import type { Device } from "mediasoup-client";
+import type { DebouncedState } from "use-debounce";
 
 export type Action = "CREATE" | "UPDATE" | "DELETE";
 
@@ -41,6 +44,7 @@ export type CanvasProps = {
     room: string | null;
     device: Device | null;
     stageRef: React.RefObject<Konva.Stage | null>;
+    handleEdit: (props: EditProps) => void;
     handleDuplicate: () => void;
     handleDelete: () => void;
     handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
@@ -53,7 +57,7 @@ export type SidebarProps = {
 };
 
 export type FloatingMenuProps = {
-    stage: Konva.Stage;
+    handleEdit: (props: EditProps) => void;
     handleDuplicate: () => void;
     handleDelete: () => void;
 };
@@ -62,12 +66,12 @@ export type FloatingMenuItemProps = {
     open: boolean;
     onOpenChange: () => void;
     currentObject: CurrentObject;
-    handleInputChange: (property: keyof CurrentObject, value: string) => void;
+    handleEdit: (props: EditProps) => void;
 };
 
 export type FloatingMenuSubItemProps = {
     currentObject: CurrentObject;
-    handleInputChange: (property: keyof CurrentObject, value: string) => void;
+    handleEdit: (props: EditProps) => void;
 };
 
 export type ActionsProps = {
@@ -99,6 +103,7 @@ export type CanvasMouseDown = {
     selectedToolRef: React.RefObject<Tool>;
     shapeRef: React.RefObject<Konva.Shape | null>;
     deleteObjectRef: React.RefObject<Map<string, Konva.Shape> | null>;
+    throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
 };
 
 export type CanvasMouseMove = {
@@ -109,6 +114,7 @@ export type CanvasMouseMove = {
     selectedToolRef: React.RefObject<Tool>;
     shapeRef: React.RefObject<Konva.Shape | null>;
     deleteObjectRef: React.RefObject<Map<string, Konva.Shape> | null>;
+    throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
 };
 
 export type CanvasMouseUp = {
@@ -123,6 +129,8 @@ export type CanvasMouseUp = {
     selectedToolRef: React.RefObject<Tool>;
     shapeRef: React.RefObject<Konva.Shape | null>;
     deleteObjectRef: React.RefObject<Map<string, Konva.Shape> | null>;
+    throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
+    handleBuildRecords: (prop: BuildRecords) => void;
     setTool: (tool: Tool) => void;
     setCurrentObject: (object: Konva.Shape | null) => void;
 };
@@ -138,9 +146,10 @@ export type CanvasClick = {
 export type CanvasDoubleClick = {
     e: Konva.KonvaEventObject<MouseEvent | TouchEvent>;
     stage: Konva.Stage;
-    layer: Konva.Layer;
     tr: Konva.Transformer;
     isEditing: React.RefObject<boolean>;
+    throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
+    handleBuildRecords: (prop: BuildRecords) => void;
 };
 
 export type CanvasDragMove = {
@@ -149,6 +158,7 @@ export type CanvasDragMove = {
     layer: Konva.Layer;
     a1: Konva.Circle;
     a2: Konva.Circle;
+    throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
 };
 
 export type CanvasDragEnd = {
@@ -159,10 +169,12 @@ export type CanvasDragEnd = {
     a2: Konva.Circle;
     prevRecordRef: React.RefObject<ShapeEvent[] | null>;
     setCurrentObject: (object: Konva.Shape | null) => void;
+    handleBuildRecords: (prop: BuildRecords) => void;
 };
 
 export type CanvasTransform = {
     e: Konva.KonvaEventObject<Konva.Transformer>;
+    throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
 };
 
 export type CanvasTransformEnd = {
@@ -172,6 +184,7 @@ export type CanvasTransformEnd = {
     a2: Konva.Circle;
     prevRecordRef: React.RefObject<ShapeEvent[] | null>;
     setCurrentObject: (object: Konva.Shape | null) => void;
+    handleBuildRecords: (prop: BuildRecords) => void;
 };
 
 export type RenderShape = {

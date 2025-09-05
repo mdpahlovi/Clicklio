@@ -1,19 +1,23 @@
 import { circle } from "@/constants";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { handleBuildRecord, handleCreateEvent } from "@/utils/event";
+import type { ShapeEvent } from "@/stores/canvas/useShapesStore";
 import { getVisibleCenter } from "@/utils/utils";
 import Konva from "konva";
 import { useCallback, useEffect } from "react";
 import { toast } from "react-hot-toast";
+import type { DebouncedState } from "use-debounce";
 import { v4 as uuid } from "uuid";
+import type { BuildRecords } from "./useCanvas";
 
 type ToolActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
     layerRef: React.RefObject<Konva.Layer | null>;
     selectedToolRef: React.RefObject<string | null>;
+    throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
+    handleBuildRecords: (prop: BuildRecords) => void;
 };
 
-export function useToolActions({ stageRef, layerRef, selectedToolRef }: ToolActionsProps) {
+export function useToolActions({ stageRef, layerRef, selectedToolRef, throttledSyncShape, handleBuildRecords }: ToolActionsProps) {
     const { tool, setTool } = useCanvasStore();
 
     const handleImageUpload = useCallback(() => {
@@ -60,8 +64,12 @@ export function useToolActions({ stageRef, layerRef, selectedToolRef }: ToolActi
 
                     layer.add(image);
 
-                    handleCreateEvent({ action: "CREATE", object: image });
-                    handleBuildRecord({ action: "CREATE", record: [image] });
+                    throttledSyncShape({
+                        type: "CREATE",
+                        shapeId: image.id(),
+                        shapeData: image.toObject(),
+                    });
+                    handleBuildRecords({ type: "CREATE", shapes: [image] });
                 });
             };
 

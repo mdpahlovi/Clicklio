@@ -2,7 +2,7 @@ import type { FloatingMenuItemProps } from "@/types";
 import { Dropdown, IconButton, Menu, MenuButton, Slider, Stack, Tooltip, Typography } from "@mui/joy";
 import { useState } from "react";
 
-export default function Properties({ open, onOpenChange, currentObject, handleInputChange }: FloatingMenuItemProps) {
+export default function Properties({ open, onOpenChange, currentObject, handleEdit }: FloatingMenuItemProps) {
     const [cornerRadius, setCornerRadius] = useState(currentObject?.cornerRadius ? Number(currentObject?.cornerRadius) : 0);
     const [opacity, setOpacity] = useState(currentObject?.opacity ? Number(currentObject?.opacity) : 0);
 
@@ -51,7 +51,7 @@ export default function Properties({ open, onOpenChange, currentObject, handleIn
                             onChange={(_, value) => {
                                 if (typeof value === "number") {
                                     setCornerRadius(value);
-                                    handleInputChange("cornerRadius", String(value));
+                                    handleEdit({ property: "cornerRadius", key: currentObject.id, value: String(value) });
                                 }
                             }}
                         />
@@ -74,7 +74,7 @@ export default function Properties({ open, onOpenChange, currentObject, handleIn
                         onChange={(_, value) => {
                             if (typeof value === "number") {
                                 setOpacity(value);
-                                handleInputChange("opacity", String(value));
+                                handleEdit({ property: "opacity", key: currentObject.id, value: String(value) });
                             }
                         }}
                     />

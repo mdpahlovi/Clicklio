@@ -60,7 +60,7 @@ export const createLine = (pointer: Vector2d, baseColor: string) => {
     return new Konva.Line({
         points: [pointer.x, pointer.y, pointer.x, pointer.y],
         stroke: baseColor,
-        strokeWidth: 2,
+        strokeWidth: 3,
         lineCap: "round",
         id: uuid(),
         draggable: true,
@@ -72,9 +72,8 @@ export const createLine = (pointer: Vector2d, baseColor: string) => {
 export const createArrow = (pointer: Vector2d, baseColor: string) => {
     return new Konva.Arrow({
         points: [pointer.x, pointer.y, pointer.x, pointer.y],
-        fill: baseColor,
         stroke: baseColor,
-        strokeWidth: 2,
+        strokeWidth: 3,
         lineCap: "round",
         id: uuid(),
         draggable: true,
@@ -87,7 +86,7 @@ export const createPath = (pointer: Vector2d, baseColor: string) => {
     return new Konva.Line({
         points: [pointer.x, pointer.y],
         stroke: baseColor,
-        strokeWidth: 2,
+        strokeWidth: 3,
         lineCap: "round",
         lineJoin: "round",
         id: uuid(),

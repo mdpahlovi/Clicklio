@@ -2,7 +2,7 @@ import type { FloatingMenuSubItemProps } from "@/types";
 import { Button, Slider, Stack, ToggleButtonGroup, Typography } from "@mui/joy";
 import { useState } from "react";
 
-export default function StrokeWidth({ currentObject, handleInputChange }: FloatingMenuSubItemProps) {
+export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuSubItemProps) {
     const [value, setValue] = useState(currentObject?.strokeWidth ? Number(currentObject?.strokeWidth) : 0);
 
     return (
@@ -24,7 +24,7 @@ export default function StrokeWidth({ currentObject, handleInputChange }: Floati
                     onChange={(_, value) => {
                         if (typeof value === "number") {
                             setValue(value);
-                            handleInputChange("strokeWidth", String(value));
+                            handleEdit({ property: "strokeWidth", key: currentObject.id, value: String(value) });
                         }
                     }}
                 />
@@ -36,8 +36,12 @@ export default function StrokeWidth({ currentObject, handleInputChange }: Floati
                 <ToggleButtonGroup
                     variant="outlined"
                     size="sm"
-                    value={currentObject?.strokeStyle}
-                    onChange={(_, value) => handleInputChange("strokeStyle", value as string)}
+                    defaultValue={currentObject?.strokeStyle}
+                    onChange={(_, value) => {
+                        if (typeof value === "string") {
+                            handleEdit({ property: "strokeStyle", key: currentObject.id, value });
+                        }
+                    }}
                 >
                     <Button sx={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }} value="solid" fullWidth>
                         Solid

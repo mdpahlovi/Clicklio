@@ -22,7 +22,7 @@ export default function HomePage() {
 
     const { createShape, deleteShape, resetShapes } = useShapesStore();
     const { currUser, createCurrUser, deleteCurrUser, createUser, deleteUser, resetUser } = useUserStore();
-    const { stageRef, layerRef, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas({ room });
+    const { stageRef, layerRef, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas({ room });
 
     useEffect(() => {
         if (room) {
@@ -73,7 +73,7 @@ export default function HomePage() {
     return (
         <div>
             <Navbar {...{ room, device, setIsOpen, setDevice }} />
-            <Canvas {...{ room, device, stageRef, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo }} />
+            <Canvas {...{ room, device, stageRef, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo }} />
 
             <ShareModal isOpen={isOpen} setIsOpen={setIsOpen} />
         </div>

@@ -1,6 +1,10 @@
+import { useItemActions } from "@/hooks/useItemActions";
+import { useToolActions } from "@/hooks/useToolActions";
+import { useViewActions } from "@/hooks/useViewActions";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import type { ShapeEvent } from "@/stores/canvas/useShapesStore";
-import type { Tool } from "@/types";
+import { useRecordStore } from "@/stores/canvas/useRecordStore";
+import { useShapesStore, type ShapeEvent } from "@/stores/canvas/useShapesStore";
+import type { Action, Tool } from "@/types";
 import {
     handleCanvasClick,
     handleCanvasDoubleClick,
@@ -16,14 +20,20 @@ import {
     initializeKonva,
 } from "@/utils/canvas";
 import { handleKeyDown } from "@/utils/key-event";
+import { socket } from "@/utils/socket";
 import Konva from "konva";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
-import { useItemActions } from "./useItemActions";
-import { useToolActions } from "./useToolActions";
-import { useViewActions } from "./useViewActions";
+
+export type BuildRecords = {
+    type: Action;
+    shapes: Konva.Shape[];
+    prevRecord?: ShapeEvent[];
+};
 
 export function useCanvas({ room }: { room: string | null }) {
+    const { createEvent } = useShapesStore();
+    const { buildRecord } = useRecordStore();
     const { setTool, setZoom, setCurrentObject } = useCanvasStore();
 
     const stageRef = useRef<Konva.Stage | null>(null);
@@ -41,8 +51,79 @@ export function useCanvas({ room }: { room: string | null }) {
     const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
     const prevRecordRef = useRef<ShapeEvent[] | null>(null);
 
-    useToolActions({ stageRef, layerRef, selectedToolRef });
-    const itemActions = useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref });
+    const throttledSyncShape = useThrottledCallback((event: ShapeEvent) => {
+        createEvent(event);
+
+        if (socket.connected && room) {
+            socket.emit("create:event", { room, event });
+        }
+    }, 50);
+
+    const handleBuildRecords = useCallback(({ type, shapes, prevRecord }: BuildRecords) => {
+        let event: ShapeEvent[] = [];
+        let inverseEvent: ShapeEvent[] = [];
+        switch (type) {
+            case "CREATE":
+                event = shapes.map((shape) => {
+                    return {
+                        type,
+                        shapeId: shape.id(),
+                        shapeData: shape.toObject(),
+                    };
+                });
+                inverseEvent = shapes.map((shape) => {
+                    return {
+                        type: "DELETE",
+                        shapeId: shape.id(),
+                        shapeData: null,
+                    };
+                });
+                break;
+            case "UPDATE":
+                event = shapes.map((shape) => {
+                    return {
+                        type,
+                        shapeId: shape.id(),
+                        shapeData: shape.toObject(),
+                    };
+                });
+                if (prevRecord) {
+                    inverseEvent = prevRecord;
+                } else {
+                    inverseEvent = shapes.map((shape) => {
+                        return {
+                            type: "UPDATE",
+                            shapeId: shape.id(),
+                            shapeData: shape.toObject(),
+                        };
+                    });
+                }
+                break;
+            case "DELETE":
+                event = shapes.map((shape) => {
+                    return {
+                        type,
+                        shapeId: shape.id(),
+                        shapeData: null,
+                    };
+                });
+                inverseEvent = shapes.map((shape) => {
+                    return {
+                        type: "CREATE",
+                        shapeId: shape.id(),
+                        shapeData: shape.toObject(),
+                    };
+                });
+                break;
+        }
+
+        if (event.length > 0 && inverseEvent.length > 0) {
+            buildRecord(event, inverseEvent);
+        }
+    }, []);
+
+    useToolActions({ stageRef, layerRef, selectedToolRef, throttledSyncShape, handleBuildRecords });
+    const itemActions = useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref, throttledSyncShape, handleBuildRecords });
     const viewActions = useViewActions({ stageRef, layerRef, room });
 
     const throttledMouseMove = useThrottledCallback((e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
@@ -58,6 +139,7 @@ export function useCanvas({ room }: { room: string | null }) {
             selectedToolRef,
             shapeRef,
             deleteObjectRef,
+            throttledSyncShape,
         });
     }, 16);
 
@@ -74,11 +156,15 @@ export function useCanvas({ room }: { room: string | null }) {
             layer,
             a1,
             a2,
+            throttledSyncShape,
         });
     }, 16);
 
     const throttledTransform = useThrottledCallback((e: Konva.KonvaEventObject<Konva.Transformer>) => {
-        handleTransform({ e });
+        handleTransform({
+            e,
+            throttledSyncShape,
+        });
     }, 16);
 
     const throttledZoom = useThrottledCallback((options: Konva.KonvaEventObject<WheelEvent>) => {
@@ -126,6 +212,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 selectedToolRef,
                 shapeRef,
                 deleteObjectRef,
+                throttledSyncShape,
             });
         });
 
@@ -141,6 +228,8 @@ export function useCanvas({ room }: { room: string | null }) {
                 deleteObjectRef,
                 setTool,
                 setCurrentObject,
+                throttledSyncShape,
+                handleBuildRecords,
             });
         });
 
@@ -158,9 +247,10 @@ export function useCanvas({ room }: { room: string | null }) {
             handleCanvasDoubleClick({
                 e,
                 stage: konva.stage,
-                layer: konva.layer,
                 tr: konva.tr,
                 isEditing,
+                throttledSyncShape,
+                handleBuildRecords,
             });
         });
 
@@ -218,6 +308,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 a2: konva.a2,
                 prevRecordRef,
                 setCurrentObject,
+                handleBuildRecords,
             });
         });
 
@@ -247,6 +338,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 a2: konva.a2,
                 prevRecordRef,
                 setCurrentObject,
+                handleBuildRecords,
             });
         });
 
@@ -264,13 +356,21 @@ export function useCanvas({ room }: { room: string | null }) {
             window.removeEventListener("keyup", (e) => e.keyCode === 32 && setTool("select"));
             window.removeEventListener("keydown", throttledKeyDown);
 
+            throttledSyncShape.cancel();
             throttledMouseMove.cancel();
             throttledDragMove.cancel();
+            throttledTransform.cancel();
             throttledZoom.cancel();
             throttledResize.cancel();
             throttledKeyDown.cancel();
         };
     }, []);
 
-    return { stageRef, layerRef, ...itemActions, ...viewActions };
+    return {
+        stageRef,
+        layerRef,
+        ...itemActions,
+        throttledSyncShape,
+        ...viewActions,
+    };
 }
