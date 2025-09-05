@@ -35,9 +35,9 @@ export function useToolActions({ stageRef, layerRef, selectedToolRef }: ToolActi
                 return;
             }
 
-            const maxSize = 10 * 1024 * 1024;
+            const maxSize = 100 * 1024; // 100KB
             if (file.size > maxSize) {
-                toast.error("File size too large. Please select an image under 10MB");
+                toast.error("Please select a image under 100KB");
                 return;
             }
 
@@ -50,6 +50,7 @@ export function useToolActions({ stageRef, layerRef, selectedToolRef }: ToolActi
                     image.setAttrs({
                         x: canvasCenter.x - 160 / 2,
                         y: canvasCenter.y - height / 2,
+                        imageSrc: reader.result as string,
                         width: 160,
                         height: height,
                         id: uuid(),

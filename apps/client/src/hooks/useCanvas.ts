@@ -41,7 +41,7 @@ export function useCanvas({ room }: { room: string | null }) {
     const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
     const prevRecordRef = useRef<ShapeEvent[] | null>(null);
 
-    const toolActions = useToolActions({ stageRef, layerRef, selectedToolRef });
+    useToolActions({ stageRef, layerRef, selectedToolRef });
     const itemActions = useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref });
     const viewActions = useViewActions({ stageRef, layerRef, room });
 

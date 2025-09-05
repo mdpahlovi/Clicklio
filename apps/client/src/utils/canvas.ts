@@ -485,17 +485,37 @@ export const handleCanvasTransformEnd = ({ e, tr, a1, a2, prevRecordRef, setCurr
 };
 
 export const renderShape = ({ layer, event, createShape, deleteShape }: RenderShape) => {
-    if (event.type === "CREATE") {
-        const shape = Konva.Node.create(event.shapeData!, undefined);
+    if (event.type === "CREATE" && event.shapeData) {
+        const shape = Konva.Node.create(event.shapeData, undefined);
         if (shape) {
+            if (shape.className === "Image" && shape.getAttr("imageSrc")) {
+                const image = new Image();
+                image.src = shape.getAttr("imageSrc");
+                image.onload = () => {
+                    shape.image(image);
+                };
+                image.onerror = () => {
+                    return;
+                };
+            }
+
             layer.add(shape);
-            createShape(event.shapeId, event.shapeData!);
+            createShape(event.shapeId, event.shapeData);
         }
-    } else if (event.type === "UPDATE") {
+    } else if (event.type === "UPDATE" && event.shapeData) {
         const shape = layer.findOne(`#${event.shapeId}`);
         if (shape) {
-            shape.setAttrs(event.shapeData!);
-            createShape(event.shapeId, event.shapeData!);
+            const defaults = {
+                x: 0,
+                y: 0,
+                rotation: 0,
+                opacity: 1,
+                scaleX: 1,
+                scaleY: 1,
+                ...(!["Line", "Arrow", "Text"].includes(shape.className) ? { cornerRadius: 0 } : {}),
+            };
+            shape.setAttrs({ ...defaults, ...event.shapeData });
+            createShape(event.shapeId, event.shapeData);
         }
     } else if (event.type === "DELETE") {
         const shape = layer.findOne(`#${event.shapeId}`);
