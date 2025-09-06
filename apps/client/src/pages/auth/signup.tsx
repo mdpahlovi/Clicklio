@@ -16,10 +16,6 @@ const signupSchema = yup.object().shape({
         .required("Please provide your password")
         .min(6, "Password must be at least 6 characters")
         .max(40, "Password must not exceed 40 characters"),
-    c_password: yup
-        .string()
-        .required("Please retype your password.")
-        .oneOf([yup.ref("password")], "Your passwords do not match."),
 });
 
 export default function SignupPage() {
@@ -45,19 +41,16 @@ export default function SignupPage() {
                 </Typography>
             </Stack>
             <Form
-                defaultValues={{ name: "", email: "", password: "", c_password: "" }}
+                defaultValues={{ name: "", email: "", password: "" }}
                 validationSchema={signupSchema}
                 onSubmit={(data) => signup(data as { name: string } & Credentials)}
             >
                 <FormInput name="name" label="Name" />
                 <FormInput type="email" name="email" label="Email" />
                 <FormInput type="password" name="password" label="Password" />
-                <FormInput type="password" name="c_password" label="Confirm Password" />
-                <Stack sx={{ mt: 1 }}>
-                    <Button type="submit" loading={signupLoading} fullWidth>
-                        Sign up
-                    </Button>
-                </Stack>
+                <Button type="submit" loading={signupLoading} sx={{ mt: 1 }}>
+                    Sign up
+                </Button>
             </Form>
         </AuthLayout>
     );

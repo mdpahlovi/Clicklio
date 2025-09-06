@@ -27,7 +27,7 @@ type AuthStateStore = {
     updateProfileLoading: boolean;
     signin: (credentials: Credentials) => Promise<void>;
     signup: (credentials: { name: string } & Credentials) => Promise<void>;
-    oAuthSignin: () => Promise<void>;
+    oAuthSignin: (credentials: { accessToken: string }) => Promise<void>;
     signOut: () => Promise<void>;
     updateProfile: (user: Partial<User>) => Promise<void>;
 };
@@ -78,26 +78,31 @@ export const useAuthState = create<AuthStateStore>()(
                 }
             },
 
-            oAuthSignin: async () => {
+            oAuthSignin: async ({ accessToken }) => {
                 set({ oAuthSigninLoading: true });
                 try {
-                    toast.error("Work in progress...");
-                    // const response = (await axios.post("/auth/oauth-signin", {
-                    //     name: "",
-                    //     email: "",
-                    //     photo: "",
-                    //     provider: "GOOGLE",
-                    // })) as ApiResponse;
-                    // set({
-                    //     user: response.data.user,
-                    //     accessToken: response.data.accessToken,
-                    //     refreshToken: response.data.refreshToken,
-                    // });
-                    // toast.success(response.message);
+                    const profile = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+                        headers: { Authorization: `Bearer ${accessToken}` },
+                    });
+
+                    const profileData = await profile.json();
+
+                    const response = (await axios.post("/auth/oauth-signin", {
+                        name: profileData.given_name,
+                        email: profileData.email,
+                        photo: profileData.picture,
+                        provider: "GOOGLE",
+                    })) as ApiResponse;
+                    set({
+                        user: response.data.user,
+                        accessToken: response.data.accessToken,
+                        refreshToken: response.data.refreshToken,
+                    });
+                    toast.success(response.message);
                 } catch (error) {
                     toast.error((error as ErrorResponse)?.message);
                 } finally {
-                    set({ oAuthSigninLoading: false }); // Fixed: was setting signupLoading instead
+                    set({ oAuthSigninLoading: false });
                 }
             },
 

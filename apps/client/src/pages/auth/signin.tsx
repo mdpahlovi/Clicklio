@@ -3,7 +3,9 @@ import { GoogleIcon } from "@/components/icons";
 import AuthLayout from "@/layout/auth";
 import { useAuthState, type Credentials } from "@/stores/auth/useAuthStore";
 import { Button, Divider, Link, Stack, Typography } from "@mui/joy";
+import { useGoogleLogin } from "@react-oauth/google";
 import { useEffect } from "react";
+import toast from "react-hot-toast";
 import { Link as RLink, useNavigate } from "react-router-dom";
 import * as yup from "yup";
 
@@ -25,6 +27,11 @@ export default function JoySignInSideTemplate() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user]);
 
+    const googleSignin = useGoogleLogin({
+        onSuccess: (response) => oAuthSignin({ accessToken: response.access_token }),
+        onError: () => toast.error("Google signin failed"),
+    });
+
     return (
         <AuthLayout>
             <Stack sx={{ mb: 2.5, gap: 0.5 }}>
@@ -38,7 +45,13 @@ export default function JoySignInSideTemplate() {
                     </Link>
                 </Typography>
             </Stack>
-            <Button variant="soft" color="neutral" startDecorator={<GoogleIcon />} onClick={oAuthSignin} loading={oAuthSigninLoading}>
+            <Button
+                variant="outlined"
+                color="neutral"
+                startDecorator={<GoogleIcon />}
+                onClick={() => googleSignin()}
+                loading={oAuthSigninLoading}
+            >
                 Continue with Google
             </Button>
             <Divider sx={{ mt: 2, mb: 1 }}>OR</Divider>
@@ -49,17 +62,9 @@ export default function JoySignInSideTemplate() {
             >
                 <FormInput type="email" name="email" label="Email" />
                 <FormInput type="password" name="password" label="Password" />
-                <Stack gap={2} sx={{ mt: 0.5 }}>
-                    <Stack direction="row" justifyContent="space-between">
-                        <div />
-                        <Link component={RLink} level="title-sm" to="/signin">
-                            Forgot your password?
-                        </Link>
-                    </Stack>
-                    <Button type="submit" loading={signinLoading}>
-                        Sign in
-                    </Button>
-                </Stack>
+                <Button type="submit" loading={signinLoading} sx={{ mt: 1 }}>
+                    Sign in
+                </Button>
             </Form>
         </AuthLayout>
     );
