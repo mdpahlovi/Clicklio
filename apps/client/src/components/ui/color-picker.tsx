@@ -59,9 +59,9 @@ const hexToRgb = (hex: string): RGB => {
 const rgbToHsv = (rgb: RGB): HSV => {
     try {
         const { r, g, b } = rgb;
-        const rNorm = Math.max(0, Math.min(255, r)) / 255;
-        const gNorm = Math.max(0, Math.min(255, g)) / 255;
-        const bNorm = Math.max(0, Math.min(255, b)) / 255;
+        const rNorm = r / 255;
+        const gNorm = g / 255;
+        const bNorm = b / 255;
 
         const max = Math.max(rNorm, gNorm, bNorm);
         const min = Math.min(rNorm, gNorm, bNorm);
@@ -70,20 +70,24 @@ const rgbToHsv = (rgb: RGB): HSV => {
         let h = 0;
         if (diff !== 0) {
             if (max === rNorm) {
-                h = ((gNorm - bNorm) / diff) % 6;
+                h = (gNorm - bNorm) / diff;
             } else if (max === gNorm) {
                 h = (bNorm - rNorm) / diff + 2;
             } else {
                 h = (rNorm - gNorm) / diff + 4;
             }
+            h *= 60;
+            if (h < 0) h += 360;
         }
-        h = Math.round(h * 60);
-        if (h < 0) h += 360;
 
-        const s = Math.round(max === 0 ? 0 : (diff / max) * 100);
-        const v = Math.round(max * 100);
+        const s = max === 0 ? 0 : (diff / max) * 100;
+        const v = max * 100;
 
-        return { h, s, v };
+        return {
+            h: Math.round(h),
+            s: Math.round(s),
+            v: Math.round(v),
+        };
     } catch (error) {
         console.warn("Error converting RGB to HSV:", rgb, error);
         return { h: 0, s: 100, v: 100 };
@@ -93,48 +97,56 @@ const rgbToHsv = (rgb: RGB): HSV => {
 const hsvToRgb = (hsv: HSV): RGB => {
     try {
         const { h, s, v } = hsv;
-        const hNorm = Math.max(0, Math.min(360, h));
-        const sNorm = Math.max(0, Math.min(100, s)) / 100;
-        const vNorm = Math.max(0, Math.min(100, v)) / 100;
+        const hNorm = h / 360;
+        const sNorm = s / 100;
+        const vNorm = v / 100;
 
-        const c = vNorm * sNorm;
-        const x = c * (1 - Math.abs(((hNorm / 60) % 2) - 1));
-        const m = vNorm - c;
+        const i = Math.floor(hNorm * 6);
+        const f = hNorm * 6 - i;
+        const p = vNorm * (1 - sNorm);
+        const q = vNorm * (1 - f * sNorm);
+        const t = vNorm * (1 - (1 - f) * sNorm);
 
-        let r = 0,
-            g = 0,
-            b = 0;
-
-        if (hNorm >= 0 && hNorm < 60) {
-            r = c;
-            g = x;
-            b = 0;
-        } else if (hNorm >= 60 && hNorm < 120) {
-            r = x;
-            g = c;
-            b = 0;
-        } else if (hNorm >= 120 && hNorm < 180) {
-            r = 0;
-            g = c;
-            b = x;
-        } else if (hNorm >= 180 && hNorm < 240) {
-            r = 0;
-            g = x;
-            b = c;
-        } else if (hNorm >= 240 && hNorm < 300) {
-            r = x;
-            g = 0;
-            b = c;
-        } else if (hNorm >= 300 && hNorm < 360) {
-            r = c;
-            g = 0;
-            b = x;
+        let r, g, b;
+        switch (i % 6) {
+            case 0:
+                r = vNorm;
+                g = t;
+                b = p;
+                break;
+            case 1:
+                r = q;
+                g = vNorm;
+                b = p;
+                break;
+            case 2:
+                r = p;
+                g = vNorm;
+                b = t;
+                break;
+            case 3:
+                r = p;
+                g = q;
+                b = vNorm;
+                break;
+            case 4:
+                r = t;
+                g = p;
+                b = vNorm;
+                break;
+            case 5:
+                r = vNorm;
+                g = p;
+                b = q;
+                break;
+            default:
+                r = g = b = 0;
         }
 
         return {
-            r: Math.round(Math.max(0, Math.min(255, (r + m) * 255))),
-            g: Math.round(Math.max(0, Math.min(255, (g + m) * 255))),
-            b: Math.round(Math.max(0, Math.min(255, (b + m) * 255))),
+            r: Math.round(r * 255),
+            g: Math.round(g * 255),
+            b: Math.round(b * 255),
         };
     } catch (error) {
         console.warn("Error converting HSV to RGB:", hsv, error);
@@ -158,16 +170,20 @@ const rgbToHex = (rgb: RGB): string => {
 const hsvToHsl = (hsv: HSV): HSL => {
     try {
         const { h, s, v } = hsv;
-        const sNorm = Math.max(0, Math.min(100, s)) / 100;
-        const vNorm = Math.max(0, Math.min(100, v)) / 100;
+        const sNorm = s / 100;
+        const vNorm = v / 100;
 
-        const l = vNorm - (vNorm * sNorm) / 2;
-        const sl = l === 0 || l === 1 ? 0 : (vNorm - l) / Math.min(l, 1 - l);
+        const l = (vNorm * (2 - sNorm)) / 2;
+        let sl = 0;
+
+        if (l > 0 && l < 1) {
+            sl = (vNorm - l) / Math.min(l, 1 - l);
+        }
 
         return {
-            h: Math.max(0, Math.min(360, h)),
-            s: Math.round(Math.max(0, Math.min(100, sl * 100))),
-            l: Math.round(Math.max(0, Math.min(100, l * 100))),
+            h: Math.round(h),
+            s: Math.round(sl * 100),
+            l: Math.round(l * 100),
         };
     } catch (error) {
         console.warn("Error converting HSV to HSL:", hsv, error);
@@ -178,16 +194,16 @@ const hsvToHsl = (hsv: HSV): HSL => {
 const hslToHsv = (hsl: HSL): HSV => {
     try {
         const { h, s, l } = hsl;
-        const sNorm = Math.max(0, Math.min(100, s)) / 100;
-        const lNorm = Math.max(0, Math.min(100, l)) / 100;
+        const sNorm = s / 100;
+        const lNorm = l / 100;
 
         const v = lNorm + sNorm * Math.min(lNorm, 1 - lNorm);
         const sv = v === 0 ? 0 : 2 * (1 - lNorm / v);
 
         return {
-            h: Math.max(0, Math.min(360, h)),
-            s: Math.round(Math.max(0, Math.min(100, sv * 100))),
-            v: Math.round(Math.max(0, Math.min(100, v * 100))),
+            h: Math.round(h),
+            s: Math.round(sv * 100),
+            v: Math.round(v * 100),
         };
     } catch (error) {
         console.warn("Error converting HSL to HSV:", hsl, error);
@@ -200,9 +216,9 @@ const parseColorInput = (input: string, format: string): HSV | null => {
         const trimmed = input.trim().toLowerCase();
 
         if (format === "hex") {
-            if (/^#?[0-9a-f]{6}$/i.test(trimmed)) {
-                const hex = trimmed.startsWith("#") ? trimmed : "#" + trimmed;
-                return rgbToHsv(hexToRgb(hex));
+            const cleanHex = trimmed.replace("#", "");
+            if (/^[0-9a-f]{6}$/i.test(cleanHex)) {
+                return rgbToHsv(hexToRgb("#" + cleanHex));
             }
         } else if (format === "rgb") {
             const match = trimmed.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)/);
@@ -232,7 +248,7 @@ const parseColorInput = (input: string, format: string): HSV | null => {
     return null;
 };
 
-const ColorPicker: React.FC<ColorPickerProps> = ({ value = "#ff0000", onChange, presetColors = [] }) => {
+const ColorPicker: React.FC<ColorPickerProps> = ({ value = "#000000", onChange, presetColors = [] }) => {
     const [isDragging, setIsDragging] = useState<"saturation" | "hue" | "alpha" | null>(null);
     const [alpha, setAlpha] = useState(100);
     const [format, setFormat] = useState<"hex" | "rgb" | "hsl">("hex");
@@ -242,6 +258,11 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value = "#ff0000", onChange, 
     }, []);
 
     const [hsv, setHsv] = useState<HSV>(hexToHsv(value));
+
+    useEffect(() => {
+        const newHsv = hexToHsv(value);
+        setHsv(newHsv);
+    }, [value, hexToHsv]);
 
     const saturationRef = useRef<HTMLDivElement>(null);
     const hueRef = useRef<HTMLDivElement>(null);
@@ -280,7 +301,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value = "#ff0000", onChange, 
             let colorOutput = newColor;
             if (finalAlpha < 100) {
                 const rgb = hsvToRgb(newHsv);
-                colorOutput = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${finalAlpha / 100})`;
+                colorOutput = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${(finalAlpha / 100).toFixed(2)})`;
             }
 
             if (debouncedOnChange) {
@@ -415,7 +436,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value = "#ff0000", onChange, 
             document.removeEventListener("mousemove", handleMouseMove);
             document.removeEventListener("mouseup", handleMouseUp);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isDragging, hsv, alpha, updateColor]);
 
     const handleInputChange = (inputValue: string) => {
@@ -430,9 +450,13 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value = "#ff0000", onChange, 
         updateColor(newHsv);
     };
 
+    const pureHue = useMemo(() => {
+        const pureHueRgb = hsvToRgb({ h: hsv.h, s: 100, v: 100 });
+        return rgbToHex(pureHueRgb);
+    }, [hsv.h]);
+
     return (
         <Stack gap={2}>
-            {/* Saturation/Brightness Area */}
             <div
                 style={{
                     position: "relative",
@@ -449,11 +473,11 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value = "#ff0000", onChange, 
                     role="slider"
                     aria-label="Saturation and brightness"
                     aria-valuetext={`Saturation ${hsv.s}%, Brightness ${hsv.v}%`}
+                    tabIndex={0}
                     style={{
                         width: "100%",
                         height: "100%",
-                        background: `linear-gradient(to right, #ffffff, hsl(${hsv.h}, 100%, 50%)),
-                        linear-gradient(to top, #000000, transparent)`,
+                        background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, ${pureHue})`,
                         position: "relative",
                         outline: "none",
                     }}
@@ -476,7 +500,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value = "#ff0000", onChange, 
             </div>
 
             <Stack gap={1}>
-                {/* Hue Slider */}
                 <div
                     style={{
                         width: "100%",
@@ -497,11 +520,12 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value = "#ff0000", onChange, 
                         aria-valuenow={hsv.h}
                         aria-valuemin={0}
                         aria-valuemax={360}
+                        tabIndex={0}
                         style={{
                             width: "100%",
                             height: "100%",
                             background:
-                                "linear-gradient(to right, #ff0000 0%, #ff8000 12.5%, #ffff00 25%, #80ff00 37.5%, #00ff00 50%, #00ff80 62.5%, #00ffff 75%, #0080ff 87.5%, #0000ff 100%)",
+                                "linear-gradient(to right, #ff0000 0%, #ffff00 16.67%, #00ff00 33.33%, #00ffff 50%, #0000ff 66.67%, #ff00ff 83.33%, #ff0000 100%)",
                             outline: "none",
                         }}
                     >
@@ -521,7 +545,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value = "#ff0000", onChange, 
                         />
                     </div>
                 </div>
-                {/* Opacity Slider */}
+
                 <div
                     style={{
                         width: "100%",
@@ -545,6 +569,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value = "#ff0000", onChange, 
                         aria-valuenow={alpha}
                         aria-valuemin={0}
                         aria-valuemax={100}
+                        tabIndex={0}
                         style={{
                             width: "100%",
                             height: "100%",
@@ -570,7 +595,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value = "#ff0000", onChange, 
                 </div>
             </Stack>
 
-            {/* Color Preview and Input */}
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <div
                     style={{
@@ -585,12 +609,8 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value = "#ff0000", onChange, 
                         backgroundPosition: TRANSPARENCY_BG_POSITION,
                     }}
                 />
-                <div style={{ display: "grid", gridTemplateColumns: "68px 1fr" }}>
-                    <Select
-                        sx={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
-                        value={format}
-                        onChange={(e) => setFormat(e.target.value as "hex" | "rgb" | "hsl")}
-                    >
+                <div style={{ display: "grid", gridTemplateColumns: "64px 1fr" }}>
+                    <Select value={format} onChange={(e) => setFormat(e.target.value as "hex" | "rgb" | "hsl")}>
                         <Option value="hex">HEX</Option>
                         <Option value="rgb">RGB</Option>
                         <Option value="hsl">HSL</Option>
@@ -658,11 +678,13 @@ const Select = styled("select")(({ theme: { palette, fontFamily, fontSize, lineH
     border: "1px solid",
     paddingInline: 8,
     borderRadius: 8,
+    borderTopRightRadius: 0,
+    borderBottomRightRadius: 0,
     backgroundColor: palette.background.surface,
     borderColor: palette.neutral.outlinedBorder,
     fontFamily: fontFamily.body,
-    fontSize: fontSize.md,
-    lineHeight: lineHeight.md,
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: palette.neutral.outlinedColor,
     boxShadow: shadow.xs,
     ":focus": { borderColor: palette.focusVisible },
@@ -670,6 +692,6 @@ const Select = styled("select")(({ theme: { palette, fontFamily, fontSize, lineH
 
 const Option = styled("option")(({ theme: { fontFamily, fontSize, lineHeight } }) => ({
     fontFamily: fontFamily.body,
-    fontSize: fontSize.md,
-    lineHeight: lineHeight.md,
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
 }));

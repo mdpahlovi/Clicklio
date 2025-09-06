@@ -36,12 +36,8 @@ export default function Properties({ open, onOpenChange, currentObject, handleEd
                 {!["Line", "Arrow", "Text"].includes(currentObject.type) ? (
                     <Stack gap={0.5}>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
-                            <Typography level="title-sm" textTransform="uppercase">
-                                Corner Radius
-                            </Typography>
-                            <Typography level="title-sm" textTransform="uppercase">
-                                {`${cornerRadius}px`}
-                            </Typography>
+                            <Typography level="title-sm">Corner Radius</Typography>
+                            <Typography level="title-sm">{`${cornerRadius}px`}</Typography>
                         </div>
                         <Slider
                             min={0}
@@ -59,12 +55,8 @@ export default function Properties({ open, onOpenChange, currentObject, handleEd
                 ) : null}
                 <Stack gap={0.5}>
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
-                        <Typography level="title-sm" textTransform="uppercase">
-                            Opacity
-                        </Typography>
-                        <Typography level="title-sm" textTransform="uppercase">
-                            {`${opacity * 100}%`}
-                        </Typography>
+                        <Typography level="title-sm">Opacity</Typography>
+                        <Typography level="title-sm">{`${opacity * 100}%`}</Typography>
                     </div>
                     <Slider
                         min={0}

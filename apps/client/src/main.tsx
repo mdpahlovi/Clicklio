@@ -1,5 +1,4 @@
 import "@/styles/index.css";
-import "@fontsource/poppins/400.css";
 
 import App from "@/app";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

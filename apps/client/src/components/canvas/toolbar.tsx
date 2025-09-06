@@ -1,6 +1,6 @@
 import { navElements } from "@/constants";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { Dropdown, IconButton, Menu, MenuButton, MenuItem, Sheet, styled, Tooltip } from "@mui/joy";
+import { Dropdown, IconButton, Menu, MenuButton, Sheet, styled, Tooltip } from "@mui/joy";
 import { Fragment } from "react";
 
 export default function Toolbar() {
@@ -42,18 +42,13 @@ export default function Toolbar() {
                                     {children?.length &&
                                         children.map(({ icon, name, value }, idx) => (
                                             <Tooltip key={idx} title={name}>
-                                                <MenuItem
-                                                    slots={{ root: IconButton }}
-                                                    slotProps={{
-                                                        root: {
-                                                            onClick: () => setTool(value),
-                                                            variant: value === tool ? "solid" : "plain",
-                                                            color: value === tool ? "primary" : "neutral",
-                                                        },
-                                                    }}
+                                                <IconButton
+                                                    onClick={() => setTool(value)}
+                                                    variant={value === tool ? "solid" : "plain"}
+                                                    color={value === tool ? "primary" : "neutral"}
                                                 >
                                                     {icon}
-                                                </MenuItem>
+                                                </IconButton>
                                             </Tooltip>
                                         ))}
                                 </ToolbarMenu>
@@ -81,7 +76,7 @@ const ToolbarSheet = styled(Sheet)(() => ({
 }));
 
 const ToolbarMenu = styled(Menu)(() => ({
-    padding: 6,
+    padding: 4,
     margin: "0 0 0 16px !important",
     borderRadius: 99,
     flexDirection: "row",

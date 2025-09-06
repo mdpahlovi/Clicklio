@@ -6,7 +6,7 @@ import themes from "./themes";
 
 export default function App() {
     return (
-        <CssVarsProvider defaultMode="dark" theme={themes}>
+        <CssVarsProvider defaultMode="light" theme={themes}>
             <ToastProvider />
             <RouterProvider router={router} />
         </CssVarsProvider>

@@ -7,7 +7,7 @@ import { useDebouncedCallback } from "use-debounce";
 export default function Text({ open, onOpenChange, currentObject, handleEdit }: FloatingMenuItemProps) {
     const debouncedUpdate = useDebouncedCallback((property: "fontSize", value: string) => {
         handleEdit({ property, key: currentObject.id, value });
-    }, 300);
+    }, 500);
 
     return (
         <Dropdown open={open} onOpenChange={onOpenChange}>

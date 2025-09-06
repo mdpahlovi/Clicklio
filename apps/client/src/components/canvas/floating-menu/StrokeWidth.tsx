@@ -9,12 +9,8 @@ export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuS
         <>
             <Stack gap={0.5}>
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <Typography level="title-sm" textTransform="uppercase">
-                        Stroke Width
-                    </Typography>
-                    <Typography level="title-sm" textTransform="uppercase">
-                        {`${value}px`}
-                    </Typography>
+                    <Typography level="title-sm">Stroke Width</Typography>
+                    <Typography level="title-sm">{`${value}px`}</Typography>
                 </div>
                 <Slider
                     min={0}
@@ -30,9 +26,7 @@ export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuS
                 />
             </Stack>
             <Stack gap={0.5}>
-                <Typography level="title-sm" textTransform="uppercase">
-                    Stroke Style
-                </Typography>
+                <Typography level="title-sm">Stroke Style</Typography>
                 <ToggleButtonGroup
                     variant="outlined"
                     size="sm"

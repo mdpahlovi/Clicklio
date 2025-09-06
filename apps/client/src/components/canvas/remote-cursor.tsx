@@ -71,7 +71,7 @@ export default function RemoteCursor({ room }: { room: string }) {
             const newTimer = setTimeout(() => {
                 deletePointer(key);
                 timersRef.current.delete(key);
-            }, 300);
+            }, 500);
 
             timersRef.current.set(key, newTimer);
         },

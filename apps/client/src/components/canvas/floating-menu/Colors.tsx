@@ -13,20 +13,18 @@ export default function Colors({ name, open, onOpenChange, currentObject, handle
             <Tooltip title={name.charAt(0).toUpperCase() + name.slice(1)}>
                 <MenuButton slots={{ root: IconButton }}>
                     {name === "fill" ? (
-                        <ColorIcon color={currentObject?.fill || "#FFFFFF"} />
+                        <ColorIcon color={currentObject?.fill || "#000000"} />
                     ) : (
-                        <SquareIcon color={currentObject?.stroke || "#FFFFFF"} />
+                        <SquareIcon color={currentObject?.stroke || "#000000"} />
                     )}
                 </MenuButton>
             </Tooltip>
             <Menu placement="bottom" sx={{ p: 2, m: "4px 0 !important", gap: 1.5 }}>
                 {name === "stroke" ? <StrokeWidth {...{ currentObject, handleEdit }} /> : null}
                 <Stack gap={0.5}>
-                    <Typography level="title-sm" textTransform="uppercase">
-                        {name} Color
-                    </Typography>
+                    <Typography level="title-sm">{name.charAt(0).toUpperCase() + name.slice(1)} Color</Typography>
                     <ColorPicker
-                        value={name === "fill" ? currentObject?.fill || "#FFFFFF" : currentObject?.stroke || "#FFFFFF"}
+                        value={name === "fill" ? currentObject?.fill || "#000000" : currentObject?.stroke || "#000000"}
                         onChange={(color) => handleEdit({ property: name, key: currentObject.id, value: color })}
                         presetColors={presetColors[name]}
                     />

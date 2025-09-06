@@ -9,7 +9,7 @@ export default function MyProfile() {
 
     return (
         <>
-            <Header title="Personal info" body="Customize how your profile information here." onClick={() => setEditProfile(true)} />
+            <Header title="Personal info" body="Customize your profile information." onClick={() => setEditProfile(true)} />
             <Box sx={{ p: 2, maxWidth: 800, mx: "auto" }}>
                 <Form
                     defaultValues={

@@ -112,7 +112,7 @@ export const createText = (pointer: Vector2d, baseColor: string) => {
 };
 
 export const createSpecificShape = (shape: Tool, pointer: Vector2d) => {
-    const baseColor = "#FFFFFF";
+    const baseColor = "#000000";
 
     switch (shape) {
         case "rect":
