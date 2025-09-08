@@ -16,6 +16,9 @@ export class User {
     @Column({ name: "is_active", type: "boolean", default: true })
     isActive: boolean;
 
+    @Column({ name: "is_verify", type: "boolean", default: false })
+    isVerify: boolean;
+
     @Column({ type: "text" })
     name: string;
 
@@ -36,6 +39,12 @@ export class User {
 
     @Column({ name: "other_info", type: "jsonb", nullable: true })
     otherInfo: object | null;
+
+    @Column({ name: "verify_token", type: "text", nullable: true })
+    verifyToken: string | null;
+
+    @Column({ name: "verify_token_expires_at", type: "timestamp", nullable: true })
+    verifyTokenExpiresAt: Date | null;
 
     @CreateDateColumn({ name: "created_at", type: "timestamp" })
     createdAt: Date;

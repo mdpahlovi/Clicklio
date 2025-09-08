@@ -3,7 +3,7 @@ import type { Request } from "express";
 import { CurrentUser } from "src/decorators/current-user.decorator";
 import { User } from "src/models/user.entity";
 import { Public } from "../../decorators/public.decorator";
-import { OAuthUserDto, SigninUserDto, SignupUserDto } from "./auth.dto";
+import { OAuthUserDto, SigninUserDto, SignupUserDto, VerifyEmailDto } from "./auth.dto";
 import { AuthService } from "./auth.service";
 
 @Controller("auth")
@@ -23,6 +23,12 @@ export class AuthController {
     }
 
     @Public()
+    @Post("verify")
+    async verifyEmail(@Body() verifyEmailDto: VerifyEmailDto) {
+        return await this.authService.verifyEmail(verifyEmailDto);
+    }
+
+    @Public()
     @Post("oauth-signin")
     async oAuthSignin(@Body() oAuthUserDto: OAuthUserDto) {
         return await this.authService.oAuthSignin(oAuthUserDto);
@@ -30,7 +36,7 @@ export class AuthController {
 
     @Post("update-profile")
     async updateProfile(@Body() body: Partial<User>, @CurrentUser() user: User) {
-        return await this.authService.updateProfile(body, user);
+        return await this.authService.updateProfile(body, user.id);
     }
 
     @Post("signout")

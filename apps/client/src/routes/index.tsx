@@ -6,11 +6,12 @@ import { createBrowserRouter } from "react-router-dom";
 
 import SigninPage from "@/pages/auth/signin";
 import SignupPage from "@/pages/auth/signup";
-import RoomPage from "@/pages/room";
+import VerifyPage from "@/pages/auth/verify";
 import RoomsPage from "@/pages/rooms";
 import SettingPage from "@/pages/setting";
 
 const HomePage = lazy(() => import("@/pages/home"));
+const RoomPage = lazy(() => import("@/pages/room"));
 
 const router = createBrowserRouter([
     {
@@ -23,6 +24,7 @@ const router = createBrowserRouter([
     },
     { path: "/signin", element: <SigninPage /> },
     { path: "/signup", element: <SignupPage /> },
+    { path: "/verify/:token", element: <VerifyPage /> },
     {
         path: "/",
         element: (

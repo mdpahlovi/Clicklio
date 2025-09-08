@@ -26,4 +26,6 @@ export const config = () => ({
     jwt: {
         secret: process.env.JWT_SECRET,
     },
+
+    resendApiKey: process.env.RESEND_API_KEY,
 });

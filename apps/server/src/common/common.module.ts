@@ -2,6 +2,7 @@ import { Global, Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { EmailService } from "./service/email.service";
 import { HashService } from "./service/hash.service";
 import { MediasoupService } from "./service/mediasoup.service";
 import { RedisService } from "./service/redis.service";
@@ -21,6 +22,7 @@ import { RoomService } from "./service/room.service";
                 autoLoadEntities: true,
                 synchronize: true,
                 logging: true,
+                ssl: true,
             }),
             inject: [ConfigService],
         }),
@@ -32,7 +34,7 @@ import { RoomService } from "./service/room.service";
             inject: [ConfigService],
         }),
     ],
-    providers: [RedisService, HashService, MediasoupService, RoomService],
-    exports: [RedisService, HashService, MediasoupService, RoomService],
+    providers: [RedisService, HashService, MediasoupService, RoomService, EmailService],
+    exports: [RedisService, HashService, MediasoupService, RoomService, EmailService],
 })
 export class CommonModule {}

@@ -1,4 +1,4 @@
-import axios, { type AxiosResponse, type ErrorResponse } from "@/utils/axios";
+import axios, { type AxiosResponse } from "@/utils/axios";
 import { toast } from "react-hot-toast";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -54,8 +54,8 @@ export const useAuthState = create<AuthStateStore>()(
                         refreshToken: response.data.refreshToken,
                     });
                     toast.success(response.message);
-                } catch (error) {
-                    toast.error((error as ErrorResponse)?.message);
+                } catch (error: any) {
+                    toast.error(error?.message || "Something went wrong");
                 } finally {
                     set({ signinLoading: false });
                 }
@@ -71,8 +71,8 @@ export const useAuthState = create<AuthStateStore>()(
                         refreshToken: response.data.refreshToken,
                     });
                     toast.success(response.message);
-                } catch (error) {
-                    toast.error((error as ErrorResponse)?.message);
+                } catch (error: any) {
+                    toast.error(error?.message || "Something went wrong");
                 } finally {
                     set({ signupLoading: false });
                 }
@@ -87,10 +87,12 @@ export const useAuthState = create<AuthStateStore>()(
 
                     const profileData = await profile.json();
 
+                    console.log(profileData);
+
                     const response = (await axios.post("/auth/oauth-signin", {
                         name: profileData.given_name,
                         email: profileData.email,
-                        photo: profileData.picture,
+                        photo: profileData.picture || null,
                         provider: "GOOGLE",
                     })) as ApiResponse;
                     set({
@@ -99,8 +101,8 @@ export const useAuthState = create<AuthStateStore>()(
                         refreshToken: response.data.refreshToken,
                     });
                     toast.success(response.message);
-                } catch (error) {
-                    toast.error((error as ErrorResponse)?.message);
+                } catch (error: any) {
+                    toast.error(error?.message || "Something went wrong");
                 } finally {
                     set({ oAuthSigninLoading: false });
                 }
@@ -109,14 +111,12 @@ export const useAuthState = create<AuthStateStore>()(
             signOut: async () => {
                 set({ signoutLoading: true });
                 try {
-                    const response = await axios.post("/auth/signout");
+                    const response = (await axios.post("/auth/signout")) as AxiosResponse<undefined>;
                     set({ user: null, accessToken: null, refreshToken: null });
 
-                    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                    // @ts-ignore
                     toast.success(response.message);
-                } catch (error) {
-                    toast.error((error as ErrorResponse)?.message);
+                } catch (error: any) {
+                    toast.error(error?.message || "Something went wrong");
                 } finally {
                     set({ signoutLoading: false });
                 }
@@ -125,14 +125,12 @@ export const useAuthState = create<AuthStateStore>()(
             updateProfile: async (user) => {
                 set({ updateProfileLoading: true });
                 try {
-                    const response = await axios.post("/auth/update-profile", user);
+                    const response = (await axios.post("/auth/update-profile", user)) as AxiosResponse<User>;
                     set({ user: response.data });
 
-                    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                    // @ts-ignore
                     toast.success(response.message);
-                } catch (error) {
-                    toast.error((error as ErrorResponse)?.message);
+                } catch (error: any) {
+                    toast.error(error?.message || "Something went wrong");
                 } finally {
                     set({ updateProfileLoading: false });
                 }

@@ -27,6 +27,12 @@ export class SignupUserDto {
     password: string;
 }
 
+export class VerifyEmailDto {
+    @IsString()
+    @IsNotEmpty()
+    token: string;
+}
+
 export class OAuthUserDto {
     @IsString()
     @IsNotEmpty()
@@ -38,7 +44,7 @@ export class OAuthUserDto {
 
     @IsString()
     @IsOptional()
-    photo?: string;
+    photo: string | null;
 
     @IsEnum(Provider)
     @IsNotEmpty()
