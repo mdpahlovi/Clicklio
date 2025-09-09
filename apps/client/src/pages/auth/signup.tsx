@@ -2,8 +2,7 @@ import { Form, FormInput } from "@/components/form";
 import AuthLayout from "@/layout/auth";
 import { useAuthState } from "@/stores/auth/useAuthStore";
 import { Button, Link, Stack, Typography } from "@mui/joy";
-import { useEffect } from "react";
-import { Link as RLink, useNavigate } from "react-router-dom";
+import { Link as RLink } from "react-router-dom";
 import * as yup from "yup";
 
 import type { Credentials } from "@/stores/auth/useAuthStore";
@@ -19,13 +18,7 @@ const signupSchema = yup.object().shape({
 });
 
 export default function SignupPage() {
-    const navigate = useNavigate();
-    const { user, signupLoading, signup } = useAuthState();
-
-    useEffect(() => {
-        if (user && user?.id) navigate("/rooms");
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [user]);
+    const { signupLoading, signup } = useAuthState();
 
     return (
         <AuthLayout>

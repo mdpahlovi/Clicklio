@@ -4,7 +4,6 @@ import AuthLayout from "@/layout/auth";
 import { useAuthState, type Credentials } from "@/stores/auth/useAuthStore";
 import { Button, Divider, Link, Stack, Typography } from "@mui/joy";
 import { useGoogleLogin } from "@react-oauth/google";
-import { useEffect } from "react";
 import toast from "react-hot-toast";
 import { Link as RLink, useNavigate } from "react-router-dom";
 import * as yup from "yup";
@@ -20,15 +19,10 @@ const signinSchema = yup.object().shape({
 
 export default function JoySignInSideTemplate() {
     const navigate = useNavigate();
-    const { user, signinLoading, signin, oAuthSigninLoading, oAuthSignin } = useAuthState();
-
-    useEffect(() => {
-        if (user && user?.id) navigate("/rooms");
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [user]);
+    const { signinLoading, signin, oAuthSigninLoading, oAuthSignin } = useAuthState();
 
     const googleSignin = useGoogleLogin({
-        onSuccess: (response) => oAuthSignin({ accessToken: response.access_token }),
+        onSuccess: (response) => oAuthSignin({ accessToken: response.access_token }, navigate),
         onError: () => toast.error("Google signin failed"),
     });
 
@@ -58,7 +52,7 @@ export default function JoySignInSideTemplate() {
             <Form
                 defaultValues={{ email: "", password: "" }}
                 validationSchema={signinSchema}
-                onSubmit={(data) => signin(data as Credentials)}
+                onSubmit={(data) => signin(data as Credentials, navigate)}
             >
                 <FormInput type="email" name="email" label="Email" />
                 <FormInput type="password" name="password" label="Password" />

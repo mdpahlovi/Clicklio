@@ -1,5 +1,6 @@
 import axios, { type AxiosResponse } from "@/utils/axios";
 import { toast } from "react-hot-toast";
+import type { NavigateFunction } from "react-router-dom";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -25,9 +26,9 @@ type AuthStateStore = {
     oAuthSigninLoading: boolean;
     signoutLoading: boolean;
     updateProfileLoading: boolean;
-    signin: (credentials: Credentials) => Promise<void>;
+    signin: (credentials: Credentials, navigate: NavigateFunction) => Promise<void>;
     signup: (credentials: { name: string } & Credentials) => Promise<void>;
-    oAuthSignin: (credentials: { accessToken: string }) => Promise<void>;
+    oAuthSignin: (credentials: { accessToken: string }, navigate: NavigateFunction) => Promise<void>;
     signOut: () => Promise<void>;
     updateProfile: (user: Partial<User>) => Promise<void>;
 };
@@ -44,7 +45,7 @@ export const useAuthState = create<AuthStateStore>()(
             signoutLoading: false,
             updateProfileLoading: false,
 
-            signin: async ({ email, password }) => {
+            signin: async ({ email, password }, navigate) => {
                 set({ signinLoading: true });
                 try {
                     const response = (await axios.post("/auth/signin", { email, password })) as ApiResponse;
@@ -54,6 +55,7 @@ export const useAuthState = create<AuthStateStore>()(
                         refreshToken: response.data.refreshToken,
                     });
                     toast.success(response.message);
+                    navigate("/rooms");
                 } catch (error: any) {
                     toast.error(error?.message || "Something went wrong");
                 } finally {
@@ -64,12 +66,7 @@ export const useAuthState = create<AuthStateStore>()(
             signup: async ({ name, email, password }) => {
                 set({ signupLoading: true });
                 try {
-                    const response = (await axios.post("/auth/signup", { name, email, password })) as ApiResponse;
-                    set({
-                        user: response.data.user,
-                        accessToken: response.data.accessToken,
-                        refreshToken: response.data.refreshToken,
-                    });
+                    const response = (await axios.post("/auth/signup", { name, email, password })) as AxiosResponse<undefined>;
                     toast.success(response.message);
                 } catch (error: any) {
                     toast.error(error?.message || "Something went wrong");
@@ -78,7 +75,7 @@ export const useAuthState = create<AuthStateStore>()(
                 }
             },
 
-            oAuthSignin: async ({ accessToken }) => {
+            oAuthSignin: async ({ accessToken }, navigate) => {
                 set({ oAuthSigninLoading: true });
                 try {
                     const profile = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
@@ -87,10 +84,8 @@ export const useAuthState = create<AuthStateStore>()(
 
                     const profileData = await profile.json();
 
-                    console.log(profileData);
-
                     const response = (await axios.post("/auth/oauth-signin", {
-                        name: profileData.given_name,
+                        name: profileData.name,
                         email: profileData.email,
                         photo: profileData.picture || null,
                         provider: "GOOGLE",
@@ -101,6 +96,7 @@ export const useAuthState = create<AuthStateStore>()(
                         refreshToken: response.data.refreshToken,
                     });
                     toast.success(response.message);
+                    navigate("/rooms");
                 } catch (error: any) {
                     toast.error(error?.message || "Something went wrong");
                 } finally {
