@@ -9,7 +9,7 @@ export default function Conference({ room, device }: { room: string; device: Dev
     const [isShow, setIsShow] = useState(true);
 
     return (
-        <ConferenceContainer sx={{ transform: isShow ? "translateX(0)" : "translateX(calc(100% - 48px))" }}>
+        <ConferenceContainer sx={{ transform: isShow ? "translateX(0)" : "translateX(calc(100% - 22px))" }}>
             <ButtonSheet onClick={() => setIsShow(!isShow)}>
                 <IconButton>
                     {isShow ? (

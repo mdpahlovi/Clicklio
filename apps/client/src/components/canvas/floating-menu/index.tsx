@@ -5,64 +5,94 @@ import Text from "@/components/canvas/floating-menu/Text";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { FloatingMenuProps } from "@/types";
 import { Divider, Sheet, styled } from "@mui/joy";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 type Dropdown = "text" | "fill" | "stroke" | "opacity";
 
 export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete }: FloatingMenuProps) {
     const { currentObject } = useCanvasStore();
     const [isOpen, setIsOpen] = useState<Dropdown | null>(null);
-    const floatingMenuRef = useRef<HTMLDivElement | null>(null);
+    const [render, setRender] = useState(false);
+
+    const menuElementRef = useRef<HTMLDivElement | null>(null);
+    const menuMeasureRef = useRef({ width: 0, height: 0 });
+
+    useLayoutEffect(() => {
+        const menuElement = menuElementRef.current;
+        if (!menuElement || !currentObject) return;
+
+        const updateDimensions = () => {
+            menuMeasureRef.current = {
+                width: menuElement.offsetWidth,
+                height: menuElement.offsetHeight,
+            };
+
+            if (!render) setRender(true);
+        };
+
+        requestAnimationFrame(updateDimensions);
+    }, [currentObject?.id, render]);
 
     const onOpenChange = useCallback((name: Dropdown) => {
         setIsOpen((prev) => (prev === name ? null : name));
     }, []);
 
     const menuPosition = useMemo(() => {
-        const floatingMenu = floatingMenuRef?.current;
-        if (!currentObject || !floatingMenu) return;
+        if (!currentObject || !render) {
+            return { left: -9999, top: -9999, opacity: 0 };
+        }
 
         const absoluteX = Number(currentObject.x || 0) + Number(currentObject.width || 0) / 2;
         const absoluteY = Number(currentObject.y || 0) - 48 - 37.6;
 
-        const menuHalfWidth = floatingMenu.clientWidth / 2 + 16;
+        const menuHalfWidth = menuMeasureRef.current.width / 2 + 16;
 
         const adjustedX = Math.max(menuHalfWidth, Math.min(absoluteX, window.innerWidth - menuHalfWidth));
         const adjustedY = Math.max(16, absoluteY);
 
-        return { left: adjustedX, top: adjustedY };
-    }, [currentObject?.x, currentObject?.y, currentObject?.width, currentObject?.height]);
+        return {
+            left: adjustedX,
+            top: adjustedY,
+            opacity: 1,
+        };
+    }, [currentObject?.x, currentObject?.y, currentObject?.width, currentObject?.height, render]);
+
+    if (!currentObject) return null;
 
     return (
-        <FloatingMenuSheet ref={floatingMenuRef} sx={menuPosition || { display: "none" }} onClick={(e) => e.stopPropagation()}>
-            {currentObject ? (
-                <>
-                    {currentObject?.type === "Text" ? (
-                        <Text open={isOpen === "text"} onOpenChange={() => onOpenChange("text")} {...{ currentObject, handleEdit }} />
-                    ) : null}
-                    {!["Line", "Arrow"].includes(currentObject?.type) ? (
-                        <Colors
-                            name="fill"
-                            open={isOpen === "fill"}
-                            onOpenChange={() => onOpenChange("fill")}
-                            {...{ currentObject, handleEdit }}
-                        />
-                    ) : null}
-                    <Colors
-                        name="stroke"
-                        open={isOpen === "stroke"}
-                        onOpenChange={() => onOpenChange("stroke")}
-                        {...{ currentObject, handleEdit }}
-                    />
-                    <Properties
-                        open={isOpen === "opacity"}
-                        onOpenChange={() => onOpenChange("opacity")}
-                        {...{ currentObject, handleEdit }}
-                    />
-                    <Divider orientation="vertical" sx={{ mx: 0.5 }} />
-                    <Actions {...{ handleDuplicate, handleDelete }} />
-                </>
-            ) : null}
+        <FloatingMenuSheet ref={menuElementRef} sx={menuPosition} onClick={(e) => e.stopPropagation()}>
+            {currentObject.type === "Text" && (
+                <Text
+                    open={isOpen === "text"}
+                    onOpenChange={() => onOpenChange("text")}
+                    currentObject={currentObject}
+                    handleEdit={handleEdit}
+                />
+            )}
+            {!["Line", "Arrow"].includes(currentObject.type) && (
+                <Colors
+                    name="fill"
+                    open={isOpen === "fill"}
+                    onOpenChange={() => onOpenChange("fill")}
+                    currentObject={currentObject}
+                    handleEdit={handleEdit}
+                />
+            )}
+            <Colors
+                name="stroke"
+                open={isOpen === "stroke"}
+                onOpenChange={() => onOpenChange("stroke")}
+                currentObject={currentObject}
+                handleEdit={handleEdit}
+            />
+            <Properties
+                open={isOpen === "opacity"}
+                onOpenChange={() => onOpenChange("opacity")}
+                currentObject={currentObject}
+                handleEdit={handleEdit}
+            />
+            <Divider orientation="vertical" sx={{ mx: 0.5 }} />
+            <Actions handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
         </FloatingMenuSheet>
     );
 }
@@ -74,5 +104,16 @@ const FloatingMenuSheet = styled(Sheet)(() => ({
     borderRadius: 99,
     display: "flex",
     transform: "translateX(-50%)",
-    "& > button": { borderRadius: 0 },
+    transition: "opacity 0.1s ease-in-out",
+    "& > button": {
+        borderRadius: 0,
+        "&:first-of-type": {
+            borderTopLeftRadius: 99,
+            borderBottomLeftRadius: 99,
+        },
+        "&:last-of-type": {
+            borderTopRightRadius: 99,
+            borderBottomRightRadius: 99,
+        },
+    },
 }));
