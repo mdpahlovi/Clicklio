@@ -1,19 +1,26 @@
+/* eslint-disable */
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { Resend } from "resend";
+import * as nodemailer from "nodemailer";
 
 @Injectable()
 export class EmailService {
-    private resend: Resend;
+    private transporter: nodemailer.Transporter;
 
     constructor(private readonly config: ConfigService) {
-        this.resend = new Resend(this.config.get("resendApiKey"));
+        this.transporter = nodemailer.createTransport({
+            service: "gmail",
+            auth: {
+                user: this.config.get("email.user"),
+                pass: this.config.get("email.pass"),
+            },
+        });
     }
 
     async verifyEmail({ email, verifyToken }: { email: string; verifyToken: string }) {
         const verifyUrl = `${this.config.get("origin")}/verify/${verifyToken}`;
 
-        return await this.resend.emails.send({
+        return await this.transporter.sendMail({
             from: "Clicklio <mdpahlovi07@gmail.com>",
             to: [email],
             subject: "Verify Your Clicklio Account",

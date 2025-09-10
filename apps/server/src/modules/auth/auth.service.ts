@@ -84,14 +84,10 @@ export class AuthService {
             verifyTokenExpiresAt: new Date(Date.now() + 60 * 60 * 1000),
         };
 
-        const { error } = await this.emailService.verifyEmail({
+        await this.emailService.verifyEmail({
             email: userPayload.email!,
             verifyToken: userPayload.verifyToken!,
         });
-
-        if (error) {
-            throw new BadRequestException("Could not send verification email. Please try again later.");
-        }
 
         await this.userRepository.save(userPayload);
 
@@ -108,7 +104,7 @@ export class AuthService {
         });
 
         if (!user) {
-            throw new BadRequestException("Invalid verification token");
+            throw new BadRequestException("Invalid verification token. Please try again.");
         }
 
         // Check if token has expired

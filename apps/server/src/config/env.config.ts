@@ -27,5 +27,8 @@ export const config = () => ({
         secret: process.env.JWT_SECRET,
     },
 
-    resendApiKey: process.env.RESEND_API_KEY,
+    email: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+    },
 });

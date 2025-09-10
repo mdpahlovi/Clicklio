@@ -19,14 +19,14 @@ export default function VerifyPage() {
         }
 
         axios
-            .post("/auth/verify-email", { token })
+            .post("/auth/verify", { token })
             .then(() => {
                 setVerified(true);
                 setError("");
             })
             .catch((error) => {
                 setVerified(false);
-                setError(error.response?.data?.message || "This link may be invalid or expired. Please try again.");
+                setError(error?.message || "Something went wrong. Please try again.");
             })
             .finally(() => setVLoading(false));
     }, [token]);
