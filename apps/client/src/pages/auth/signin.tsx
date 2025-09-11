@@ -1,8 +1,8 @@
-import { Form, FormInput } from "@/components/form";
+import { useAppForm } from "@/components/form";
 import { GoogleIcon } from "@/components/icons";
 import AuthLayout from "@/layout/auth";
-import { useAuthState, type Credentials } from "@/stores/auth/useAuthStore";
-import { Button, Divider, Link, Stack, Typography } from "@mui/joy";
+import { useAuthState } from "@/stores/auth/useAuthStore";
+import { Button, CircularProgress, Divider, Link, Stack, Typography } from "@mui/joy";
 import { useGoogleLogin } from "@react-oauth/google";
 import toast from "react-hot-toast";
 import { Link as RLink, useNavigate } from "react-router-dom";
@@ -19,11 +19,19 @@ const signinSchema = yup.object().shape({
 
 export default function JoySignInSideTemplate() {
     const navigate = useNavigate();
-    const { signinLoading, signin, oAuthSigninLoading, oAuthSignin } = useAuthState();
+    const { signin, oAuthSigninLoading, oAuthSignin } = useAuthState();
 
     const googleSignin = useGoogleLogin({
         onSuccess: (response) => oAuthSignin({ accessToken: response.access_token }, navigate),
         onError: () => toast.error("Google signin failed"),
+    });
+
+    const form = useAppForm({
+        defaultValues: { email: "", password: "" },
+        validators: {
+            onChangeAsync: signinSchema,
+        },
+        onSubmit: ({ value }) => signin(value, navigate),
     });
 
     return (
@@ -42,24 +50,26 @@ export default function JoySignInSideTemplate() {
             <Button
                 variant="outlined"
                 color="neutral"
-                startDecorator={<GoogleIcon />}
+                startDecorator={oAuthSigninLoading ? <CircularProgress /> : <GoogleIcon />}
                 onClick={() => googleSignin()}
-                loading={oAuthSigninLoading}
+                disabled={oAuthSigninLoading}
             >
                 Continue with Google
             </Button>
             <Divider sx={{ mt: 2, mb: 1 }}>OR</Divider>
-            <Form
-                defaultValues={{ email: "", password: "" }}
-                validationSchema={signinSchema}
-                onSubmit={(data) => signin(data as Credentials, navigate)}
+            <form
+                style={{ display: "grid", gap: 12 }}
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    form.handleSubmit();
+                }}
             >
-                <FormInput type="email" name="email" label="Email" />
-                <FormInput type="password" name="password" label="Password" />
-                <Button type="submit" loading={signinLoading} sx={{ mt: 1 }}>
-                    Sign in
-                </Button>
-            </Form>
+                <form.AppField name="email" children={(field) => <field.FormInput type="email" label="Email" />} />
+                <form.AppField name="password" children={(field) => <field.FormInput type="password" label="Password" />} />
+                <form.AppForm>
+                    <form.FormSubmit label="Sign in" />
+                </form.AppForm>
+            </form>
         </AuthLayout>
     );
 }

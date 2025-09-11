@@ -45,7 +45,7 @@ export default extendTheme({
         JoyInput: { styleOverrides: { root: { borderRadius: 8, fontSize: 14, overflow: "hidden" } } },
         JoyButton: { styleOverrides: { root: { borderRadius: 99 } } },
         JoySelect: { styleOverrides: { root: { borderRadius: 8 } } },
-        JoyTextarea: { styleOverrides: { root: { borderRadius: 16 } } },
+        JoyTextarea: { styleOverrides: { root: { borderRadius: 8, fontSize: 14 } } },
         JoyIconButton: { styleOverrides: { root: { borderRadius: 99 } } },
         JoyListItemButton: { styleOverrides: { root: { borderRadius: 16 } } },
         JoyMenu: { defaultProps: { placement: "auto" }, styleOverrides: { root: { borderRadius: 16, paddingBlock: 0 } } },

@@ -1,4 +1,5 @@
-import { Form, FormInput } from "@/components/form";
+import { useAppForm } from "@/components/form";
+import { PlusIcon } from "@/components/icons";
 import RoomCard from "@/components/rooms/room-card";
 import RoomSkeletonGrid from "@/components/rooms/room-skeleton";
 import ApiError from "@/components/ui/api-error";
@@ -11,7 +12,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import * as yup from "yup";
-import { PlusIcon } from "../components/icons";
 
 const createRoomSchema = yup.object().shape({
     name: yup
@@ -19,7 +19,7 @@ const createRoomSchema = yup.object().shape({
         .required("Please provide your room name.")
         .min(3, "Room name must be at least 3 characters.")
         .max(50, "Room name must not exceed 50 characters."),
-    description: yup.string(),
+    description: yup.string().default(""),
 });
 
 type Response = ApiResponse<{ rooms: Room[]; total: number }>;
@@ -33,13 +33,21 @@ export default function RoomsPage() {
         queryFn: async () => await axios.get("/room"),
     });
 
-    const { mutate: createRoom, isPending: isCreating } = useMutation({
-        mutationFn: async (data) => await axios.post("/room", data),
+    const { mutate: createRoom } = useMutation({
+        mutationFn: async (data: { name: string; description?: string }) => await axios.post("/room", data),
         onSuccess: (response) => {
             refetch();
             navigate(`/room/${response.data.id}`);
             setIsOpen(false);
         },
+    });
+
+    const form = useAppForm({
+        defaultValues: { name: "", description: "" },
+        validators: {
+            onChangeAsync: createRoomSchema,
+        },
+        onSubmit: ({ value }) => createRoom(value),
     });
 
     if (isLoading) return <RoomSkeletonGrid />;
@@ -78,19 +86,19 @@ export default function RoomsPage() {
             )}
 
             <Modal open={isOpen} onClose={() => setIsOpen(false)} title="Create Room">
-                <Form
-                    defaultValues={{ name: "", description: "" }}
-                    validationSchema={createRoomSchema}
-                    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                    // @ts-ignore
-                    onSubmit={(data) => createRoom(data)}
+                <form
+                    style={{ display: "grid", gap: 12 }}
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        form.handleSubmit();
+                    }}
                 >
-                    <FormInput name="name" label="Room Name" />
-                    <FormInput name="description" label="Description" />
-                    <Button type="submit" sx={{ mt: 0.5 }} loading={isCreating}>
-                        Create Room
-                    </Button>
-                </Form>
+                    <form.AppField name="name" children={(field) => <field.FormInput label="Room Name" />} />
+                    <form.AppField name="description" children={(field) => <field.FormTextarea label="Description" />} />
+                    <form.AppForm>
+                        <form.FormSubmit label="Create Room" />
+                    </form.AppForm>
+                </form>
             </Modal>
         </Box>
     );

@@ -1,29 +1,36 @@
 import { ErrorIcon } from "@/components/icons";
 import { Box, Input, Typography } from "@mui/joy";
-import React, { useId } from "react";
-import { Controller } from "react-hook-form";
+import { useId } from "react";
+import { useFieldContext } from "./form-context";
 
-type InputProps = { type?: React.HTMLInputTypeAttribute; name: string; label?: string; disabled?: boolean };
+type FormInputProps = {
+    type?: React.HTMLInputTypeAttribute;
+    label: string;
+    disabled?: boolean;
+};
 
-export default function FormInput({ type = "text", name, label, disabled }: InputProps) {
-    const id = useId();
+export default function FormInput({ type = "text", label, disabled }: FormInputProps) {
+    const fldId = useId();
+    const field = useFieldContext<string>();
 
     return (
-        <Controller
-            name={name}
-            render={({ field, fieldState: { invalid, error } }) => (
-                <Box sx={{ display: "flex", flexDirection: "column", gap: 0.25 }}>
-                    <Typography component="label" htmlFor={id} level="title-sm">
-                        {label}
-                    </Typography>
-                    <Input id={id} type={type} placeholder={`Enter ${label}`} {...field} error={invalid} disabled={disabled} />
-                    {error?.message ? (
-                        <Typography component="p" id={id} startDecorator={<ErrorIcon size={14} />} level="title-sm" color="danger">
-                            {error?.message}
-                        </Typography>
-                    ) : null}
-                </Box>
-            )}
-        />
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 0.25 }}>
+            <Typography component="label" htmlFor={fldId} level="title-sm">
+                {label}
+            </Typography>
+            <Input
+                type={type}
+                placeholder={`Enter ${label}`}
+                value={field.state.value}
+                onChange={(e) => field.handleChange(e.target.value)}
+                disabled={disabled}
+            />
+
+            {field.state.meta.isTouched && !field.state.meta.isValid ? (
+                <Typography startDecorator={<ErrorIcon size={14} />} level="body-xs" color="danger">
+                    {field.state.meta.errors.map((error) => error.message).join(", ")}
+                </Typography>
+            ) : null}
+        </Box>
     );
 }

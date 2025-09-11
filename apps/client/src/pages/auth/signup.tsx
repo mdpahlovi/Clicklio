@@ -1,15 +1,13 @@
-import { Form, FormInput } from "@/components/form";
+import { useAppForm } from "@/components/form";
 import AuthLayout from "@/layout/auth";
 import { useAuthState } from "@/stores/auth/useAuthStore";
-import { Button, Link, Stack, Typography } from "@mui/joy";
+import { Link, Stack, Typography } from "@mui/joy";
 import { Link as RLink } from "react-router-dom";
 import * as yup from "yup";
 
-import type { Credentials } from "@/stores/auth/useAuthStore";
-
 const signupSchema = yup.object().shape({
     name: yup.string().required("Please provide your name"),
-    email: yup.string().required("Please provide your email").email("Email is invalid"),
+    email: yup.string().required("Please provide your email").email("Please provide a valid email address."),
     password: yup
         .string()
         .required("Please provide your password")
@@ -18,7 +16,15 @@ const signupSchema = yup.object().shape({
 });
 
 export default function SignupPage() {
-    const { signupLoading, signup } = useAuthState();
+    const { signup } = useAuthState();
+
+    const form = useAppForm({
+        defaultValues: { name: "", email: "", password: "" },
+        validators: {
+            onChangeAsync: signupSchema,
+        },
+        onSubmit: ({ value }) => signup(value),
+    });
 
     return (
         <AuthLayout>
@@ -33,18 +39,20 @@ export default function SignupPage() {
                     </Link>
                 </Typography>
             </Stack>
-            <Form
-                defaultValues={{ name: "", email: "", password: "" }}
-                validationSchema={signupSchema}
-                onSubmit={(data) => signup(data as { name: string } & Credentials)}
+            <form
+                style={{ display: "grid", gap: 12 }}
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    form.handleSubmit();
+                }}
             >
-                <FormInput name="name" label="Name" />
-                <FormInput type="email" name="email" label="Email" />
-                <FormInput type="password" name="password" label="Password" />
-                <Button type="submit" loading={signupLoading} sx={{ mt: 1 }}>
-                    Sign up
-                </Button>
-            </Form>
+                <form.AppField name="name" children={(field) => <field.FormInput label="Name" />} />
+                <form.AppField name="email" children={(field) => <field.FormInput type="email" label="Email" />} />
+                <form.AppField name="password" children={(field) => <field.FormInput type="password" label="Password" />} />
+                <form.AppForm>
+                    <form.FormSubmit label="Sign up" />
+                </form.AppForm>
+            </form>
         </AuthLayout>
     );
 }
