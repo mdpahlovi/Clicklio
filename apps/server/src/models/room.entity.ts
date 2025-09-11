@@ -1,3 +1,4 @@
+import { User } from "src/models/user.entity";
 import {
     Column,
     CreateDateColumn,
@@ -10,7 +11,6 @@ import {
     Unique,
     UpdateDateColumn,
 } from "typeorm";
-import { User } from "./user.entity";
 
 export enum RoomUserRole {
     ADMIN = "ADMIN",
@@ -59,9 +59,6 @@ export class Room {
 
     @OneToMany(() => RoomUser, (roomUser) => roomUser.roomInfo)
     roomUsers: RoomUser[];
-
-    @OneToMany(() => ShapeEvent, (shapeEvent) => shapeEvent.roomInfo)
-    shapeEvents: ShapeEvent[];
 }
 
 @Entity("room_users")
@@ -89,40 +86,4 @@ export class RoomUser {
 
     @CreateDateColumn({ name: "joined_at", type: "timestamp" })
     joinAt: Date;
-}
-
-@Entity("shape_events")
-@Index(["roomId", "userId"])
-export class ShapeEvent {
-    @PrimaryGeneratedColumn("uuid")
-    id: string;
-
-    @Column({ name: "room_id", type: "uuid" })
-    roomId: string;
-
-    @ManyToOne(() => Room, (room) => room.shapeEvents, { onDelete: "CASCADE" })
-    @JoinColumn({ name: "room_id" })
-    roomInfo: Room;
-
-    @Column({ name: "user_id", type: "uuid" })
-    userId: string;
-
-    @ManyToOne(() => User, (user) => user.shapeEvents, { onDelete: "CASCADE" })
-    @JoinColumn({ name: "user_id" })
-    userInfo: User;
-
-    @Column({ type: "enum", enum: EventType })
-    type: EventType;
-
-    @Column({ name: "shape_id", type: "uuid", nullable: true })
-    shapeId: string | null;
-
-    @Column({ name: "event_id", type: "uuid", nullable: true })
-    eventId: string | null;
-
-    @Column({ type: "jsonb", nullable: true })
-    data: Record<string, unknown> | null;
-
-    @CreateDateColumn({ name: "fired_at", type: "timestamp" })
-    firedAt: Date;
 }

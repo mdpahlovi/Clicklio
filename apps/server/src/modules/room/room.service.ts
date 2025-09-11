@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Room, RoomUser, RoomUserRole, ShapeEvent } from "src/models/room.entity";
+import { RedisService } from "src/common/service/redis.service";
+import { Room, RoomUser, RoomUserRole } from "src/models/room.entity";
 import { User } from "src/models/user.entity";
+import { CreateRoomDto, UpdateRoomDto } from "src/modules/room/room.dto";
 import { DeepPartial, FindOptionsWhere, In, Repository } from "typeorm";
-import { RedisService } from "../../common/service/redis.service";
-import { CreateRoomDto, UpdateRoomDto } from "./room.dto";
 
 @Injectable()
 export class RoomService {
@@ -13,8 +13,6 @@ export class RoomService {
         private readonly roomRepository: Repository<Room>,
         @InjectRepository(RoomUser)
         private readonly roomUserRepository: Repository<RoomUser>,
-        @InjectRepository(ShapeEvent)
-        private readonly shapeEventRepository: Repository<ShapeEvent>,
         private readonly redisService: RedisService,
     ) {}
 
@@ -94,43 +92,34 @@ export class RoomService {
             throw new NotFoundException("Room not found");
         }
 
-        // get current user data
-        const currUser = await this.roomUserRepository
-            .findOne({
-                where: { roomId: id, userId: user.id },
-                relations: { userInfo: true },
-                select: { id: true, userInfo: { name: true }, role: true, roomId: true, joinAt: true },
-            })
-            .then((user) => {
-                if (!user) throw new NotFoundException("Room user not found");
+        const currUser = await this.roomUserRepository.findOne({
+            where: { roomId: id, userId: user.id },
+            relations: { userInfo: true },
+        });
 
-                const { userInfo, ...restData } = user;
-                return { name: userInfo.name, ...restData };
-            });
-
-        await this.redisService.client.hset(`room:${id}:users`, currUser.id, JSON.stringify(currUser));
-        const roomUser = await this.redisService.client.hgetall(`room:${id}:users`);
-        const eventStr = await this.redisService.client.lrange(`room:${id}:events`, 0, -1);
-
-        let events: ShapeEvent[] = [];
-        if (eventStr.length > 0) {
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return
-            events = eventStr.map((event) => JSON.parse(event));
-        } else {
-            events = await this.shapeEventRepository.find({
-                where: { roomId: id },
-                order: { firedAt: "ASC" },
-                select: { id: true, type: true, userId: true, shapeId: true, eventId: true, data: true, firedAt: true },
-            });
-
-            await this.redisService.client.rpush(`room:${id}:events`, ...events.map((event) => JSON.stringify(event)));
+        if (!currUser) {
+            throw new NotFoundException("User not found");
         }
 
-        delete roomUser[user.id];
+        const roomUser = {
+            name: currUser.userInfo.name,
+            role: currUser.role,
+            roomId: id,
+            joinAt: currUser.joinAt,
+        };
+
+        await this.redisService.client.hset(`room:${id}:users`, currUser.id, JSON.stringify(roomUser));
+
+        const [users, shapes] = await Promise.all([
+            this.redisService.client.hgetall(`room:${id}:users`),
+            this.redisService.client.hgetall(`room:${id}:shapes`),
+        ]);
+
+        delete users[user.id];
         return {
             status: 200,
             message: "Room fetched successfully",
-            data: { room, currUser, roomUser, events },
+            data: { room, currUser, users, shapes },
         };
     }
 
@@ -141,19 +130,7 @@ export class RoomService {
             throw new NotFoundException("Room not found");
         }
 
-        await this.roomRepository.update(id, { photo: updateRoomDto.photo });
-        const events: DeepPartial<ShapeEvent>[] = updateRoomDto.events.map((event) => ({
-            id: event.id,
-            roomId: id,
-            userId: event.userId,
-            type: event.type,
-            shapeId: event.shapeId,
-            eventId: event.eventId,
-            data: event.data,
-            firedAt: event.firedAt,
-        }));
-
-        await this.shapeEventRepository.save(events);
+        console.log(updateRoomDto);
 
         return {
             status: 200,

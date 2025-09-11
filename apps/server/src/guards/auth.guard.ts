@@ -1,11 +1,12 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { JwtService } from "@nestjs/jwt";
+import { randomUUID } from "crypto";
 import { Request, Response } from "express";
 import { JwtPayload } from "jsonwebtoken";
-import { RedisService } from "../common/service/redis.service";
-import { IS_PUBLIC_KEY } from "../decorators/public.decorator";
-import { User } from "../models/user.entity";
+import { RedisService } from "src/common/service/redis.service";
+import { IS_PUBLIC_KEY } from "src/decorators/public.decorator";
+import { User } from "src/models/user.entity";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -110,7 +111,11 @@ export class AuthGuard implements CanActivate {
 
             // Generate new access token
             const newAccessToken = this.jwtService.sign(user, { expiresIn: "1h" });
-            response.setHeader("x-access-token", newAccessToken);
+            const newAccTokenKey = randomUUID();
+
+            // Set new access token
+            await this.redisService.client.setex(`auth:acc-token:${newAccTokenKey}`, 3600, newAccessToken);
+            response.setHeader("x-access-token", newAccTokenKey);
 
             return user;
             // eslint-disable-next-line @typescript-eslint/no-unused-vars

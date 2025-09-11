@@ -17,7 +17,7 @@ type UserState = {
     createUser: (key: string, value: RoomUser) => void;
     deleteUser: (key: string) => void;
 
-    setInitialData: (data: { currUser: RoomUser; roomUser: Record<string, string> }) => void;
+    setInitialData: (data: { currUser: RoomUser; users: Record<string, string> }) => void;
     resetUser: () => void;
 };
 
@@ -56,10 +56,10 @@ export const useUserStore = create<UserState>()(
                     return { roomUser: newRoomUser };
                 }),
 
-            setInitialData: (data: { currUser: RoomUser; roomUser: Record<string, string> }) =>
+            setInitialData: (data: { currUser: RoomUser; users: Record<string, string> }) =>
                 set({
                     currUser: data.currUser,
-                    roomUser: new Map(Object.entries(data.roomUser).map(([key, value]) => [key, JSON.parse(value)])),
+                    roomUser: new Map(Object.entries(data.users).map(([key, value]) => [key, JSON.parse(value)])),
                 }),
 
             resetUser: () => set({ currUser: null, roomUser: new Map<string, RoomUser>() }),

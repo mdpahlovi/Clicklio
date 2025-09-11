@@ -1,5 +1,5 @@
+import { Room, RoomUser } from "src/models/room.entity";
 import { Column, CreateDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
-import { Room, RoomUser, ShapeEvent } from "./room.entity";
 
 export enum Provider {
     CREDENTIAL = "CREDENTIAL",
@@ -57,7 +57,4 @@ export class User {
 
     @OneToMany(() => RoomUser, (roomUser) => roomUser.userInfo)
     joinedRooms: RoomUser[];
-
-    @OneToMany(() => ShapeEvent, (shapeEvent) => shapeEvent.userInfo)
-    shapeEvents: ShapeEvent[];
 }

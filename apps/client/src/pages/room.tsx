@@ -16,8 +16,8 @@ import { useParams } from "react-router-dom";
 type RoomProps = {
     room: Room;
     currUser: RoomUser;
-    roomUser: Record<string, string>;
-    events: ShapeEvent[];
+    users: Record<string, string>;
+    shapes: Record<string, string>;
 };
 type Response = ApiResponse<RoomProps>;
 
@@ -35,7 +35,7 @@ export default function RoomPage() {
     if (data?.data) return <Room {...data.data} />;
 }
 
-function Room({ room, currUser, roomUser }: RoomProps) {
+function Room({ room, currUser, users }: RoomProps) {
     const { createShape, deleteShape, resetShapes } = useShapesStore();
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
     const { stageRef, layerRef, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas({
@@ -43,7 +43,7 @@ function Room({ room, currUser, roomUser }: RoomProps) {
     });
 
     useEffect(() => {
-        setInitialData({ currUser, roomUser });
+        setInitialData({ currUser, users });
 
         socket.emit("join:room_private", { room: room.id, user: currUser });
 
