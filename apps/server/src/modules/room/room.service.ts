@@ -135,7 +135,6 @@ export class RoomService {
         return {
             status: 200,
             message: "Room updated successfully",
-            data: updateRoomDto.events.map((event) => event.id),
         };
     }
 }

@@ -18,14 +18,6 @@ export enum RoomUserRole {
     USER = "USER",
 }
 
-export enum EventType {
-    CREATE = "CREATE",
-    UPDATE = "UPDATE",
-    DELETE = "DELETE",
-    UNDO = "UNDO",
-    REDO = "REDO",
-}
-
 @Entity("rooms")
 @Index(["ownerId"])
 export class Room {
