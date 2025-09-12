@@ -51,12 +51,10 @@ export class UserGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
 
     @SubscribeMessage("join:room_private")
-    async handleJoinRoomPvt(@ConnectedSocket() client: Socket, @MessageBody() { room, user }: JoinRoomPvt) {
+    async handleJoinPrivateRoom(@ConnectedSocket() client: Socket, @MessageBody() { room, user }: JoinRoomPvt) {
         if (!room) return { success: false, message: "Room is required" };
 
-        await client.join(room);
-
-        client.to(room).emit("create:user", { key: client.id, value: user });
+        return await this.roomService.joinPrivateRoom(client, room, user);
     }
 
     @SubscribeMessage("leave:room")

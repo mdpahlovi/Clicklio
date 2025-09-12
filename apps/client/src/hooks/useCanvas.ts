@@ -369,6 +369,7 @@ export function useCanvas({ room }: { room: string | null }) {
     return {
         stageRef,
         layerRef,
+        isEditing,
         ...itemActions,
         throttledSyncShape,
         ...viewActions,

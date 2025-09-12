@@ -1,5 +1,5 @@
 import Canvas from "@/components/canvas";
-import RoomNavbar from "@/components/rooms/room-navbar";
+import Navbar from "@/components/rooms/room-navbar";
 import ApiError from "@/components/ui/api-error";
 import Loader from "@/components/ui/loader";
 import { useCanvas } from "@/hooks/useCanvas";
@@ -10,11 +10,13 @@ import axios from "@/utils/axios";
 import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import type { Device } from "mediasoup-client";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
 type RoomProps = {
-    room: Room;
+    room: string;
+    name: string;
     currUser: RoomUser;
     users: Record<string, string>;
     shapes: Record<string, string>;
@@ -35,17 +37,19 @@ export default function RoomPage() {
     if (data?.data) return <Room {...data.data} />;
 }
 
-function Room({ room, currUser, users }: RoomProps) {
+function Room({ room, name, currUser, users }: RoomProps) {
+    const [device, setDevice] = useState<Device | null>(null);
+
     const { createShape, deleteShape, resetShapes } = useShapesStore();
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
-    const { stageRef, layerRef, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas({
-        room: room.id,
+    const { stageRef, layerRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas({
+        room,
     });
 
     useEffect(() => {
         setInitialData({ currUser, users });
 
-        socket.emit("join:room_private", { room: room.id, user: currUser });
+        socket.emit("join:room_private", { room, user: currUser });
 
         socket.on("create:user", ({ key, value }: { key: string; value: RoomUser }) => createUser(key, value));
         socket.on("delete:user", ({ key }: { key: string }) => deleteUser(key));
@@ -65,25 +69,12 @@ function Room({ room, currUser, users }: RoomProps) {
             resetUser();
             resetShapes();
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (
         <>
-            <RoomNavbar {...{ room }} />
-            <Canvas
-                {...{
-                    room: room.id,
-                    device: null,
-                    stageRef,
-                    handleEdit,
-                    handleDuplicate,
-                    handleDelete,
-                    handleZoom,
-                    handleUndo,
-                    handleRedo,
-                }}
-            />
+            <Navbar {...{ room, device, setDevice, isEditing, name }} />
+            <Canvas {...{ room, device, stageRef, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo }} />
         </>
     );
 }

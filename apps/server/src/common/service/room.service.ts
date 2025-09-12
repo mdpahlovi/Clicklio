@@ -91,6 +91,26 @@ export class RoomService {
         }
     }
 
+    async joinPrivateRoom(client: Socket, room: string, user: RoomUser) {
+        try {
+            await client.join(room);
+
+            const pipeline = this.redisService.client.pipeline();
+
+            pipeline.hset(this.getRoomUsersKey(room), client.id, JSON.stringify(user));
+            pipeline.set(this.getClientRoomKey(client.id), room);
+
+            await pipeline.exec();
+
+            client.to(room).emit("create:user", { key: client.id, value: user });
+
+            return { success: true, message: "Room joined successfully" };
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (error) {
+            return { success: false, message: "Failed to join room" };
+        }
+    }
+
     async leaveRoom(client: Socket) {
         try {
             const room = await this.redisService.client.get(this.getClientRoomKey(client.id));

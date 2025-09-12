@@ -136,7 +136,11 @@ export class RoomService {
             }
         }
 
-        return { room, currUser, users, shapes };
+        return {
+            status: 200,
+            message: "Room fetched successfully",
+            data: { room: id, name: room.name, currUser, users, shapes },
+        };
     }
 
     async updateRoom(id: string, updateRoomDto: UpdateRoomDto) {
