@@ -20,7 +20,7 @@ export class RoomController {
 
     @Get(":id")
     async getOneRoom(@Param("id") id: string, @CurrentUser() user: User) {
-        return await this.roomService.getOneRoom(id, user);
+        return await this.roomService.getOneRoom(id, user.id);
     }
 
     @Patch(":id")

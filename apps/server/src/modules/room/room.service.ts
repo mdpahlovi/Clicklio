@@ -86,45 +86,57 @@ export class RoomService {
         };
     }
 
-    async getOneRoom(id: string, user: User) {
-        const room = await this.roomRepository.findOne({
-            where: { id },
-            select: { id: true, name: true, photo: true, description: true, createdAt: true },
-        });
+    async getOneRoom(id: string, userId: string) {
+        const [room, user] = await Promise.all([
+            this.roomRepository.findOne({
+                where: { id },
+            }),
+            this.roomUserRepository.findOne({
+                where: { roomId: id, userId },
+                relations: { userInfo: true },
+            }),
+        ]);
 
         if (!room) {
-            throw new NotFoundException("Room not found");
+            throw new NotFoundException(`Room ${id} not found`);
         }
 
-        const currUser = await this.roomUserRepository.findOne({
-            where: { roomId: id, userId: user.id },
-            relations: { userInfo: true },
-        });
-
-        if (!currUser) {
-            throw new NotFoundException("User not found");
+        if (!user) {
+            throw new NotFoundException(`User not found in room ${id}`);
         }
 
-        const roomUser = {
-            name: currUser.userInfo.name,
-            role: currUser.role,
+        const currUser = {
+            name: user.userInfo.name,
+            role: user.role,
             roomId: id,
-            joinAt: currUser.joinAt,
+            joinAt: user.joinAt,
         };
 
-        await this.redisService.client.hset(`room:${id}:users`, currUser.id, JSON.stringify(roomUser));
-
-        const [users, shapes] = await Promise.all([
+        const [users, cachedShapes] = await Promise.all([
             this.redisService.client.hgetall(`room:${id}:users`),
             this.redisService.client.hgetall(`room:${id}:shapes`),
         ]);
 
-        delete users[user.id];
-        return {
-            status: 200,
-            message: "Room fetched successfully",
-            data: { room, currUser, users, shapes },
-        };
+        let shapes = cachedShapes;
+        if (Object.keys(cachedShapes).length === 0) {
+            const dbShapes = await this.roomShapeRepository.find({
+                where: { roomId: id },
+            });
+
+            if (dbShapes.length > 0) {
+                shapes = dbShapes.reduce(
+                    (acc, shape) => ({
+                        ...acc,
+                        [shape.id]: JSON.stringify(shape),
+                    }),
+                    {},
+                );
+
+                await this.redisService.client.hset(`room:${id}:shapes`, ...Object.entries(shapes).flat());
+            }
+        }
+
+        return { room, currUser, users, shapes };
     }
 
     async updateRoom(id: string, updateRoomDto: UpdateRoomDto) {
