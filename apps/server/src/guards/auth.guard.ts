@@ -24,8 +24,7 @@ export class AuthGuard implements CanActivate {
         const request = context.switchToHttp().getRequest<Request>();
         const response = context.switchToHttp().getResponse<Response>();
 
-        const accessToken = await this.getAccessToken(request);
-        const refreshToken = await this.getRefreshToken(request);
+        const [accessToken, refreshToken] = await Promise.all([this.getAccessToken(request), this.getRefreshToken(request)]);
 
         if (!accessToken || !refreshToken) {
             throw new UnauthorizedException("Please login again");
