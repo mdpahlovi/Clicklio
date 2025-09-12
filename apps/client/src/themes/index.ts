@@ -125,5 +125,6 @@ export default extendTheme({
         },
         JoyListDivider: { styleOverrides: { root: { marginBlock: 0 } } },
         JoyTab: { styleOverrides: { root: { fontSize: 14 } } },
+        JoyTabPanel: { styleOverrides: { root: { padding: 0 } } },
     },
 });

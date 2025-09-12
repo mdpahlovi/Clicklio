@@ -1,6 +1,6 @@
 import { ArrowDownIcon } from "@/components/icons";
 import { useUserStore } from "@/stores/room/useUserStore";
-import { Avatar, AvatarGroup, Dropdown, ListDivider, Menu, MenuButton, MenuItem, Typography } from "@mui/joy";
+import { Avatar, AvatarGroup, Dropdown, Menu, MenuButton, MenuItem, Typography } from "@mui/joy";
 
 export default function RoomUsers() {
     const { currUser, roomUser } = useUserStore();
@@ -23,16 +23,13 @@ export default function RoomUsers() {
                     <MenuItem>
                         <Typography fontSize={14}>{currUser.name}</Typography>
                     </MenuItem>
-                    {users?.length ? (
-                        <>
-                            <ListDivider />
-                            {users.map(([key, value]) => (
-                                <MenuItem key={key}>
-                                    <Typography fontSize={14}>{value.name}</Typography>
-                                </MenuItem>
-                            ))}
-                        </>
-                    ) : null}
+                    {users?.length
+                        ? users.map(([key, value]) => (
+                              <MenuItem key={key}>
+                                  <Typography fontSize={14}>{value.name}</Typography>
+                              </MenuItem>
+                          ))
+                        : null}
                 </Menu>
             </Dropdown>
         );

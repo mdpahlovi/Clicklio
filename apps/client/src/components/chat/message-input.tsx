@@ -4,9 +4,11 @@ export type MessageInputProps = {
     value: string;
     onChange: (value: string) => void;
     onSubmit: () => void;
+    onFocus: () => void;
+    onBlur: () => void;
 };
 
-export default function MessageInput({ value, onChange, onSubmit }: MessageInputProps) {
+export default function MessageInput({ value, onChange, onSubmit, onFocus, onBlur }: MessageInputProps) {
     const handleClick = () => {
         if (value.trim() !== "") {
             onSubmit();
@@ -21,6 +23,8 @@ export default function MessageInput({ value, onChange, onSubmit }: MessageInput
                 placeholder="Type something here…"
                 aria-label="Message"
                 onChange={(e) => onChange(e.target.value)}
+                onFocus={onFocus}
+                onBlur={onBlur}
                 value={value}
                 minRows={2}
                 maxRows={6}

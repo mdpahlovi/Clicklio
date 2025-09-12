@@ -73,8 +73,21 @@ function Room({ room, name, currUser, users }: RoomProps) {
 
     return (
         <>
-            <Navbar {...{ room, device, setDevice, isEditing, name }} />
-            <Canvas {...{ room, device, stageRef, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo }} />
+            <Navbar {...{ room, device, isEditing, name, setDevice }} />
+            <Canvas
+                {...{
+                    room,
+                    device,
+                    stageRef,
+                    isEditing,
+                    handleEdit,
+                    handleDuplicate,
+                    handleDelete,
+                    handleZoom,
+                    handleUndo,
+                    handleRedo,
+                }}
+            />
         </>
     );
 }

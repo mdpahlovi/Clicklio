@@ -1,10 +1,16 @@
 import TextChatUI from "@/components/canvas/conference/text-chat-ui";
 import VideoChatUI from "@/components/canvas/conference/video-chat-ui";
-import { IconButton, Sheet, styled, Tab, TabList, Tabs } from "@mui/joy";
+import { IconButton, Sheet, styled, Tab, TabList, TabPanel, Tabs } from "@mui/joy";
 import type { Device } from "mediasoup-client";
 import { useState } from "react";
 
-export default function Conference({ room, device }: { room: string; device: Device }) {
+type ConferenceType = {
+    room: string;
+    device: Device;
+    isEditing: React.RefObject<boolean>;
+};
+
+export default function Conference({ room, device, isEditing }: ConferenceType) {
     const [tab, setTab] = useState(0);
     const [isShow, setIsShow] = useState(true);
 
@@ -55,8 +61,12 @@ export default function Conference({ room, device }: { room: string; device: Dev
                         <StyledTab sx={{ flexGrow: 1 }}>Video Chat</StyledTab>
                         <StyledTab sx={{ flexGrow: 1 }}>Text Chat</StyledTab>
                     </TabList>
-                    {tab === 0 ? <VideoChatUI room={room} device={device} /> : null}
-                    {tab === 1 ? <TextChatUI room={room} messages={[]} /> : null}
+                    <TabPanel value={0} sx={tab === 0 ? { display: "flex", flexDirection: "column" } : {}}>
+                        <VideoChatUI room={room} device={device} />
+                    </TabPanel>
+                    <TabPanel value={1} sx={tab === 1 ? { display: "flex", flexDirection: "column" } : {}}>
+                        <TextChatUI room={room} messages={[]} isEditing={isEditing} />
+                    </TabPanel>
                 </Tabs>
             </ConferenceSheet>
         </ConferenceContainer>

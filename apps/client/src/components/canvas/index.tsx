@@ -14,6 +14,7 @@ export default function Canvas({
     room,
     device,
     stageRef,
+    isEditing,
     handleEdit,
     handleDuplicate,
     handleDelete,
@@ -37,7 +38,7 @@ export default function Canvas({
                     {room ? (
                         <>
                             <RemoteCursor room={room} />
-                            {device ? <Conference room={room} device={device} /> : null}
+                            {device ? <Conference room={room} device={device} isEditing={isEditing} /> : null}
                         </>
                     ) : null}
                 </>

@@ -1,6 +1,6 @@
 import { VideoOffIcon } from "@/components/icons";
 import { socket, socketResponse } from "@/utils/socket";
-import { Divider, Stack, TabPanel, Typography } from "@mui/joy";
+import { Divider, Stack, Typography } from "@mui/joy";
 import { Device, type types } from "mediasoup-client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
@@ -352,9 +352,9 @@ export default function VideoChatUI({ room, device }: { room: string; device: De
 
     return (
         <>
-            <TabPanel value={0} sx={{ p: 1, overflowY: "auto", display: "flex" }}>
+            <Stack flex={1} p={1} overflow="auto">
                 {isStarted ? (
-                    <Stack width="100%" spacing={1}>
+                    <Stack flex={1} width="100%" gap={1}>
                         <Stack position="sticky" top={0} bgcolor="background.surface" gap={1}>
                             <video
                                 ref={(ref) => {
@@ -376,7 +376,7 @@ export default function VideoChatUI({ room, device }: { room: string; device: De
                             <Divider />
                         </Stack>
                         {/* Remote Videos */}
-                        <Stack flex={1} gap={2}>
+                        <Stack flex={1} gap={1}>
                             {remoteVideoComponents.length === 0 ? (
                                 <Typography my="auto" level="body-sm" textAlign="center">
                                     Waiting for other participants to join...
@@ -387,12 +387,14 @@ export default function VideoChatUI({ room, device }: { room: string; device: De
                         </Stack>
                     </Stack>
                 ) : (
-                    <Stack width="100%" alignItems="center" justifyContent="center" gap={2}>
+                    <Stack flex={1} justifyContent="center" alignItems="center" gap={2}>
                         <VideoOffIcon size={48} />
-                        <Typography level="body-sm">No video available!...</Typography>
+                        <Typography level="body-sm" textAlign="center">
+                            No video available!...
+                        </Typography>
                     </Stack>
                 )}
-            </TabPanel>
+            </Stack>
             <VideoControllers
                 isStarted={isStarted}
                 isLoading={isLoading}
