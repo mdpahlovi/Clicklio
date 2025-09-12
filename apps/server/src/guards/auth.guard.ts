@@ -26,15 +26,17 @@ export class AuthGuard implements CanActivate {
 
         const [accessToken, refreshToken] = await Promise.all([this.getAccessToken(request), this.getRefreshToken(request)]);
 
-        if (!accessToken || !refreshToken) {
-            throw new UnauthorizedException("Please login again");
+        if (!refreshToken) {
+            throw new UnauthorizedException("Invalid token, Please login again");
         }
 
         // Try to authenticate with access token first
-        const userFromAccessToken = await this.tryVerifyAccessToken(accessToken);
-        if (userFromAccessToken) {
-            request.user = userFromAccessToken;
-            return true;
+        if (accessToken) {
+            const userFromAccessToken = await this.tryVerifyAccessToken(accessToken);
+            if (userFromAccessToken) {
+                request.user = userFromAccessToken;
+                return true;
+            }
         }
 
         // If access token failed, try refresh token
@@ -51,7 +53,7 @@ export class AuthGuard implements CanActivate {
     private async getAccessToken(request: Request): Promise<string | null> {
         const [type, tokenKey] = request.headers.authorization?.split(" ") ?? [];
 
-        if (type === "Bearer") {
+        if (type === "Bearer" && typeof tokenKey === "string") {
             try {
                 const token = await this.redisService.client.get(`auth:acc-token:${tokenKey}`);
                 return typeof token === "string" ? token : null;
