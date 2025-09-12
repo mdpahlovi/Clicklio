@@ -1,3 +1,5 @@
+import { RoomShape } from "src/models/room-shape.entity";
+import { RoomUser } from "src/models/room-user.entity";
 import { User } from "src/models/user.entity";
 import {
     Column,
@@ -8,7 +10,6 @@ import {
     ManyToOne,
     OneToMany,
     PrimaryGeneratedColumn,
-    Unique,
     UpdateDateColumn,
 } from "typeorm";
 
@@ -54,48 +55,4 @@ export class Room {
 
     @OneToMany(() => RoomShape, (roomShape) => roomShape.roomInfo)
     roomShapes: RoomShape[];
-}
-
-@Entity("room_users")
-@Unique(["roomId", "userId"])
-export class RoomUser {
-    @PrimaryGeneratedColumn("uuid")
-    id: string;
-
-    @Column({ name: "room_id", type: "uuid" })
-    roomId: string;
-
-    @ManyToOne(() => Room, (room) => room.roomUsers, { onDelete: "CASCADE" })
-    @JoinColumn({ name: "room_id" })
-    roomInfo: Room;
-
-    @Column({ name: "user_id", type: "uuid" })
-    userId: string;
-
-    @ManyToOne(() => User, (user) => user.joinedRooms, { onDelete: "CASCADE" })
-    @JoinColumn({ name: "user_id" })
-    userInfo: User;
-
-    @Column({ type: "enum", enum: RoomUserRole, default: RoomUserRole.USER })
-    role: RoomUserRole;
-
-    @CreateDateColumn({ name: "joined_at", type: "timestamp" })
-    joinAt: Date;
-}
-
-@Entity("room_shapes")
-@Unique(["roomId"])
-export class RoomShape {
-    @PrimaryGeneratedColumn("uuid")
-    id: string;
-
-    @Column({ name: "room_id", type: "uuid" })
-    roomId: string;
-
-    @ManyToOne(() => Room, (room) => room.roomShapes, { onDelete: "CASCADE" })
-    @JoinColumn({ name: "room_id" })
-    roomInfo: Room;
-
-    @Column({ type: "jsonb" })
-    shapeData: any;
 }

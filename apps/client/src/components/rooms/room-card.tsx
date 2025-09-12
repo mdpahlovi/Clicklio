@@ -1,7 +1,6 @@
 import { DeleteIcon, MenuDotIcon, RenameIcon } from "@/components/icons";
 import type { Room } from "@/types/room";
 import { Avatar, AvatarGroup, Box, Card, CardContent, Dropdown, IconButton, Menu, MenuButton, MenuItem, Stack, Typography } from "@mui/joy";
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 type RoomCardProps = {
@@ -12,7 +11,6 @@ type RoomCardProps = {
 
 export default function RoomCard({ room, handleRename, handleDelete }: RoomCardProps) {
     const navigate = useNavigate();
-    const [isHovered, setIsHovered] = useState(false);
 
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleDateString("en-US", {
@@ -26,16 +24,24 @@ export default function RoomCard({ room, handleRename, handleDelete }: RoomCardP
         <Card
             variant="outlined"
             onClick={() => navigate(`/room/${room.id}`)}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
             sx={{
                 position: "relative",
                 overflow: "hidden",
                 cursor: "pointer",
                 transition: "all 0.3s ease-in-out",
-                transform: isHovered ? "translateY(-4px)" : "translateY(0)",
-                boxShadow: isHovered ? "0 10px 25px rgba(0, 0, 0, 0.15)" : "0 2px 8px rgba(0, 0, 0, 0.1)",
-                "&:hover": { borderColor: "primary.500" },
+                transform: "translateY(0)",
+                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
+                "&:hover": {
+                    borderColor: "primary.500",
+                    transform: "translateY(-4px)",
+                    boxShadow: "0 10px 25px rgba(0, 0, 0, 0.15)",
+                    "& .hover-overlay": {
+                        opacity: 1,
+                    },
+                    "& .hover-button": {
+                        opacity: 1,
+                    },
+                },
             }}
         >
             <Box
@@ -121,21 +127,23 @@ export default function RoomCard({ room, handleRename, handleDelete }: RoomCardP
             </CardContent>
 
             <Box
+                className="hover-overlay"
                 sx={({ palette: { mode } }) => ({
                     position: "absolute",
                     inset: 0,
                     background: mode === "light" ? "rgba(0, 0, 0, 0.05)" : "rgba(255, 255, 255, 0.05)",
-                    opacity: isHovered ? 1 : 0,
+                    opacity: 0,
                     transition: "opacity 0.3s ease-in-out",
                 })}
             />
 
             <Box
+                className="hover-button"
                 sx={{
                     position: "absolute",
                     top: 12,
                     right: 12,
-                    opacity: isHovered ? 1 : 0,
+                    opacity: 0,
                     transition: "opacity 0.3s ease-in-out",
                 }}
             >

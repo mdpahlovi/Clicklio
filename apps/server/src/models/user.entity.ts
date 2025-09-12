@@ -1,4 +1,5 @@
-import { Room, RoomUser } from "src/models/room.entity";
+import { RoomUser } from "src/models/room-user.entity";
+import { Room } from "src/models/room.entity";
 import { Column, CreateDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
 export enum Provider {

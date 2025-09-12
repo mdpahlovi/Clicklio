@@ -1,7 +1,9 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { RedisService } from "src/common/service/redis.service";
-import { Room, RoomUser, RoomUserRole } from "src/models/room.entity";
+import { RoomShape } from "src/models/room-shape.entity";
+import { RoomUser } from "src/models/room-user.entity";
+import { Room, RoomUserRole } from "src/models/room.entity";
 import { User } from "src/models/user.entity";
 import { CreateRoomDto, UpdateRoomDto } from "src/modules/room/room.dto";
 import { DeepPartial, FindOptionsWhere, In, Repository } from "typeorm";
@@ -13,6 +15,8 @@ export class RoomService {
         private readonly roomRepository: Repository<Room>,
         @InjectRepository(RoomUser)
         private readonly roomUserRepository: Repository<RoomUser>,
+        @InjectRepository(RoomShape)
+        private readonly roomShapeRepository: Repository<RoomShape>,
         private readonly redisService: RedisService,
     ) {}
 
