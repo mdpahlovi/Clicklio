@@ -8,12 +8,13 @@ import NotFound from "@/components/ui/not-found";
 import type { ApiResponse, Room } from "@/types/room";
 import axios from "@/utils/axios";
 import { Box, Button, Stack, Typography } from "@mui/joy";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import * as yup from "yup";
 
 const createRoomSchema = yup.object().shape({
+    id: yup.string().default(""),
     name: yup
         .string()
         .required("Please provide your room name.")
@@ -25,7 +26,6 @@ const createRoomSchema = yup.object().shape({
 type Response = ApiResponse<{ rooms: Room[]; total: number }>;
 
 export default function RoomsPage() {
-    const navigate = useNavigate();
     const [isOpen, setIsOpen] = useState(false);
 
     const { data, isLoading, error, refetch } = useQuery<Response>({
@@ -33,21 +33,25 @@ export default function RoomsPage() {
         queryFn: async () => await axios.get("/room"),
     });
 
-    const { mutate: createRoom } = useMutation({
-        mutationFn: async (data: { name: string; description?: string }) => await axios.post("/room", data),
-        onSuccess: (response) => {
-            refetch();
-            navigate(`/room/${response.data.id}`);
-            setIsOpen(false);
-        },
-    });
-
     const form = useAppForm({
-        defaultValues: { name: "", description: "" },
+        defaultValues: { id: "", name: "", description: "" },
         validators: {
             onChangeAsync: createRoomSchema,
         },
-        onSubmit: ({ value }) => createRoom(value),
+        onSubmit: async ({ value: { id, ...value } }) => {
+            try {
+                if (id) {
+                    await axios.patch(`/room/${id}`, value);
+                } else {
+                    await axios.post("/room", value);
+                }
+                refetch();
+                setIsOpen(false);
+                form.reset();
+            } catch (error: any) {
+                toast.error(error?.message || "Something went wrong");
+            }
+        },
     });
 
     if (isLoading) return <RoomSkeletonGrid />;
@@ -77,7 +81,16 @@ export default function RoomsPage() {
                         }}
                     >
                         {rooms?.map((room, index) => (
-                            <RoomCard key={index} room={room} />
+                            <RoomCard
+                                key={index}
+                                room={room}
+                                handleRename={() => {
+                                    form.setFieldValue("id", room.id);
+                                    form.setFieldValue("name", room.name);
+                                    form.setFieldValue("description", room.description || "");
+                                    setIsOpen(true);
+                                }}
+                            />
                         ))}
                     </Box>
                 </>
@@ -85,7 +98,14 @@ export default function RoomsPage() {
                 <NotFound onClick={() => setIsOpen(true)} />
             )}
 
-            <Modal open={isOpen} onClose={() => setIsOpen(false)} title="Create Room">
+            <Modal
+                open={isOpen}
+                onClose={() => {
+                    setIsOpen(false);
+                    form.reset();
+                }}
+                title="Create Room"
+            >
                 <form
                     style={{ display: "grid", gap: 12 }}
                     onSubmit={(e) => {

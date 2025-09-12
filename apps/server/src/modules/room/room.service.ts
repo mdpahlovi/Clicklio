@@ -130,7 +130,10 @@ export class RoomService {
             throw new NotFoundException("Room not found");
         }
 
-        console.log(updateRoomDto);
+        room.name = updateRoomDto.name;
+        room.description = updateRoomDto.description;
+
+        await this.roomRepository.save(room);
 
         return {
             status: 200,

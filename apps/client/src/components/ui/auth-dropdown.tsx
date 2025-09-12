@@ -10,7 +10,7 @@ export default function AuthDropdown() {
     return (
         <Dropdown>
             <MenuButton sx={{ p: 0, border: "none" }}>
-                <Avatar src={user?.photo || undefined} sx={{ "--Avatar-size": "36px" }} />
+                <Avatar src={user?.photo || undefined} alt={user?.name} />
             </MenuButton>
             <Menu placement="bottom-end" sx={{ zIndex: 99 }}>
                 <Stack
@@ -24,7 +24,7 @@ export default function AuthDropdown() {
                         borderBottomColor: "neutral.outlinedBorder",
                     }}
                 >
-                    <Avatar src={user?.photo || undefined} sx={{ "--Avatar-size": "36px" }} />
+                    <Avatar src={user?.photo || undefined} alt={user?.name} />
                     <Box>
                         <Typography level="title-sm" lineHeight={1.25}>
                             {user?.name}

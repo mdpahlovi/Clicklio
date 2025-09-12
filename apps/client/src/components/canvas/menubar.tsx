@@ -54,7 +54,7 @@ export default function Menubar({ stage, setIsOpen }: MenubarProps) {
     return (
         <MenubarSheet>
             <Dropdown>
-                <MenuButton component={IconButton} sx={{ p: 0, border: "none" }}>
+                <MenuButton slots={{ root: IconButton }}>
                     <MenuIcon />
                 </MenuButton>
                 <Menu placement="bottom-start" sx={{ width: 224, zIndex: 99 }}>

@@ -74,14 +74,11 @@ export const tools = [
     { name: "Eraser", key: "E" },
 ];
 
-export const views = [
+export const editors = [
+    { name: "Pan Canvas", key: "Space + drag" },
     { name: "Zoom In", key: "Ctrl + +" },
     { name: "Zoom Out", key: "Ctrl + -" },
     { name: "Reset Zoom", key: "Ctrl + 0" },
-];
-
-export const editors = [
-    { name: "Pan Canvas", key: "Space + drag" },
     { name: "Delete", key: "Delete" },
     { name: "Cut", key: "Ctrl + X" },
     { name: "Copy", key: "Ctrl + C" },
@@ -89,8 +86,6 @@ export const editors = [
     { name: "Duplicate", key: "Ctrl + D" },
     { name: "Undo", key: "Ctrl + Z" },
     { name: "Redo", key: "Ctrl + Y" },
-    { name: "Decrease font size", key: "Ctrl + Shift + <" },
-    { name: "Increase font size", key: "Ctrl + Shift + >" },
 ];
 
 export const presetColors = {

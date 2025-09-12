@@ -13,5 +13,9 @@ export class CreateRoomDto {
 export class UpdateRoomDto {
     @IsString()
     @IsNotEmpty()
-    photo: string;
+    name: string;
+
+    @IsString()
+    @IsOptional()
+    description: string;
 }

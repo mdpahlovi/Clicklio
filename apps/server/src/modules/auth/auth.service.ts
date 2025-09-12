@@ -26,17 +26,14 @@ export class AuthService {
 
         const user = await this.userRepository.findOne({ where: { email } });
 
-        // If user does not exist
         if (!user) {
             throw new NotFoundException("Invalid email or password");
         }
 
-        // If user is not verified
         if (!user.isVerify) {
             throw new BadRequestException("Your account is not verified. Please check your email to verify it.");
         }
 
-        // If user has no password
         if (!user.password) {
             if (user.provider !== Provider.CREDENTIAL) {
                 throw new BadRequestException(
@@ -47,7 +44,6 @@ export class AuthService {
             }
         }
 
-        // If password does not match
         if (!(await this.hashService.compare(password, user.password))) {
             throw new NotFoundException("Invalid email or password");
         }
@@ -65,7 +61,6 @@ export class AuthService {
 
         const user = await this.userRepository.findOne({ where: { email } });
 
-        // If user already exists
         if (user) {
             if (!user.isVerify) {
                 await this.userRepository.delete(user.id);
@@ -107,15 +102,17 @@ export class AuthService {
             throw new BadRequestException("Invalid verification token. Please try again.");
         }
 
-        // Check if token has expired
+        if (user.isVerify) {
+            return {
+                message: "Email verified successfully. You can now sign in.",
+            };
+        }
+
         if (user.verifyTokenExpiresAt && user.verifyTokenExpiresAt < new Date()) {
             throw new BadRequestException("Verification token has expired. Please request a new verification email.");
         }
 
-        // Verify the user
         user.isVerify = true;
-        user.verifyToken = null;
-        user.verifyTokenExpiresAt = null;
 
         await this.userRepository.save(user);
 

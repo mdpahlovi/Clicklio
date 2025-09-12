@@ -1,9 +1,15 @@
+import { DeleteIcon, MenuDotIcon, RenameIcon } from "@/components/icons";
 import type { Room } from "@/types/room";
-import { Avatar, AvatarGroup, Box, Card, CardContent, Stack, Typography } from "@mui/joy";
+import { Avatar, AvatarGroup, Box, Card, CardContent, Dropdown, IconButton, Menu, MenuButton, MenuItem, Stack, Typography } from "@mui/joy";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-export default function RoomCard({ room }: { room: Room }) {
+type RoomCardProps = {
+    room: Room;
+    handleRename: (room: Room) => void;
+};
+
+export default function RoomCard({ room, handleRename }: RoomCardProps) {
     const navigate = useNavigate();
     const [isHovered, setIsHovered] = useState(false);
 
@@ -31,7 +37,6 @@ export default function RoomCard({ room }: { room: Room }) {
                 "&:hover": { borderColor: "primary.500" },
             }}
         >
-            {/* Room Image/Thumbnail */}
             <Box
                 sx={({ palette: { mode, background } }) => ({
                     aspectRatio: "16/9",
@@ -47,8 +52,8 @@ export default function RoomCard({ room }: { room: Room }) {
                     />
                 ) : null}
             </Box>
-            <CardContent sx={{ px: 2, py: 1.25 }}>
-                <Stack spacing={0.75}>
+            <CardContent sx={{ p: 1.5, pt: 0.75 }}>
+                <Stack gap={0.75}>
                     <Typography
                         level="title-md"
                         fontWeight="bold"
@@ -57,32 +62,62 @@ export default function RoomCard({ room }: { room: Room }) {
                         {room.name}
                     </Typography>
                     <Stack direction="row" justifyContent="space-between" alignItems="center">
-                        <Stack direction="row" alignItems="center" spacing={1}>
-                            <AvatarGroup size="sm" sx={{ "--Avatar-size": "24px" }}>
-                                {room.roomUsers.map(({ userInfo: user }) => (
-                                    <Avatar key={user.id} src={user.photo || undefined} alt={user.name}>
-                                        {user.name.charAt(0).toUpperCase()}
-                                    </Avatar>
-                                ))}
-                                {room.roomUsers.length > 3 && (
-                                    <Avatar size="sm" sx={{ "--Avatar-size": "24px" }}>
-                                        +{room.roomUsers.length - 3}
-                                    </Avatar>
-                                )}
-                            </AvatarGroup>
-                            <Typography level="body-xs" sx={{ color: "text.secondary" }}>
-                                {room.roomUsers.length} member{room.roomUsers.length !== 1 ? "s" : ""}
-                            </Typography>
+                        <Stack direction="row" alignItems="center" gap={1}>
+                            <div>
+                                <AvatarGroup>
+                                    {room.roomUsers.map(({ userInfo: user }) => (
+                                        <Avatar key={user.id} src={user.photo || undefined} alt={user.name} sx={{ width: 32, height: 32 }}>
+                                            {user.name.charAt(0).toUpperCase()}
+                                        </Avatar>
+                                    ))}
+                                    {room.roomUsers.length > 3 ? (
+                                        <Avatar sx={{ width: 32, height: 32 }}>+{room.roomUsers.length - 3}</Avatar>
+                                    ) : null}
+                                </AvatarGroup>
+                            </div>
+                            <Typography level="body-xs">{formatDate(room.createdAt)}</Typography>
                         </Stack>
-
-                        <Typography level="body-xs" sx={{ color: "text.secondary" }}>
-                            {formatDate(room.createdAt)}
-                        </Typography>
+                        <Dropdown>
+                            <MenuButton
+                                slots={{ root: IconButton }}
+                                slotProps={{
+                                    root: {
+                                        size: "sm",
+                                        variant: "outlined",
+                                        color: "primary",
+                                        onClick: (e) => {
+                                            e.stopPropagation();
+                                        },
+                                    },
+                                }}
+                            >
+                                <MenuDotIcon />
+                            </MenuButton>
+                            <Menu placement="left-end">
+                                <MenuItem
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleRename(room);
+                                    }}
+                                >
+                                    <RenameIcon />
+                                    Rename
+                                </MenuItem>
+                                <MenuItem
+                                    color="danger"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                    }}
+                                >
+                                    <DeleteIcon />
+                                    Delete
+                                </MenuItem>
+                            </Menu>
+                        </Dropdown>
                     </Stack>
                 </Stack>
             </CardContent>
 
-            {/* Hover Overlay */}
             <Box
                 sx={({ palette: { mode } }) => ({
                     position: "absolute",
@@ -93,30 +128,25 @@ export default function RoomCard({ room }: { room: Room }) {
                 })}
             />
 
-            {/* Slide-in Action Button */}
             <Box
                 sx={{
                     position: "absolute",
-                    top: 16,
-                    right: 16,
+                    top: 12,
+                    right: 12,
                     opacity: isHovered ? 1 : 0,
                     transition: "opacity 0.3s ease-in-out",
                 }}
             >
-                <Box
-                    sx={({ palette: { primary } }) => ({
-                        width: 32,
-                        height: 32,
-                        border: "1px solid",
-                        borderColor: "primary.plainColor",
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        borderRadius: 16,
-                        color: primary.plainColor,
-                    })}
+                <IconButton
+                    size="sm"
+                    variant="outlined"
+                    color="primary"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/room/${room.id}`);
+                    }}
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" color="currentColor" fill="none">
                         <path
                             d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18"
                             stroke="currentColor"
@@ -125,7 +155,7 @@ export default function RoomCard({ room }: { room: Room }) {
                             strokeLinejoin="round"
                         ></path>
                     </svg>
-                </Box>
+                </IconButton>
             </Box>
         </Card>
     );

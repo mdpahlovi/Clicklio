@@ -1,6 +1,6 @@
 import Modal from "@/components/ui/modal";
-import { editors, tools, views } from "@/constants";
-import { Box, Divider, Sheet, Typography } from "@mui/joy";
+import { editors, tools } from "@/constants";
+import { Box, Divider, Sheet, Stack, Typography } from "@mui/joy";
 import React from "react";
 
 export default function GuideModal({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen: React.Dispatch<React.SetStateAction<boolean>> }) {
@@ -12,10 +12,7 @@ export default function GuideModal({ isOpen, setIsOpen }: { isOpen: boolean; set
             sx={{ maxWidth: 768, maxHeight: "80vh", overflowY: "scroll" }}
         >
             <Box sx={{ display: "grid", gridTemplateColumns: { lg: "1fr 1fr" }, gap: 2 }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                    <KeyboardShortcuts title="Tool" shortcuts={tools} />
-                    <KeyboardShortcuts title="View" shortcuts={views} />
-                </div>
+                <KeyboardShortcuts title="Tool" shortcuts={tools} />
                 <KeyboardShortcuts title="Editor" shortcuts={editors} />
             </Box>
         </Modal>
@@ -31,10 +28,12 @@ function KeyboardShortcuts({ title, shortcuts }: { title: string; shortcuts: { n
             <Sheet>
                 {shortcuts.map(({ name, key }, idx) => (
                     <React.Fragment key={idx}>
-                        <div style={{ padding: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                            <Typography fontSize={14}>{name}</Typography>
+                        <Stack pl={1} pr={1.25} py={0.75} direction="row" justifyContent="space-between" alignItems="center">
+                            <Typography fontSize={14} lineHeight={1.25}>
+                                {name}
+                            </Typography>
 
-                            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                            <Stack direction="row" alignItems="center" gap={0.5}>
                                 {key.split(" ").map((key, idx) => (
                                     <Typography
                                         key={idx}
@@ -45,8 +44,8 @@ function KeyboardShortcuts({ title, shortcuts }: { title: string; shortcuts: { n
                                         {key}
                                     </Typography>
                                 ))}
-                            </div>
-                        </div>
+                            </Stack>
+                        </Stack>
                         {shortcuts.length !== idx + 1 ? <Divider /> : null}
                     </React.Fragment>
                 ))}

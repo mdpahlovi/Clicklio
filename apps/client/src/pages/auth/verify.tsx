@@ -7,8 +7,8 @@ import { Link, useParams } from "react-router-dom";
 
 export default function VerifyPage() {
     const { token } = useParams();
-    const [verified, setVerified] = useState(true);
-    const [vLoading, setVLoading] = useState(false);
+    const [verified, setVerified] = useState(false);
+    const [vLoading, setVLoading] = useState(true);
     const [error, setError] = useState("");
 
     useEffect(() => {

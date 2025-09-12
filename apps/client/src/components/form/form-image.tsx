@@ -1,5 +1,5 @@
 import { UserEditIcon } from "@/components/icons";
-import { AspectRatio, Avatar, Box, IconButton } from "@mui/joy";
+import { Avatar, Box, IconButton } from "@mui/joy";
 import { useFieldContext } from "./form-context";
 
 export default function FormImage({ disabled }: { disabled?: boolean }) {
@@ -7,9 +7,7 @@ export default function FormImage({ disabled }: { disabled?: boolean }) {
 
     return (
         <Box sx={{ position: "relative" }}>
-            <AspectRatio ratio="1" sx={{ width: 128, height: 128, borderRadius: "100%" }}>
-                <Avatar src={field.state.value} sx={{ "--Avatar-size": "128px" }} />
-            </AspectRatio>
+            <Avatar src={field.state.value} sx={{ width: 128, height: 128 }} />
             {!disabled ? (
                 <Box sx={{ position: "absolute", bottom: 0, right: 0, zIndex: 2 }}>
                     <input
