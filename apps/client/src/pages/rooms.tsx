@@ -27,6 +27,7 @@ type Response = ApiResponse<{ rooms: Room[]; total: number }>;
 
 export default function RoomsPage() {
     const [isOpen, setIsOpen] = useState(false);
+    const [deleteRoom, setDeleteRoom] = useState<Room | null>(null);
 
     const { data, isLoading, error, refetch } = useQuery<Response>({
         queryKey: ["rooms"],
@@ -48,11 +49,23 @@ export default function RoomsPage() {
                 refetch();
                 setIsOpen(false);
                 form.reset();
+                toast.success(id ? "Room updated successfully" : "Room created successfully");
             } catch (error: any) {
                 toast.error(error?.message || "Something went wrong");
             }
         },
     });
+
+    const handleDeleteRoom = async (room: Room) => {
+        try {
+            await axios.delete(`/room/${room.id}`);
+            refetch();
+            setDeleteRoom(null);
+            toast.success("Room deleted successfully");
+        } catch (error: any) {
+            toast.error(error?.message || "Failed to delete room");
+        }
+    };
 
     if (isLoading) return <RoomSkeletonGrid />;
     if (error) return <ApiError onRetry={() => refetch()} />;
@@ -90,6 +103,7 @@ export default function RoomsPage() {
                                     form.setFieldValue("description", room.description || "");
                                     setIsOpen(true);
                                 }}
+                                handleDelete={() => setDeleteRoom(room)}
                             />
                         ))}
                     </Box>
@@ -104,7 +118,7 @@ export default function RoomsPage() {
                     setIsOpen(false);
                     form.reset();
                 }}
-                title="Create Room"
+                title={form.getFieldValue("id") ? "Update Room" : "Create Room"}
             >
                 <form
                     style={{ display: "grid", gap: 12 }}
@@ -116,9 +130,31 @@ export default function RoomsPage() {
                     <form.AppField name="name" children={(field) => <field.FormInput label="Room Name" />} />
                     <form.AppField name="description" children={(field) => <field.FormTextarea label="Description" />} />
                     <form.AppForm>
-                        <form.FormSubmit label="Create Room" />
+                        <form.FormSubmit label={form.getFieldValue("id") ? "Update Room" : "Create Room"} />
                     </form.AppForm>
                 </form>
+            </Modal>
+
+            <Modal open={deleteRoom !== null} onClose={() => setDeleteRoom(null)} title="Confirm Delete">
+                <Typography level="body-sm">
+                    Are you sure you want to delete the room "{deleteRoom?.name}"?
+                    <br />
+                    This action cannot be undone and all associated data will be permanently removed.
+                </Typography>
+                <Stack mt={1.75} flexDirection="row" justifyContent="flex-end" gap={1.5}>
+                    <Button variant="outlined" color="neutral" onClick={() => setDeleteRoom(null)}>
+                        Cancel
+                    </Button>
+                    <Button
+                        variant="solid"
+                        color="danger"
+                        onClick={() => {
+                            if (deleteRoom) handleDeleteRoom(deleteRoom);
+                        }}
+                    >
+                        Delete Room
+                    </Button>
+                </Stack>
             </Modal>
         </Box>
     );

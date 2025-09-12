@@ -6,10 +6,11 @@ import { useNavigate } from "react-router-dom";
 
 type RoomCardProps = {
     room: Room;
-    handleRename: (room: Room) => void;
+    handleRename: () => void;
+    handleDelete: () => void;
 };
 
-export default function RoomCard({ room, handleRename }: RoomCardProps) {
+export default function RoomCard({ room, handleRename, handleDelete }: RoomCardProps) {
     const navigate = useNavigate();
     const [isHovered, setIsHovered] = useState(false);
 
@@ -97,7 +98,7 @@ export default function RoomCard({ room, handleRename }: RoomCardProps) {
                                 <MenuItem
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        handleRename(room);
+                                        handleRename();
                                     }}
                                 >
                                     <RenameIcon />
@@ -107,6 +108,7 @@ export default function RoomCard({ room, handleRename }: RoomCardProps) {
                                     color="danger"
                                     onClick={(e) => {
                                         e.stopPropagation();
+                                        handleDelete();
                                     }}
                                 >
                                     <DeleteIcon />

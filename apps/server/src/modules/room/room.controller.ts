@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from "@nestjs/common";
 import { CurrentUser } from "src/decorators/current-user.decorator";
 import { User } from "src/models/user.entity";
 import { CreateRoomDto, UpdateRoomDto } from "src/modules/room/room.dto";
@@ -26,5 +26,10 @@ export class RoomController {
     @Patch(":id")
     async updateRoom(@Param("id") id: string, @Body() updateRoomDto: UpdateRoomDto) {
         return await this.roomService.updateRoom(id, updateRoomDto);
+    }
+
+    @Delete(":id")
+    async deleteRoom(@Param("id") id: string) {
+        return await this.roomService.deleteRoom(id);
     }
 }

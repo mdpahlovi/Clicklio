@@ -51,6 +51,9 @@ export class Room {
 
     @OneToMany(() => RoomUser, (roomUser) => roomUser.roomInfo)
     roomUsers: RoomUser[];
+
+    @OneToMany(() => RoomShape, (roomShape) => roomShape.roomInfo)
+    roomShapes: RoomShape[];
 }
 
 @Entity("room_users")
@@ -78,4 +81,21 @@ export class RoomUser {
 
     @CreateDateColumn({ name: "joined_at", type: "timestamp" })
     joinAt: Date;
+}
+
+@Entity("room_shapes")
+@Unique(["roomId"])
+export class RoomShape {
+    @PrimaryGeneratedColumn("uuid")
+    id: string;
+
+    @Column({ name: "room_id", type: "uuid" })
+    roomId: string;
+
+    @ManyToOne(() => Room, (room) => room.roomShapes, { onDelete: "CASCADE" })
+    @JoinColumn({ name: "room_id" })
+    roomInfo: Room;
+
+    @Column({ type: "jsonb" })
+    shapeData: any;
 }

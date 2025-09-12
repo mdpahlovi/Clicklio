@@ -140,4 +140,19 @@ export class RoomService {
             message: "Room updated successfully",
         };
     }
+
+    async deleteRoom(id: string) {
+        const room = await this.roomRepository.findOne({ where: { id } });
+
+        if (!room) {
+            throw new NotFoundException("Room not found");
+        }
+
+        await this.roomRepository.remove(room);
+
+        return {
+            status: 200,
+            message: "Room deleted successfully",
+        };
+    }
 }
