@@ -2,14 +2,20 @@ import { VideoOffIcon } from "@/components/icons";
 import { socket, socketResponse } from "@/utils/socket";
 import { Divider, Stack, Typography } from "@mui/joy";
 import { Device, type types } from "mediasoup-client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import VideoControllers from "./video-controllers";
 
-type LocalStreams = {
+type ClientStreams = {
     audio: MediaStreamTrack | null;
     camera: MediaStreamTrack | null;
     screen: MediaStreamTrack | null;
+};
+
+type ClientTracksStates = {
+    audio: boolean;
+    camera: boolean;
+    screen: boolean;
 };
 
 type CreateTransportResponse = {
@@ -41,83 +47,175 @@ type RemoteStream = {
 
 type ProducerData = { id: string };
 
+const RemoteVideo = memo(({ streamId, getStream }: { streamId: string; getStream: (id: string) => RemoteStream | undefined }) => {
+    const videoERef = useRef<HTMLVideoElement>(null);
+
+    useEffect(() => {
+        const remoteStream = getStream(streamId);
+        if (videoERef.current && remoteStream?.kind === "video") {
+            videoERef.current.srcObject = remoteStream.stream;
+        }
+
+        return () => {
+            if (videoERef.current) {
+                videoERef.current.srcObject = null;
+            }
+        };
+    }, [streamId, getStream]);
+
+    return (
+        <video
+            ref={videoERef}
+            autoPlay
+            playsInline
+            muted={false}
+            style={{
+                width: "100%",
+                aspectRatio: "16 / 9",
+                borderRadius: "16px",
+                border: "2px solid var(--joy-palette-neutral-outlinedBorder)",
+            }}
+        />
+    );
+});
+
+const ClientVideo = memo(({ tracks, states }: { tracks: ClientStreams; states: ClientTracksStates }) => {
+    const videoERef = useRef<HTMLVideoElement>(null);
+    const streamRef = useRef<MediaStream>(new MediaStream());
+
+    useEffect(() => {
+        const stream = streamRef.current;
+
+        stream.getTracks().forEach((track) => stream.removeTrack(track));
+
+        Object.entries(tracks).forEach(([type, track]) => {
+            if (track && states[type as keyof ClientTracksStates]) {
+                stream.addTrack(track);
+            }
+        });
+
+        if (videoERef.current) {
+            videoERef.current.srcObject = stream;
+        }
+    }, [states, tracks]);
+
+    return (
+        <video
+            ref={videoERef}
+            autoPlay
+            playsInline
+            muted={false}
+            style={{
+                width: "100%",
+                aspectRatio: 16 / 9,
+                borderRadius: 16,
+                border: "2px solid var(--joy-palette-primary-outlinedBorder)",
+            }}
+        />
+    );
+});
+
+const AudioManager = memo(({ streamIds, getStream }: { streamIds: Set<string>; getStream: (id: string) => RemoteStream | undefined }) => {
+    const audioRefs = useRef<Map<string, HTMLAudioElement>>(new Map());
+
+    useEffect(() => {
+        const audioIds = Array.from(streamIds).filter((id) => {
+            const stream = getStream(id);
+            return stream?.kind === "audio";
+        });
+
+        audioIds.forEach((id) => {
+            if (!audioRefs.current.has(id)) {
+                const stream = getStream(id);
+                if (stream?.kind === "audio") {
+                    const audio = new Audio();
+                    audio.srcObject = stream.stream;
+                    audio.autoplay = true;
+                    audioRefs.current.set(id, audio);
+                }
+            }
+        });
+
+        Array.from(audioRefs.current.keys()).forEach((id) => {
+            if (!audioIds.includes(id)) {
+                const audio = audioRefs.current.get(id);
+                if (audio) {
+                    audio.srcObject = null;
+                    audioRefs.current.delete(id);
+                }
+            }
+        });
+
+        return () => {
+            audioRefs.current.forEach((audio) => {
+                audio.srcObject = null;
+            });
+            audioRefs.current.clear();
+        };
+    }, [streamIds, getStream]);
+
+    return null;
+});
+
 export default function VideoChatUI({ room, device }: { room: string; device: Device }) {
     const [isStarted, setIsStarted] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [remoteStreamIds, setRemoteStreamIds] = useState<Set<string>>(new Set());
+    const [clientTracksStates, setClientTracksStates] = useState<ClientTracksStates>({
+        audio: false,
+        camera: false,
+        screen: false,
+    });
+
     const sendTransportRef = useRef<types.Transport | null>(null);
     const recvTransportRef = useRef<types.Transport | null>(null);
-    const producersRef = useRef<Map<keyof LocalStreams, ProducerData>>(new Map());
-
-    const [localStreams, setLocalStreams] = useState<LocalStreams>({
+    const producersRef = useRef<Map<keyof ClientStreams, ProducerData>>(new Map());
+    const remoteStreamRef = useRef<Map<string, RemoteStream>>(new Map());
+    const clientTracksRef = useRef<ClientStreams>({
         audio: null,
         camera: null,
         screen: null,
     });
-    const [remoteStreams, setRemoteStreams] = useState<Map<string, RemoteStream>>(new Map());
 
-    const cleanUp = () => {
-        Object.values(localStreams).forEach((track) => {
-            if (track) track.stop();
-        });
+    const getRemoteStream = useCallback((id: string) => {
+        return remoteStreamRef.current.get(id);
+    }, []);
 
-        remoteStreams.forEach(({ stream, consumer }) => {
-            stream.getTracks().forEach((track) => track.stop());
-            consumer.close();
-        });
-
-        if (sendTransportRef.current) {
-            sendTransportRef.current.close();
-            sendTransportRef.current = null;
+    const createRemoteStream = useCallback((producerId: string, stream: MediaStream, kind: types.MediaKind, consumer: types.Consumer) => {
+        const existing = remoteStreamRef.current.get(producerId);
+        if (existing) {
+            existing.stream.getTracks().forEach((track) => track.stop());
+            existing.consumer.close();
         }
 
-        if (recvTransportRef.current) {
-            recvTransportRef.current.close();
-            recvTransportRef.current = null;
-        }
-    };
+        remoteStreamRef.current.set(producerId, {
+            id: producerId,
+            stream,
+            kind,
+            consumer,
+        });
 
-    useEffect(() => {
-        if (!isStarted) return;
+        setRemoteStreamIds((prev) => new Set([...prev, producerId]));
+    }, []);
 
-        const handleCreateProducer = async ({ id, kind }: { id: string; kind: types.MediaKind }) => {
-            await createConsumer(device, id, kind);
-        };
+    const removeRemoteStream = useCallback((producerIds: string[]) => {
+        producerIds.forEach((producerId) => {
+            const remoteStream = remoteStreamRef.current.get(producerId);
+            if (remoteStream) {
+                remoteStream.stream.getTracks().forEach((track) => track.stop());
+                remoteStream.consumer.close();
+                remoteStreamRef.current.delete(producerId);
+            }
+        });
 
-        const handleDeleteProducer = ({ producers }: { producers: string[] }) => {
-            setRemoteStreams((prev) => {
-                const newMap = new Map(prev);
+        setRemoteStreamIds((prev) => {
+            const newSet = new Set(prev);
+            producerIds.forEach((id) => newSet.delete(id));
+            return newSet;
+        });
+    }, []);
 
-                producers.forEach((producerId) => {
-                    const remoteStream = newMap.get(producerId);
-                    if (remoteStream) {
-                        remoteStream.stream.getTracks().forEach((track) => track.stop());
-                        remoteStream.consumer.close();
-                        newMap.delete(producerId);
-                    }
-                });
-
-                return newMap;
-            });
-
-            producers.forEach((producerId) => {
-                const audioElement = document.getElementById(`audio-${producerId}`);
-                if (audioElement) {
-                    audioElement.remove();
-                }
-            });
-        };
-
-        socket.on("create:producer", handleCreateProducer);
-        socket.on("delete:producer", handleDeleteProducer);
-
-        return () => {
-            socket.off("create:producer", handleCreateProducer);
-            socket.off("delete:producer", handleDeleteProducer);
-            cleanUp();
-        };
-    }, [device, isStarted]);
-
-    const createReceiveTransport = async (device: Device): Promise<types.Transport> => {
+    const createReceiveTransport = useCallback(async (): Promise<types.Transport> => {
         if (recvTransportRef.current) return recvTransportRef.current;
 
         try {
@@ -149,86 +247,133 @@ export default function VideoChatUI({ room, device }: { room: string; device: De
         } catch (error) {
             throw new Error("Failed to create receive transport");
         }
-    };
+    }, [device, room]);
 
-    const createConsumer = async (device: Device, producerId: string, kind: types.MediaKind) => {
-        try {
-            const recvTransport = await createReceiveTransport(device);
-            if (!recvTransport) return;
+    const createConsumer = useCallback(
+        async (producerId: string, kind: types.MediaKind) => {
+            try {
+                const recvTransport = await createReceiveTransport();
+                if (!recvTransport) return;
 
-            const response = await socketResponse<CreateConsumerResponse>("create:consumer", {
-                room,
-                transportId: recvTransport.id,
-                producerId,
-                rtpCapabilities: device.rtpCapabilities,
-            });
-
-            const consumer = await recvTransport.consume({
-                id: response.data.id,
-                producerId: response.data.producerId,
-                kind: response.data.kind,
-                rtpParameters: response.data.rtpParameters,
-            });
-
-            const stream = new MediaStream([consumer.track]);
-
-            setRemoteStreams((prev) => {
-                const newMap = new Map(prev);
-
-                const existing = newMap.get(producerId);
-                if (existing) {
-                    existing.stream.getTracks().forEach((track) => track.stop());
-                    existing.consumer.close();
-                }
-
-                newMap.set(producerId, {
-                    id: producerId,
-                    stream,
-                    kind,
-                    consumer,
+                const response = await socketResponse<CreateConsumerResponse>("create:consumer", {
+                    room,
+                    transportId: recvTransport.id,
+                    producerId,
+                    rtpCapabilities: device.rtpCapabilities,
                 });
 
-                return newMap;
-            });
-        } catch (error) {
-            toast.error((error as Error)?.message || "Failed to create consumer");
-        }
-    };
+                const consumer = await recvTransport.consume({
+                    id: response.data.id,
+                    producerId: response.data.producerId,
+                    kind: response.data.kind,
+                    rtpParameters: response.data.rtpParameters,
+                });
 
-    const createProducer = async (sendTransport: types.Transport, track: MediaStreamTrack, mediaType: keyof LocalStreams) => {
-        let producer: types.Producer;
-        switch (mediaType) {
-            case "audio":
-                producer = await sendTransport.produce({ track });
-                break;
-            case "camera":
-                producer = await sendTransport.produce({ track, encodings: [{ maxBitrate: 500000 }] });
-                break;
-            case "screen":
-                producer = await sendTransport.produce({ track, encodings: [{ maxBitrate: 500000 }] });
-                break;
-        }
+                const stream = new MediaStream([consumer.track]);
+                createRemoteStream(producerId, stream, kind, consumer);
+            } catch (error) {
+                toast.error((error as Error)?.message || "Failed to create consumer");
+            }
+        },
+        [device, room, createReceiveTransport, createRemoteStream],
+    );
+
+    const createProducer = useCallback(async (sendTransport: types.Transport, track: MediaStreamTrack, mediaType: keyof ClientStreams) => {
+        const producerOptions = {
+            track,
+            ...(mediaType !== "audio" && { encodings: [{ maxBitrate: 500000 }] }),
+        };
+
+        const producer = await sendTransport.produce(producerOptions);
 
         producersRef.current.set(mediaType, { id: producer.id });
-        setLocalStreams((prev) => ({ ...prev, [mediaType]: track }));
-    };
+        clientTracksRef.current[mediaType] = track;
+        setClientTracksStates((prev) => ({ ...prev, [mediaType]: true }));
+    }, []);
 
-    const deleteProducer = (mediaType: keyof LocalStreams) => {
-        const producer = producersRef.current.get(mediaType);
+    const deleteProducer = useCallback(
+        (mediaType: keyof ClientStreams) => {
+            const producer = producersRef.current.get(mediaType);
 
-        if (producer) {
-            producersRef.current.delete(mediaType);
-            setLocalStreams((prev) => {
-                const track = prev[mediaType];
-
+            if (producer) {
+                const track = clientTracksRef.current[mediaType];
                 track?.stop();
-                return { ...prev, [mediaType]: null };
-            });
-            socket.emit("delete:producer", { room, producers: [producer.id] });
-        }
-    };
 
-    const handleStartVideoChat = async () => {
+                producersRef.current.delete(mediaType);
+                clientTracksRef.current[mediaType] = null;
+                setClientTracksStates((prev) => ({ ...prev, [mediaType]: false }));
+
+                socket.emit("delete:producer", { room, producers: [producer.id] });
+            }
+        },
+        [room],
+    );
+
+    const handleCreateProducer = useCallback(
+        async ({ id, kind }: { id: string; kind: types.MediaKind }) => {
+            await createConsumer(id, kind);
+        },
+        [createConsumer],
+    );
+
+    const handleDeleteProducer = useCallback(
+        ({ producers }: { producers: string[] }) => {
+            removeRemoteStream(producers);
+        },
+        [removeRemoteStream],
+    );
+
+    const handleSwitchAudio = useCallback(async () => {
+        const sendTransport = sendTransportRef.current;
+        if (!sendTransport) return;
+
+        if (clientTracksStates.audio) {
+            deleteProducer("audio");
+        } else {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                await createProducer(sendTransport, stream.getAudioTracks()[0], "audio");
+            } catch (error) {
+                toast.error("Failed to access microphone");
+            }
+        }
+    }, [clientTracksStates.audio, createProducer, deleteProducer]);
+
+    const handleSwitchCamera = useCallback(async () => {
+        const sendTransport = sendTransportRef.current;
+        if (!sendTransport) return;
+
+        if (clientTracksStates.camera) {
+            deleteProducer("camera");
+        } else {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                if (clientTracksStates.screen) deleteProducer("screen");
+                await createProducer(sendTransport, stream.getVideoTracks()[0], "camera");
+            } catch (error) {
+                toast.error("Failed to access camera");
+            }
+        }
+    }, [clientTracksStates.camera, clientTracksStates.screen, createProducer, deleteProducer]);
+
+    const handleSwitchScreen = useCallback(async () => {
+        const sendTransport = sendTransportRef.current;
+        if (!sendTransport) return;
+
+        if (clientTracksStates.screen) {
+            deleteProducer("screen");
+        } else {
+            try {
+                const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+                if (clientTracksStates.camera) deleteProducer("camera");
+                await createProducer(sendTransport, stream.getVideoTracks()[0], "screen");
+            } catch (error) {
+                toast.error("Failed to share screen");
+            }
+        }
+    }, [clientTracksStates.screen, clientTracksStates.camera, createProducer, deleteProducer]);
+
+    const handleStartVideoChat = useCallback(async () => {
         setIsLoading(true);
         let stream: MediaStream | null = null;
 
@@ -240,11 +385,8 @@ export default function VideoChatUI({ room, device }: { room: string; device: De
 
             const transportResponse = await socketResponse<CreateTransportResponse>("create:send:transport", { room });
 
-            // consume existing producers tracks
             if (transportResponse.data.producers.length > 0) {
-                for (const producer of transportResponse.data.producers) {
-                    await createConsumer(device, producer.id, producer.kind);
-                }
+                await Promise.all(transportResponse.data.producers.map((producer) => createConsumer(producer.id, producer.kind)));
             }
 
             const sendTransport = device.createSendTransport({
@@ -276,7 +418,6 @@ export default function VideoChatUI({ room, device }: { room: string; device: De
                         kind: parameters.kind,
                         rtpParameters: parameters.rtpParameters,
                     });
-
                     callback({ id: producerResponse.data.id });
                 } catch (error) {
                     errBack(error as Error);
@@ -296,59 +437,67 @@ export default function VideoChatUI({ room, device }: { room: string; device: De
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [device, room, createConsumer, createProducer]);
 
-    const handleStopVideoChat = () => {
-        cleanUp();
-        socket.emit("remove:client", { room });
-        setIsStarted(false);
-    };
-
-    const remoteVideoComponents = useMemo(() => {
-        const videoStreams = Array.from(remoteStreams.values()).filter((remote) => remote.kind === "video");
-
-        return videoStreams.map(({ id, stream }) => (
-            <video
-                key={id}
-                ref={(ref) => {
-                    if (ref && stream) {
-                        ref.srcObject = stream;
-                    }
-                }}
-                autoPlay
-                playsInline
-                muted={false}
-                style={{
-                    width: "100%",
-                    aspectRatio: "16 / 9",
-                    borderRadius: "16px",
-                    border: "2px solid var(--joy-palette-neutral-outlinedBorder)",
-                }}
-            />
-        ));
-    }, [remoteStreams]);
-
-    useEffect(() => {
-        const audioStreams = Array.from(remoteStreams.values()).filter((remote) => remote.kind === "audio");
-        const audioElements: HTMLAudioElement[] = [];
-
-        audioStreams.forEach(({ id, stream }) => {
-            const audioElement = document.createElement("audio");
-            audioElement.id = `audio-${id}`;
-            audioElement.srcObject = stream;
-            audioElement.autoplay = true;
-            audioElement.style.display = "none";
-
-            document.body.appendChild(audioElement);
-            audioElements.push(audioElement);
+    const handleStopVideoChat = useCallback(() => {
+        Object.values(clientTracksRef.current).forEach((track) => {
+            if (track) track.stop();
         });
 
+        remoteStreamRef.current.forEach(({ stream, consumer }) => {
+            stream.getTracks().forEach((track) => track.stop());
+            consumer.close();
+        });
+
+        if (sendTransportRef.current) {
+            sendTransportRef.current.close();
+            sendTransportRef.current = null;
+        }
+
+        if (recvTransportRef.current) {
+            recvTransportRef.current.close();
+            recvTransportRef.current = null;
+        }
+
+        producersRef.current.clear();
+        remoteStreamRef.current.clear();
+        clientTracksRef.current = { audio: null, camera: null, screen: null };
+
+        setRemoteStreamIds(new Set());
+        setClientTracksStates({ audio: false, camera: false, screen: false });
+        setIsStarted(false);
+
+        socket.emit("remove:client", { room });
+    }, [room]);
+
+    useEffect(() => {
+        if (!isStarted) return;
+
+        socket.on("create:producer", handleCreateProducer);
+        socket.on("delete:producer", handleDeleteProducer);
+
         return () => {
-            audioElements.forEach((element) => {
-                element.remove();
-            });
+            socket.off("create:producer", handleCreateProducer);
+            socket.off("delete:producer", handleDeleteProducer);
         };
-    }, [remoteStreams]);
+    }, [isStarted, handleCreateProducer, handleDeleteProducer]);
+
+    useEffect(() => {
+        return () => {
+            if (isStarted) {
+                handleStopVideoChat();
+            }
+        };
+    }, []);
+
+    const remoteVideoComponents = useMemo(() => {
+        const videoIds = Array.from(remoteStreamIds).filter((id) => {
+            const stream = remoteStreamRef.current.get(id);
+            return stream?.kind === "video";
+        });
+
+        return videoIds.map((id) => <RemoteVideo key={id} streamId={id} getStream={getRemoteStream} />);
+    }, [remoteStreamIds, getRemoteStream]);
 
     return (
         <>
@@ -356,23 +505,7 @@ export default function VideoChatUI({ room, device }: { room: string; device: De
                 {isStarted ? (
                     <Stack flex={1} width="100%" gap={1}>
                         <Stack position="sticky" top={0} bgcolor="background.surface" gap={1}>
-                            <video
-                                ref={(ref) => {
-                                    const streams = Object.values(localStreams).filter((track) => track !== null);
-                                    if (ref && streams.length > 0) {
-                                        ref.srcObject = new MediaStream(streams);
-                                    }
-                                }}
-                                autoPlay
-                                playsInline
-                                muted
-                                style={{
-                                    width: "100%",
-                                    aspectRatio: 16 / 9,
-                                    borderRadius: 16,
-                                    border: "2px solid var(--joy-palette-primary-outlinedBorder)",
-                                }}
-                            />
+                            <ClientVideo tracks={clientTracksRef.current} states={clientTracksStates} />
                             <Divider />
                         </Stack>
                         {/* Remote Videos */}
@@ -395,15 +528,16 @@ export default function VideoChatUI({ room, device }: { room: string; device: De
                     </Stack>
                 )}
             </Stack>
+            <AudioManager streamIds={remoteStreamIds} getStream={getRemoteStream} />
             <VideoControllers
                 isStarted={isStarted}
                 isLoading={isLoading}
-                localStreams={localStreams}
-                sendTransportRef={sendTransportRef}
-                createProducer={createProducer}
-                deleteProducer={deleteProducer}
-                handleStopVideoChat={handleStopVideoChat}
-                handleStartVideoChat={handleStartVideoChat}
+                clientTracksStates={clientTracksStates}
+                onToggleAudio={handleSwitchAudio}
+                onToggleCamera={handleSwitchCamera}
+                onToggleScreen={handleSwitchScreen}
+                onStop={handleStopVideoChat}
+                onStart={handleStartVideoChat}
             />
         </>
     );
