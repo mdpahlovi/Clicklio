@@ -119,7 +119,7 @@ export class RoomService {
 
             await client.leave(room);
 
-            this.mediasoupService.removeClient(room, client);
+            this.mediasoupService.disconnectClient(room, client);
 
             const pipeline = this.redisService.client.pipeline();
 

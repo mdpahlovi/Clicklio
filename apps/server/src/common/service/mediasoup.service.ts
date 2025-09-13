@@ -515,6 +515,15 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
         if (removedProducers.length > 0) {
             client.to(room).emit("delete:producer", { producers: removedProducers });
         }
+    }
+
+    disconnectClient(room: string, client: Socket) {
+        const routerInfo = this.routers.get(room);
+        if (!routerInfo) return;
+        const clientInfo = routerInfo.clients.get(client.id);
+        if (!clientInfo) return;
+
+        this.removeClient(room, client);
 
         routerInfo.clients.delete(client.id);
         if (routerInfo.clients.size === 0) {
