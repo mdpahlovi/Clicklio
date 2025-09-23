@@ -1,6 +1,5 @@
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useRecordStore } from "@/stores/canvas/useRecordStore";
-import { useShapesStore } from "@/stores/canvas/useShapesStore";
 import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
 import Konva from "konva";
@@ -14,7 +13,6 @@ type ViewActionsProps = {
 
 export function useViewActions({ stageRef, layerRef, room }: ViewActionsProps) {
     const { zoom, setZoom } = useCanvasStore();
-    const { createShape, deleteShape } = useShapesStore();
     const { undo, redo, canUndo, canRedo } = useRecordStore();
 
     const handleZoom = useCallback(
@@ -52,7 +50,7 @@ export function useViewActions({ stageRef, layerRef, room }: ViewActionsProps) {
         const undoEvent = undo();
         if (undoEvent) {
             undoEvent.forEach((event) => {
-                renderShape({ layer, event, createShape, deleteShape });
+                renderShape({ layer, event });
 
                 if (socket.connected && room) {
                     socket.emit("create:event", { room, event });
@@ -68,7 +66,7 @@ export function useViewActions({ stageRef, layerRef, room }: ViewActionsProps) {
         const redoEvent = redo();
         if (redoEvent) {
             redoEvent.forEach((event) => {
-                renderShape({ layer, event, createShape, deleteShape });
+                renderShape({ layer, event });
 
                 if (socket.connected && room) {
                     socket.emit("create:event", { room, event });

@@ -1,5 +1,5 @@
+import type { ShapeEvent } from "@/types";
 import { create } from "zustand";
-import type { ShapeEvent } from "./useShapesStore";
 
 export type RecordEntry = {
     event: ShapeEvent[];

@@ -1,21 +1,21 @@
 import { CopyIcon, PlayFillIcon, SquareFillIcon } from "@/components/icons";
 import Modal from "@/components/ui/modal";
-import { useShapesStore } from "@/stores/canvas/useShapesStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import { socket, socketResponse } from "@/utils/socket";
 import { Button, Divider, Input, Stack, Typography } from "@mui/joy";
+import Konva from "konva";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
 
 type ShareModalProps = {
+    stageRef: React.RefObject<Konva.Stage | null>;
     isOpen: boolean;
     setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
-export default function ShareModal({ isOpen, setIsOpen }: ShareModalProps) {
-    const { shapes } = useShapesStore();
+export default function ShareModal({ stageRef, isOpen, setIsOpen }: ShareModalProps) {
     const { currUser, createCurrUser, updateCurrUser, deleteCurrUser } = useUserStore();
 
     const [searchParam, setSearchParam] = useSearchParams();
@@ -85,7 +85,19 @@ export default function ShareModal({ isOpen, setIsOpen }: ShareModalProps) {
 
                                 try {
                                     const user = createCurrUser(room, "ADMIN");
-                                    await socketResponse("create:room", { room, user, shapes: Array.from(shapes) });
+                                    await socketResponse("create:room", {
+                                        room,
+                                        user,
+                                        shapes: stageRef.current
+                                            ?.find("Shape")
+                                            ?.filter((shape) => !!shape.id())
+                                            ?.map((shape) => {
+                                                return {
+                                                    shapeId: shape.id(),
+                                                    shapeData: shape.toObject(),
+                                                };
+                                            }),
+                                    });
                                     setSearchParam({ room });
                                 } catch (error) {
                                     deleteCurrUser();

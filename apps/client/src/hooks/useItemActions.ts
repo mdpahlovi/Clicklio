@@ -1,6 +1,5 @@
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import type { ShapeEvent } from "@/stores/canvas/useShapesStore";
-import type { CurrentObject } from "@/types";
+import type { CurrentObject, ShapeEvent } from "@/types";
 import { setTransformer } from "@/utils/utils";
 import Konva from "konva";
 import React, { useCallback, useRef } from "react";

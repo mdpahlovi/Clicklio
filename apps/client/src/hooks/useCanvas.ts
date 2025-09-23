@@ -3,8 +3,7 @@ import { useToolActions } from "@/hooks/useToolActions";
 import { useViewActions } from "@/hooks/useViewActions";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useRecordStore } from "@/stores/canvas/useRecordStore";
-import { useShapesStore, type ShapeEvent } from "@/stores/canvas/useShapesStore";
-import type { Action, Tool } from "@/types";
+import type { Action, ShapeEvent, Tool } from "@/types";
 import {
     handleCanvasClick,
     handleCanvasDoubleClick,
@@ -32,7 +31,6 @@ export type BuildRecords = {
 };
 
 export function useCanvas({ room }: { room: string | null }) {
-    const { createEvent } = useShapesStore();
     const { buildRecord } = useRecordStore();
     const { setTool, setZoom, setCurrentObject } = useCanvasStore();
 
@@ -52,8 +50,6 @@ export function useCanvas({ room }: { room: string | null }) {
     const prevRecordRef = useRef<ShapeEvent[] | null>(null);
 
     const throttledSyncShape = useThrottledCallback((event: ShapeEvent) => {
-        createEvent(event);
-
         if (socket.connected && room) {
             socket.emit("create:event", { room, event });
         }
@@ -117,7 +113,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 break;
         }
 
-        if (event.length > 0 && inverseEvent.length > 0) {
+        if (event.length && inverseEvent.length && event.length === inverseEvent.length) {
             buildRecord(event, inverseEvent);
         }
     }, []);

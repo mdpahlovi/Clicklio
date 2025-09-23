@@ -18,7 +18,7 @@
         "@nestjs/jwt": "^11.0.0",
         "@nestjs/platform-express": "^11.1.6",
         "@nestjs/platform-socket.io": "^11.1.6",
-        "@nestjs/schedule": "^6.0.0",
+        "@nestjs/schedule": "^6.0.1",
         "@nestjs/typeorm": "^11.0.0",
         "@nestjs/websockets": "^11.1.6",
         "bcryptjs": "^3.0.2",
@@ -33,19 +33,19 @@
         "reflect-metadata": "^0.2.2",
         "rxjs": "^7.8.2",
         "socket.io": "^4.8.1",
-        "typeorm": "^0.3.26"
+        "typeorm": "^0.3.27"
     },
     "devDependencies": {
         "@eslint/eslintrc": "^3.3.1",
-        "@eslint/js": "^9.35.0",
+        "@eslint/js": "^9.36.0",
         "@nestjs/cli": "^11.0.10",
         "@nestjs/schematics": "^11.0.7",
         "@swc/cli": "^0.7.8",
         "@swc/core": "^1.13.5",
         "@types/express": "^5.0.3",
-        "@types/node": "^24.3.1",
+        "@types/node": "^24.5.2",
         "@types/nodemailer": "^7.0.1",
-        "eslint": "^9.35.0",
+        "eslint": "^9.36.0",
         "eslint-config-prettier": "^10.1.8",
         "eslint-plugin-prettier": "^5.5.4",
         "globals": "^16.4.0",
@@ -54,6 +54,6 @@
         "ts-node": "^10.9.2",
         "tsconfig-paths": "^4.2.0",
         "typescript": "^5.9.2",
-        "typescript-eslint": "^8.43.0"
+        "typescript-eslint": "^8.44.1"
     }
 }

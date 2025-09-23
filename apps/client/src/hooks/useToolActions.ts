@@ -1,6 +1,6 @@
 import { circle } from "@/constants";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import type { ShapeEvent } from "@/stores/canvas/useShapesStore";
+import type { ShapeEvent } from "@/types";
 import { getVisibleCenter } from "@/utils/utils";
 import Konva from "konva";
 import { useCallback, useEffect } from "react";

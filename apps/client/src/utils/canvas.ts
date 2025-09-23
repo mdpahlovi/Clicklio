@@ -514,7 +514,7 @@ export const handleCanvasTransformEnd = ({ e, tr, a1, a2, prevRecordRef, setCurr
     }
 };
 
-export const renderShape = ({ layer, event, createShape, deleteShape }: RenderShape) => {
+export const renderShape = ({ layer, event }: RenderShape) => {
     if (event.type === "CREATE" && event.shapeData) {
         const shape = Konva.Node.create(event.shapeData, undefined);
         if (shape) {
@@ -530,7 +530,6 @@ export const renderShape = ({ layer, event, createShape, deleteShape }: RenderSh
             }
 
             layer.add(shape);
-            createShape(event.shapeId, event.shapeData);
         }
     } else if (event.type === "UPDATE" && event.shapeData) {
         const shape = layer.findOne(`#${event.shapeId}`);
@@ -545,13 +544,11 @@ export const renderShape = ({ layer, event, createShape, deleteShape }: RenderSh
                 ...(!["Line", "Arrow", "Text"].includes(shape.className) ? { cornerRadius: 0 } : {}),
             };
             shape.setAttrs({ ...defaults, ...event.shapeData });
-            createShape(event.shapeId, event.shapeData);
         }
     } else if (event.type === "DELETE") {
         const shape = layer.findOne(`#${event.shapeId}`);
         if (shape) {
             shape.destroy();
-            deleteShape(event.shapeId);
         }
     }
 };

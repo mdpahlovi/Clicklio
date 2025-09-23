@@ -3,8 +3,8 @@ import Navbar from "@/components/rooms/room-navbar";
 import ApiError from "@/components/ui/api-error";
 import Loader from "@/components/ui/loader";
 import { useCanvas } from "@/hooks/useCanvas";
-import { useShapesStore, type ShapeEvent } from "@/stores/canvas/useShapesStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
+import type { ShapeEvent } from "@/types";
 import type { ApiResponse, Room } from "@/types/room";
 import axios from "@/utils/axios";
 import { renderShape } from "@/utils/canvas";
@@ -40,7 +40,6 @@ export default function RoomPage() {
 function Room({ room, name, currUser, users }: RoomProps) {
     const [device, setDevice] = useState<Device | null>(null);
 
-    const { createShape, deleteShape, resetShapes } = useShapesStore();
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
     const { stageRef, layerRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas({
         room,
@@ -55,10 +54,7 @@ function Room({ room, name, currUser, users }: RoomProps) {
         socket.on("delete:user", ({ key }: { key: string }) => deleteUser(key));
 
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
-            const layer = layerRef.current;
-            if (layer) {
-                renderShape({ layer, event, createShape, deleteShape });
-            }
+            if (layerRef.current) renderShape({ layer: layerRef.current, event });
         });
 
         return () => {
@@ -67,7 +63,6 @@ function Room({ room, name, currUser, users }: RoomProps) {
             socket.off("delete:user");
             socket.off("create:event");
             resetUser();
-            resetShapes();
         };
     }, []);
 

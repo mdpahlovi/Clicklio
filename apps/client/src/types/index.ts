@@ -1,6 +1,5 @@
 import type { BuildRecords } from "@/hooks/useCanvas";
 import type { EditProps } from "@/hooks/useItemActions";
-import type { ShapeEvent } from "@/stores/canvas/useShapesStore";
 import Konva from "konva";
 import type { Device } from "mediasoup-client";
 import type { DebouncedState } from "use-debounce";
@@ -191,8 +190,6 @@ export type CanvasTransformEnd = {
 export type RenderShape = {
     layer: Konva.Layer;
     event: ShapeEvent;
-    createShape: (key: string, shapeData: any) => void;
-    deleteShape: (key: string) => void;
 };
 
 export type CanvasZoom = {
@@ -214,6 +211,12 @@ export type WindowKeyDown = {
     handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
     handleUndo: () => void;
     handleRedo: () => void;
+};
+
+export type ShapeEvent = {
+    type: Action;
+    shapeId: string;
+    shapeData: Record<string, unknown> | null;
 };
 
 export type CreateEvent = {

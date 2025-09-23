@@ -34,7 +34,7 @@ export class RoomService {
         return await this.redisService.client.get(this.getRoomExistsKey(room));
     }
 
-    async createRoom(client: Socket, room: string, user: RoomUser, shapes: any) {
+    async createRoom(client: Socket, room: string, user: RoomUser, shapes: Omit<ShapeEvent, "type">[]) {
         try {
             if (await this.roomExists(room)) return { success: false, message: "Room already exists" };
 
@@ -46,8 +46,8 @@ export class RoomService {
             pipeline.hset(this.getRoomUsersKey(room), client.id, JSON.stringify(user));
             pipeline.set(this.getClientRoomKey(client.id), room);
 
-            for (const [key, value] of shapes) {
-                pipeline.hset(this.getRoomShapesKey(room), key, JSON.stringify(value));
+            for (const { shapeId, shapeData } of shapes) {
+                pipeline.hset(this.getRoomShapesKey(room), shapeId, JSON.stringify(shapeData));
             }
 
             await pipeline.exec();
