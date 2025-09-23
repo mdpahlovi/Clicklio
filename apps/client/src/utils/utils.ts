@@ -113,6 +113,19 @@ export const getVisibleCenter = (stage: Konva.Stage) => {
     return stageTransform.point(stageCenterScreen);
 };
 
+export const getNodes = (layer: Konva.Layer, tr: Konva.Transformer, a1: Konva.Circle, a2: Konva.Circle) => {
+    const trNodes = tr.nodes();
+    const a1ShapeId = a1.getAttr("shapeId");
+    const a2ShapeId = a2.getAttr("shapeId");
+
+    if (a1ShapeId && a2ShapeId && a1ShapeId === a2ShapeId) {
+        const node = layer.findOne(`#${a1ShapeId}`);
+        return (node ? [node] : []) as Konva.Shape[];
+    } else {
+        return trNodes as Konva.Shape[];
+    }
+};
+
 export const setTransformer = (
     tr: Konva.Transformer,
     a1: Konva.Circle,

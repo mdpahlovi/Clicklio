@@ -1,6 +1,6 @@
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { CurrentObject, ShapeEvent } from "@/types";
-import { setTransformer } from "@/utils/utils";
+import { getNodes, setTransformer } from "@/utils/utils";
 import Konva from "konva";
 import React, { useCallback, useRef } from "react";
 import type { DebouncedState } from "use-debounce";
@@ -60,19 +60,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
         const init = checkInit();
         if (!init) return [];
 
-        const trNodes = init.tr.nodes() as Konva.Shape[];
-        const a1ShapeId = init.a1.getAttr("shapeId");
-        const a2ShapeId = init.a2.getAttr("shapeId");
-
-        if (trNodes.length) {
-            return trNodes as Konva.Shape[];
-        } else if (a1ShapeId && a2ShapeId && a1ShapeId === a2ShapeId) {
-            const shape = init.layer.findOne(`#${a1ShapeId}`);
-            if (!shape) return [];
-            return [shape] as Konva.Shape[];
-        } else {
-            return [];
-        }
+        return getNodes(init.layer, init.tr, init.a1, init.a2);
     }, []);
 
     const pasteShape = useCallback((shapes: Konva.Shape[]) => {
