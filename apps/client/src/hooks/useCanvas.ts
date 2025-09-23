@@ -30,6 +30,29 @@ export type BuildRecords = {
     prevRecord?: ShapeEvent[];
 };
 
+type TCanvasMouseMove = {
+    e: Konva.KonvaEventObject<any>;
+    stage: Konva.Stage;
+    sr: Konva.Rect;
+};
+
+type TCanvasDragMove = {
+    e: Konva.KonvaEventObject<any>;
+    stage: Konva.Stage;
+    layer: Konva.Layer;
+    a1: Konva.Circle;
+    a2: Konva.Circle;
+};
+
+type TCanvasTransform = {
+    e: Konva.KonvaEventObject<any>;
+};
+
+type TCanvasZoom = {
+    e: Konva.KonvaEventObject<WheelEvent>;
+    stage: Konva.Stage;
+};
+
 export function useCanvas({ room }: { room: string | null }) {
     const { buildRecord } = useRecordStore();
     const { setTool, setZoom, setCurrentObject } = useCanvasStore();
@@ -122,11 +145,7 @@ export function useCanvas({ room }: { room: string | null }) {
     const itemActions = useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref, throttledSyncShape, handleBuildRecords });
     const viewActions = useViewActions({ stageRef, layerRef, room });
 
-    const throttledMouseMove = useThrottledCallback((e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
-        const stage = stageRef.current;
-        const sr = srRef.current;
-        if (!stage || !sr) return;
-
+    const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
         handleCanvasMouseMove({
             e,
             stage,
@@ -139,13 +158,7 @@ export function useCanvas({ room }: { room: string | null }) {
         });
     }, 16);
 
-    const throttledDragMove = useThrottledCallback((e: Konva.KonvaEventObject<DragEvent>) => {
-        const stage = stageRef.current;
-        const layer = layerRef.current;
-        const a1 = a1Ref.current;
-        const a2 = a2Ref.current;
-        if (!stage || !layer || !a1 || !a2) return;
-
+    const throttledDragMove = useThrottledCallback(({ e, stage, layer, a1, a2 }: TCanvasDragMove) => {
         handleCanvasDragMove({
             e,
             stage,
@@ -156,28 +169,22 @@ export function useCanvas({ room }: { room: string | null }) {
         });
     }, 16);
 
-    const throttledTransform = useThrottledCallback((e: Konva.KonvaEventObject<Konva.Transformer>) => {
+    const throttledTransform = useThrottledCallback(({ e }: TCanvasTransform) => {
         handleTransform({
             e,
             throttledSyncShape,
         });
     }, 16);
 
-    const throttledZoom = useThrottledCallback((options: Konva.KonvaEventObject<WheelEvent>) => {
-        const stage = stageRef.current;
-        if (!stage) return;
-
+    const throttledZoom = useThrottledCallback(({ e, stage }: TCanvasZoom) => {
         handleCanvasZoom({
-            options,
+            e,
             stage,
             setZoom,
         });
     }, 16);
 
-    const throttledResize = useThrottledCallback(() => {
-        const stage = stageRef.current;
-        if (!stage) return;
-
+    const throttledResize = useThrottledCallback((stage: Konva.Stage) => {
         handleResize({ stage });
     }, 100);
 
@@ -212,7 +219,13 @@ export function useCanvas({ room }: { room: string | null }) {
             });
         });
 
-        konva.stage.on("mousemove touchmove", throttledMouseMove);
+        konva.stage.on("mousemove touchmove", (e) => {
+            throttledMouseMove({
+                e,
+                stage: konva.stage,
+                sr: konva.sr,
+            });
+        });
 
         konva.stage.on("mouseup touchend", (e) => {
             handleCanvasMouseUp({
@@ -293,7 +306,15 @@ export function useCanvas({ room }: { room: string | null }) {
             setCurrentObject(null);
         });
 
-        konva.stage.on("dragmove", throttledDragMove);
+        konva.stage.on("dragmove", (e) => {
+            throttledDragMove({
+                e,
+                stage: konva.stage,
+                layer: konva.layer,
+                a1: konva.a1,
+                a2: konva.a2,
+            });
+        });
 
         konva.stage.on("dragend", (e) => {
             handleCanvasDragEnd({
@@ -324,7 +345,7 @@ export function useCanvas({ room }: { room: string | null }) {
             setCurrentObject(null);
         });
 
-        konva.tr.on("transform", throttledTransform);
+        konva.tr.on("transform", (e) => throttledTransform({ e }));
 
         konva.tr.on("transformend", (e) => {
             handleCanvasTransformEnd({
@@ -338,17 +359,15 @@ export function useCanvas({ room }: { room: string | null }) {
             });
         });
 
-        konva.stage.on("wheel", throttledZoom);
+        konva.stage.on("wheel", (e) => throttledZoom({ e, stage: konva.stage }));
 
-        window.addEventListener("resize", throttledResize);
-
+        window.addEventListener("resize", () => throttledResize(konva.stage));
         window.addEventListener("keyup", (e) => e.keyCode === 32 && setTool("select"));
-
         window.addEventListener("keydown", throttledKeyDown);
 
         return () => {
             konva.stage.destroy();
-            window.removeEventListener("resize", throttledResize);
+            window.removeEventListener("resize", () => throttledResize(konva.stage));
             window.removeEventListener("keyup", (e) => e.keyCode === 32 && setTool("select"));
             window.removeEventListener("keydown", throttledKeyDown);
 

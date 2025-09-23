@@ -95,7 +95,7 @@ export type InitializeKonva = {
 };
 
 export type CanvasMouseDown = {
-    e: Konva.KonvaEventObject<MouseEvent | TouchEvent>;
+    e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
     layer: Konva.Layer;
     sr: Konva.Rect;
@@ -107,7 +107,7 @@ export type CanvasMouseDown = {
 };
 
 export type CanvasMouseMove = {
-    e: Konva.KonvaEventObject<MouseEvent | TouchEvent>;
+    e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
     sr: Konva.Rect;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
@@ -118,7 +118,7 @@ export type CanvasMouseMove = {
 };
 
 export type CanvasMouseUp = {
-    e: Konva.KonvaEventObject<MouseEvent | TouchEvent>;
+    e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
     layer: Konva.Layer;
     sr: Konva.Rect;
@@ -136,7 +136,7 @@ export type CanvasMouseUp = {
 };
 
 export type CanvasClick = {
-    e: Konva.KonvaEventObject<MouseEvent | TouchEvent>;
+    e: Konva.KonvaEventObject<any>;
     tr: Konva.Transformer;
     a1: Konva.Circle;
     a2: Konva.Circle;
@@ -144,7 +144,7 @@ export type CanvasClick = {
 };
 
 export type CanvasDoubleClick = {
-    e: Konva.KonvaEventObject<MouseEvent | TouchEvent>;
+    e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
     tr: Konva.Transformer;
     isEditing: React.RefObject<boolean>;
@@ -173,12 +173,12 @@ export type CanvasDragEnd = {
 };
 
 export type CanvasTransform = {
-    e: Konva.KonvaEventObject<Konva.Transformer>;
+    e: Konva.KonvaEventObject<any>;
     throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
 };
 
 export type CanvasTransformEnd = {
-    e: Konva.KonvaEventObject<Konva.Transformer>;
+    e: Konva.KonvaEventObject<any>;
     tr: Konva.Transformer;
     a1: Konva.Circle;
     a2: Konva.Circle;
@@ -193,7 +193,7 @@ export type RenderShape = {
 };
 
 export type CanvasZoom = {
-    options: Konva.KonvaEventObject<WheelEvent>;
+    e: Konva.KonvaEventObject<WheelEvent>;
     stage: Konva.Stage;
     setZoom: (zoom: number) => void;
 };

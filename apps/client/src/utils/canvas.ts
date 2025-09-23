@@ -561,7 +561,7 @@ export const handleResize = ({ stage }: { stage: Konva.Stage | null }) => {
     stage.height(canvasElement.clientHeight);
 };
 
-export const handleCanvasZoom = ({ options, stage, setZoom }: CanvasZoom) => {
+export const handleCanvasZoom = ({ e, stage, setZoom }: CanvasZoom) => {
     const scaleBy = 1.1;
     const oldZoom = stage.scaleX() * 100;
     const pointer = stage.getPointerPosition();
@@ -572,7 +572,7 @@ export const handleCanvasZoom = ({ options, stage, setZoom }: CanvasZoom) => {
         y: (pointer.y - stage.y()) / stage.scaleX(),
     };
 
-    let newZoom = options.evt.deltaY > 0 ? oldZoom * scaleBy : oldZoom / scaleBy;
+    let newZoom = e.evt.deltaY > 0 ? oldZoom * scaleBy : oldZoom / scaleBy;
 
     newZoom = Math.min(Math.max(newZoom, 10), 1000);
     newZoom = Math.round(newZoom / 10) * 10;
