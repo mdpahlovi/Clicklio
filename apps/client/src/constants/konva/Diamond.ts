@@ -13,11 +13,13 @@ export class Diamond extends Konva.Shape<DiamondConfig> {
     _sceneFunc(ctx: Konva.Context) {
         const width = this.width();
         const height = this.height();
-        const cornerRadius = this.getAttr("cornerRadius") || 0;
+        let cornerRadius = this.getAttr("cornerRadius") || 0;
 
         ctx.beginPath();
 
         if (cornerRadius > 0) {
+            cornerRadius = Math.min(cornerRadius, Math.round(Math.min(width, height) / 4));
+
             const top = { x: width / 2, y: 0 };
             const right = { x: width, y: height / 2 };
             const bottom = { x: width / 2, y: height };

@@ -244,6 +244,8 @@ export const handleCanvasClick = ({ e, tr, a1, a2, setCurrentObject }: CanvasCli
     }
 
     if (e.target instanceof Konva.Shape) {
+        if (e.target.name().includes("Anchor")) return;
+
         const isMPressed = e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey;
         const isSelected = tr.nodes().includes(e.target);
 

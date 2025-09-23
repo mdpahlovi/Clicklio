@@ -13,11 +13,13 @@ export class Triangle extends Konva.Shape<TriangleConfig> {
     _sceneFunc(ctx: Konva.Context) {
         const width = this.width();
         const height = this.height();
-        const cornerRadius = this.getAttr("cornerRadius") || 0;
+        let cornerRadius = this.getAttr("cornerRadius") || 0;
 
         ctx.beginPath();
 
         if (cornerRadius > 0) {
+            cornerRadius = Math.min(cornerRadius, Math.round(Math.min(width, height) / 4));
+
             const top = { x: width / 2, y: 0 };
             const bottomRight = { x: width, y: height };
             const bottomLeft = { x: 0, y: height };

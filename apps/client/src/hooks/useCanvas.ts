@@ -53,6 +53,11 @@ type TCanvasZoom = {
     stage: Konva.Stage;
 };
 
+type TWindowKeyDown = {
+    e: KeyboardEvent;
+    stage: Konva.Stage | null;
+};
+
 export function useCanvas({ room }: { room: string | null }) {
     const { buildRecord } = useRecordStore();
     const { setTool, setZoom, setCurrentObject } = useCanvasStore();
@@ -184,12 +189,13 @@ export function useCanvas({ room }: { room: string | null }) {
         });
     }, 16);
 
-    const throttledResize = useThrottledCallback((stage: Konva.Stage) => {
+    const throttledResize = useThrottledCallback((stage: Konva.Stage | null) => {
+        if (!stage) return;
+
         handleResize({ stage });
     }, 100);
 
-    const throttledKeyDown = useThrottledCallback((e: KeyboardEvent) => {
-        const stage = stageRef.current;
+    const throttledKeyDown = useThrottledCallback(({ e, stage }: TWindowKeyDown) => {
         if (!stage) return;
 
         handleKeyDown({
@@ -363,13 +369,13 @@ export function useCanvas({ room }: { room: string | null }) {
 
         window.addEventListener("resize", () => throttledResize(konva.stage));
         window.addEventListener("keyup", (e) => e.keyCode === 32 && setTool("select"));
-        window.addEventListener("keydown", throttledKeyDown);
+        window.addEventListener("keydown", (e) => throttledKeyDown({ e, stage: konva.stage }));
 
         return () => {
             konva.stage.destroy();
-            window.removeEventListener("resize", () => throttledResize(konva.stage));
+            window.removeEventListener("resize", () => throttledResize(null));
             window.removeEventListener("keyup", (e) => e.keyCode === 32 && setTool("select"));
-            window.removeEventListener("keydown", throttledKeyDown);
+            window.removeEventListener("keydown", (e) => throttledKeyDown({ e, stage: null }));
 
             throttledSyncShape.cancel();
             throttledMouseMove.cancel();
