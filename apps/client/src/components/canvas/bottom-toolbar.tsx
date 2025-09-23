@@ -9,7 +9,7 @@ import { useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { ReactMediaRecorder } from "react-media-recorder";
 
-export default function BottomToolbar({ handleZoom, handleUndo, handleRedo }: BottomToolbarProps) {
+export default function BottomToolbar({ handleZoom, handleUndo }: BottomToolbarProps) {
     const { zoom } = useCanvasStore();
     const { canUndo, canRedo } = useRecordStore();
 
@@ -29,10 +29,10 @@ export default function BottomToolbar({ handleZoom, handleUndo, handleRedo }: Bo
                 </ErrorBoundary>
             </BottomToolbarSheet>
             <BottomToolbarSheet sx={{ right: 178 }}>
-                <IconButton onClick={() => handleUndo()} disabled={!canUndo()}>
+                <IconButton onClick={() => handleUndo("undo")} disabled={!canUndo()}>
                     <UndoIcon />
                 </IconButton>
-                <IconButton onClick={() => handleRedo()} disabled={!canRedo()}>
+                <IconButton onClick={() => handleUndo("redo")} disabled={!canRedo()}>
                     <RedoIcon />
                 </IconButton>
             </BottomToolbarSheet>

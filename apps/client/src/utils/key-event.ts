@@ -12,7 +12,6 @@ export const handleKeyDown = ({
     handleDelete,
     handleZoom,
     handleUndo,
-    handleRedo,
 }: WindowKeyDown) => {
     if (!stage || isEditing.current) return;
 
@@ -44,10 +43,10 @@ export const handleKeyDown = ({
                 handleCut();
                 break;
             case "y":
-                handleRedo();
+                handleUndo("redo");
                 break;
             case "z":
-                handleUndo();
+                handleUndo("undo");
                 break;
         }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {

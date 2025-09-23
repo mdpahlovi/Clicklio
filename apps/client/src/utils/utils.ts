@@ -114,7 +114,7 @@ export const getVisibleCenter = (stage: Konva.Stage) => {
 };
 
 export const getNodes = (layer: Konva.Layer, tr: Konva.Transformer, a1: Konva.Circle, a2: Konva.Circle) => {
-    const trNodes = tr.nodes();
+    const trNodes = tr.getNodes();
     const a1ShapeId = a1.getAttr("shapeId");
     const a2ShapeId = a2.getAttr("shapeId");
 

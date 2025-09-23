@@ -48,8 +48,7 @@ export type CanvasProps = {
     handleDuplicate: () => void;
     handleDelete: () => void;
     handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
-    handleUndo: () => void;
-    handleRedo: () => void;
+    handleUndo: (action: "undo" | "redo") => void;
 };
 
 export type SidebarProps = {
@@ -81,8 +80,7 @@ export type ActionsProps = {
 
 export type BottomToolbarProps = {
     handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
-    handleUndo: () => void;
-    handleRedo: () => void;
+    handleUndo: (action: "undo" | "redo") => void;
 };
 
 export type InitializeKonva = {
@@ -179,9 +177,9 @@ export type CanvasTransformEnd = {
 };
 
 export type RenderShape = {
-    controlLayer: Konva.Layer;
-    contentLayer: Konva.Layer;
+    layer: Konva.Layer;
     event: ShapeEvent;
+    nodes: Konva.Node[];
 };
 
 export type CanvasZoom = {
@@ -201,8 +199,7 @@ export type WindowKeyDown = {
     handleDuplicate: () => void;
     handleDelete: () => void;
     handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
-    handleUndo: () => void;
-    handleRedo: () => void;
+    handleUndo: (action: "undo" | "redo") => void;
 };
 
 export type ShapeEvent = {

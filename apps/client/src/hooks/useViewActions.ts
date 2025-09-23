@@ -2,6 +2,7 @@ import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useRecordStore } from "@/stores/canvas/useRecordStore";
 import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
+import { setTransformer } from "@/utils/utils";
 import Konva from "konva";
 import React, { useCallback } from "react";
 
@@ -13,8 +14,8 @@ type ViewActionsProps = {
 };
 
 export function useViewActions({ stageRef, controlLayerRef, contentLayerRef, room }: ViewActionsProps) {
-    const { zoom, setZoom } = useCanvasStore();
     const { undo, redo, canUndo, canRedo } = useRecordStore();
+    const { zoom, setZoom, setCurrentObject } = useCanvasStore();
 
     const handleZoom = useCallback(
         (type: "zoomIn" | "zoomOut" | "resetZoom") => {
@@ -44,43 +45,45 @@ export function useViewActions({ stageRef, controlLayerRef, contentLayerRef, roo
         [zoom],
     );
 
-    const handleUndo = useCallback(() => {
-        const contentLayer = contentLayerRef.current;
-        const controlLayer = controlLayerRef.current;
-        if (!contentLayer || !controlLayer || !canUndo()) return;
+    const handleUndo = useCallback(
+        (action: "undo" | "redo") => {
+            const contentLayer = contentLayerRef.current;
+            const controlLayer = controlLayerRef.current;
 
-        const undoEvent = undo();
-        if (undoEvent) {
-            undoEvent.forEach((event) => {
-                renderShape({ controlLayer, contentLayer, event });
+            const canPerformAction = action === "undo" ? canUndo() : canRedo();
+            if (!contentLayer || !controlLayer || !canPerformAction) return;
 
-                if (socket.connected && room) {
-                    socket.emit("create:event", { room, event });
+            const historyEvent = action === "undo" ? undo() : redo();
+
+            if (historyEvent && historyEvent.length > 0) {
+                const nodes: Konva.Node[] = [];
+
+                const tr = controlLayer.findOne("Transformer") as Konva.Transformer;
+                const a1 = controlLayer.findOne(".Anchor_1") as Konva.Circle;
+                const a2 = controlLayer.findOne(".Anchor_2") as Konva.Circle;
+
+                if (!tr || !a1 || !a2) return;
+
+                for (const event of historyEvent) {
+                    renderShape({ layer: contentLayer, event, nodes });
+
+                    if (socket.connected && room) {
+                        socket.emit("create:event", { room, event });
+                    }
                 }
-            });
-        }
-    }, [room]);
 
-    const handleRedo = useCallback(() => {
-        const contentLayer = contentLayerRef.current;
-        const controlLayer = controlLayerRef.current;
-        if (!contentLayer || !controlLayer || !canRedo()) return;
-
-        const redoEvent = redo();
-        if (redoEvent) {
-            redoEvent.forEach((event) => {
-                renderShape({ controlLayer, contentLayer, event });
-
-                if (socket.connected && room) {
-                    socket.emit("create:event", { room, event });
+                if (historyEvent[0].type === "DELETE") {
+                    setTransformer(tr, a1, a2, [], setCurrentObject);
+                } else {
+                    setTransformer(tr, a1, a2, nodes, setCurrentObject);
                 }
-            });
-        }
-    }, [room]);
+            }
+        },
+        [room],
+    );
 
     return {
         handleZoom,
         handleUndo,
-        handleRedo,
     };
 }

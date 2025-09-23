@@ -241,13 +241,13 @@ export const handleCanvasClick = ({ e, tr, a1, a2, setCurrentObject }: CanvasCli
         if (e.target.name().includes("Anchor_")) return;
 
         const isMPressed = e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey;
-        const isSelected = tr.nodes().includes(e.target);
+        const isSelected = tr.getNodes().includes(e.target);
 
         let nodes = [];
         if (!isMPressed) {
             nodes = [e.target];
         } else {
-            nodes = [...tr.nodes()];
+            nodes = tr.getNodes();
             if (isSelected) {
                 const index = nodes.indexOf(e.target);
                 if (index > -1) nodes.splice(index, 1);
@@ -492,13 +492,7 @@ export const handleCanvasTransformEnd = ({ e, prevRecordRef, setCurrentObject, h
     }
 };
 
-export const renderShape = ({ controlLayer, contentLayer, event }: RenderShape) => {
-    const tr = controlLayer.findOne("Transformer") as Konva.Transformer;
-    const a1 = controlLayer.findOne(".Anchor_1") as Konva.Circle;
-    const a2 = controlLayer.findOne(".Anchor_2") as Konva.Circle;
-
-    if (!tr || !a1 || !a2) return null;
-
+export const renderShape = ({ layer, event, nodes }: RenderShape) => {
     if (event.type === "CREATE" && event.shapeData) {
         const shape = Konva.Node.create(event.shapeData, undefined);
         if (shape) {
@@ -513,10 +507,11 @@ export const renderShape = ({ controlLayer, contentLayer, event }: RenderShape) 
                 };
             }
 
-            contentLayer.add(shape);
+            layer.add(shape);
+            nodes.push(shape);
         }
     } else if (event.type === "UPDATE" && event.shapeData) {
-        const shape = contentLayer.findOne(`#${event.shapeId}`);
+        const shape = layer.findOne(`#${event.shapeId}`);
         if (shape) {
             const defaults = {
                 x: 0,
@@ -527,10 +522,12 @@ export const renderShape = ({ controlLayer, contentLayer, event }: RenderShape) 
                 scaleY: 1,
                 ...(!["Line", "Arrow", "Text"].includes(shape.className) ? { cornerRadius: 0 } : {}),
             };
+
             shape.setAttrs({ ...defaults, ...event.shapeData });
+            nodes.push(shape);
         }
     } else if (event.type === "DELETE") {
-        const shape = contentLayer.findOne(`#${event.shapeId}`);
+        const shape = layer.findOne(`#${event.shapeId}`);
         if (shape) {
             shape.destroy();
         }
