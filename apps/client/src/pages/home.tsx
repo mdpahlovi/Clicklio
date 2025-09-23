@@ -21,7 +21,18 @@ export default function HomePage() {
     const room = searchParam.get("room");
 
     const { currUser, createCurrUser, deleteCurrUser, createUser, deleteUser, resetUser } = useUserStore();
-    const { stageRef, layerRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas({
+    const {
+        stageRef,
+        controlLayerRef,
+        contentLayerRef,
+        isEditing,
+        handleEdit,
+        handleDuplicate,
+        handleDelete,
+        handleZoom,
+        handleUndo,
+        handleRedo,
+    } = useCanvas({
         room,
     });
 
@@ -33,8 +44,9 @@ export default function HomePage() {
                 if (response.success) {
                     Object.entries(response.data.users).forEach(([key, value]) => createUser(key, JSON.parse(value)));
                     Object.entries(response.data.shapes).forEach(([__, value]) => {
-                        if (layerRef.current) {
-                            layerRef.current.add(Konva.Node.create(JSON.parse(value), undefined));
+                        let contentLayer = contentLayerRef.current;
+                        if (contentLayer) {
+                            contentLayer.add(Konva.Node.create(JSON.parse(value), undefined));
                         }
                     });
                 } else {
@@ -50,7 +62,9 @@ export default function HomePage() {
         socket.on("delete:user", ({ key }: { key: string }) => deleteUser(key));
 
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
-            if (layerRef.current) renderShape({ layer: layerRef.current, event });
+            let controlLayer = controlLayerRef.current;
+            let contentLayer = contentLayerRef.current;
+            if (controlLayer && contentLayer) renderShape({ controlLayer, contentLayer, event });
         });
 
         return () => {

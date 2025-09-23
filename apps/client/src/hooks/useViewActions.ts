@@ -7,11 +7,12 @@ import React, { useCallback } from "react";
 
 type ViewActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
-    layerRef: React.RefObject<Konva.Layer | null>;
+    controlLayerRef: React.RefObject<Konva.Layer | null>;
+    contentLayerRef: React.RefObject<Konva.Layer | null>;
     room: string | null;
 };
 
-export function useViewActions({ stageRef, layerRef, room }: ViewActionsProps) {
+export function useViewActions({ stageRef, controlLayerRef, contentLayerRef, room }: ViewActionsProps) {
     const { zoom, setZoom } = useCanvasStore();
     const { undo, redo, canUndo, canRedo } = useRecordStore();
 
@@ -44,13 +45,14 @@ export function useViewActions({ stageRef, layerRef, room }: ViewActionsProps) {
     );
 
     const handleUndo = useCallback(() => {
-        const layer = layerRef.current;
-        if (!layer || !canUndo()) return;
+        const contentLayer = contentLayerRef.current;
+        const controlLayer = controlLayerRef.current;
+        if (!contentLayer || !controlLayer || !canUndo()) return;
 
         const undoEvent = undo();
         if (undoEvent) {
             undoEvent.forEach((event) => {
-                renderShape({ layer, event });
+                renderShape({ controlLayer, contentLayer, event });
 
                 if (socket.connected && room) {
                     socket.emit("create:event", { room, event });
@@ -60,13 +62,14 @@ export function useViewActions({ stageRef, layerRef, room }: ViewActionsProps) {
     }, [room]);
 
     const handleRedo = useCallback(() => {
-        const layer = layerRef.current;
-        if (!layer || !canRedo()) return;
+        const contentLayer = contentLayerRef.current;
+        const controlLayer = controlLayerRef.current;
+        if (!contentLayer || !controlLayer || !canRedo()) return;
 
         const redoEvent = redo();
         if (redoEvent) {
             redoEvent.forEach((event) => {
-                renderShape({ layer, event });
+                renderShape({ controlLayer, contentLayer, event });
 
                 if (socket.connected && room) {
                     socket.emit("create:event", { room, event });

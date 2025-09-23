@@ -63,11 +63,8 @@ export function useCanvas({ room }: { room: string | null }) {
     const { setTool, setZoom, setCurrentObject } = useCanvasStore();
 
     const stageRef = useRef<Konva.Stage | null>(null);
-    const layerRef = useRef<Konva.Layer | null>(null);
-    const srRef = useRef<Konva.Rect | null>(null);
-    const trRef = useRef<Konva.Transformer | null>(null);
-    const a1Ref = useRef<Konva.Circle | null>(null);
-    const a2Ref = useRef<Konva.Circle | null>(null);
+    const controlLayerRef = useRef<Konva.Layer | null>(null);
+    const contentLayerRef = useRef<Konva.Layer | null>(null);
 
     const isEditing = useRef<boolean>(false);
     const shapeRef = useRef<Konva.Shape | null>(null);
@@ -146,9 +143,9 @@ export function useCanvas({ room }: { room: string | null }) {
         }
     }, []);
 
-    useToolActions({ stageRef, layerRef, selectedToolRef, throttledSyncShape, handleBuildRecords });
-    const itemActions = useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref, throttledSyncShape, handleBuildRecords });
-    const viewActions = useViewActions({ stageRef, layerRef, room });
+    useToolActions({ stageRef, contentLayerRef, selectedToolRef, throttledSyncShape, handleBuildRecords });
+    const itemActions = useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttledSyncShape, handleBuildRecords });
+    const viewActions = useViewActions({ stageRef, controlLayerRef, contentLayerRef, room });
 
     const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
         handleCanvasMouseMove({
@@ -209,7 +206,7 @@ export function useCanvas({ room }: { room: string | null }) {
     }, 50);
 
     useEffect(() => {
-        const konva = initializeKonva({ stageRef, layerRef, srRef, trRef, a1Ref, a2Ref });
+        const konva = initializeKonva({ stageRef, controlLayerRef, contentLayerRef });
 
         konva.stage.on("mousedown touchstart", (e) => {
             handleCanvasMouseDown({
@@ -273,7 +270,7 @@ export function useCanvas({ room }: { room: string | null }) {
             const node = e.target;
             const layer = konva.layer;
 
-            if (node.name() === "Anchor_1") {
+            if (node.name().includes("Anchor_")) {
                 const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
                 if (shape) {
                     prevRecordRef.current = [
@@ -284,22 +281,7 @@ export function useCanvas({ room }: { room: string | null }) {
                         },
                     ];
                 }
-            }
-
-            if (node.name() === "Anchor_2") {
-                const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
-                if (shape) {
-                    prevRecordRef.current = [
-                        {
-                            type: "UPDATE",
-                            shapeId: shape.id(),
-                            shapeData: shape.toObject(),
-                        },
-                    ];
-                }
-            }
-
-            if (node.id()) {
+            } else if (node.id()) {
                 prevRecordRef.current = [
                     {
                         type: "UPDATE",
@@ -326,9 +308,6 @@ export function useCanvas({ room }: { room: string | null }) {
             handleCanvasDragEnd({
                 e,
                 layer: konva.layer,
-                tr: konva.tr,
-                a1: konva.a1,
-                a2: konva.a2,
                 prevRecordRef,
                 setCurrentObject,
                 handleBuildRecords,
@@ -356,9 +335,6 @@ export function useCanvas({ room }: { room: string | null }) {
         konva.tr.on("transformend", (e) => {
             handleCanvasTransformEnd({
                 e,
-                tr: konva.tr,
-                a1: konva.a1,
-                a2: konva.a2,
                 prevRecordRef,
                 setCurrentObject,
                 handleBuildRecords,
@@ -389,7 +365,8 @@ export function useCanvas({ room }: { room: string | null }) {
 
     return {
         stageRef,
-        layerRef,
+        controlLayerRef,
+        contentLayerRef,
         isEditing,
         ...itemActions,
         throttledSyncShape,

@@ -11,18 +11,18 @@ import type { BuildRecords } from "./useCanvas";
 
 type ToolActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
-    layerRef: React.RefObject<Konva.Layer | null>;
+    contentLayerRef: React.RefObject<Konva.Layer | null>;
     selectedToolRef: React.RefObject<string | null>;
     throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
     handleBuildRecords: (prop: BuildRecords) => void;
 };
 
-export function useToolActions({ stageRef, layerRef, selectedToolRef, throttledSyncShape, handleBuildRecords }: ToolActionsProps) {
+export function useToolActions({ stageRef, contentLayerRef, selectedToolRef, throttledSyncShape, handleBuildRecords }: ToolActionsProps) {
     const { tool, setTool } = useCanvasStore();
 
     const handleImageUpload = useCallback(() => {
         const stage = stageRef.current;
-        const layer = layerRef.current;
+        const layer = contentLayerRef.current;
         if (!stage || !layer) return;
 
         const fileInput = document.createElement("input");

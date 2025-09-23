@@ -126,17 +126,13 @@ export const setTransformer = (
         if ((node instanceof Konva.Line || node instanceof Konva.Arrow) && node.points().length === 4) {
             const points = node.points();
 
-            tr.nodes([]);
-
-            a1.moveToTop();
+            tr.setNodes([]);
             a1.setAttrs({
                 x: points[0] + node.x(),
                 y: points[1] + node.y(),
                 shapeId: node.id(),
                 visible: true,
             });
-
-            a2.moveToTop();
             a2.setAttrs({
                 x: points[2] + node.x(),
                 y: points[3] + node.y(),
@@ -144,15 +140,14 @@ export const setTransformer = (
                 visible: true,
             });
         } else {
-            tr.moveToTop();
-            tr.nodes(nodes);
+            tr.setNodes(nodes);
             a1.setAttrs({ shapeId: null, visible: false });
             a2.setAttrs({ shapeId: null, visible: false });
         }
 
         setCurrentObject(node as Konva.Shape);
     } else {
-        tr.nodes([]);
+        tr.setNodes([]);
         a1.setAttrs({ shapeId: null, visible: false });
         a2.setAttrs({ shapeId: null, visible: false });
 

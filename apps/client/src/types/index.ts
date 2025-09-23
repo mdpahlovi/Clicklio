@@ -87,11 +87,8 @@ export type BottomToolbarProps = {
 
 export type InitializeKonva = {
     stageRef: React.RefObject<Konva.Stage | null>;
-    layerRef: React.RefObject<Konva.Layer | null>;
-    srRef: React.RefObject<Konva.Rect | null>;
-    trRef: React.RefObject<Konva.Transformer | null>;
-    a1Ref: React.RefObject<Konva.Circle | null>;
-    a2Ref: React.RefObject<Konva.Circle | null>;
+    contentLayerRef: React.RefObject<Konva.Layer | null>;
+    controlLayerRef: React.RefObject<Konva.Layer | null>;
 };
 
 export type CanvasMouseDown = {
@@ -164,9 +161,6 @@ export type CanvasDragMove = {
 export type CanvasDragEnd = {
     e: Konva.KonvaEventObject<DragEvent>;
     layer: Konva.Layer;
-    tr: Konva.Transformer;
-    a1: Konva.Circle;
-    a2: Konva.Circle;
     prevRecordRef: React.RefObject<ShapeEvent[] | null>;
     setCurrentObject: (object: Konva.Shape | null) => void;
     handleBuildRecords: (prop: BuildRecords) => void;
@@ -179,16 +173,14 @@ export type CanvasTransform = {
 
 export type CanvasTransformEnd = {
     e: Konva.KonvaEventObject<any>;
-    tr: Konva.Transformer;
-    a1: Konva.Circle;
-    a2: Konva.Circle;
     prevRecordRef: React.RefObject<ShapeEvent[] | null>;
     setCurrentObject: (object: Konva.Shape | null) => void;
     handleBuildRecords: (prop: BuildRecords) => void;
 };
 
 export type RenderShape = {
-    layer: Konva.Layer;
+    controlLayer: Konva.Layer;
+    contentLayer: Konva.Layer;
     event: ShapeEvent;
 };
 

@@ -41,7 +41,18 @@ function Room({ room, name, currUser, users }: RoomProps) {
     const [device, setDevice] = useState<Device | null>(null);
 
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
-    const { stageRef, layerRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndo, handleRedo } = useCanvas({
+    const {
+        stageRef,
+        controlLayerRef,
+        contentLayerRef,
+        isEditing,
+        handleEdit,
+        handleDuplicate,
+        handleDelete,
+        handleZoom,
+        handleUndo,
+        handleRedo,
+    } = useCanvas({
         room,
     });
 
@@ -54,7 +65,9 @@ function Room({ room, name, currUser, users }: RoomProps) {
         socket.on("delete:user", ({ key }: { key: string }) => deleteUser(key));
 
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
-            if (layerRef.current) renderShape({ layer: layerRef.current, event });
+            let controlLayer = controlLayerRef.current;
+            let contentLayer = contentLayerRef.current;
+            if (controlLayer && contentLayer) renderShape({ controlLayer, contentLayer, event });
         });
 
         return () => {

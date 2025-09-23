@@ -17,14 +17,15 @@ import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { setTransformer } from "@/utils/utils";
 import Konva from "konva";
 
-export const initializeKonva = ({ stageRef, layerRef, srRef, trRef, a1Ref, a2Ref }: InitializeKonva) => {
+export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef }: InitializeKonva) => {
     const stage = new Konva.Stage({
         container: "canvas",
         width: window.innerWidth,
         height: window.innerHeight,
     });
 
-    const layer = new Konva.Layer();
+    const controlLayer = new Konva.Layer();
+    const contentLayer = new Konva.Layer();
 
     const sr = new Konva.Rect(selectRectConfig);
     const tr = new Konva.Transformer(transformerConfig);
@@ -32,19 +33,16 @@ export const initializeKonva = ({ stageRef, layerRef, srRef, trRef, a1Ref, a2Ref
     const a2 = new Konva.Circle({ ...anchorConfig, name: "Anchor_2" });
 
     stageRef.current = stage;
-    layerRef.current = layer;
-    srRef.current = sr;
-    trRef.current = tr;
-    a1Ref.current = a1;
-    a2Ref.current = a2;
+    controlLayerRef.current = controlLayer;
+    contentLayerRef.current = contentLayer;
 
-    stage.add(layer);
-    layer.add(sr);
-    layer.add(tr);
-    layer.add(a1);
-    layer.add(a2);
+    stage.add(contentLayer, controlLayer);
+    controlLayer.add(tr);
+    controlLayer.add(a1);
+    controlLayer.add(a2);
+    controlLayer.add(sr);
 
-    return { stage, layer, sr, tr, a1, a2 };
+    return { stage, layer: contentLayer, sr, tr, a1, a2 };
 };
 
 export const handleCanvasMouseDown = ({
@@ -80,7 +78,6 @@ export const handleCanvasMouseDown = ({
             visible: true,
         });
 
-        sr.moveToTop();
         return;
     }
 
@@ -182,10 +179,9 @@ export const handleCanvasMouseUp = ({
         if (sr.width() > 5 || sr.height() > 5) {
             const cr = sr.getClientRect();
 
-            const allShapes = stage.find("Shape").filter((shape) => !!shape.id());
+            const allShapes = layer.find("Shape").filter((shape) => !!shape.id());
             const fltShapes = allShapes.filter((shape) => {
-                const shapeBox = shape.getClientRect();
-                return Konva.Util.haveIntersection(cr, shapeBox);
+                return Konva.Util.haveIntersection(cr, shape.getClientRect());
             });
 
             setTransformer(tr, a1, a2, fltShapes, setCurrentObject);
@@ -198,7 +194,7 @@ export const handleCanvasMouseUp = ({
     if (selectedToolRef.current === "eraser" && deletedObject !== null) {
         if (deletedObject.size === 0) return;
 
-        tr.nodes(tr.nodes().filter((node) => !deletedObject.has(node.id())));
+        tr.setNodes(tr.nodes().filter((node) => !deletedObject.has(node.id())));
         deletedObject.forEach((object) => {
             if (object.id()) {
                 object.destroy();
@@ -216,6 +212,7 @@ export const handleCanvasMouseUp = ({
     if (shapeRef.current) {
         if (shapeRef.current.width() > 5 || shapeRef.current.height() > 5) {
             handleBuildRecords({ type: "CREATE", shapes: [shapeRef.current] });
+
             setTransformer(tr, a1, a2, [shapeRef.current], setCurrentObject);
         } else {
             shapeRef.current.destroy();
@@ -235,7 +232,7 @@ export const handleCanvasMouseUp = ({
 
 export const handleCanvasClick = ({ e, tr, a1, a2, setCurrentObject }: CanvasClick) => {
     if (e.target instanceof Konva.Stage) {
-        tr.nodes([]);
+        tr.setNodes([]);
         a1.setAttrs({ shapeId: null, visible: false });
         a2.setAttrs({ shapeId: null, visible: false });
 
@@ -244,7 +241,7 @@ export const handleCanvasClick = ({ e, tr, a1, a2, setCurrentObject }: CanvasCli
     }
 
     if (e.target instanceof Konva.Shape) {
-        if (e.target.name().includes("Anchor")) return;
+        if (e.target.name().includes("Anchor_")) return;
 
         const isMPressed = e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey;
         const isSelected = tr.nodes().includes(e.target);
@@ -431,10 +428,10 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2, throttledSyncShape }: C
     }
 };
 
-export const handleCanvasDragEnd = ({ e, layer, tr, a1, a2, prevRecordRef, setCurrentObject, handleBuildRecords }: CanvasDragEnd) => {
+export const handleCanvasDragEnd = ({ e, layer, prevRecordRef, setCurrentObject, handleBuildRecords }: CanvasDragEnd) => {
     const node = e.target;
 
-    if (node.name() === "Anchor_1") {
+    if (node.name().includes("Anchor_")) {
         const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
         if (shape) {
             if (prevRecordRef.current) {
@@ -448,25 +445,7 @@ export const handleCanvasDragEnd = ({ e, layer, tr, a1, a2, prevRecordRef, setCu
         }
 
         return;
-    }
-
-    if (node.name() === "Anchor_2") {
-        const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
-        if (shape) {
-            if (prevRecordRef.current) {
-                handleBuildRecords({
-                    type: "UPDATE",
-                    shapes: [shape as Konva.Shape],
-                    prevRecord: prevRecordRef.current,
-                });
-            }
-            setCurrentObject(shape as Konva.Shape);
-        }
-
-        return;
-    }
-
-    if (node instanceof Konva.Shape) {
+    } else if (node instanceof Konva.Shape) {
         if (node.id() && prevRecordRef.current) {
             handleBuildRecords({
                 type: "UPDATE",
@@ -475,7 +454,7 @@ export const handleCanvasDragEnd = ({ e, layer, tr, a1, a2, prevRecordRef, setCu
             });
         }
 
-        setTransformer(tr, a1, a2, [node], setCurrentObject);
+        setCurrentObject(node);
     }
 };
 
@@ -500,7 +479,7 @@ export const handleTransform = ({ e, throttledSyncShape }: CanvasTransform) => {
     }
 };
 
-export const handleCanvasTransformEnd = ({ e, tr, a1, a2, prevRecordRef, setCurrentObject, handleBuildRecords }: CanvasTransformEnd) => {
+export const handleCanvasTransformEnd = ({ e, prevRecordRef, setCurrentObject, handleBuildRecords }: CanvasTransformEnd) => {
     const node = e.target;
 
     if (node instanceof Konva.Shape) {
@@ -512,11 +491,23 @@ export const handleCanvasTransformEnd = ({ e, tr, a1, a2, prevRecordRef, setCurr
             });
         }
 
-        setTransformer(tr, a1, a2, [node], setCurrentObject);
+        setCurrentObject(node);
     }
 };
 
-export const renderShape = ({ layer, event }: RenderShape) => {
+export const renderShape = ({ controlLayer, contentLayer, event }: RenderShape) => {
+    const tr = controlLayer.findOne("Transformer") as Konva.Transformer;
+    const a1 = controlLayer.findOne(".Anchor_1") as Konva.Circle;
+    const a2 = controlLayer.findOne(".Anchor_2") as Konva.Circle;
+
+    if (!tr || !a1 || !a2) return null;
+
+    tr.setNodes(tr.nodes().filter((node) => node.id() !== event.shapeId));
+    if (a1.getAttr("shapeId") === event.shapeId) {
+        a1.setAttrs({ shapeId: null, visible: false });
+        a2.setAttrs({ shapeId: null, visible: false });
+    }
+
     if (event.type === "CREATE" && event.shapeData) {
         const shape = Konva.Node.create(event.shapeData, undefined);
         if (shape) {
@@ -531,10 +522,10 @@ export const renderShape = ({ layer, event }: RenderShape) => {
                 };
             }
 
-            layer.add(shape);
+            contentLayer.add(shape);
         }
     } else if (event.type === "UPDATE" && event.shapeData) {
-        const shape = layer.findOne(`#${event.shapeId}`);
+        const shape = contentLayer.findOne(`#${event.shapeId}`);
         if (shape) {
             const defaults = {
                 x: 0,
@@ -548,7 +539,7 @@ export const renderShape = ({ layer, event }: RenderShape) => {
             shape.setAttrs({ ...defaults, ...event.shapeData });
         }
     } else if (event.type === "DELETE") {
-        const shape = layer.findOne(`#${event.shapeId}`);
+        const shape = contentLayer.findOne(`#${event.shapeId}`);
         if (shape) {
             shape.destroy();
         }

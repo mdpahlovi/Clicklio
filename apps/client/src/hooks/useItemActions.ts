@@ -10,10 +10,8 @@ import type { BuildRecords } from "./useCanvas";
 
 type ItemActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
-    layerRef: React.RefObject<Konva.Layer | null>;
-    trRef: React.RefObject<Konva.Transformer | null>;
-    a1Ref: React.RefObject<Konva.Circle | null>;
-    a2Ref: React.RefObject<Konva.Circle | null>;
+    controlLayerRef: React.RefObject<Konva.Layer | null>;
+    contentLayerRef: React.RefObject<Konva.Layer | null>;
     throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
     handleBuildRecords: (prop: BuildRecords) => void;
 };
@@ -24,7 +22,7 @@ export type EditProps = {
     value: string;
 };
 
-export function useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref, throttledSyncShape, handleBuildRecords }: ItemActionsProps) {
+export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttledSyncShape, handleBuildRecords }: ItemActionsProps) {
     const { setCurrentObject } = useCanvasStore();
 
     const copiedObjectRef = React.useRef<Konva.Shape[] | null>(null);
@@ -45,14 +43,17 @@ export function useItemActions({ stageRef, layerRef, trRef, a1Ref, a2Ref, thrott
 
     const checkInit = useCallback(() => {
         const stage = stageRef.current;
-        const layer = layerRef.current;
-        const tr = trRef.current;
-        const a1 = a1Ref.current;
-        const a2 = a2Ref.current;
+        const controlLayer = controlLayerRef.current;
+        const contentLayer = contentLayerRef.current;
+        if (!stage || !controlLayer || !contentLayer) return null;
 
-        if (!stage || !layer || !tr || !a1 || !a2) return null;
+        const tr = controlLayer.findOne("Transformer") as Konva.Transformer;
+        const a1 = controlLayer.findOne(".Anchor_1") as Konva.Circle;
+        const a2 = controlLayer.findOne(".Anchor_2") as Konva.Circle;
 
-        return { stage, layer, tr, a1, a2 };
+        if (!tr || !a1 || !a2) return null;
+
+        return { stage, layer: contentLayer, tr, a1, a2 };
     }, []);
 
     const copyShape = useCallback(() => {
