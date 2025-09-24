@@ -50,6 +50,7 @@ export const handleCanvasMouseDown = ({
     stage,
     layer,
     sr,
+    hasDraggedRef,
     startPointRef,
     selectedToolRef,
     shapeRef,
@@ -58,6 +59,7 @@ export const handleCanvasMouseDown = ({
 }: CanvasMouseDown) => {
     const pointer = stage.getRelativePointerPosition();
     if (!pointer) return;
+    hasDraggedRef.current = false;
     startPointRef.current = { x: pointer.x, y: pointer.y };
 
     if (selectedToolRef.current === "panning") {
@@ -101,6 +103,7 @@ export const handleCanvasMouseMove = ({
     e,
     stage,
     sr,
+    hasDraggedRef,
     startPointRef,
     selectedToolRef,
     shapeRef,
@@ -109,6 +112,9 @@ export const handleCanvasMouseMove = ({
 }: CanvasMouseMove) => {
     const pointer = stage.getRelativePointerPosition();
     if (!pointer || !startPointRef.current) return;
+
+    const distance = Math.sqrt(Math.pow(pointer.x - startPointRef.current.x, 2) + Math.pow(pointer.y - startPointRef.current.y, 2));
+    if (distance > 5) hasDraggedRef.current = true;
 
     if (selectedToolRef.current === "panning") {
         return;
@@ -206,6 +212,10 @@ export const handleCanvasMouseUp = ({
             }
         });
 
+        handleBuildRecords({
+            type: "DELETE",
+            shapes: Array.from(deletedObject.values()).map((shape) => shape.opacity(1)),
+        });
         setTransformer(tr, a1, a2, nodes, setCurrentObject);
     }
 
@@ -231,7 +241,12 @@ export const handleCanvasMouseUp = ({
     setTool("select");
 };
 
-export const handleCanvasClick = ({ e, tr, a1, a2, setCurrentObject }: CanvasClick) => {
+export const handleCanvasClick = ({ e, tr, a1, a2, hasDraggedRef, setCurrentObject }: CanvasClick) => {
+    if (hasDraggedRef.current) {
+        hasDraggedRef.current = false;
+        return;
+    }
+
     if (e.target instanceof Konva.Stage) {
         setTransformer(tr, a1, a2, [], setCurrentObject);
         return;

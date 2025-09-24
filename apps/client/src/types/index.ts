@@ -94,6 +94,7 @@ export type CanvasMouseDown = {
     stage: Konva.Stage;
     layer: Konva.Layer;
     sr: Konva.Rect;
+    hasDraggedRef: React.RefObject<boolean>;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
     shapeRef: React.RefObject<Konva.Shape | null>;
@@ -105,6 +106,7 @@ export type CanvasMouseMove = {
     e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
     sr: Konva.Rect;
+    hasDraggedRef: React.RefObject<boolean>;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
     shapeRef: React.RefObject<Konva.Shape | null>;
@@ -135,6 +137,7 @@ export type CanvasClick = {
     tr: Konva.Transformer;
     a1: Konva.Circle;
     a2: Konva.Circle;
+    hasDraggedRef: React.RefObject<boolean>;
     setCurrentObject: (object: Konva.Shape | null) => void;
 };
 

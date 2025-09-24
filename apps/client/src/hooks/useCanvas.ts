@@ -69,6 +69,7 @@ export function useCanvas({ room }: { room: string | null }) {
     const isEditing = useRef<boolean>(false);
     const shapeRef = useRef<Konva.Shape | null>(null);
 
+    const hasDraggedRef = useRef<boolean>(false);
     const selectedToolRef = useRef<Tool>("select");
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
     const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
@@ -152,6 +153,7 @@ export function useCanvas({ room }: { room: string | null }) {
             e,
             stage,
             sr,
+            hasDraggedRef,
             startPointRef,
             selectedToolRef,
             shapeRef,
@@ -214,6 +216,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 stage: konva.stage,
                 layer: konva.layer,
                 sr: konva.sr,
+                hasDraggedRef,
                 startPointRef,
                 selectedToolRef,
                 shapeRef,
@@ -251,6 +254,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 tr: konva.tr,
                 a1: konva.a1,
                 a2: konva.a2,
+                hasDraggedRef,
                 setCurrentObject,
             });
         });
