@@ -438,6 +438,7 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
                 message: "Consumer created successfully",
                 data: {
                     id: consumer.id,
+                    clientId: client.id,
                     producerId,
                     kind: consumer.kind,
                     rtpParameters: consumer.rtpParameters,

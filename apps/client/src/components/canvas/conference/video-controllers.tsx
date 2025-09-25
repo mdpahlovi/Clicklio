@@ -2,7 +2,7 @@ import { MicIcon, MicOffIcon, ScreenShareIcon, ScreenShareOffIcon, VideoIcon, Vi
 import { Box, Button, CircularProgress, Divider, IconButton, Stack } from "@mui/joy";
 import { memo } from "react";
 
-type ClientTracksStates = {
+type ClientTracksState = {
     audio: boolean;
     camera: boolean;
     screen: boolean;
@@ -11,7 +11,7 @@ type ClientTracksStates = {
 type VideoControllersProps = {
     isStarted: boolean;
     isLoading: boolean;
-    clientTracksStates: ClientTracksStates;
+    clientTracksState: ClientTracksState;
     onToggleAudio: () => void;
     onToggleCamera: () => void;
     onToggleScreen: () => void;
@@ -23,7 +23,7 @@ const VideoControllers = memo(
     ({
         isStarted,
         isLoading,
-        clientTracksStates,
+        clientTracksState,
         onToggleAudio,
         onToggleCamera,
         onToggleScreen,
@@ -37,25 +37,25 @@ const VideoControllers = memo(
                     {isStarted ? (
                         <Stack direction="row" justifyContent="center" spacing={1}>
                             <IconButton
-                                variant={clientTracksStates.audio ? "solid" : "outlined"}
-                                color={clientTracksStates.audio ? "primary" : "neutral"}
+                                variant={clientTracksState.audio ? "solid" : "outlined"}
+                                color={clientTracksState.audio ? "primary" : "neutral"}
                                 onClick={onToggleAudio}
                             >
-                                {clientTracksStates.audio ? <MicOffIcon /> : <MicIcon />}
+                                {clientTracksState.audio ? <MicIcon /> : <MicOffIcon />}
                             </IconButton>
                             <IconButton
-                                variant={clientTracksStates.camera ? "solid" : "outlined"}
-                                color={clientTracksStates.camera ? "primary" : "neutral"}
+                                variant={clientTracksState.camera ? "solid" : "outlined"}
+                                color={clientTracksState.camera ? "primary" : "neutral"}
                                 onClick={onToggleCamera}
                             >
-                                {clientTracksStates.camera ? <VideoOffIcon /> : <VideoIcon />}
+                                {clientTracksState.camera ? <VideoIcon /> : <VideoOffIcon />}
                             </IconButton>
                             <IconButton
-                                variant={clientTracksStates.screen ? "solid" : "outlined"}
-                                color={clientTracksStates.screen ? "primary" : "neutral"}
+                                variant={clientTracksState.screen ? "solid" : "outlined"}
+                                color={clientTracksState.screen ? "primary" : "neutral"}
                                 onClick={onToggleScreen}
                             >
-                                {clientTracksStates.screen ? <ScreenShareOffIcon /> : <ScreenShareIcon />}
+                                {clientTracksState.screen ? <ScreenShareIcon /> : <ScreenShareOffIcon />}
                             </IconButton>
                             <IconButton variant="solid" color="danger" onClick={onStop}>
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none">
