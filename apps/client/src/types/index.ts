@@ -2,7 +2,6 @@ import type { BuildRecords } from "@/hooks/useCanvas";
 import type { EditProps } from "@/hooks/useItemActions";
 import Konva from "konva";
 import type { Device } from "mediasoup-client";
-import type { DebouncedState } from "use-debounce";
 
 export type Action = "CREATE" | "UPDATE" | "DELETE";
 
@@ -99,7 +98,7 @@ export type CanvasMouseDown = {
     selectedToolRef: React.RefObject<Tool>;
     shapeRef: React.RefObject<Konva.Shape | null>;
     deleteObjectRef: React.RefObject<Map<string, Konva.Shape> | null>;
-    throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
+    throttledSyncShape: (event: ShapeEvent) => void;
 };
 
 export type CanvasMouseMove = {
@@ -111,7 +110,7 @@ export type CanvasMouseMove = {
     selectedToolRef: React.RefObject<Tool>;
     shapeRef: React.RefObject<Konva.Shape | null>;
     deleteObjectRef: React.RefObject<Map<string, Konva.Shape> | null>;
-    throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
+    throttledSyncShape: (event: ShapeEvent) => void;
 };
 
 export type CanvasMouseUp = {
@@ -126,8 +125,8 @@ export type CanvasMouseUp = {
     selectedToolRef: React.RefObject<Tool>;
     shapeRef: React.RefObject<Konva.Shape | null>;
     deleteObjectRef: React.RefObject<Map<string, Konva.Shape> | null>;
-    throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
-    handleBuildRecords: (prop: BuildRecords) => void;
+    throttledSyncShape: (event: ShapeEvent) => void;
+    handleBuildRecord: (prop: BuildRecords) => void;
     setTool: (tool: Tool) => void;
     setCurrentObject: (object: Konva.Shape | null) => void;
 };
@@ -146,8 +145,8 @@ export type CanvasDoubleClick = {
     stage: Konva.Stage;
     tr: Konva.Transformer;
     isEditing: React.RefObject<boolean>;
-    throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
-    handleBuildRecords: (prop: BuildRecords) => void;
+    throttledSyncShape: (event: ShapeEvent) => void;
+    handleBuildRecord: (prop: BuildRecords) => void;
 };
 
 export type CanvasDragMove = {
@@ -156,7 +155,7 @@ export type CanvasDragMove = {
     layer: Konva.Layer;
     a1: Konva.Circle;
     a2: Konva.Circle;
-    throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
+    throttledSyncShape: (event: ShapeEvent) => void;
 };
 
 export type CanvasDragEnd = {
@@ -164,19 +163,19 @@ export type CanvasDragEnd = {
     layer: Konva.Layer;
     prevRecordRef: React.RefObject<ShapeEvent[] | null>;
     setCurrentObject: (object: Konva.Shape | null) => void;
-    handleBuildRecords: (prop: BuildRecords) => void;
+    handleBuildRecord: (prop: BuildRecords) => void;
 };
 
 export type CanvasTransform = {
     e: Konva.KonvaEventObject<any>;
-    throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
+    throttledSyncShape: (event: ShapeEvent) => void;
 };
 
 export type CanvasTransformEnd = {
     e: Konva.KonvaEventObject<any>;
     prevRecordRef: React.RefObject<ShapeEvent[] | null>;
     setCurrentObject: (object: Konva.Shape | null) => void;
-    handleBuildRecords: (prop: BuildRecords) => void;
+    handleBuildRecord: (prop: BuildRecords) => void;
 };
 
 export type RenderShape = {

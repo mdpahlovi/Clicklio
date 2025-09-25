@@ -168,7 +168,7 @@ export const handleCanvasMouseUp = ({
     shapeRef,
     deleteObjectRef,
     throttledSyncShape,
-    handleBuildRecords,
+    handleBuildRecord,
     setTool,
     setCurrentObject,
 }: CanvasMouseUp) => {
@@ -212,7 +212,7 @@ export const handleCanvasMouseUp = ({
             }
         });
 
-        handleBuildRecords({
+        handleBuildRecord({
             type: "DELETE",
             shapes: Array.from(deletedObject.values()).map((shape) => shape.opacity(1)),
         });
@@ -222,7 +222,7 @@ export const handleCanvasMouseUp = ({
     let object = shapeRef.current;
     if (object) {
         if (object.width() > 5 || object.height() > 5) {
-            handleBuildRecords({ type: "CREATE", shapes: [object] });
+            handleBuildRecord({ type: "CREATE", shapes: [object] });
             setTransformer(tr, a1, a2, [object], setCurrentObject);
         } else {
             object.destroy();
@@ -275,7 +275,7 @@ export const handleCanvasClick = ({ e, tr, a1, a2, hasDraggedRef, setCurrentObje
     }
 };
 
-export const handleCanvasDoubleClick = ({ e, stage, tr, isEditing, throttledSyncShape, handleBuildRecords }: CanvasDoubleClick) => {
+export const handleCanvasDoubleClick = ({ e, stage, tr, isEditing, throttledSyncShape, handleBuildRecord }: CanvasDoubleClick) => {
     if (isEditing.current || !(e.target instanceof Konva.Text)) return;
 
     isEditing.current = true;
@@ -351,7 +351,7 @@ export const handleCanvasDoubleClick = ({ e, stage, tr, isEditing, throttledSync
                 shapeId: textNode.id(),
                 shapeData: textNode.toObject(),
             });
-            handleBuildRecords({ type: "UPDATE", shapes: [textNode] });
+            handleBuildRecord({ type: "UPDATE", shapes: [textNode] });
             isEditing.current = false;
             removeTextarea();
         }
@@ -376,7 +376,7 @@ export const handleCanvasDoubleClick = ({ e, stage, tr, isEditing, throttledSync
                 shapeId: textNode.id(),
                 shapeData: textNode.toObject(),
             });
-            handleBuildRecords({ type: "UPDATE", shapes: [textNode] });
+            handleBuildRecord({ type: "UPDATE", shapes: [textNode] });
             isEditing.current = false;
             removeTextarea();
         }
@@ -440,14 +440,14 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2, throttledSyncShape }: C
     }
 };
 
-export const handleCanvasDragEnd = ({ e, layer, prevRecordRef, setCurrentObject, handleBuildRecords }: CanvasDragEnd) => {
+export const handleCanvasDragEnd = ({ e, layer, prevRecordRef, setCurrentObject, handleBuildRecord }: CanvasDragEnd) => {
     const node = e.target;
 
     if (node.name().includes("Anchor_")) {
         const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
         if (shape) {
             if (prevRecordRef.current) {
-                handleBuildRecords({
+                handleBuildRecord({
                     type: "UPDATE",
                     shapes: [shape as Konva.Shape],
                     prevRecord: prevRecordRef.current,
@@ -459,7 +459,7 @@ export const handleCanvasDragEnd = ({ e, layer, prevRecordRef, setCurrentObject,
         return;
     } else if (node instanceof Konva.Shape) {
         if (node.id() && prevRecordRef.current) {
-            handleBuildRecords({
+            handleBuildRecord({
                 type: "UPDATE",
                 shapes: [node],
                 prevRecord: prevRecordRef.current,
@@ -491,12 +491,12 @@ export const handleTransform = ({ e, throttledSyncShape }: CanvasTransform) => {
     }
 };
 
-export const handleCanvasTransformEnd = ({ e, prevRecordRef, setCurrentObject, handleBuildRecords }: CanvasTransformEnd) => {
+export const handleCanvasTransformEnd = ({ e, prevRecordRef, setCurrentObject, handleBuildRecord }: CanvasTransformEnd) => {
     const node = e.target;
 
     if (node instanceof Konva.Shape) {
         if (node.id() && prevRecordRef.current) {
-            handleBuildRecords({
+            handleBuildRecord({
                 type: "UPDATE",
                 shapes: [node],
                 prevRecord: prevRecordRef.current,

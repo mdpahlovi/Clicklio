@@ -1,8 +1,8 @@
+import { ThrottleManager } from "@/constants/throttle-manager";
 import { useItemActions } from "@/hooks/useItemActions";
 import { useToolActions } from "@/hooks/useToolActions";
 import { useViewActions } from "@/hooks/useViewActions";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { useRecordStore } from "@/stores/canvas/useRecordStore";
 import type { Action, ShapeEvent, Tool } from "@/types";
 import {
     handleCanvasClick,
@@ -59,7 +59,6 @@ type TWindowKeyDown = {
 };
 
 export function useCanvas({ room }: { room: string | null }) {
-    const { buildRecord } = useRecordStore();
     const { setTool, setZoom, setCurrentObject } = useCanvasStore();
 
     const stageRef = useRef<Konva.Stage | null>(null);
@@ -75,78 +74,28 @@ export function useCanvas({ room }: { room: string | null }) {
     const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
     const prevRecordRef = useRef<ShapeEvent[] | null>(null);
 
-    const throttledSyncShape = useThrottledCallback((event: ShapeEvent) => {
-        if (socket.connected && room) {
-            socket.emit("create:event", { room, event });
-        }
-    }, 50);
+    const throttleManagerRef = useRef<ThrottleManager | null>(null);
 
-    const handleBuildRecords = useCallback(({ type, shapes, prevRecord }: BuildRecords) => {
-        let event: ShapeEvent[] = [];
-        let inverseEvent: ShapeEvent[] = [];
-        switch (type) {
-            case "CREATE":
-                event = shapes.map((shape) => {
-                    return {
-                        type,
-                        shapeId: shape.id(),
-                        shapeData: shape.toObject(),
-                    };
-                });
-                inverseEvent = shapes.map((shape) => {
-                    return {
-                        type: "DELETE",
-                        shapeId: shape.id(),
-                        shapeData: null,
-                    };
-                });
-                break;
-            case "UPDATE":
-                event = shapes.map((shape) => {
-                    return {
-                        type,
-                        shapeId: shape.id(),
-                        shapeData: shape.toObject(),
-                    };
-                });
-                if (prevRecord) {
-                    inverseEvent = prevRecord;
-                } else {
-                    inverseEvent = shapes.map((shape) => {
-                        return {
-                            type: "UPDATE",
-                            shapeId: shape.id(),
-                            shapeData: shape.toObject(),
-                        };
-                    });
-                }
-                break;
-            case "DELETE":
-                event = shapes.map((shape) => {
-                    return {
-                        type,
-                        shapeId: shape.id(),
-                        shapeData: null,
-                    };
-                });
-                inverseEvent = shapes.map((shape) => {
-                    return {
-                        type: "CREATE",
-                        shapeId: shape.id(),
-                        shapeData: shape.toObject(),
-                    };
-                });
-                break;
-        }
+    useEffect(() => {
+        throttleManagerRef.current = new ThrottleManager((event: ShapeEvent) => {
+            if (socket.connected && room) {
+                socket.emit("create:event", { room, event });
+            }
+        }, 50);
 
-        if (event.length && inverseEvent.length && event.length === inverseEvent.length) {
-            buildRecord(event, inverseEvent);
-        }
+        return () => {
+            throttleManagerRef.current?.cancel();
+        };
+    }, [room]);
+
+    const throttledSyncShape = useCallback((event: ShapeEvent) => {
+        throttleManagerRef.current?.execute(event);
     }, []);
 
-    useToolActions({ stageRef, contentLayerRef, selectedToolRef, throttledSyncShape, handleBuildRecords });
-    const itemActions = useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttledSyncShape, handleBuildRecords });
-    const viewActions = useViewActions({ stageRef, controlLayerRef, contentLayerRef, room });
+    const { handleBuildRecord, ...viewActions } = useViewActions({ stageRef, controlLayerRef, contentLayerRef, room });
+
+    useToolActions({ stageRef, contentLayerRef, selectedToolRef, throttledSyncShape, handleBuildRecord });
+    const itemActions = useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttledSyncShape, handleBuildRecord });
 
     const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
         handleCanvasMouseMove({
@@ -244,7 +193,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 setTool,
                 setCurrentObject,
                 throttledSyncShape,
-                handleBuildRecords,
+                handleBuildRecord,
             });
         });
 
@@ -266,7 +215,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 tr: konva.tr,
                 isEditing,
                 throttledSyncShape,
-                handleBuildRecords,
+                handleBuildRecord,
             });
         });
 
@@ -314,7 +263,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 layer: konva.layer,
                 prevRecordRef,
                 setCurrentObject,
-                handleBuildRecords,
+                handleBuildRecord,
             });
         });
 
@@ -341,7 +290,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 e,
                 prevRecordRef,
                 setCurrentObject,
-                handleBuildRecords,
+                handleBuildRecord,
             });
         });
 
@@ -357,7 +306,6 @@ export function useCanvas({ room }: { room: string | null }) {
             window.removeEventListener("keyup", (e) => e.keyCode === 32 && setTool("select"));
             window.removeEventListener("keydown", (e) => throttledKeyDown({ e, stage: null }));
 
-            throttledSyncShape.cancel();
             throttledMouseMove.cancel();
             throttledDragMove.cancel();
             throttledTransform.cancel();

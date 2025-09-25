@@ -1,10 +1,10 @@
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { useRecordStore } from "@/stores/canvas/useRecordStore";
 import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
 import { setTransformer } from "@/utils/utils";
 import Konva from "konva";
 import React, { useCallback } from "react";
+import { useRecord } from "./useRecord";
 
 type ViewActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
@@ -14,8 +14,8 @@ type ViewActionsProps = {
 };
 
 export function useViewActions({ stageRef, controlLayerRef, contentLayerRef, room }: ViewActionsProps) {
-    const { undo, redo, canUndo, canRedo } = useRecordStore();
     const { zoom, setZoom, setCurrentObject } = useCanvasStore();
+    const { undo, redo, canUndo, canRedo, handleBuildRecord } = useRecord();
 
     const handleZoom = useCallback(
         (type: "zoomIn" | "zoomOut" | "resetZoom") => {
@@ -85,5 +85,6 @@ export function useViewActions({ stageRef, controlLayerRef, contentLayerRef, roo
     return {
         handleZoom,
         handleUndoRedo,
+        handleBuildRecord,
     };
 }

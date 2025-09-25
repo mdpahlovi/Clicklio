@@ -3,7 +3,6 @@ import type { CurrentObject, ShapeEvent } from "@/types";
 import { getNodes, setTransformer } from "@/utils/utils";
 import Konva from "konva";
 import React, { useCallback, useRef } from "react";
-import type { DebouncedState } from "use-debounce";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
 import type { BuildRecords } from "./useCanvas";
@@ -12,8 +11,8 @@ type ItemActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
     controlLayerRef: React.RefObject<Konva.Layer | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
-    throttledSyncShape: DebouncedState<(event: ShapeEvent) => void>;
-    handleBuildRecords: (prop: BuildRecords) => void;
+    throttledSyncShape: (event: ShapeEvent) => void;
+    handleBuildRecord: (prop: BuildRecords) => void;
 };
 
 export type EditProps = {
@@ -22,7 +21,7 @@ export type EditProps = {
     value: string;
 };
 
-export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttledSyncShape, handleBuildRecords }: ItemActionsProps) {
+export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttledSyncShape, handleBuildRecord }: ItemActionsProps) {
     const { setCurrentObject } = useCanvasStore();
 
     const copiedObjectRef = React.useRef<Konva.Shape[] | null>(null);
@@ -32,7 +31,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
         const prevRecord = prevRecordRef.current[shape.id()];
         if (!prevRecord) return;
 
-        handleBuildRecords({
+        handleBuildRecord({
             type: "UPDATE",
             shapes: [shape],
             prevRecord: prevRecord,
@@ -91,7 +90,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
             copiedObjects.push(newShape);
         });
 
-        handleBuildRecords({ type: "CREATE", shapes: copiedObjects });
+        handleBuildRecord({ type: "CREATE", shapes: copiedObjects });
         setTransformer(init.tr, init.a1, init.a2, copiedObjects, setCurrentObject);
         return copiedObjects;
     }, []);
@@ -113,7 +112,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
             }
         });
 
-        handleBuildRecords({ type: "DELETE", shapes: shapes });
+        handleBuildRecord({ type: "DELETE", shapes: shapes });
         setTransformer(init.tr, init.a1, init.a2, [], setCurrentObject);
     }, []);
 
