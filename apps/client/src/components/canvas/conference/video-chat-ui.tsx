@@ -157,7 +157,7 @@ export default function VideoChatUI({ room, device }: { room: string; device: De
     }, [device, room]);
 
     const createConsumer = useCallback(
-        async (producerId: string, kind: types.MediaKind) => {
+        async (producerId: string, _kind: types.MediaKind) => {
             try {
                 const recvTransport = await createReceiveTransport();
                 if (!recvTransport) return;
