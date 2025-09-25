@@ -2,7 +2,7 @@ import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { CanvasProps } from "@/types";
 import { Box, styled } from "@mui/joy";
 import { useState } from "react";
-import BottomToolbar from "./bottom-toolbar";
+import BottomTooler from "./bottom-tooler";
 import Conference from "./conference/index";
 import FloatingMenu from "./floating-menu";
 import GuideModal from "./guide-modal";
@@ -19,7 +19,7 @@ export default function Canvas({
     handleDuplicate,
     handleDelete,
     handleZoom,
-    handleUndo,
+    handleUndoRedo,
 }: CanvasProps) {
     const { zoom } = useCanvasStore();
     const [isOpen, setIsOpen] = useState(false);
@@ -28,18 +28,14 @@ export default function Canvas({
         <CanvasContainer zoom={zoom}>
             <div id="canvas" />
 
-            {stageRef.current ? (
+            <Menubar stageRef={stageRef} setIsOpen={setIsOpen} />
+            <FloatingMenu handleEdit={handleEdit} handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
+            <Toolbar />
+            <BottomTooler handleZoom={handleZoom} handleUndoRedo={handleUndoRedo} />
+            {room ? (
                 <>
-                    <Menubar stage={stageRef.current} setIsOpen={setIsOpen} />
-                    <FloatingMenu handleEdit={handleEdit} handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
-                    <Toolbar />
-                    <BottomToolbar handleZoom={handleZoom} handleUndo={handleUndo} />
-                    {room ? (
-                        <>
-                            <RemoteCursor room={room} />
-                            {device ? <Conference room={room} device={device} isEditing={isEditing} /> : null}
-                        </>
-                    ) : null}
+                    <RemoteCursor room={room} />
+                    {device ? <Conference room={room} device={device} isEditing={isEditing} /> : null}
                 </>
             ) : null}
 

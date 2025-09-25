@@ -549,6 +549,24 @@ export const renderShape = ({ layer, event, nodes }: RenderShape) => {
     }
 };
 
+export const createShape = ({ layer, shapeData }: { layer: Konva.Layer; shapeData: any }) => {
+    const shape = Konva.Node.create(shapeData, undefined);
+    if (shape) {
+        if (shape.className === "Image" && shape.getAttr("imageSrc")) {
+            const image = new Image();
+            image.src = shape.getAttr("imageSrc");
+            image.onload = () => {
+                shape.image(image);
+            };
+            image.onerror = () => {
+                return;
+            };
+        }
+
+        layer.add(shape);
+    }
+};
+
 export const handleResize = ({ stage }: { stage: Konva.Stage | null }) => {
     const canvasElement = document.getElementById("canvas");
     if (!stage || !canvasElement) return;

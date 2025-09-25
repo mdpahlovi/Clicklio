@@ -5,7 +5,7 @@ import Konva from "konva";
 import React from "react";
 
 type MenubarProps = {
-    stage: Konva.Stage;
+    stageRef: React.RefObject<Konva.Stage | null>;
     setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 };
 type MenuItemProps = {
@@ -16,7 +16,7 @@ type MenuItemProps = {
     disabled?: boolean;
 };
 
-export default function Menubar({ stage, setIsOpen }: MenubarProps) {
+export default function Menubar({ stageRef, setIsOpen }: MenubarProps) {
     const menuItems: MenuItemProps[] = [
         {
             label: "Open",
@@ -31,12 +31,15 @@ export default function Menubar({ stage, setIsOpen }: MenubarProps) {
         {
             label: "Export image",
             icon: <ImageDownloadIcon />,
-            onClick: () =>
-                downloadImage(
-                    stage.toDataURL({
-                        pixelRatio: 2,
-                    }),
-                ),
+            onClick: () => {
+                if (stageRef.current) {
+                    downloadImage(
+                        stageRef.current.toDataURL({
+                            pixelRatio: 2,
+                        }),
+                    );
+                }
+            },
         },
         {
             label: "Shortcuts",

@@ -45,7 +45,7 @@ export function useViewActions({ stageRef, controlLayerRef, contentLayerRef, roo
         [zoom],
     );
 
-    const handleUndo = useCallback(
+    const handleUndoRedo = useCallback(
         (action: "undo" | "redo") => {
             const contentLayer = contentLayerRef.current;
             const controlLayer = controlLayerRef.current;
@@ -84,6 +84,6 @@ export function useViewActions({ stageRef, controlLayerRef, contentLayerRef, roo
 
     return {
         handleZoom,
-        handleUndo,
+        handleUndoRedo,
     };
 }

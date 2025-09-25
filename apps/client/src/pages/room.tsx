@@ -45,7 +45,7 @@ function Room({ room, name, currUser, users }: RoomProps) {
 
     const { setCurrentObject } = useCanvasStore();
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
-    const { stageRef, controlLayerRef, contentLayerRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndo } =
+    const { stageRef, controlLayerRef, contentLayerRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndoRedo } =
         useCanvas({ room });
 
     useEffect(() => {
@@ -91,7 +91,7 @@ function Room({ room, name, currUser, users }: RoomProps) {
     return (
         <>
             <Navbar {...{ room, device, isEditing, name, setDevice }} />
-            <Canvas {...{ room, device, stageRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndo }} />
+            <Canvas {...{ room, device, stageRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndoRedo }} />
         </>
     );
 }

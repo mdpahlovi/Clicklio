@@ -5,7 +5,7 @@ import { useCanvas } from "@/hooks/useCanvas";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import type { ShapeEvent } from "@/types";
-import { renderShape } from "@/utils/canvas";
+import { createShape, renderShape } from "@/utils/canvas";
 import { socket, type SocketResponse } from "@/utils/socket";
 import { setTransformer } from "@/utils/utils";
 import Konva from "konva";
@@ -24,7 +24,7 @@ export default function HomePage() {
 
     const { setCurrentObject } = useCanvasStore();
     const { currUser, createCurrUser, deleteCurrUser, createUser, deleteUser, resetUser } = useUserStore();
-    const { stageRef, controlLayerRef, contentLayerRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndo } =
+    const { stageRef, controlLayerRef, contentLayerRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndoRedo } =
         useCanvas({ room });
 
     useEffect(() => {
@@ -37,7 +37,7 @@ export default function HomePage() {
                     Object.entries(response.data.shapes).forEach(([__, value]) => {
                         let contentLayer = contentLayerRef.current;
                         if (contentLayer) {
-                            contentLayer.add(Konva.Node.create(JSON.parse(value), undefined));
+                            createShape({ layer: contentLayer, shapeData: JSON.parse(value) });
                         }
                     });
                 } else {
@@ -87,7 +87,7 @@ export default function HomePage() {
     return (
         <div>
             <Navbar {...{ room, device, setIsOpen, setDevice }} />
-            <Canvas {...{ room, device, stageRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndo }} />
+            <Canvas {...{ room, device, stageRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndoRedo }} />
 
             <ShareModal {...{ stageRef, isOpen, setIsOpen }} />
         </div>
