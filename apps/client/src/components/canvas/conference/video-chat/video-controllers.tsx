@@ -31,7 +31,7 @@ const VideoControllers = memo(
         onStart,
     }: VideoControllersProps) => {
         return (
-            <>
+            <Box sx={{ position: "sticky", bottom: 0, bgcolor: "background.surface" }}>
                 <Divider />
                 <Box sx={{ p: 1 }}>
                     {isStarted ? (
@@ -88,7 +88,7 @@ const VideoControllers = memo(
                         </Button>
                     )}
                 </Box>
-            </>
+            </Box>
         );
     },
 );

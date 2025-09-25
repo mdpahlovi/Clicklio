@@ -1,11 +1,6 @@
+import { socket } from "@/utils/socket";
 import { Box, Sheet, Stack, Typography } from "@mui/joy";
-
-type MessageProps = {
-    id: string;
-    message: string;
-    timestamp: string;
-    sender: { name: string } | "You";
-};
+import type { MessageProps } from "./useTextChat";
 
 type ChatBubbleProps = MessageProps & {
     variant: "sent" | "received";
@@ -18,7 +13,7 @@ export default function ChatBubble({ message, variant, timestamp, sender }: Chat
         <Box>
             <Stack direction="row" spacing={2} sx={{ justifyContent: "space-between", mb: 0.25 }}>
                 <Typography level="body-xs" lineHeight={1}>
-                    {sender === "You" ? sender : sender.name}
+                    {sender.clientId === socket.id ? "You" : sender.name}
                 </Typography>
                 <Typography level="body-xs" lineHeight={1}>
                     {timestamp}

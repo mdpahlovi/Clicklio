@@ -1,8 +1,12 @@
-import TextChatUI from "@/components/canvas/conference/text-chat-ui";
-import VideoChatUI from "@/components/canvas/conference/video-chat-ui";
-import { IconButton, Sheet, styled, Tab, TabList, TabPanel, Tabs } from "@mui/joy";
+import { IconButton, Sheet, styled, Tab, TabList, Tabs } from "@mui/joy";
 import type { Device } from "mediasoup-client";
 import { useState } from "react";
+import TextChatInput from "./text-chat/text-chat-input";
+import TextChatUI from "./text-chat/text-chat-ui";
+import { useTextChat } from "./text-chat/useTextChat";
+import { useVideoChat } from "./video-chat/useVideoChat";
+import VideoChatUI from "./video-chat/video-chat-ui";
+import VideoControllers from "./video-chat/video-controllers";
 
 type ConferenceType = {
     room: string;
@@ -13,6 +17,21 @@ type ConferenceType = {
 export default function Conference({ room, device, isEditing }: ConferenceType) {
     const [tab, setTab] = useState(0);
     const [isShow, setIsShow] = useState(true);
+    const {
+        isStarted,
+        isLoading,
+        remoteTracksCount,
+        clientTracksState,
+        remoteClientRef,
+        clientStreamRef,
+        handleStartVideoChat,
+        handleStopVideoChat,
+        handleSwitchAudio,
+        handleSwitchCamera,
+        handleSwitchScreen,
+    } = useVideoChat({ room, device });
+
+    const { messages, handleSend } = useTextChat();
 
     return (
         <ConferenceContainer sx={{ transform: isShow ? "translateX(0)" : "translateX(calc(100% - 22px))" }}>
@@ -57,16 +76,43 @@ export default function Conference({ room, device, isEditing }: ConferenceType) 
             </ButtonSheet>
             <ConferenceSheet>
                 <Tabs value={tab} onChange={(_, value) => setTab(value as number)} sx={{ width: 320 }}>
-                    <TabList sx={{ position: "relative" }}>
+                    <TabList sx={{ position: "sticky", top: 0, bgcolor: "background.surface" }}>
                         <StyledTab sx={{ flexGrow: 1 }}>Video Chat</StyledTab>
                         <StyledTab sx={{ flexGrow: 1 }}>Text Chat</StyledTab>
                     </TabList>
-                    <TabPanel value={0} sx={tab === 0 ? { display: "flex", flexDirection: "column" } : {}}>
-                        <VideoChatUI room={room} device={device} />
-                    </TabPanel>
-                    <TabPanel value={1} sx={tab === 1 ? { display: "flex", flexDirection: "column" } : {}}>
-                        <TextChatUI room={room} messages={[]} isEditing={isEditing} />
-                    </TabPanel>
+                    {tab === 0 ? (
+                        <>
+                            <VideoChatUI
+                                isStarted={isStarted}
+                                remoteTracksCount={remoteTracksCount}
+                                clientTracksState={clientTracksState}
+                                clientStreamRef={clientStreamRef}
+                                remoteClientRef={remoteClientRef}
+                            />
+                            <VideoControllers
+                                isStarted={isStarted}
+                                isLoading={isLoading}
+                                clientTracksState={clientTracksState}
+                                onToggleAudio={handleSwitchAudio}
+                                onToggleCamera={handleSwitchCamera}
+                                onToggleScreen={handleSwitchScreen}
+                                onStop={handleStopVideoChat}
+                                onStart={handleStartVideoChat}
+                            />
+                        </>
+                    ) : null}
+                    {tab === 1 ? (
+                        <>
+                            <TextChatUI messages={messages} />
+                            <TextChatInput
+                                onFocus={() => (isEditing.current = true)}
+                                onBlur={() => (isEditing.current = false)}
+                                onSend={(message) => {
+                                    handleSend(message);
+                                }}
+                            />
+                        </>
+                    ) : null}
                 </Tabs>
             </ConferenceSheet>
         </ConferenceContainer>

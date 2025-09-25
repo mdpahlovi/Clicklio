@@ -1,24 +1,13 @@
-import { MicIcon, VideoOffIcon } from "@/components/icons";
 import { socket, socketResponse } from "@/utils/socket";
-import { Divider, Stack, Typography } from "@mui/joy";
 import { Device, type types } from "mediasoup-client";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import VideoControllers from "./video-controllers";
 
-type ClientTracks = {
-    audio: MediaStreamTrack | null;
-    camera: MediaStreamTrack | null;
-    screen: MediaStreamTrack | null;
-};
+export type MediaKind = "audio" | "camera" | "screen";
 
-type ClientTracksState = {
-    audio: boolean;
-    camera: boolean;
-    screen: boolean;
-};
+export type ClientTracks<T> = { audio: T; camera: T; screen: T };
 
-type CreateTransportResponse = {
+export type CreateTransportResponse = {
     id: string;
     iceParameters: types.IceParameters;
     iceCandidates: types.IceCandidate[];
@@ -27,11 +16,11 @@ type CreateTransportResponse = {
     producers: { id: string; kind: types.MediaKind }[];
 };
 
-type CreateProducerResponse = {
+export type CreateProducerResponse = {
     id: string;
 };
 
-type CreateConsumerResponse = {
+export type CreateConsumerResponse = {
     id: string;
     clientId: string;
     producerId: string;
@@ -39,77 +28,19 @@ type CreateConsumerResponse = {
     rtpParameters: types.RtpParameters;
 };
 
-type RemoteClientData = {
+export type RemoteClientData = {
     clientId: string;
     stream: MediaStream;
     consumers: Map<string, types.Consumer>;
 };
 
-type ProducerData = { id: string };
+export type ProducerData = { id: string };
 
-const Video = memo(({ stream, isLocal = false, onlyAudio }: { stream: MediaStream; isLocal?: boolean; onlyAudio?: boolean }) => {
-    const audioERef = useRef<HTMLAudioElement>(null);
-    const videoERef = useRef<HTMLVideoElement>(null);
-
-    useEffect(() => {
-        if (audioERef.current && onlyAudio) {
-            audioERef.current.srcObject = stream;
-        }
-
-        if (videoERef.current && !onlyAudio) {
-            videoERef.current.srcObject = stream;
-        }
-
-        return () => {
-            if (audioERef.current) {
-                audioERef.current.srcObject = null;
-            }
-
-            if (videoERef.current) {
-                videoERef.current.srcObject = null;
-            }
-        };
-    }, [stream, onlyAudio]);
-
-    if (onlyAudio) {
-        return (
-            <Stack
-                sx={{
-                    width: "100%",
-                    aspectRatio: "16 / 9",
-                    borderRadius: "16px",
-                    border: "2px solid var(--joy-palette-neutral-outlinedBorder)",
-                    justifyContent: "center",
-                    alignItems: "center",
-                }}
-            >
-                <audio autoPlay muted={isLocal} ref={audioERef} />
-                <MicIcon size={36} />
-            </Stack>
-        );
-    }
-
-    return (
-        <video
-            ref={videoERef}
-            autoPlay
-            playsInline
-            muted={isLocal}
-            style={{
-                width: "100%",
-                aspectRatio: "16 / 9",
-                borderRadius: "16px",
-                border: "2px solid var(--joy-palette-neutral-outlinedBorder)",
-            }}
-        />
-    );
-});
-
-export default function VideoChatUI({ room, device }: { room: string; device: Device }) {
+export function useVideoChat({ room, device }: { room: string; device: Device }) {
     const [isStarted, setIsStarted] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [remoteTracksCount, setRemoteTracksCount] = useState(0);
-    const [clientTracksState, setClientTracksState] = useState<ClientTracksState>({
+    const [clientTracksState, setClientTracksState] = useState<ClientTracks<boolean>>({
         audio: false,
         camera: false,
         screen: false,
@@ -117,9 +48,9 @@ export default function VideoChatUI({ room, device }: { room: string; device: De
 
     const sendTransportRef = useRef<types.Transport | null>(null);
     const recvTransportRef = useRef<types.Transport | null>(null);
-    const producersRef = useRef<Map<keyof ClientTracks, ProducerData>>(new Map());
+    const producersRef = useRef<Map<MediaKind, ProducerData>>(new Map());
     const remoteClientRef = useRef<Map<string, RemoteClientData>>(new Map());
-    const clientTracksRef = useRef<ClientTracks>({ audio: null, camera: null, screen: null });
+    const clientTracksRef = useRef<ClientTracks<MediaStreamTrack | null>>({ audio: null, camera: null, screen: null });
     const clientStreamRef = useRef<MediaStream>(new MediaStream());
 
     const createReceiveTransport = useCallback(async (): Promise<types.Transport> => {
@@ -198,7 +129,7 @@ export default function VideoChatUI({ room, device }: { room: string; device: De
         [device, room, createReceiveTransport],
     );
 
-    const createProducer = useCallback(async (sendTransport: types.Transport, track: MediaStreamTrack, mediaType: keyof ClientTracks) => {
+    const createProducer = useCallback(async (sendTransport: types.Transport, track: MediaStreamTrack, mediaType: MediaKind) => {
         const producerOptions = {
             track,
             ...(mediaType !== "audio" && { encodings: [{ maxBitrate: 500000 }] }),
@@ -213,7 +144,7 @@ export default function VideoChatUI({ room, device }: { room: string; device: De
     }, []);
 
     const deleteProducer = useCallback(
-        (mediaType: keyof ClientTracks) => {
+        (mediaType: MediaKind) => {
             const producer = producersRef.current.get(mediaType);
 
             if (producer) {
@@ -441,58 +372,17 @@ export default function VideoChatUI({ room, device }: { room: string; device: De
         };
     }, [handleStopVideoChat]);
 
-    const clientVideoElement = useMemo(() => {
-        const stream = clientStreamRef.current;
-
-        if (stream.getTracks().length > 0) {
-            return <Video stream={stream} isLocal={true} onlyAudio={stream.getVideoTracks().length === 0} />;
-        }
-
-        return null;
-    }, [clientTracksState]);
-
-    const remoteVideoElement = useMemo(() => {
-        if (remoteClientRef.current.size === 0) {
-            return (
-                <Typography my="auto" level="body-sm" textAlign="center">
-                    Waiting for other participants to join...
-                </Typography>
-            );
-        } else {
-            return Array.from(remoteClientRef.current).map(([clientId, clientData]) => {
-                return <Video key={clientId} stream={clientData.stream} onlyAudio={clientData.stream.getVideoTracks().length === 0} />;
-            });
-        }
-    }, [remoteTracksCount]);
-
-    return (
-        <>
-            <Stack flex={1} p={1} overflow="auto">
-                {isStarted ? (
-                    <Stack flex={1} width="100%" gap={1}>
-                        {clientVideoElement}
-                        <Divider />
-                        {remoteVideoElement}
-                    </Stack>
-                ) : (
-                    <Stack flex={1} justifyContent="center" alignItems="center" gap={2}>
-                        <VideoOffIcon size={48} />
-                        <Typography level="body-sm" textAlign="center">
-                            No video available!...
-                        </Typography>
-                    </Stack>
-                )}
-            </Stack>
-            <VideoControllers
-                isStarted={isStarted}
-                isLoading={isLoading}
-                clientTracksState={clientTracksState}
-                onToggleAudio={handleSwitchAudio}
-                onToggleCamera={handleSwitchCamera}
-                onToggleScreen={handleSwitchScreen}
-                onStop={handleStopVideoChat}
-                onStart={handleStartVideoChat}
-            />
-        </>
-    );
+    return {
+        isStarted,
+        isLoading,
+        remoteTracksCount,
+        clientTracksState,
+        remoteClientRef,
+        clientStreamRef,
+        handleStartVideoChat,
+        handleStopVideoChat,
+        handleSwitchAudio,
+        handleSwitchCamera,
+        handleSwitchScreen,
+    };
 }

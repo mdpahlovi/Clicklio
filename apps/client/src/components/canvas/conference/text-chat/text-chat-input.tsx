@@ -1,18 +1,20 @@
 import { Button, Divider, Textarea } from "@mui/joy";
+import { useRef } from "react";
 
-export type MessageInputProps = {
-    value: string;
-    onChange: (value: string) => void;
-    onSubmit: () => void;
+export type TextChatInputProps = {
     onFocus: () => void;
     onBlur: () => void;
+    onSend: (message: string) => void;
 };
 
-export default function MessageInput({ value, onChange, onSubmit, onFocus, onBlur }: MessageInputProps) {
-    const handleClick = () => {
-        if (value.trim() !== "") {
-            onSubmit();
-            onChange("");
+export default function TextChatInput({ onFocus, onBlur, onSend }: TextChatInputProps) {
+    const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+    const handleSend = () => {
+        const textarea = textareaRef.current;
+        if (textarea && textarea.value) {
+            onSend(textarea.value.trim());
+            textarea.value = "";
         }
     };
 
@@ -22,16 +24,24 @@ export default function MessageInput({ value, onChange, onSubmit, onFocus, onBlu
             <Textarea
                 placeholder="Type something here…"
                 aria-label="Message"
-                onChange={(e) => onChange(e.target.value)}
                 onFocus={onFocus}
                 onBlur={onBlur}
-                value={value}
                 minRows={2}
                 maxRows={6}
-                style={{ padding: 8, paddingTop: 6, border: "none", borderRadius: 0 }}
+                style={{
+                    position: "sticky",
+                    bottom: 0,
+                    padding: 8,
+                    paddingTop: 6,
+                    border: "none",
+                    borderRadius: 0,
+                }}
                 slotProps={{
                     root: { sx: { "--Textarea-focusedThickness": 0 } },
-                    textarea: { sx: { paddingInlineEnd: 0, fontSize: 14, lineHeight: 1.25 } },
+                    textarea: {
+                        ref: textareaRef,
+                        sx: { paddingInlineEnd: 0, fontSize: 14, lineHeight: 1.25 },
+                    },
                     endDecorator: { sx: { margin: 0, justifyContent: "flex-end" } },
                 }}
                 endDecorator={
@@ -64,13 +74,13 @@ export default function MessageInput({ value, onChange, onSubmit, onFocus, onBlu
                             </svg>
                         }
                         sx={{ borderRadius: 8 }}
-                        onClick={handleClick}
+                        onClick={handleSend}
                     >
                         Send
                     </Button>
                 }
                 onKeyDown={(event) => {
-                    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) handleClick();
+                    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) handleSend();
                 }}
             />
         </>
