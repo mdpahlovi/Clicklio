@@ -1,6 +1,5 @@
-import type { ShapeEvent } from "@/types";
+import type { BuildRecord, ShapeEvent } from "@/types";
 import { useCallback, useRef } from "react";
-import type { BuildRecords } from "./useCanvas";
 
 export type RecordEntry = {
     event: ShapeEvent[];
@@ -8,20 +7,11 @@ export type RecordEntry = {
     timestamp: number;
 };
 
-export type RecordApi = {
-    handleBuildRecord: (event: BuildRecords) => void;
-    undo: () => ShapeEvent[] | null;
-    redo: () => ShapeEvent[] | null;
-
-    canUndo: () => boolean;
-    canRedo: () => boolean;
-};
-
-export function useRecord(): RecordApi {
+export function useRecord() {
     const recordRef = useRef<RecordEntry[]>([]);
     const indexRef = useRef(-1);
 
-    const handleBuildRecord = useCallback(({ type, shapes, prevRecord }: BuildRecords) => {
+    const handleBuildRecord = useCallback(({ type, shapes, prevRecord, nextRecord }: BuildRecord) => {
         let event: ShapeEvent[] = [];
         let inverseEvent: ShapeEvent[] = [];
         switch (type) {
@@ -42,24 +32,24 @@ export function useRecord(): RecordApi {
                 });
                 break;
             case "UPDATE":
-                event = shapes.map((shape) => {
-                    return {
-                        type,
-                        shapeId: shape.id(),
-                        shapeData: shape.toObject(),
-                    };
-                });
-                if (prevRecord) {
-                    inverseEvent = prevRecord;
-                } else {
-                    inverseEvent = shapes.map((shape) => {
+                event =
+                    nextRecord ||
+                    shapes.map((shape) => {
+                        return {
+                            type,
+                            shapeId: shape.id(),
+                            shapeData: shape.toObject(),
+                        };
+                    });
+                inverseEvent =
+                    prevRecord ||
+                    shapes.map((shape) => {
                         return {
                             type: "UPDATE",
                             shapeId: shape.id(),
                             shapeData: shape.toObject(),
                         };
                     });
-                }
                 break;
             case "DELETE":
                 event = shapes.map((shape) => {

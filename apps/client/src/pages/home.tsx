@@ -89,7 +89,7 @@ export default function HomePage() {
             <Navbar {...{ room, device, setIsOpen, setDevice }} />
             <Canvas {...{ room, device, stageRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndoRedo }} />
 
-            <ShareModal {...{ stageRef, isOpen, setIsOpen }} />
+            <ShareModal {...{ layerRef: contentLayerRef, isOpen, setIsOpen }} />
         </div>
     );
 }

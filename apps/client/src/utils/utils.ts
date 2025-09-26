@@ -160,7 +160,7 @@ export const setTransformer = (
 
         setCurrentObject(node as Konva.Shape);
     } else {
-        tr.setNodes([]);
+        tr.setNodes(nodes);
         a1.setAttrs({ shapeId: null, visible: false });
         a2.setAttrs({ shapeId: null, visible: false });
 

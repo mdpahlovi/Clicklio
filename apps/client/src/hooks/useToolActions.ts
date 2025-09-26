@@ -1,22 +1,21 @@
 import { circle } from "@/constants";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import type { ShapeEvent } from "@/types";
+import type { BuildRecord, ShapeEvent } from "@/types";
 import { getVisibleCenter } from "@/utils/utils";
 import Konva from "konva";
 import { useCallback, useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { v4 as uuid } from "uuid";
-import type { BuildRecords } from "./useCanvas";
 
 type ToolActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     selectedToolRef: React.RefObject<string | null>;
-    throttledSyncShape: (event: ShapeEvent) => void;
-    handleBuildRecord: (prop: BuildRecords) => void;
+    throttleSyncShape: (event: ShapeEvent) => void;
+    handleBuildRecord: (prop: BuildRecord) => void;
 };
 
-export function useToolActions({ stageRef, contentLayerRef, selectedToolRef, throttledSyncShape, handleBuildRecord }: ToolActionsProps) {
+export function useToolActions({ stageRef, contentLayerRef, selectedToolRef, throttleSyncShape, handleBuildRecord }: ToolActionsProps) {
     const { tool, setTool } = useCanvasStore();
 
     const handleImageUpload = useCallback(() => {
@@ -63,7 +62,7 @@ export function useToolActions({ stageRef, contentLayerRef, selectedToolRef, thr
 
                     layer.add(image);
 
-                    throttledSyncShape({
+                    throttleSyncShape({
                         type: "CREATE",
                         shapeId: image.id(),
                         shapeData: image.toObject(),

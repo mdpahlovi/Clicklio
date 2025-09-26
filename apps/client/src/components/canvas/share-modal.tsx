@@ -10,12 +10,12 @@ import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
 
 type ShareModalProps = {
-    stageRef: React.RefObject<Konva.Stage | null>;
+    layerRef: React.RefObject<Konva.Layer | null>;
     isOpen: boolean;
     setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
-export default function ShareModal({ stageRef, isOpen, setIsOpen }: ShareModalProps) {
+export default function ShareModal({ layerRef, isOpen, setIsOpen }: ShareModalProps) {
     const { currUser, createCurrUser, updateCurrUser, deleteCurrUser } = useUserStore();
 
     const [searchParam, setSearchParam] = useSearchParams();
@@ -88,7 +88,7 @@ export default function ShareModal({ stageRef, isOpen, setIsOpen }: ShareModalPr
                                     await socketResponse("create:room", {
                                         room,
                                         user,
-                                        shapes: stageRef.current
+                                        shapes: layerRef.current
                                             ?.find("Shape")
                                             ?.filter((shape) => !!shape.id())
                                             ?.map((shape) => {

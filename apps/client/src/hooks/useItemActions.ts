@@ -1,18 +1,17 @@
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import type { CurrentObject, ShapeEvent } from "@/types";
+import type { BuildRecord, CurrentObject, ShapeEvent } from "@/types";
 import { getNodes, setTransformer } from "@/utils/utils";
 import Konva from "konva";
 import React, { useCallback, useRef } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
-import type { BuildRecords } from "./useCanvas";
 
 type ItemActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
     controlLayerRef: React.RefObject<Konva.Layer | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
-    throttledSyncShape: (event: ShapeEvent) => void;
-    handleBuildRecord: (prop: BuildRecords) => void;
+    throttleSyncShape: (event: ShapeEvent) => void;
+    handleBuildRecord: (prop: BuildRecord) => void;
 };
 
 export type EditProps = {
@@ -21,7 +20,7 @@ export type EditProps = {
     value: string;
 };
 
-export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttledSyncShape, handleBuildRecord }: ItemActionsProps) {
+export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttleSyncShape, handleBuildRecord }: ItemActionsProps) {
     const { setCurrentObject } = useCanvasStore();
 
     const copiedObjectRef = React.useRef<Konva.Shape[] | null>(null);
@@ -79,7 +78,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
 
             if (shape?.id()) {
                 newShape.id(uuid());
-                throttledSyncShape({
+                throttleSyncShape({
                     type: "CREATE",
                     shapeId: newShape.id(),
                     shapeData: newShape.toObject(),
@@ -104,7 +103,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
         shapes.forEach((shape) => {
             shape.destroy();
             if (shape?.id()) {
-                throttledSyncShape({
+                throttleSyncShape({
                     type: "DELETE",
                     shapeId: shape.id(),
                     shapeData: null,
@@ -166,7 +165,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
             }
 
             if (selectedElement.id()) {
-                throttledSyncShape({
+                throttleSyncShape({
                     type: "UPDATE",
                     shapeId: selectedElement.id(),
                     shapeData: selectedElement.toObject(),

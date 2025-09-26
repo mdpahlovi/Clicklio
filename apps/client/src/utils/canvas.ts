@@ -55,7 +55,7 @@ export const handleCanvasMouseDown = ({
     selectedToolRef,
     shapeRef,
     deleteObjectRef,
-    throttledSyncShape,
+    throttleSyncShape,
 }: CanvasMouseDown) => {
     const pointer = stage.getRelativePointerPosition();
     if (!pointer) return;
@@ -91,7 +91,7 @@ export const handleCanvasMouseDown = ({
     shapeRef.current = createSpecificShape(selectedToolRef.current, pointer) || null;
     if (shapeRef.current) {
         layer.add(shapeRef.current);
-        throttledSyncShape({
+        throttleSyncShape({
             type: "CREATE",
             shapeId: shapeRef.current.id(),
             shapeData: shapeRef.current.toObject(),
@@ -108,7 +108,7 @@ export const handleCanvasMouseMove = ({
     selectedToolRef,
     shapeRef,
     deleteObjectRef,
-    throttledSyncShape,
+    throttleSyncShape,
 }: CanvasMouseMove) => {
     const pointer = stage.getRelativePointerPosition();
     if (!pointer || !startPointRef.current) return;
@@ -137,7 +137,7 @@ export const handleCanvasMouseMove = ({
         if (e.target.id()) {
             e.target.opacity(0.5);
             deleteObjectRef.current.set(e.target.id(), e.target as Konva.Shape);
-            throttledSyncShape({
+            throttleSyncShape({
                 type: "UPDATE",
                 shapeId: e.target.id(),
                 shapeData: e.target.toObject(),
@@ -148,7 +148,7 @@ export const handleCanvasMouseMove = ({
 
     if (shapeRef.current) {
         updateSpecificShape(selectedToolRef.current, startPointRef.current, pointer, shapeRef.current, e.evt.shiftKey);
-        throttledSyncShape({
+        throttleSyncShape({
             type: "UPDATE",
             shapeId: shapeRef.current.id(),
             shapeData: shapeRef.current.toObject(),
@@ -167,7 +167,7 @@ export const handleCanvasMouseUp = ({
     selectedToolRef,
     shapeRef,
     deleteObjectRef,
-    throttledSyncShape,
+    throttleSyncShape,
     handleBuildRecord,
     setTool,
     setCurrentObject,
@@ -204,7 +204,7 @@ export const handleCanvasMouseUp = ({
         deletedObject.forEach((object) => {
             if (object.id()) {
                 object.destroy();
-                throttledSyncShape({
+                throttleSyncShape({
                     type: "DELETE",
                     shapeId: object.id(),
                     shapeData: null,
@@ -226,7 +226,7 @@ export const handleCanvasMouseUp = ({
             setTransformer(tr, a1, a2, [object], setCurrentObject);
         } else {
             object.destroy();
-            throttledSyncShape({
+            throttleSyncShape({
                 type: "DELETE",
                 shapeId: object.id(),
                 shapeData: null,
@@ -275,7 +275,7 @@ export const handleCanvasClick = ({ e, tr, a1, a2, hasDraggedRef, setCurrentObje
     }
 };
 
-export const handleCanvasDoubleClick = ({ e, stage, tr, isEditing, throttledSyncShape, handleBuildRecord }: CanvasDoubleClick) => {
+export const handleCanvasDoubleClick = ({ e, stage, tr, isEditing, throttleSyncShape, handleBuildRecord }: CanvasDoubleClick) => {
     if (isEditing.current || !(e.target instanceof Konva.Text)) return;
 
     isEditing.current = true;
@@ -346,7 +346,7 @@ export const handleCanvasDoubleClick = ({ e, stage, tr, isEditing, throttledSync
     textarea.addEventListener("keydown", function (e) {
         if (e.key === "Enter" && !e.shiftKey) {
             textNode.text(textarea.value);
-            throttledSyncShape({
+            throttleSyncShape({
                 type: "UPDATE",
                 shapeId: textNode.id(),
                 shapeData: textNode.toObject(),
@@ -371,7 +371,7 @@ export const handleCanvasDoubleClick = ({ e, stage, tr, isEditing, throttledSync
     function handleOutsideClick(e: PointerEvent | TouchEvent) {
         if (e.target !== textarea) {
             textNode.text(textarea.value);
-            throttledSyncShape({
+            throttleSyncShape({
                 type: "UPDATE",
                 shapeId: textNode.id(),
                 shapeData: textNode.toObject(),
@@ -386,7 +386,7 @@ export const handleCanvasDoubleClick = ({ e, stage, tr, isEditing, throttledSync
     });
 };
 
-export const handleCanvasDragMove = ({ e, layer, a1, a2, throttledSyncShape }: CanvasDragMove) => {
+export const handleCanvasDragMove = ({ e, layer, a1, a2, throttleSyncShape }: CanvasDragMove) => {
     const node = e.target;
 
     if (node.name() === "Anchor_1") {
@@ -399,7 +399,7 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2, throttledSyncShape }: C
 
             (shape as Konva.Line).points([relativeX1, relativeY1, x2, y2]);
 
-            throttledSyncShape({
+            throttleSyncShape({
                 type: "UPDATE",
                 shapeId: shape.id(),
                 shapeData: shape.toObject(),
@@ -417,7 +417,7 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2, throttledSyncShape }: C
 
             (shape as Konva.Line).points([x1, y1, relativeX2, relativeY2]);
 
-            throttledSyncShape({
+            throttleSyncShape({
                 type: "UPDATE",
                 shapeId: shape.id(),
                 shapeData: shape.toObject(),
@@ -432,7 +432,7 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2, throttledSyncShape }: C
     }
 
     if (node.id()) {
-        throttledSyncShape({
+        throttleSyncShape({
             type: "UPDATE",
             shapeId: node.id(),
             shapeData: node.toObject(),
@@ -440,40 +440,48 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2, throttledSyncShape }: C
     }
 };
 
-export const handleCanvasDragEnd = ({ e, layer, prevRecordRef, setCurrentObject, handleBuildRecord }: CanvasDragEnd) => {
+export const handleCanvasDragEnd = ({
+    e,
+    layer,
+    tr,
+    a1,
+    a2,
+    prevRecordRef,
+    nextRecordRef,
+    setCurrentObject,
+    handleBuildRecord,
+}: CanvasDragEnd) => {
     const node = e.target;
+    const nodes = getNodes(layer, tr, a1, a2);
 
-    if (node.name().includes("Anchor_")) {
-        const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
-        if (shape) {
-            if (prevRecordRef.current) {
-                handleBuildRecord({
-                    type: "UPDATE",
-                    shapes: [shape as Konva.Shape],
-                    prevRecord: prevRecordRef.current,
-                });
-            }
-            setCurrentObject(shape as Konva.Shape);
-        }
+    if (node.id()) {
+        if (nextRecordRef.current.map((record) => record.shapeId).includes(node.id())) {
+            return;
+        } else {
+            nextRecordRef.current = nodes.map((node) => ({
+                type: "UPDATE",
+                shapeId: node.id(),
+                shapeData: node.toObject(),
+            }));
 
-        return;
-    } else if (node instanceof Konva.Shape) {
-        if (node.id() && prevRecordRef.current) {
             handleBuildRecord({
                 type: "UPDATE",
-                shapes: [node],
+                shapes: [],
                 prevRecord: prevRecordRef.current,
+                nextRecord: nextRecordRef.current,
             });
-        }
 
-        setCurrentObject(node);
+            prevRecordRef.current = [];
+        }
     }
+
+    if (nodes.length === 1) setCurrentObject(nodes[0]);
 };
 
-export const handleTransform = ({ e, throttledSyncShape }: CanvasTransform) => {
+export const handleTransform = ({ e, throttleSyncShape }: CanvasTransform) => {
     const node = e.target;
 
-    if (node instanceof Konva.Shape) {
+    if (node instanceof Konva.Shape && !(node instanceof Konva.Line || node instanceof Konva.Arrow)) {
         node.setAttrs({
             width: node.width() * node.scaleX(),
             height: node.height() * node.scaleY(),
@@ -482,7 +490,7 @@ export const handleTransform = ({ e, throttledSyncShape }: CanvasTransform) => {
         });
 
         if (node.id()) {
-            throttledSyncShape({
+            throttleSyncShape({
                 type: "UPDATE",
                 shapeId: node.id(),
                 shapeData: node.toObject(),
@@ -491,20 +499,42 @@ export const handleTransform = ({ e, throttledSyncShape }: CanvasTransform) => {
     }
 };
 
-export const handleCanvasTransformEnd = ({ e, prevRecordRef, setCurrentObject, handleBuildRecord }: CanvasTransformEnd) => {
+export const handleCanvasTransformEnd = ({
+    e,
+    layer,
+    tr,
+    a1,
+    a2,
+    prevRecordRef,
+    nextRecordRef,
+    setCurrentObject,
+    handleBuildRecord,
+}: CanvasTransformEnd) => {
     const node = e.target;
+    const nodes = getNodes(layer, tr, a1, a2);
 
-    if (node instanceof Konva.Shape) {
-        if (node.id() && prevRecordRef.current) {
+    if (node.id()) {
+        if (nextRecordRef.current.map((record) => record.shapeId).includes(node.id())) {
+            return;
+        } else {
+            nextRecordRef.current = nodes.map((node) => ({
+                type: "UPDATE",
+                shapeId: node.id(),
+                shapeData: node.toObject(),
+            }));
+
             handleBuildRecord({
                 type: "UPDATE",
-                shapes: [node],
+                shapes: [],
                 prevRecord: prevRecordRef.current,
+                nextRecord: nextRecordRef.current,
             });
-        }
 
-        setCurrentObject(node);
+            prevRecordRef.current = [];
+        }
     }
+
+    if (nodes.length === 1) setCurrentObject(nodes[0]);
 };
 
 export const renderShape = ({ layer, event, nodes }: RenderShape) => {

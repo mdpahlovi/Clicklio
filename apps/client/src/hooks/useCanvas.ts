@@ -3,7 +3,7 @@ import { useItemActions } from "@/hooks/useItemActions";
 import { useToolActions } from "@/hooks/useToolActions";
 import { useViewActions } from "@/hooks/useViewActions";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import type { Action, ShapeEvent, Tool } from "@/types";
+import type { ShapeEvent, Tool } from "@/types";
 import {
     handleCanvasClick,
     handleCanvasDoubleClick,
@@ -20,15 +20,10 @@ import {
 } from "@/utils/canvas";
 import { handleKeyDown } from "@/utils/key-event";
 import { socket } from "@/utils/socket";
+import { getNodes } from "@/utils/utils";
 import Konva from "konva";
 import { useCallback, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
-
-export type BuildRecords = {
-    type: Action;
-    shapes: Konva.Shape[];
-    prevRecord?: ShapeEvent[];
-};
 
 type TCanvasMouseMove = {
     e: Konva.KonvaEventObject<any>;
@@ -72,7 +67,8 @@ export function useCanvas({ room }: { room: string | null }) {
     const selectedToolRef = useRef<Tool>("select");
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
     const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
-    const prevRecordRef = useRef<ShapeEvent[] | null>(null);
+    const prevRecordRef = useRef<ShapeEvent[]>([]);
+    const nextRecordRef = useRef<ShapeEvent[]>([]);
 
     const throttleManagerRef = useRef<ThrottleManager | null>(null);
 
@@ -88,14 +84,14 @@ export function useCanvas({ room }: { room: string | null }) {
         };
     }, [room]);
 
-    const throttledSyncShape = useCallback((event: ShapeEvent) => {
+    const throttleSyncShape = useCallback((event: ShapeEvent) => {
         throttleManagerRef.current?.execute(event);
     }, []);
 
     const { handleBuildRecord, ...viewActions } = useViewActions({ stageRef, controlLayerRef, contentLayerRef, room });
 
-    useToolActions({ stageRef, contentLayerRef, selectedToolRef, throttledSyncShape, handleBuildRecord });
-    const itemActions = useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttledSyncShape, handleBuildRecord });
+    useToolActions({ stageRef, contentLayerRef, selectedToolRef, throttleSyncShape, handleBuildRecord });
+    const itemActions = useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttleSyncShape, handleBuildRecord });
 
     const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
         handleCanvasMouseMove({
@@ -107,7 +103,7 @@ export function useCanvas({ room }: { room: string | null }) {
             selectedToolRef,
             shapeRef,
             deleteObjectRef,
-            throttledSyncShape,
+            throttleSyncShape,
         });
     }, 16);
 
@@ -118,14 +114,14 @@ export function useCanvas({ room }: { room: string | null }) {
             layer,
             a1,
             a2,
-            throttledSyncShape,
+            throttleSyncShape,
         });
     }, 16);
 
     const throttledTransform = useThrottledCallback(({ e }: TCanvasTransform) => {
         handleTransform({
             e,
-            throttledSyncShape,
+            throttleSyncShape,
         });
     }, 16);
 
@@ -170,7 +166,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 selectedToolRef,
                 shapeRef,
                 deleteObjectRef,
-                throttledSyncShape,
+                throttleSyncShape,
             });
         });
 
@@ -192,7 +188,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 deleteObjectRef,
                 setTool,
                 setCurrentObject,
-                throttledSyncShape,
+                throttleSyncShape,
                 handleBuildRecord,
             });
         });
@@ -214,7 +210,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 stage: konva.stage,
                 tr: konva.tr,
                 isEditing,
-                throttledSyncShape,
+                throttleSyncShape,
                 handleBuildRecord,
             });
         });
@@ -222,26 +218,19 @@ export function useCanvas({ room }: { room: string | null }) {
         konva.stage.on("dragstart", (e) => {
             const node = e.target;
             const layer = konva.layer;
+            const nodes = getNodes(layer, konva.tr, konva.a1, konva.a2);
 
-            if (node.name().includes("Anchor_")) {
-                const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
-                if (shape) {
-                    prevRecordRef.current = [
-                        {
-                            type: "UPDATE",
-                            shapeId: shape.id(),
-                            shapeData: shape.toObject(),
-                        },
-                    ];
-                }
-            } else if (node.id()) {
-                prevRecordRef.current = [
-                    {
+            if (node.id()) {
+                if (prevRecordRef.current.map((record) => record.shapeId).includes(node.id())) {
+                    return;
+                } else {
+                    prevRecordRef.current = nodes.map((node) => ({
                         type: "UPDATE",
                         shapeId: node.id(),
                         shapeData: node.toObject(),
-                    },
-                ];
+                    }));
+                    nextRecordRef.current = [];
+                }
             }
 
             setCurrentObject(null);
@@ -261,7 +250,11 @@ export function useCanvas({ room }: { room: string | null }) {
             handleCanvasDragEnd({
                 e,
                 layer: konva.layer,
+                tr: konva.tr,
+                a1: konva.a1,
+                a2: konva.a2,
                 prevRecordRef,
+                nextRecordRef,
                 setCurrentObject,
                 handleBuildRecord,
             });
@@ -269,15 +262,20 @@ export function useCanvas({ room }: { room: string | null }) {
 
         konva.tr.on("transformstart", (e) => {
             const node = e.target;
+            const layer = konva.layer;
+            const nodes = getNodes(layer, konva.tr, konva.a1, konva.a2);
 
             if (node.id()) {
-                prevRecordRef.current = [
-                    {
+                if (prevRecordRef.current.map((record) => record.shapeId).includes(node.id())) {
+                    return;
+                } else {
+                    prevRecordRef.current = nodes.map((node) => ({
                         type: "UPDATE",
                         shapeId: node.id(),
                         shapeData: node.toObject(),
-                    },
-                ];
+                    }));
+                    nextRecordRef.current = [];
+                }
             }
 
             setCurrentObject(null);
@@ -288,7 +286,12 @@ export function useCanvas({ room }: { room: string | null }) {
         konva.tr.on("transformend", (e) => {
             handleCanvasTransformEnd({
                 e,
+                layer: konva.layer,
+                tr: konva.tr,
+                a1: konva.a1,
+                a2: konva.a2,
                 prevRecordRef,
+                nextRecordRef,
                 setCurrentObject,
                 handleBuildRecord,
             });
@@ -321,7 +324,7 @@ export function useCanvas({ room }: { room: string | null }) {
         contentLayerRef,
         isEditing,
         ...itemActions,
-        throttledSyncShape,
+        throttleSyncShape,
         ...viewActions,
     };
 }
