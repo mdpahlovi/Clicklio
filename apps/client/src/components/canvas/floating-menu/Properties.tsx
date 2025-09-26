@@ -7,11 +7,11 @@ export default function Properties({ open, onOpenChange, currentObject, handleEd
     const [opacity, setOpacity] = useState(0);
 
     useEffect(() => {
-        if (currentObject?.id) {
-            setCornerRadius(Number(currentObject?.cornerRadius) || 0);
-            setOpacity(Number(currentObject?.opacity) || 0);
+        if (currentObject) {
+            setCornerRadius(Number(currentObject.cornerRadius) || 0);
+            setOpacity(Number(currentObject.opacity) || 0);
         }
-    }, [currentObject?.id]);
+    }, [currentObject]);
 
     return (
         <Dropdown open={open} onOpenChange={onOpenChange}>
@@ -54,7 +54,7 @@ export default function Properties({ open, onOpenChange, currentObject, handleEd
                             onChange={(_, value) => {
                                 if (typeof value === "number") {
                                     setCornerRadius(value);
-                                    handleEdit({ property: "cornerRadius", key: currentObject.id, value: String(value) });
+                                    handleEdit({ attr: "cornerRadius", value: String(value) });
                                 }
                             }}
                         />
@@ -73,7 +73,7 @@ export default function Properties({ open, onOpenChange, currentObject, handleEd
                         onChange={(_, value) => {
                             if (typeof value === "number") {
                                 setOpacity(value);
-                                handleEdit({ property: "opacity", key: currentObject.id, value: String(value) });
+                                handleEdit({ attr: "opacity", value: String(value) });
                             }
                         }}
                     />

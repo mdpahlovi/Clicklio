@@ -5,8 +5,6 @@ import type { Device } from "mediasoup-client";
 export type Action = "CREATE" | "UPDATE" | "DELETE";
 
 export type CurrentObject = {
-    id: string;
-    name: string;
     type: string;
     x: string;
     y: string;
@@ -35,6 +33,7 @@ export type Tool =
     | "path"
     | "text"
     | "image"
+    | "webcam"
     | "eraser";
 
 export type CanvasProps = {
@@ -85,6 +84,7 @@ export type InitializeKonva = {
     stageRef: React.RefObject<Konva.Stage | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     controlLayerRef: React.RefObject<Konva.Layer | null>;
+    sessionLayerRef: React.RefObject<Konva.Layer | null>;
 };
 
 export type CanvasMouseDown = {

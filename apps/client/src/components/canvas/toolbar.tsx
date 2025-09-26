@@ -4,11 +4,25 @@ import { Dropdown, IconButton, Menu, MenuButton, Sheet, styled, Tooltip } from "
 import { Fragment } from "react";
 
 export default function Toolbar() {
-    const { tool, setTool } = useCanvasStore();
+    const { tool, webcam, setTool } = useCanvasStore();
 
     return (
         <ToolbarSheet>
             {navElements.map(({ name, value, values, icon, type, children }, idx) => {
+                if (value === "webcam") {
+                    return (
+                        <Tooltip key={idx} title={name} placement="right">
+                            <IconButton
+                                onClick={() => value && setTool(value)}
+                                variant={webcam ? "solid" : "plain"}
+                                color={webcam ? "primary" : "neutral"}
+                            >
+                                {icon}
+                            </IconButton>
+                        </Tooltip>
+                    );
+                }
+
                 switch (type) {
                     case "tool":
                         return (

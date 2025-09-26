@@ -5,8 +5,8 @@ import { Dropdown, IconButton, Input, Menu, MenuButton, styled, Tooltip } from "
 import { useDebouncedCallback } from "use-debounce";
 
 export default function Text({ open, onOpenChange, currentObject, handleEdit }: FloatingMenuItemProps) {
-    const debouncedUpdate = useDebouncedCallback((property: "fontSize", value: string) => {
-        handleEdit({ property, key: currentObject.id, value });
+    const debouncedUpdate = useDebouncedCallback((attr: "fontSize", value: string) => {
+        handleEdit({ attr, value });
     }, 500);
 
     return (
@@ -19,13 +19,7 @@ export default function Text({ open, onOpenChange, currentObject, handleEdit }: 
             <Menu placement="bottom" sx={{ p: 2, m: "4px 0 !important", width: 256, gap: 1.5 }}>
                 <Select
                     defaultValue={currentObject?.fontFamily ? currentObject?.fontFamily : ""}
-                    onChange={(e) =>
-                        handleEdit({
-                            property: "fontFamily",
-                            key: currentObject.id,
-                            value: e.target.value,
-                        })
-                    }
+                    onChange={(e) => handleEdit({ attr: "fontFamily", value: e.target.value })}
                 >
                     {fontFamilyOptions.map((option) => (
                         <Option key={option.value} value={option.value} style={{ fontFamily: "Poppins" }}>

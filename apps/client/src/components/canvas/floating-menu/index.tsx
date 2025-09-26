@@ -31,7 +31,7 @@ export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete
         };
 
         requestAnimationFrame(updateDimensions);
-    }, [currentObject?.id, render]);
+    }, [currentObject, render]);
 
     const onOpenChange = useCallback((name: Dropdown) => {
         setIsOpen((prev) => (prev === name ? null : name));
@@ -69,7 +69,7 @@ export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete
                     handleEdit={handleEdit}
                 />
             )}
-            {!["Line", "Arrow"].includes(currentObject.type) && (
+            {!["Line", "Arrow", "Image"].includes(currentObject.type) && (
                 <Colors
                     name="fill"
                     open={isOpen === "fill"}

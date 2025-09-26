@@ -6,10 +6,10 @@ export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuS
     const [value, setValue] = useState(0);
 
     useEffect(() => {
-        if (currentObject?.id) {
-            setValue(Number(currentObject?.strokeWidth) || 0);
+        if (currentObject) {
+            setValue(Number(currentObject.strokeWidth) || 0);
         }
-    }, [currentObject?.id]);
+    }, [currentObject]);
 
     return (
         <>
@@ -26,7 +26,7 @@ export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuS
                     onChange={(_, value) => {
                         if (typeof value === "number") {
                             setValue(value);
-                            handleEdit({ property: "strokeWidth", key: currentObject.id, value: String(value) });
+                            handleEdit({ attr: "strokeWidth", value: String(value) });
                         }
                     }}
                 />
@@ -39,7 +39,7 @@ export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuS
                     defaultValue={currentObject?.strokeStyle}
                     onChange={(_, value) => {
                         if (typeof value === "string") {
-                            handleEdit({ property: "strokeStyle", key: currentObject.id, value });
+                            handleEdit({ attr: "strokeStyle", value });
                         }
                     }}
                 >

@@ -59,6 +59,7 @@ export function useCanvas({ room }: { room: string | null }) {
     const stageRef = useRef<Konva.Stage | null>(null);
     const controlLayerRef = useRef<Konva.Layer | null>(null);
     const contentLayerRef = useRef<Konva.Layer | null>(null);
+    const sessionLayerRef = useRef<Konva.Layer | null>(null);
 
     const isEditing = useRef<boolean>(false);
     const shapeRef = useRef<Konva.Shape | null>(null);
@@ -90,7 +91,7 @@ export function useCanvas({ room }: { room: string | null }) {
 
     const { handleBuildRecord, ...viewActions } = useViewActions({ stageRef, controlLayerRef, contentLayerRef, room });
 
-    useToolActions({ stageRef, contentLayerRef, selectedToolRef, throttleSyncShape, handleBuildRecord });
+    useToolActions({ stageRef, contentLayerRef, sessionLayerRef, selectedToolRef, throttleSyncShape, handleBuildRecord });
     const itemActions = useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttleSyncShape, handleBuildRecord });
 
     const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
@@ -153,7 +154,7 @@ export function useCanvas({ room }: { room: string | null }) {
     }, 50);
 
     useEffect(() => {
-        const konva = initializeKonva({ stageRef, controlLayerRef, contentLayerRef });
+        const konva = initializeKonva({ stageRef, controlLayerRef, contentLayerRef, sessionLayerRef });
 
         konva.stage.on("mousedown touchstart", (e) => {
             handleCanvasMouseDown({

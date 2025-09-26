@@ -14,29 +14,24 @@ type ItemActionsProps = {
     handleBuildRecord: (prop: BuildRecord) => void;
 };
 
-export type EditProps = {
-    property: keyof CurrentObject;
-    key: string;
-    value: string;
-};
+export type EditProps = { attr: keyof CurrentObject; value: string };
 
 export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttleSyncShape, handleBuildRecord }: ItemActionsProps) {
     const { setCurrentObject } = useCanvasStore();
 
     const copiedObjectRef = React.useRef<Konva.Shape[] | null>(null);
-    const prevRecordRef = useRef<{ [shapeId: string]: ShapeEvent[] }>({});
+    const prevRecordRef = useRef<ShapeEvent[]>([]);
 
-    const debouncedBuildRecords = useDebouncedCallback((shape: Konva.Shape) => {
-        const prevRecord = prevRecordRef.current[shape.id()];
-        if (!prevRecord) return;
+    const debouncedBuildRecord = useDebouncedCallback((shapes: Konva.Shape[]) => {
+        if (!prevRecordRef.current.length) return;
 
         handleBuildRecord({
             type: "UPDATE",
-            shapes: [shape],
-            prevRecord: prevRecord,
+            shapes: shapes.filter((shape) => shape.id()),
+            prevRecord: prevRecordRef.current,
         });
 
-        delete prevRecordRef.current[shape.id()];
+        prevRecordRef.current = [];
     }, 500);
 
     const checkInit = useCallback(() => {
@@ -58,7 +53,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
         const init = checkInit();
         if (!init) return [];
 
-        return getNodes(init.layer, init.tr, init.a1, init.a2);
+        return getNodes(init.layer, init.tr, init.a1, init.a2).filter((node) => node.id());
     }, []);
 
     const pasteShape = useCallback((shapes: Konva.Shape[]) => {
@@ -74,16 +69,14 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
             newShape.setAttrs({
                 x: shape.x() + 20,
                 y: shape.y() + 20,
+                id: uuid(),
             });
 
-            if (shape?.id()) {
-                newShape.id(uuid());
-                throttleSyncShape({
-                    type: "CREATE",
-                    shapeId: newShape.id(),
-                    shapeData: newShape.toObject(),
-                });
-            }
+            throttleSyncShape({
+                type: "CREATE",
+                shapeId: newShape.id(),
+                shapeData: newShape.toObject(),
+            });
 
             init.layer.add(newShape);
             copiedObjects.push(newShape);
@@ -102,79 +95,106 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
 
         shapes.forEach((shape) => {
             shape.destroy();
-            if (shape?.id()) {
-                throttleSyncShape({
-                    type: "DELETE",
-                    shapeId: shape.id(),
-                    shapeData: null,
-                });
-            }
+            throttleSyncShape({
+                type: "DELETE",
+                shapeId: shape.id(),
+                shapeData: null,
+            });
         });
 
         handleBuildRecord({ type: "DELETE", shapes: shapes });
         setTransformer(init.tr, init.a1, init.a2, [], setCurrentObject);
     }, []);
 
+    const canApplyAttr = useCallback((shape: Konva.Shape, attr: keyof CurrentObject): boolean => {
+        switch (attr) {
+            case "fontSize":
+            case "fontFamily":
+                return shape.className === "Text";
+            case "fill":
+                return ["Rect", "Diamond", "Triangle", "TLCircle", "Text"].includes(shape.className);
+            case "stroke":
+            case "strokeWidth":
+            case "strokeStyle":
+            case "opacity":
+                return ["Rect", "Diamond", "Triangle", "TLCircle", "Line", "Arrow", "Text", "Image"].includes(shape.className);
+            case "cornerRadius":
+                return ["Rect", "Diamond", "Triangle", "Image"].includes(shape.className);
+            default:
+                return false;
+        }
+    }, []);
+
     const handleEdit = useCallback(
-        ({ property, key, value }: EditProps) => {
+        ({ attr, value }: EditProps) => {
             const init = checkInit();
             if (!init) return;
 
-            const selectedElement = init.layer.findOne("#" + key);
-            if (!selectedElement) return;
+            const nodes = getNodes(init.layer, init.tr, init.a1, init.a2);
+            if (!nodes?.length) return;
 
-            if (!prevRecordRef.current[key]) {
-                prevRecordRef.current[key] = [
-                    {
-                        type: "UPDATE",
-                        shapeId: selectedElement.id(),
-                        shapeData: selectedElement.toObject(),
-                    },
-                ];
-            }
-
-            switch (property) {
-                case "fontSize":
-                    (selectedElement as Konva.Text).fontSize(Number(value));
-                    break;
-                case "fontFamily":
-                    (selectedElement as Konva.Text).fontFamily(value);
-                    break;
-                case "fill":
-                    (selectedElement as Konva.Rect).fill(value ? value : null);
-                    break;
-                case "stroke":
-                    (selectedElement as Konva.Rect).stroke(value ? value : null);
-                    break;
-                case "strokeWidth":
-                    (selectedElement as Konva.Rect).strokeWidth(Number(value));
-                    break;
-                case "strokeStyle":
-                    if (value === "solid") {
-                        (selectedElement as Konva.Rect).dash([]);
-                    } else {
-                        (selectedElement as Konva.Rect).dash([10, 5]);
+            if (prevRecordRef.current.length === 0) {
+                for (const node of nodes) {
+                    if (node.id()) {
+                        prevRecordRef.current.push({
+                            type: "UPDATE",
+                            shapeId: node.id(),
+                            shapeData: node.toObject(),
+                        });
                     }
-                    break;
-                case "cornerRadius":
-                    selectedElement.setAttr("cornerRadius", Number(value));
-                    break;
-                case "opacity":
-                    (selectedElement as Konva.Rect).opacity(Number(value));
-                    break;
+                }
             }
 
-            if (selectedElement.id()) {
-                throttleSyncShape({
-                    type: "UPDATE",
-                    shapeId: selectedElement.id(),
-                    shapeData: selectedElement.toObject(),
-                });
+            for (const node of nodes) {
+                if (!canApplyAttr(node, attr)) continue;
 
-                debouncedBuildRecords(selectedElement as Konva.Shape);
+                switch (attr) {
+                    case "fontSize":
+                        (node as Konva.Text).fontSize(Number(value));
+                        break;
+                    case "fontFamily":
+                        (node as Konva.Text).fontFamily(value);
+                        break;
+                    case "fill":
+                        (node as any).fill(value);
+                        break;
+                    case "stroke":
+                        (node as any).stroke(value);
+                        break;
+                    case "strokeWidth":
+                        (node as any).strokeWidth(Number(value));
+                        break;
+                    case "strokeStyle":
+                        if (value === "solid") {
+                            (node as any).dash([]);
+                        } else if (value === "dashed") {
+                            (node as any).dash([10, 5]);
+                        } else if (value === "dotted") {
+                            (node as any).dash([2, 3]);
+                        }
+                        break;
+                    case "cornerRadius":
+                        (node as Konva.Rect).cornerRadius(Number(value));
+                        break;
+                    case "opacity":
+                        (node as any).opacity(Number(value));
+                        break;
+                    default:
+                        continue;
+                }
+
+                if (node.id()) {
+                    throttleSyncShape({
+                        type: "UPDATE",
+                        shapeId: node.id(),
+                        shapeData: node.toObject(),
+                    });
+                }
             }
+
+            debouncedBuildRecord(nodes);
         },
-        [debouncedBuildRecords],
+        [debouncedBuildRecord, canApplyAttr],
     );
 
     const handleCopy = useCallback(() => {

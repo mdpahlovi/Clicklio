@@ -25,7 +25,7 @@ export default function Colors({ name, open, onOpenChange, currentObject, handle
                     <Typography level="title-sm">{name.charAt(0).toUpperCase() + name.slice(1)} Color</Typography>
                     <ColorPicker
                         value={name === "fill" ? currentObject?.fill || "#000000" : currentObject?.stroke || "#000000"}
-                        onChange={(color) => handleEdit({ property: name, key: currentObject.id, value: color })}
+                        onChange={(color) => handleEdit({ attr: name, value: color })}
                         presetColors={presetColors[name]}
                     />
                 </Stack>

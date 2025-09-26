@@ -17,7 +17,7 @@ import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { getNodes, setTransformer } from "@/utils/utils";
 import Konva from "konva";
 
-export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef }: InitializeKonva) => {
+export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef, sessionLayerRef }: InitializeKonva) => {
     const stage = new Konva.Stage({
         container: "canvas",
         width: window.innerWidth,
@@ -26,6 +26,7 @@ export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef }: 
 
     const controlLayer = new Konva.Layer();
     const contentLayer = new Konva.Layer();
+    const sessionLayer = new Konva.Layer();
 
     const sr = new Konva.Rect(selectRectConfig);
     const tr = new Konva.Transformer(transformerConfig);
@@ -35,8 +36,9 @@ export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef }: 
     stageRef.current = stage;
     controlLayerRef.current = controlLayer;
     contentLayerRef.current = contentLayer;
+    sessionLayerRef.current = sessionLayer;
 
-    stage.add(contentLayer, controlLayer);
+    stage.add(contentLayer, sessionLayer, controlLayer);
     controlLayer.add(tr);
     controlLayer.add(a1);
     controlLayer.add(a2);
@@ -202,14 +204,12 @@ export const handleCanvasMouseUp = ({
 
         const nodes = getNodes(layer, tr, a1, a2).filter((node) => !deletedObject.has(node.id()));
         deletedObject.forEach((object) => {
-            if (object.id()) {
-                object.destroy();
-                throttleSyncShape({
-                    type: "DELETE",
-                    shapeId: object.id(),
-                    shapeData: null,
-                });
-            }
+            object.destroy();
+            throttleSyncShape({
+                type: "DELETE",
+                shapeId: object.id(),
+                shapeData: null,
+            });
         });
 
         handleBuildRecord({

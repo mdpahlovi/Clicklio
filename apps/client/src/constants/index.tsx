@@ -12,6 +12,7 @@ import {
     SquareIcon,
     TextIcon,
     TriangleIcon,
+    WebcamIcon,
 } from "@/components/icons";
 import type { Tool } from "@/types";
 import { Divider } from "@mui/joy";
@@ -45,6 +46,7 @@ export const navElements: {
     { icon: <PenIcon />, name: "Draw - P", value: "path", type: "tool" },
     { icon: <TextIcon />, name: "Text - A", value: "text", type: "tool" },
     { icon: <ImageAddIcon />, name: "Image - I", value: "image", type: "tool" },
+    { icon: <WebcamIcon />, name: "Webcam", value: "webcam", type: "tool" },
     { icon: <Divider orientation="horizontal" />, type: "divider" },
     { icon: <EraserIcon />, name: "Eraser - E", value: "eraser", type: "tool" },
 ];
