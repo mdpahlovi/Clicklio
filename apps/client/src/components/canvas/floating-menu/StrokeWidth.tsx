@@ -1,9 +1,15 @@
 import type { FloatingMenuSubItemProps } from "@/types";
 import { Button, Slider, Stack, ToggleButtonGroup, Typography } from "@mui/joy";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuSubItemProps) {
-    const [value, setValue] = useState(currentObject?.strokeWidth ? Number(currentObject?.strokeWidth) : 0);
+    const [value, setValue] = useState(0);
+
+    useEffect(() => {
+        if (currentObject?.id) {
+            setValue(Number(currentObject?.strokeWidth) || 0);
+        }
+    }, [currentObject?.id]);
 
     return (
         <>
@@ -40,8 +46,8 @@ export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuS
                     <Button sx={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }} value="solid" fullWidth>
                         Solid
                     </Button>
-                    <Button sx={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }} value="dashed" fullWidth>
-                        Dashed
+                    <Button sx={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }} value="dash" fullWidth>
+                        Dash
                     </Button>
                 </ToggleButtonGroup>
             </Stack>

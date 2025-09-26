@@ -1,10 +1,17 @@
 import type { FloatingMenuItemProps } from "@/types";
 import { Dropdown, IconButton, Menu, MenuButton, Slider, Stack, Tooltip, Typography } from "@mui/joy";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function Properties({ open, onOpenChange, currentObject, handleEdit }: FloatingMenuItemProps) {
-    const [cornerRadius, setCornerRadius] = useState(currentObject?.cornerRadius ? Number(currentObject?.cornerRadius) : 0);
-    const [opacity, setOpacity] = useState(currentObject?.opacity ? Number(currentObject?.opacity) : 0);
+    const [cornerRadius, setCornerRadius] = useState(0);
+    const [opacity, setOpacity] = useState(0);
+
+    useEffect(() => {
+        if (currentObject?.id) {
+            setCornerRadius(Number(currentObject?.cornerRadius) || 0);
+            setOpacity(Number(currentObject?.opacity) || 0);
+        }
+    }, [currentObject?.id]);
 
     return (
         <Dropdown open={open} onOpenChange={onOpenChange}>

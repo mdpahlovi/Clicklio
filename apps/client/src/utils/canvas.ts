@@ -393,9 +393,11 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2, throttleSyncShape }: Ca
         const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
         if (shape) {
             const [, , x2, y2] = (shape as Konva.Line).points();
+            const scaleX = shape.scaleX();
+            const scaleY = shape.scaleY();
 
-            const relativeX1 = node.x() - shape.x();
-            const relativeY1 = node.y() - shape.y();
+            const relativeX1 = (node.x() - shape.x()) / scaleX;
+            const relativeY1 = (node.y() - shape.y()) / scaleY;
 
             (shape as Konva.Line).points([relativeX1, relativeY1, x2, y2]);
 
@@ -411,9 +413,11 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2, throttleSyncShape }: Ca
         const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
         if (shape) {
             const [x1, y1] = (shape as Konva.Line).points();
+            const scaleX = shape.scaleX();
+            const scaleY = shape.scaleY();
 
-            const relativeX2 = node.x() - shape.x();
-            const relativeY2 = node.y() - shape.y();
+            const relativeX2 = (node.x() - shape.x()) / scaleX;
+            const relativeY2 = (node.y() - shape.y()) / scaleY;
 
             (shape as Konva.Line).points([x1, y1, relativeX2, relativeY2]);
 
