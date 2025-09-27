@@ -5,6 +5,8 @@ import { RoomUser } from "src/types/user";
 import { MediasoupService } from "./mediasoup.service";
 import { RedisService } from "./redis.service";
 
+type Shape = { shapeId: string; shapeData: string };
+
 @Injectable()
 export class RoomService {
     private readonly logger = new Logger(RoomService.name);
@@ -34,7 +36,7 @@ export class RoomService {
         return await this.redisService.client.get(this.getRoomExistsKey(room));
     }
 
-    async createRoom(client: Socket, room: string, user: RoomUser, shapes: Omit<ShapeEvent, "type">[]) {
+    async createRoom(client: Socket, room: string, user: RoomUser, shapes: Shape[]) {
         try {
             if (await this.roomExists(room)) return { success: false, message: "Room already exists" };
 
@@ -47,7 +49,7 @@ export class RoomService {
             pipeline.set(this.getClientRoomKey(client.id), room);
 
             for (const { shapeId, shapeData } of shapes) {
-                pipeline.hset(this.getRoomShapesKey(room), shapeId, JSON.stringify(shapeData));
+                pipeline.hset(this.getRoomShapesKey(room), shapeId, shapeData);
             }
 
             await pipeline.exec();

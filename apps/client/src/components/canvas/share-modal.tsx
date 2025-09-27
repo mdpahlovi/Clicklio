@@ -1,21 +1,20 @@
 import { CopyIcon, PlayFillIcon, SquareFillIcon } from "@/components/icons";
 import Modal from "@/components/ui/modal";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
+import { getAllShapesWithKey } from "@/utils/shapesDB";
 import { socket, socketResponse } from "@/utils/socket";
 import { Button, Divider, Input, Stack, Typography } from "@mui/joy";
-import Konva from "konva";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
 
 type ShareModalProps = {
-    layerRef: React.RefObject<Konva.Layer | null>;
     isOpen: boolean;
     setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
-export default function ShareModal({ layerRef, isOpen, setIsOpen }: ShareModalProps) {
+export default function ShareModal({ isOpen, setIsOpen }: ShareModalProps) {
     const { currUser, createCurrUser, updateCurrUser, deleteCurrUser } = useUserStore();
 
     const [searchParam, setSearchParam] = useSearchParams();
@@ -88,15 +87,7 @@ export default function ShareModal({ layerRef, isOpen, setIsOpen }: ShareModalPr
                                     await socketResponse("create:room", {
                                         room,
                                         user,
-                                        shapes: layerRef.current
-                                            ?.find("Shape")
-                                            ?.filter((shape) => !!shape.id())
-                                            ?.map((shape) => {
-                                                return {
-                                                    shapeId: shape.id(),
-                                                    shapeData: shape.toObject(),
-                                                };
-                                            }),
+                                        shapes: await getAllShapesWithKey(),
                                     });
                                     setSearchParam({ room });
                                 } catch (error) {

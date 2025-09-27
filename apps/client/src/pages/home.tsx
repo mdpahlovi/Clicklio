@@ -61,7 +61,6 @@ export default function HomePage() {
             deleteCurrUser();
 
             getAllShapes().then((shapes) => {
-                console.log(shapes);
                 shapes.forEach((shape) => {
                     let contentLayer = contentLayerRef.current;
                     if (contentLayer) {
@@ -116,7 +115,7 @@ export default function HomePage() {
             <Navbar {...{ room, device, setIsOpen, setDevice }} />
             <Canvas {...{ room, device, stageRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndoRedo }} />
 
-            <ShareModal {...{ layerRef: contentLayerRef, isOpen, setIsOpen }} />
+            <ShareModal {...{ isOpen, setIsOpen }} />
         </div>
     );
 }

@@ -10,10 +10,10 @@ import {
 } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
 import { RoomService } from "src/common/service/room.service";
-import { ShapeEvent } from "src/types/event";
 import { Pointer, RoomUser } from "src/types/user";
 
-type CreateRoom = { room: string; user: RoomUser; shapes: Omit<ShapeEvent, "type">[] };
+type Shape = { shapeId: string; shapeData: string };
+type CreateRoom = { room: string; user: RoomUser; shapes: Shape[] };
 type JoinRoom = { room: string; user: RoomUser };
 type JoinRoomPvt = { room: string; user: RoomUser };
 type UpdateUser = { room: string; user: RoomUser };
