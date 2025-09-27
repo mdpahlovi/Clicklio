@@ -19,6 +19,7 @@ import {
     initializeKonva,
 } from "@/utils/canvas";
 import { handleKeyDown } from "@/utils/key-event";
+import { delShape, setShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { getNodes } from "@/utils/utils";
 import Konva from "konva";
@@ -75,6 +76,11 @@ export function useCanvas({ room }: { room: string | null }) {
 
     useEffect(() => {
         throttleManagerRef.current = new ThrottleManager((event: ShapeEvent) => {
+            if (event.type === "DELETE") {
+                delShape(event.shapeId);
+            } else {
+                setShape(event.shapeId, JSON.stringify(event.shapeData));
+            }
             if (socket.connected && room) {
                 socket.emit("create:event", { room, event });
             }

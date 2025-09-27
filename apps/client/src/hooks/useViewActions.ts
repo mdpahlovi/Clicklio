@@ -1,5 +1,6 @@
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { renderShape } from "@/utils/canvas";
+import { delShape, setShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { setTransformer } from "@/utils/utils";
 import Konva from "konva";
@@ -65,6 +66,11 @@ export function useViewActions({ stageRef, controlLayerRef, contentLayerRef, roo
                 if (!tr || !a1 || !a2) return;
 
                 for (const event of historyEvent) {
+                    if (event.type === "DELETE") {
+                        delShape(event.shapeId);
+                    } else {
+                        setShape(event.shapeId, JSON.stringify(event.shapeData));
+                    }
                     renderShape({ layer: contentLayer, event, nodes });
 
                     if (socket.connected && room) {

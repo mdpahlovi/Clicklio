@@ -87,7 +87,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
         return copiedObjects;
     }, []);
 
-    const deleteShape = useCallback((shapes: Konva.Shape[]) => {
+    const delShape = useCallback((shapes: Konva.Shape[]) => {
         if (!shapes.length) return;
 
         const init = checkInit();
@@ -206,7 +206,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
         if (!copiedObjects?.length) return;
 
         copiedObjectRef.current = copiedObjects;
-        deleteShape(copiedObjects);
+        delShape(copiedObjects);
     }, []);
 
     const handlePaste = useCallback(() => {
@@ -229,7 +229,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
         const copiedObjects = copyShape();
         if (!copiedObjects?.length) return;
 
-        deleteShape(copiedObjects);
+        delShape(copiedObjects);
     }, []);
 
     return {

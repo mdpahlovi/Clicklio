@@ -4,7 +4,7 @@ import AuthDropdown from "@/components/ui/auth-dropdown";
 import axios from "@/utils/axios";
 import { socketResponse } from "@/utils/socket";
 import { IconButton, Input, Sheet, styled, Tooltip } from "@mui/joy";
-import { Device, types } from "mediasoup-client";
+import { Device, type types } from "mediasoup-client";
 import toast from "react-hot-toast";
 import { useDebouncedCallback } from "use-debounce";
 

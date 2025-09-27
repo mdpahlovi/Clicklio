@@ -92,7 +92,7 @@ export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete
                 handleEdit={handleEdit}
             />
             <Divider orientation="vertical" sx={{ mx: 0.5 }} />
-            <Actions handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
+            <Actions currentObject={currentObject} handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
         </FloatingMenuSheet>
     );
 }

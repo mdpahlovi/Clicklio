@@ -6,6 +6,7 @@ import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import type { ShapeEvent } from "@/types";
 import { createShape, renderShape } from "@/utils/canvas";
+import { delAllShapes, delShape, getAllShapes, setShape } from "@/utils/shapesDB";
 import { socket, type SocketResponse } from "@/utils/socket";
 import { setTransformer } from "@/utils/utils";
 import Konva from "konva";
@@ -33,20 +34,41 @@ export default function HomePage() {
             if (!user) user = createCurrUser(room, "USER");
             socket.emit("join:room", { room, user }, (response: SocketResponse<JoinRoomResponse>) => {
                 if (response.success) {
+                    delAllShapes();
                     Object.entries(response.data.users).forEach(([key, value]) => createUser(key, JSON.parse(value)));
-                    Object.entries(response.data.shapes).forEach(([__, value]) => {
+                    Object.entries(response.data.shapes).forEach(([id, value]) => {
                         let contentLayer = contentLayerRef.current;
                         if (contentLayer) {
+                            setShape(id, value);
                             createShape({ layer: contentLayer, shapeData: JSON.parse(value) });
                         }
                     });
                 } else {
                     deleteCurrUser();
                     setSearchParam({});
+
+                    getAllShapes().then((shapes) => {
+                        shapes.forEach((shape) => {
+                            let contentLayer = contentLayerRef.current;
+                            if (contentLayer) {
+                                createShape({ layer: contentLayer, shapeData: JSON.parse(shape) });
+                            }
+                        });
+                    });
                 }
             });
         } else {
             deleteCurrUser();
+
+            getAllShapes().then((shapes) => {
+                console.log(shapes);
+                shapes.forEach((shape) => {
+                    let contentLayer = contentLayerRef.current;
+                    if (contentLayer) {
+                        createShape({ layer: contentLayer, shapeData: JSON.parse(shape) });
+                    }
+                });
+            });
         }
 
         socket.on("create:user", ({ key, value }: { key: string; value: RoomUser }) => createUser(key, value));
@@ -64,6 +86,11 @@ export default function HomePage() {
 
                 if (!tr || !a1 || !a2) return;
 
+                if (event.type === "DELETE") {
+                    delShape(event.shapeId);
+                } else {
+                    setShape(event.shapeId, JSON.stringify(event.shapeData));
+                }
                 renderShape({ layer: contentLayer, event, nodes });
 
                 if (a1.getAttr("shapeId") === event.shapeId) {

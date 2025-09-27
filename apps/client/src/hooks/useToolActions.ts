@@ -24,7 +24,7 @@ export function useToolActions({
     throttleSyncShape,
     handleBuildRecord,
 }: ToolActionsProps) {
-    const { tool, webcam, setTool, setWebcam } = useCanvasStore();
+    const { tool, webcam, setTool, setWebcam, setWebcamLoading } = useCanvasStore();
 
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
@@ -41,173 +41,223 @@ export function useToolActions({
         fileInput.accept = "image/*";
         fileInput.style.display = "none";
 
+        const cleanup = () => {
+            if (document.body.contains(fileInput)) {
+                document.body.removeChild(fileInput);
+            }
+            fileInput.onchange = null;
+            setTool("select");
+        };
+
         fileInput.onchange = (event) => {
             const file = (event.target as HTMLInputElement).files?.[0];
-            if (!file) return;
-
-            if (!file.type.startsWith("image/")) {
-                toast.error("Please select a valid image file");
+            if (!file) {
+                cleanup();
                 return;
             }
 
-            const maxSize = 100 * 1024;
-            if (file.size > maxSize) {
-                toast.error("Please select a image under 100KB");
+            if (!file.type.startsWith("image/")) {
+                toast.error("Please select a valid image file");
+                cleanup();
+                return;
+            }
+
+            if (file.size > 500 * 1024) {
+                toast.error("Please select a image under 500KB");
+                cleanup();
                 return;
             }
 
             const reader = new FileReader();
             reader.onload = () => {
-                Konva.Image.fromURL(reader.result as string, (image) => {
-                    const canvasCenter = getVisibleCenter(stage);
-                    const height = 192 * (image.height() / image.width());
+                Konva.Image.fromURL(
+                    reader.result as string,
+                    (image) => {
+                        const canvasCenter = getVisibleCenter(stage);
+                        const height = 192 * (image.height() / image.width());
 
-                    image.setAttrs({
-                        x: canvasCenter.x - 192 / 2,
-                        y: canvasCenter.y - height / 2,
-                        imageSrc: reader.result as string,
-                        width: 192,
-                        height: height,
-                        id: uuid(),
-                        draggable: true,
-                        perfectDrawEnabled: false,
-                    });
+                        image.setAttrs({
+                            x: canvasCenter.x - 192 / 2,
+                            y: canvasCenter.y - height / 2,
+                            imageSrc: reader.result as string,
+                            width: 192,
+                            height: height,
+                            id: uuid(),
+                            draggable: true,
+                            perfectDrawEnabled: false,
+                        });
 
-                    layer.add(image);
+                        layer.add(image);
 
-                    throttleSyncShape({
-                        type: "CREATE",
-                        shapeId: image.id(),
-                        shapeData: image.toObject(),
-                    });
-                    handleBuildRecord({ type: "CREATE", shapes: [image] });
-                });
+                        throttleSyncShape({
+                            type: "CREATE",
+                            shapeId: image.id(),
+                            shapeData: image.toObject(),
+                        });
+                        handleBuildRecord({ type: "CREATE", shapes: [image] });
+                        cleanup();
+                    },
+                    (_error) => {
+                        toast.error("Failed to load file. Please try again.");
+                        cleanup();
+                    },
+                );
+
+                reader.onload = null;
+                reader.onerror = null;
             };
 
             reader.onerror = () => {
                 toast.error("Failed to read file. Please try again.");
+                reader.onload = null;
+                reader.onerror = null;
+                cleanup();
             };
 
             reader.readAsDataURL(file);
         };
 
-        const cleanup = () => {
-            document.body.removeChild(fileInput);
-            setTool("select");
-        };
-
-        fileInput.oncancel = cleanup;
-
         document.body.appendChild(fileInput);
         fileInput.click();
-
-        setTimeout(cleanup, 1000);
     }, []);
 
-    const handleSwitchWebcam = useCallback(() => {
+    const startWebcam = useCallback(async () => {
         const stage = stageRef.current;
         const layer = sessionLayerRef.current;
         if (!stage || !layer) return;
 
-        if (!webcam) {
-            setWebcam(true);
-        } else {
+        setWebcamLoading(true);
+
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: { width: 640, height: 480 },
+                audio: false,
+            });
+
+            streamRef.current = stream;
+
+            const video = document.createElement("video");
+            video.autoplay = true;
+            video.muted = true;
+            video.playsInline = true;
+            video.srcObject = stream;
+            videoRef.current = video;
+
+            video.onerror = (_error) => {
+                toast.error("Camera feed error");
+                setWebcam(false);
+            };
+
+            stream.getVideoTracks().forEach((track) => {
+                track.onended = () => {
+                    toast.error("Camera disconnected");
+                    setWebcam(false);
+                };
+            });
+
+            await new Promise<void>((resolve, reject) => {
+                const timeout = setTimeout(() => {
+                    reject(new Error("Video load timeout"));
+                }, 10000);
+
+                video.onloadedmetadata = () => {
+                    clearTimeout(timeout);
+                    video.onloadedmetadata = null;
+                    resolve();
+                };
+            });
+
+            await video.play();
+
+            const canvasCenter = getVisibleCenter(stage);
+            const height = 192 * (video.videoHeight / video.videoWidth);
+
+            const webcamImage = new Konva.Image({
+                image: video,
+                x: canvasCenter.x - 192 / 2,
+                y: canvasCenter.y - height / 2,
+                width: 192,
+                height,
+                name: "Webcam",
+                draggable: true,
+            });
+
+            webcamRef.current = webcamImage;
+            layer.add(webcamImage);
+
+            const animation = new Konva.Animation(() => {}, layer);
+            animRef.current = animation;
+            animation.start();
+        } catch (error: any) {
+            let message = "Could not access camera";
+
+            if (error.name === "NotAllowedError") {
+                message = "Camera permission denied";
+            } else if (error.name === "NotFoundError") {
+                message = "No camera found";
+            } else if (error.name === "NotReadableError") {
+                message = "Camera is already in use";
+            } else if (error.message) {
+                message = error.message;
+            }
+
+            toast.error(message);
             setWebcam(false);
+        } finally {
+            setWebcamLoading(false);
         }
-        setTool("select");
-    }, [webcam]);
+    }, []);
+
+    const stopWebcam = useCallback(() => {
+        setWebcamLoading(true);
+
+        if (animRef.current) {
+            animRef.current.stop();
+            animRef.current = null;
+        }
+
+        if (webcamRef.current) {
+            webcamRef.current.remove();
+            webcamRef.current.destroy();
+            webcamRef.current = null;
+        }
+
+        if (streamRef.current) {
+            streamRef.current.getTracks().forEach((track) => {
+                track.stop();
+                track.onended = null;
+            });
+            streamRef.current = null;
+        }
+
+        if (videoRef.current) {
+            videoRef.current.onerror = null;
+            videoRef.current.onloadedmetadata = null;
+
+            videoRef.current.pause();
+            videoRef.current.srcObject = null;
+            videoRef.current.removeAttribute("src");
+
+            if (videoRef.current.parentNode) {
+                videoRef.current.parentNode.removeChild(videoRef.current);
+            }
+
+            videoRef.current = null;
+        }
+
+        setTimeout(() => {
+            setWebcamLoading(false);
+        }, 500);
+    }, []);
 
     useEffect(() => {
-        const stage = stageRef.current;
-        const layer = sessionLayerRef.current;
-        if (!stage || !layer) return;
-
-        let unmount = false;
-
-        async function startWebcam(stage: Konva.Stage, layer: Konva.Layer) {
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: "user" },
-                    audio: false,
-                });
-
-                if (unmount) {
-                    stream.getTracks().forEach((t) => t.stop());
-                    return;
-                }
-
-                streamRef.current = stream;
-
-                const video = document.createElement("video");
-                video.autoplay = true;
-                video.muted = true;
-                video.playsInline = true;
-                video.srcObject = stream;
-                videoRef.current = video;
-
-                await video.play().catch(() => null);
-                await new Promise<void>((res) => {
-                    if (video.readyState >= 1) return res();
-                    const onLoaded = () => {
-                        video.removeEventListener("loadedmetadata", onLoaded);
-                        res();
-                    };
-                    video.addEventListener("loadedmetadata", onLoaded);
-                });
-
-                const canvasCenter = getVisibleCenter(stage);
-                const height = 192 * (video.videoHeight / video.videoWidth);
-
-                const webcam = new Konva.Image({
-                    image: video,
-                    x: canvasCenter.x - 192 / 2,
-                    y: canvasCenter.y - height / 2,
-                    width: 192,
-                    height,
-                    name: "webcam",
-                    draggable: true,
-                    perfectDrawEnabled: false,
-                });
-
-                webcamRef.current = webcam;
-                layer.add(webcam);
-
-                const anim = new Konva.Animation(() => {}, layer);
-                animRef.current = anim;
-                anim.start();
-            } catch (err: any) {
-                toast.error(err?.message || "Could not start camera");
-                setWebcam(false);
-            }
-        }
-
-        function stopWebcam() {
-            if (animRef.current) {
-                animRef.current.stop();
-                animRef.current = null;
-            }
-            if (webcamRef.current) {
-                webcamRef.current.destroy();
-                webcamRef.current = null;
-            }
-            if (streamRef.current) {
-                streamRef.current.getTracks().forEach((t) => t.stop());
-                streamRef.current = null;
-            }
-            if (videoRef.current) {
-                videoRef.current.srcObject = null;
-                videoRef.current = null;
-            }
-        }
-
-        if (!webcam) {
-            stopWebcam();
+        if (webcam) {
+            startWebcam();
         } else {
-            startWebcam(stage, layer);
+            stopWebcam();
         }
 
         return () => {
-            unmount = true;
             stopWebcam();
         };
     }, [webcam]);
@@ -227,9 +277,6 @@ export function useToolActions({
                 break;
             case "image":
                 handleImageUpload();
-                break;
-            case "webcam":
-                handleSwitchWebcam();
                 break;
             case "eraser":
                 stage.container().style.cursor = circle;

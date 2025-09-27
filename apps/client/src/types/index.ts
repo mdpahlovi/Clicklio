@@ -5,6 +5,7 @@ import type { Device } from "mediasoup-client";
 export type Action = "CREATE" | "UPDATE" | "DELETE";
 
 export type CurrentObject = {
+    name: string;
     type: string;
     x: string;
     y: string;
@@ -71,6 +72,7 @@ export type FloatingMenuSubItemProps = {
 };
 
 export type ActionsProps = {
+    currentObject: CurrentObject;
     handleDuplicate: () => void;
     handleDelete: () => void;
 };
