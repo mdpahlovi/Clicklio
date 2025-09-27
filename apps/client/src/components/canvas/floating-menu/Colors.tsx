@@ -1,7 +1,7 @@
 import StrokeWidth from "@/components/canvas/floating-menu/StrokeWidth";
 import { ColorIcon, SquareIcon } from "@/components/icons";
 import ColorPicker from "@/components/ui/color-picker";
-import { presetColors } from "@/constants";
+import { defaultColors } from "@/constants";
 import type { FloatingMenuItemProps } from "@/types";
 import { Dropdown, IconButton, Menu, MenuButton, Stack, Tooltip, Typography } from "@mui/joy";
 
@@ -19,14 +19,14 @@ export default function Colors({ name, open, onOpenChange, currentObject, handle
                     )}
                 </MenuButton>
             </Tooltip>
-            <Menu placement="bottom" sx={{ p: 2, m: "4px 0 !important", gap: 1.5 }}>
+            <Menu placement="bottom" sx={{ p: 1.5, m: "4px 0 !important", width: 188, gap: 1 }}>
                 {name === "stroke" ? <StrokeWidth {...{ currentObject, handleEdit }} /> : null}
-                <Stack gap={0.5}>
-                    <Typography level="title-sm">{name.charAt(0).toUpperCase() + name.slice(1)} Color</Typography>
+                <Stack gap={0.25}>
+                    <Typography fontSize={12}>{name.charAt(0).toUpperCase() + name.slice(1)} Color</Typography>
                     <ColorPicker
-                        value={name === "fill" ? currentObject?.fill || "#000000" : currentObject?.stroke || "#000000"}
+                        defaultValue={currentObject[name]}
                         onChange={(color) => handleEdit({ attr: name, value: color })}
-                        presetColors={presetColors[name]}
+                        presetColors={defaultColors[name]}
                     />
                 </Stack>
             </Menu>

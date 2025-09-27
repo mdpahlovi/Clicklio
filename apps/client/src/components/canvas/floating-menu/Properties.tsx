@@ -39,12 +39,12 @@ export default function Properties({ open, onOpenChange, currentObject, handleEd
                     </svg>
                 </MenuButton>
             </Tooltip>
-            <Menu placement="bottom" sx={{ p: 2, m: "4px 0 !important", width: 256, gap: 1.5 }}>
+            <Menu placement="bottom" sx={{ p: 1.5, m: "4px 0 !important", width: 188, gap: 1 }}>
                 {!["Line", "Arrow", "Text"].includes(currentObject.type) ? (
-                    <Stack gap={0.5}>
+                    <Stack gap={0.25}>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
-                            <Typography level="title-sm">Corner Radius</Typography>
-                            <Typography level="title-sm">{`${cornerRadius}px`}</Typography>
+                            <Typography fontSize={12}>Corner Radius</Typography>
+                            <Typography fontSize={12}>{`${cornerRadius}px`}</Typography>
                         </div>
                         <Slider
                             min={0}
@@ -60,10 +60,10 @@ export default function Properties({ open, onOpenChange, currentObject, handleEd
                         />
                     </Stack>
                 ) : null}
-                <Stack gap={0.5}>
+                <Stack gap={0.25}>
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
-                        <Typography level="title-sm">Opacity</Typography>
-                        <Typography level="title-sm">{`${opacity * 100}%`}</Typography>
+                        <Typography fontSize={12}>Opacity</Typography>
+                        <Typography fontSize={12}>{`${opacity * 100}%`}</Typography>
                     </div>
                     <Slider
                         min={0}

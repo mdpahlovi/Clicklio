@@ -90,35 +90,9 @@ export const editors = [
     { name: "Redo", key: "Ctrl + Y" },
 ];
 
-export const presetColors = {
-    fill: [
-        "#60A5FA",
-        "#34D399",
-        "#FBBF24",
-        "#F87171",
-        "#A78BFA",
-        "#22D3EE",
-        "#FB923C",
-        "#A3E635",
-        "#F472B6",
-        "#818CF8",
-        "#2DD4BF",
-        "#FB7185",
-    ],
-    stroke: [
-        "#3B82F6",
-        "#10B981",
-        "#F59E0B",
-        "#EF4444",
-        "#8B5CF6",
-        "#06B6D4",
-        "#F97316",
-        "#84CC16",
-        "#EC4899",
-        "#6366F1",
-        "#14B8A6",
-        "#F43F5E",
-    ],
+export const defaultColors = {
+    fill: ["#FFF6B6", "#F8D3AF", "#FFC6C6", "#ADF0C7", "#C6DCFF", "#DEDAFF"],
+    stroke: ["#FFDC4A", "#FE9F4D", "#FF6464", "#2DC75C", "#659DF2", "#8F7FEE"],
 };
 
 export const transformerConfig: Konva.TransformerConfig = {

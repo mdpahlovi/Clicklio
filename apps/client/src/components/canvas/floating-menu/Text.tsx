@@ -16,7 +16,7 @@ export default function Text({ open, onOpenChange, currentObject, handleEdit }: 
                     <ParagraphIcon />
                 </MenuButton>
             </Tooltip>
-            <Menu placement="bottom" sx={{ p: 2, m: "4px 0 !important", width: 256, gap: 1.5 }}>
+            <Menu placement="bottom" sx={{ p: 1.5, m: "4px 0 !important", width: 188, gap: 1 }}>
                 <Select
                     defaultValue={currentObject?.fontFamily ? currentObject?.fontFamily : ""}
                     onChange={(e) => handleEdit({ attr: "fontFamily", value: e.target.value })}
