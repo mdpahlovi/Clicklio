@@ -25,10 +25,21 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
     const debouncedBuildRecord = useDebouncedCallback((shapes: Konva.Shape[]) => {
         if (!prevRecordRef.current.length) return;
 
+        const nextRecord: ShapeEvent[] = [];
+        shapes.forEach((shape) => {
+            if (shape.id()) {
+                nextRecord.push({
+                    type: "UPDATE",
+                    shapeId: shape.id(),
+                    shapeData: shape.toObject(),
+                });
+            }
+        });
+
         handleBuildRecord({
-            type: "UPDATE",
-            shapes: shapes.filter((shape) => shape.id()),
+            kind: "record",
             prevRecord: prevRecordRef.current,
+            nextRecord: nextRecord,
         });
 
         prevRecordRef.current = [];
@@ -82,7 +93,11 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
             copiedObjects.push(newShape);
         });
 
-        handleBuildRecord({ type: "CREATE", shapes: copiedObjects });
+        handleBuildRecord({
+            kind: "action",
+            type: "CREATE",
+            shapes: copiedObjects,
+        });
         setTransformer(init.tr, init.a1, init.a2, copiedObjects, setCurrentObject);
         return copiedObjects;
     }, []);
@@ -102,7 +117,11 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
             });
         });
 
-        handleBuildRecord({ type: "DELETE", shapes: shapes });
+        handleBuildRecord({
+            kind: "action",
+            type: "DELETE",
+            shapes: shapes,
+        });
         setTransformer(init.tr, init.a1, init.a2, [], setCurrentObject);
     }, []);
 

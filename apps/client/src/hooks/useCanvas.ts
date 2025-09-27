@@ -9,10 +9,10 @@ import {
     handleCanvasDoubleClick,
     handleCanvasDragEnd,
     handleCanvasDragMove,
+    handleCanvasDragStart,
     handleCanvasMouseDown,
     handleCanvasMouseMove,
     handleCanvasMouseUp,
-    handleCanvasTransformEnd,
     handleCanvasZoom,
     handleResize,
     handleTransform,
@@ -21,7 +21,6 @@ import {
 import { handleKeyDown } from "@/utils/key-event";
 import { delShape, setShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import { getNodes } from "@/utils/utils";
 import Konva from "konva";
 import { useCallback, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
@@ -166,7 +165,8 @@ export function useCanvas({ room }: { room: string | null }) {
             handleCanvasMouseDown({
                 e,
                 stage: konva.stage,
-                layer: konva.layer,
+                contentLayer: konva.contentLayer,
+                sessionLayer: konva.sessionLayer,
                 sr: konva.sr,
                 hasDraggedRef,
                 startPointRef,
@@ -188,7 +188,13 @@ export function useCanvas({ room }: { room: string | null }) {
         konva.stage.on("mouseup touchend", (e) => {
             handleCanvasMouseUp({
                 e,
-                ...konva,
+                stage: konva.stage,
+                contentLayer: konva.contentLayer,
+                sessionLayer: konva.sessionLayer,
+                sr: konva.sr,
+                tr: konva.tr,
+                a1: konva.a1,
+                a2: konva.a2,
                 startPointRef,
                 selectedToolRef,
                 shapeRef,
@@ -223,31 +229,23 @@ export function useCanvas({ room }: { room: string | null }) {
         });
 
         konva.stage.on("dragstart", (e) => {
-            const node = e.target;
-            const layer = konva.layer;
-            const nodes = getNodes(layer, konva.tr, konva.a1, konva.a2);
-
-            if (node.id()) {
-                if (prevRecordRef.current.map((record) => record.shapeId).includes(node.id())) {
-                    return;
-                } else {
-                    prevRecordRef.current = nodes.map((node) => ({
-                        type: "UPDATE",
-                        shapeId: node.id(),
-                        shapeData: node.toObject(),
-                    }));
-                    nextRecordRef.current = [];
-                }
-            }
-
-            setCurrentObject(null);
+            handleCanvasDragStart({
+                e,
+                layer: konva.contentLayer,
+                tr: konva.tr,
+                a1: konva.a1,
+                a2: konva.a2,
+                prevRecordRef,
+                nextRecordRef,
+                setCurrentObject,
+            });
         });
 
         konva.stage.on("dragmove", (e) => {
             throttledDragMove({
                 e,
                 stage: konva.stage,
-                layer: konva.layer,
+                layer: konva.contentLayer,
                 a1: konva.a1,
                 a2: konva.a2,
             });
@@ -256,7 +254,7 @@ export function useCanvas({ room }: { room: string | null }) {
         konva.stage.on("dragend", (e) => {
             handleCanvasDragEnd({
                 e,
-                layer: konva.layer,
+                layer: konva.contentLayer,
                 tr: konva.tr,
                 a1: konva.a1,
                 a2: konva.a2,
@@ -268,32 +266,24 @@ export function useCanvas({ room }: { room: string | null }) {
         });
 
         konva.tr.on("transformstart", (e) => {
-            const node = e.target;
-            const layer = konva.layer;
-            const nodes = getNodes(layer, konva.tr, konva.a1, konva.a2);
-
-            if (node.id()) {
-                if (prevRecordRef.current.map((record) => record.shapeId).includes(node.id())) {
-                    return;
-                } else {
-                    prevRecordRef.current = nodes.map((node) => ({
-                        type: "UPDATE",
-                        shapeId: node.id(),
-                        shapeData: node.toObject(),
-                    }));
-                    nextRecordRef.current = [];
-                }
-            }
-
-            setCurrentObject(null);
+            handleCanvasDragStart({
+                e,
+                layer: konva.contentLayer,
+                tr: konva.tr,
+                a1: konva.a1,
+                a2: konva.a2,
+                prevRecordRef,
+                nextRecordRef,
+                setCurrentObject,
+            });
         });
 
         konva.tr.on("transform", (e) => throttledTransform({ e }));
 
         konva.tr.on("transformend", (e) => {
-            handleCanvasTransformEnd({
+            handleCanvasDragEnd({
                 e,
-                layer: konva.layer,
+                layer: konva.contentLayer,
                 tr: konva.tr,
                 a1: konva.a1,
                 a2: konva.a2,

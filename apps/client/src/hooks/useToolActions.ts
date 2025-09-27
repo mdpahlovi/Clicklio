@@ -81,7 +81,9 @@ export function useToolActions({
                             y: canvasCenter.y - height / 2,
                             imageSrc: reader.result as string,
                             width: 192,
-                            height: height,
+                            height,
+                            stroke: "#000000",
+                            strokeWidth: 1,
                             id: uuid(),
                             draggable: true,
                             perfectDrawEnabled: false,
@@ -94,7 +96,11 @@ export function useToolActions({
                             shapeId: image.id(),
                             shapeData: image.toObject(),
                         });
-                        handleBuildRecord({ type: "CREATE", shapes: [image] });
+                        handleBuildRecord({
+                            kind: "action",
+                            type: "CREATE",
+                            shapes: [image],
+                        });
                         cleanup();
                     },
                     (_error) => {
@@ -178,8 +184,11 @@ export function useToolActions({
                 y: canvasCenter.y - height / 2,
                 width: 192,
                 height,
+                stroke: "#000000",
+                strokeWidth: 1,
                 name: "Webcam",
                 draggable: true,
+                perfectDrawEnabled: false,
             });
 
             webcamRef.current = webcamImage;

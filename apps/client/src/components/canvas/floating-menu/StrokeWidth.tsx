@@ -42,13 +42,23 @@ export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuS
                             handleEdit({ attr: "strokeStyle", value });
                         }
                     }}
+                    sx={{
+                        "> button": {
+                            width: "100%",
+                            "&:first-of-type": {
+                                borderTopRightRadius: 0,
+                                borderBottomRightRadius: 0,
+                            },
+                            "&:last-of-type": {
+                                borderTopLeftRadius: 0,
+                                borderBottomLeftRadius: 0,
+                            },
+                        },
+                    }}
                 >
-                    <Button sx={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }} value="solid" fullWidth>
-                        Solid
-                    </Button>
-                    <Button sx={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }} value="dash" fullWidth>
-                        Dash
-                    </Button>
+                    <Button value="solid">Solid</Button>
+                    <Button value="dashed">Dashed</Button>
+                    <Button value="dotted">Dotted</Button>
                 </ToggleButtonGroup>
             </Stack>
         </>

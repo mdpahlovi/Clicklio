@@ -92,7 +92,8 @@ export type InitializeKonva = {
 export type CanvasMouseDown = {
     e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
-    layer: Konva.Layer;
+    contentLayer: Konva.Layer;
+    sessionLayer: Konva.Layer;
     sr: Konva.Rect;
     hasDraggedRef: React.RefObject<boolean>;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
@@ -117,7 +118,8 @@ export type CanvasMouseMove = {
 export type CanvasMouseUp = {
     e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
-    layer: Konva.Layer;
+    contentLayer: Konva.Layer;
+    sessionLayer: Konva.Layer;
     sr: Konva.Rect;
     tr: Konva.Transformer;
     a1: Konva.Circle;
@@ -150,6 +152,17 @@ export type CanvasDoubleClick = {
     handleBuildRecord: (prop: BuildRecord) => void;
 };
 
+export type CanvasDragStart = {
+    e: Konva.KonvaEventObject<any>;
+    layer: Konva.Layer;
+    tr: Konva.Transformer;
+    a1: Konva.Circle;
+    a2: Konva.Circle;
+    prevRecordRef: React.RefObject<ShapeEvent[]>;
+    nextRecordRef: React.RefObject<ShapeEvent[]>;
+    setCurrentObject: (object: Konva.Shape | null) => void;
+};
+
 export type CanvasDragMove = {
     e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
@@ -174,18 +187,6 @@ export type CanvasDragEnd = {
 export type CanvasTransform = {
     e: Konva.KonvaEventObject<any>;
     throttleSyncShape: (event: ShapeEvent) => void;
-};
-
-export type CanvasTransformEnd = {
-    e: Konva.KonvaEventObject<any>;
-    layer: Konva.Layer;
-    tr: Konva.Transformer;
-    a1: Konva.Circle;
-    a2: Konva.Circle;
-    prevRecordRef: React.RefObject<ShapeEvent[]>;
-    nextRecordRef: React.RefObject<ShapeEvent[]>;
-    setCurrentObject: (object: Konva.Shape | null) => void;
-    handleBuildRecord: (prop: BuildRecord) => void;
 };
 
 export type RenderShape = {
@@ -220,9 +221,6 @@ export type ShapeEvent = {
     shapeData: Record<string, unknown> | null;
 };
 
-export type BuildRecord = {
-    type: Action;
-    shapes: Konva.Shape[];
-    prevRecord?: ShapeEvent[];
-    nextRecord?: ShapeEvent[];
-};
+export type BuildRecord =
+    | { kind: "action"; type: Action; shapes: Konva.Shape[] }
+    | { kind: "record"; prevRecord: ShapeEvent[]; nextRecord: ShapeEvent[] };

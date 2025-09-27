@@ -1,5 +1,6 @@
 import type { BuildRecord, ShapeEvent } from "@/types";
 import { useCallback, useRef } from "react";
+import { getReverseType } from "../utils/utils";
 
 export type RecordEntry = {
     event: ShapeEvent[];
@@ -11,62 +12,26 @@ export function useRecord() {
     const recordRef = useRef<RecordEntry[]>([]);
     const indexRef = useRef(-1);
 
-    const handleBuildRecord = useCallback(({ type, shapes, prevRecord, nextRecord }: BuildRecord) => {
+    const handleBuildRecord = useCallback((prop: BuildRecord) => {
         let event: ShapeEvent[] = [];
         let inverseEvent: ShapeEvent[] = [];
-        switch (type) {
-            case "CREATE":
-                event = shapes.map((shape) => {
-                    return {
-                        type,
-                        shapeId: shape.id(),
-                        shapeData: shape.toObject(),
-                    };
+
+        if (prop.kind === "action") {
+            for (const shape of prop.shapes) {
+                event.push({
+                    type: prop.type,
+                    shapeId: shape.id(),
+                    shapeData: prop.type === "DELETE" ? null : shape.toObject(),
                 });
-                inverseEvent = shapes.map((shape) => {
-                    return {
-                        type: "DELETE",
-                        shapeId: shape.id(),
-                        shapeData: null,
-                    };
+                inverseEvent.push({
+                    type: getReverseType(prop.type),
+                    shapeId: shape.id(),
+                    shapeData: getReverseType(prop.type) === "DELETE" ? null : shape.toObject(),
                 });
-                break;
-            case "UPDATE":
-                event =
-                    nextRecord ||
-                    shapes.map((shape) => {
-                        return {
-                            type,
-                            shapeId: shape.id(),
-                            shapeData: shape.toObject(),
-                        };
-                    });
-                inverseEvent =
-                    prevRecord ||
-                    shapes.map((shape) => {
-                        return {
-                            type: "UPDATE",
-                            shapeId: shape.id(),
-                            shapeData: shape.toObject(),
-                        };
-                    });
-                break;
-            case "DELETE":
-                event = shapes.map((shape) => {
-                    return {
-                        type,
-                        shapeId: shape.id(),
-                        shapeData: null,
-                    };
-                });
-                inverseEvent = shapes.map((shape) => {
-                    return {
-                        type: "CREATE",
-                        shapeId: shape.id(),
-                        shapeData: shape.toObject(),
-                    };
-                });
-                break;
+            }
+        } else if (prop.kind === "record") {
+            event = prop.nextRecord;
+            inverseEvent = prop.prevRecord;
         }
 
         if (event.length && inverseEvent.length && event.length === inverseEvent.length) {
