@@ -16,5 +16,5 @@
     "workspaces": [
         "apps/*"
     ],
-    "packageManager": "npm@11.6.0"
+    "packageManager": "npm@11.6.1"
 }
