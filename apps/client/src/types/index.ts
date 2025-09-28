@@ -98,7 +98,7 @@ export type CanvasMouseDown = {
     hasDraggedRef: React.RefObject<boolean>;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
-    shapeRef: React.RefObject<Konva.Shape | null>;
+    selectedShapesRef: React.RefObject<Konva.Shape[]>;
     deleteObjectRef: React.RefObject<Map<string, Konva.Shape> | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
 };
@@ -110,7 +110,7 @@ export type CanvasMouseMove = {
     hasDraggedRef: React.RefObject<boolean>;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
-    shapeRef: React.RefObject<Konva.Shape | null>;
+    selectedShapesRef: React.RefObject<Konva.Shape[]>;
     deleteObjectRef: React.RefObject<Map<string, Konva.Shape> | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
 };
@@ -126,7 +126,7 @@ export type CanvasMouseUp = {
     a2: Konva.Circle;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
-    shapeRef: React.RefObject<Konva.Shape | null>;
+    selectedShapesRef: React.RefObject<Konva.Shape[]>;
     deleteObjectRef: React.RefObject<Map<string, Konva.Shape> | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;

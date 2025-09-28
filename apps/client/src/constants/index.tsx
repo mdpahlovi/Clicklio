@@ -106,6 +106,31 @@ export const getRandomColor = () => {
     };
 };
 
+export const transformerConfig: Konva.TransformerConfig = {
+    nodes: [],
+    anchorSize: 11,
+    anchorStroke: "#4882ed",
+    anchorStrokeWidth: 1,
+    anchorCornerRadius: 6,
+    borderStroke: "#4882ed",
+    borderStrokeWidth: 1,
+    rotateAnchorOffset: 16,
+    anchorStyleFunc(anchor) {
+        if (anchor.name().includes("middle-")) {
+            anchor.x(anchor.x() + 3);
+            anchor.y(anchor.y() - 3);
+            anchor.width(6);
+            anchor.height(18);
+        }
+        if (anchor.name().includes("-center")) {
+            anchor.x(anchor.x() - 3);
+            anchor.y(anchor.y() + 3);
+            anchor.width(18);
+            anchor.height(6);
+        }
+    },
+};
+
 export const selectRectConfig: Konva.RectConfig = {
     x: 0,
     y: 0,

@@ -1,5 +1,4 @@
-import { anchorConfig, selectRectConfig } from "@/constants";
-import { Transformer } from "@/constants/konva";
+import { anchorConfig, selectRectConfig, transformerConfig } from "@/constants";
 import type {
     CanvasClick,
     CanvasDoubleClick,
@@ -30,7 +29,7 @@ export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef, se
     const sessionLayer = new Konva.Layer({ name: "Session" });
 
     const sr = new Konva.Rect(selectRectConfig);
-    const tr = new Transformer({}) as Konva.Transformer;
+    const tr = new Konva.Transformer(transformerConfig);
     const a1 = new Konva.Circle({ ...anchorConfig, name: "Anchor_1" });
     const a2 = new Konva.Circle({ ...anchorConfig, name: "Anchor_2" });
 
@@ -57,7 +56,7 @@ export const handleCanvasMouseDown = ({
     hasDraggedRef,
     startPointRef,
     selectedToolRef,
-    shapeRef,
+    selectedShapesRef,
     deleteObjectRef,
     throttleSyncShape,
 }: CanvasMouseDown) => {
@@ -93,14 +92,16 @@ export const handleCanvasMouseDown = ({
         return;
     }
 
-    shapeRef.current = createSpecificShape(selectedToolRef.current, pointer) || null;
-    if (shapeRef.current) {
-        contentLayer.add(shapeRef.current);
+    let shape = createSpecificShape(selectedToolRef.current, pointer) || null;
+    if (shape) {
+        contentLayer.add(shape);
         throttleSyncShape({
             type: "CREATE",
-            shapeId: shapeRef.current.id(),
-            shapeData: shapeRef.current.toObject(),
+            shapeId: shape.id(),
+            shapeData: shape.toObject(),
         });
+
+        selectedShapesRef.current = [shape];
     }
 };
 
@@ -111,7 +112,7 @@ export const handleCanvasMouseMove = ({
     hasDraggedRef,
     startPointRef,
     selectedToolRef,
-    shapeRef,
+    selectedShapesRef,
     deleteObjectRef,
     throttleSyncShape,
 }: CanvasMouseMove) => {
@@ -151,12 +152,13 @@ export const handleCanvasMouseMove = ({
         return;
     }
 
-    if (shapeRef.current) {
-        updateSpecificShape(selectedToolRef.current, startPointRef.current, pointer, shapeRef.current, e.evt.shiftKey);
+    let shape = selectedShapesRef.current[0];
+    if (shape) {
+        updateSpecificShape(selectedToolRef.current, startPointRef.current, pointer, shape, e.evt.shiftKey);
         throttleSyncShape({
             type: "UPDATE",
-            shapeId: shapeRef.current.id(),
-            shapeData: shapeRef.current.toObject(),
+            shapeId: shape.id(),
+            shapeData: shape.toObject(),
         });
     }
 };
@@ -171,7 +173,7 @@ export const handleCanvasMouseUp = ({
     a2,
     startPointRef,
     selectedToolRef,
-    shapeRef,
+    selectedShapesRef,
     deleteObjectRef,
     throttleSyncShape,
     handleBuildRecord,
@@ -227,20 +229,20 @@ export const handleCanvasMouseUp = ({
         setTransformer(tr, a1, a2, nodes, setCurrentObject);
     }
 
-    let object = shapeRef.current;
-    if (object) {
-        if (object.width() > 5 || object.height() > 5) {
+    let shape = selectedShapesRef.current[0];
+    if (shape) {
+        if (shape.width() > 5 || shape.height() > 5) {
             handleBuildRecord({
                 kind: "action",
                 type: "CREATE",
-                shapes: [object],
+                shapes: [shape],
             });
-            setTransformer(tr, a1, a2, [object], setCurrentObject);
+            setTransformer(tr, a1, a2, [shape], setCurrentObject);
         } else {
-            object.destroy();
+            shape.destroy();
             throttleSyncShape({
                 type: "DELETE",
-                shapeId: object.id(),
+                shapeId: shape.id(),
                 shapeData: null,
             });
         }
@@ -248,7 +250,7 @@ export const handleCanvasMouseUp = ({
 
     startPointRef.current = null;
     selectedToolRef.current = "select";
-    shapeRef.current = null;
+    selectedShapesRef.current = [];
     deleteObjectRef.current = null;
     setTool("select");
 };
@@ -430,17 +432,17 @@ export const handleCanvasDragStart = ({ e, layer, tr, a1, a2, prevRecordRef, nex
 };
 
 export const handleCanvasDragMove = ({ e, layer, a1, a2, throttleSyncShape }: CanvasDragMove) => {
-    const node = e.target;
+    const tNode = e.target;
 
-    if (node.name() === "Anchor_1") {
-        const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
+    if (tNode.name() === "Anchor_1") {
+        const shape = layer.findOne(`#${tNode.getAttr("shapeId")}`);
         if (shape) {
             const [, , x2, y2] = (shape as Konva.Line).points();
             const scaleX = shape.scaleX();
             const scaleY = shape.scaleY();
 
-            const relativeX1 = (node.x() - shape.x()) / scaleX;
-            const relativeY1 = (node.y() - shape.y()) / scaleY;
+            const relativeX1 = (tNode.x() - shape.x()) / scaleX;
+            const relativeY1 = (tNode.y() - shape.y()) / scaleY;
 
             (shape as Konva.Line).points([relativeX1, relativeY1, x2, y2]);
 
@@ -452,15 +454,15 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2, throttleSyncShape }: Ca
         }
     }
 
-    if (node.name() === "Anchor_2") {
-        const shape = layer.findOne(`#${node.getAttr("shapeId")}`);
+    if (tNode.name() === "Anchor_2") {
+        const shape = layer.findOne(`#${tNode.getAttr("shapeId")}`);
         if (shape) {
             const [x1, y1] = (shape as Konva.Line).points();
             const scaleX = shape.scaleX();
             const scaleY = shape.scaleY();
 
-            const relativeX2 = (node.x() - shape.x()) / scaleX;
-            const relativeY2 = (node.y() - shape.y()) / scaleY;
+            const relativeX2 = (tNode.x() - shape.x()) / scaleX;
+            const relativeY2 = (tNode.y() - shape.y()) / scaleY;
 
             (shape as Konva.Line).points([x1, y1, relativeX2, relativeY2]);
 
@@ -472,17 +474,17 @@ export const handleCanvasDragMove = ({ e, layer, a1, a2, throttleSyncShape }: Ca
         }
     }
 
-    if ((node instanceof Konva.Line || node instanceof Konva.Arrow) && node.points().length === 4) {
-        const points = node.points();
-        a1.setPosition({ x: points[0] + node.x(), y: points[1] + node.y() });
-        a2.setPosition({ x: points[2] + node.x(), y: points[3] + node.y() });
+    if ((tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) && tNode.points().length === 4) {
+        const points = tNode.points();
+        a1.setPosition({ x: points[0] + tNode.x(), y: points[1] + tNode.y() });
+        a2.setPosition({ x: points[2] + tNode.x(), y: points[3] + tNode.y() });
     }
 
-    if (node.id()) {
+    if (tNode.id()) {
         throttleSyncShape({
             type: "UPDATE",
-            shapeId: node.id(),
-            shapeData: node.toObject(),
+            shapeId: tNode.id(),
+            shapeData: tNode.toObject(),
         });
     }
 };
@@ -528,21 +530,39 @@ export const handleCanvasDragEnd = ({
 };
 
 export const handleTransform = ({ e, throttleSyncShape }: CanvasTransform) => {
-    const node = e.target;
+    const tNode = e.target;
 
-    if (node instanceof Konva.Shape && !(node instanceof Konva.Line || node instanceof Konva.Arrow)) {
-        node.setAttrs({
-            width: node.width() * node.scaleX(),
-            height: node.height() * node.scaleY(),
-            scaleX: 1,
-            scaleY: 1,
-        });
+    if (tNode instanceof Konva.Shape && !(tNode instanceof Konva.Line || tNode instanceof Konva.Arrow)) {
+        if (tNode instanceof Konva.Text) {
+            const currentFontSize = tNode.fontSize();
+            const scaleX = tNode.scaleX();
+            const scaleY = tNode.scaleY();
 
-        if (node.id()) {
+            const scaleFactor = (scaleX + scaleY) / 2;
+            const newFontSize = currentFontSize * scaleFactor;
+
+            tNode.setAttrs({
+                fontSize: Math.round(newFontSize),
+                scaleX: 1,
+                scaleY: 1,
+            });
+        } else {
+            const newWidth = tNode.width() * tNode.scaleX();
+            const newHeight = tNode.height() * tNode.scaleY();
+
+            tNode.setAttrs({
+                width: Math.round(newWidth),
+                height: Math.round(newHeight),
+                scaleX: 1,
+                scaleY: 1,
+            });
+        }
+
+        if (tNode.id()) {
             throttleSyncShape({
                 type: "UPDATE",
-                shapeId: node.id(),
-                shapeData: node.toObject(),
+                shapeId: tNode.id(),
+                shapeData: tNode.toObject(),
             });
         }
     }
