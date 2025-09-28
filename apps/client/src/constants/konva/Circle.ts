@@ -17,5 +17,5 @@ export class Circle extends Konva.Shape<Konva.ShapeConfig> {
     }
 }
 
-Circle.prototype.className = "TLCircle";
+Circle.prototype.className = "CCircle";
 _registerNode(Circle);

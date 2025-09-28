@@ -1,4 +1,5 @@
-import { anchorConfig, selectRectConfig, transformerConfig } from "@/constants";
+import { anchorConfig, selectRectConfig } from "@/constants";
+import { Transformer } from "@/constants/konva";
 import type {
     CanvasClick,
     CanvasDoubleClick,
@@ -29,7 +30,7 @@ export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef, se
     const sessionLayer = new Konva.Layer({ name: "Session" });
 
     const sr = new Konva.Rect(selectRectConfig);
-    const tr = new Konva.Transformer(transformerConfig);
+    const tr = new Transformer({}) as Konva.Transformer;
     const a1 = new Konva.Circle({ ...anchorConfig, name: "Anchor_1" });
     const a2 = new Konva.Circle({ ...anchorConfig, name: "Anchor_2" });
 

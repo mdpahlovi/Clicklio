@@ -62,7 +62,7 @@ function Room({ room, name, currUser, users }: RoomProps) {
             if (controlLayer && contentLayer) {
                 const nodes: Konva.Node[] = [];
 
-                const tr = controlLayer.findOne("Transformer") as Konva.Transformer;
+                const tr = controlLayer.findOne("CTransformer") as Konva.Transformer;
                 const a1 = controlLayer.findOne(".Anchor_1") as Konva.Circle;
                 const a2 = controlLayer.findOne(".Anchor_2") as Konva.Circle;
 
