@@ -98,7 +98,7 @@ export const defaultColors = {
 };
 
 export const getRandomColor = () => {
-    const index = ((Math.random() * 6) | 0) + 1;
+    const index = (Math.random() * 6) | 0;
 
     return {
         fill: defaultColors.fill[index],
