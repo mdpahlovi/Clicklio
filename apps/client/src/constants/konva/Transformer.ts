@@ -981,7 +981,7 @@ Factory.addGetterSetter(Transformer, "anchorSize", 11, getNumberValidator());
 Factory.addGetterSetter(Transformer, "rotateEnabled", true);
 Factory.addGetterSetter(Transformer, "rotateLineVisible", true);
 Factory.addGetterSetter(Transformer, "rotationSnaps", []);
-Factory.addGetterSetter(Transformer, "rotateAnchorOffset", 15.6, getNumberValidator()); // Hypotenuse is 22
+Factory.addGetterSetter(Transformer, "rotateAnchorOffset", 12.7, getNumberValidator());
 Factory.addGetterSetter(Transformer, "rotateAnchorCursor", rotate);
 Factory.addGetterSetter(Transformer, "rotationSnapTolerance", 5, getNumberValidator());
 Factory.addGetterSetter(Transformer, "borderEnabled", true);
@@ -996,7 +996,7 @@ Factory.addGetterSetter(Transformer, "keepRatio", true);
 Factory.addGetterSetter(Transformer, "shiftBehavior", "default");
 Factory.addGetterSetter(Transformer, "centeredScaling", false);
 Factory.addGetterSetter(Transformer, "ignoreStroke", false);
-Factory.addGetterSetter(Transformer, "padding", 0, getNumberValidator());
+Factory.addGetterSetter(Transformer, "padding", 4, getNumberValidator());
 Factory.addGetterSetter(Transformer, "nodes");
 Factory.addGetterSetter(Transformer, "node");
 Factory.addGetterSetter(Transformer, "boundBoxFunc");
