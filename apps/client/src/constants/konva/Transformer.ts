@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { rotate } from "@/constants";
 import { Factory } from "konva/lib/Factory";
 import { _registerNode, Konva } from "konva/lib/Global";
 import { Group } from "konva/lib/Group";
@@ -54,7 +55,7 @@ const ANGLES = {
 };
 const TOUCH_DEVICE = "ontouchstart" in Konva._global;
 function getCursor(anchorName, rad, rotateCursor) {
-    if (anchorName === "rotater") {
+    if (anchorName.includes("rotator")) {
         return rotateCursor;
     }
     rad += Util.degToRad(ANGLES[anchorName] || 0);
@@ -348,17 +349,23 @@ export class Transformer extends Group {
         ANCHORS_NAMES.forEach((name) => {
             this._createAnchor(name);
         });
-        this._createAnchor("rotater");
+        this._createAnchor("rotator-top-left");
+        this._createAnchor("rotator-top-right");
+        this._createAnchor("rotator-bottom-left");
+        this._createAnchor("rotator-bottom-right");
     }
     _createAnchor(name) {
         const anchor = new Rect({
             stroke: "#4882ed",
             fill: "white",
             strokeWidth: 1,
+            shadowColor: "#4882ed",
+            shadowBlur: 1,
             name: name + " _anchor",
             dragDistance: 0,
             draggable: true,
-            hitStrokeWidth: TOUCH_DEVICE ? 10 : "auto",
+            hitStrokeWidth: 0,
+            perfectDrawEnabled: false,
         });
         const self = this;
         anchor.on("mousedown touchstart", function (e) {
@@ -395,9 +402,6 @@ export class Transformer extends Group {
                 ctx.beginPath();
                 ctx.rect(-padding, -padding, shape.width() + padding * 2, shape.height() + padding * 2);
                 ctx.moveTo(shape.width() / 2, -padding);
-                if (tr.rotateEnabled() && tr.rotateLineVisible()) {
-                    ctx.lineTo(shape.width() / 2, -tr.rotateAnchorOffset() * Util._sign(shape.height()) - padding);
-                }
                 ctx.fillStrokeShape(shape);
             },
             hitFunc: (ctx, shape) => {
@@ -474,16 +478,31 @@ export class Transformer extends Group {
         if (oldAbs.x === newAbs.x && oldAbs.y === newAbs.y) {
             return;
         }
-        if (this._movingAnchorName === "rotater") {
+        if (this._movingAnchorName && this._movingAnchorName.includes("rotator")) {
             const attrs = this._getNodeRect();
-            x = anchorNode.x() - attrs.width / 2;
-            y = -anchorNode.y() + attrs.height / 2;
-            let delta = Math.atan2(-y, x) + Math.PI / 2;
+            const centerX = attrs.width / 2;
+            const centerY = attrs.height / 2;
+
+            x = anchorNode.x() - centerX;
+            y = anchorNode.y() - centerY;
+
+            let delta = Math.atan2(y, x);
+
+            if (this._movingAnchorName === "rotator-top-left") {
+                delta = Math.atan2(-centerY, -centerX) - Math.atan2(anchorNode.y() - centerY, anchorNode.x() - centerX);
+            } else if (this._movingAnchorName === "rotator-top-right") {
+                delta = Math.atan2(-centerY, centerX) - Math.atan2(anchorNode.y() - centerY, anchorNode.x() - centerX);
+            } else if (this._movingAnchorName === "rotator-bottom-left") {
+                delta = Math.atan2(centerY, -centerX) - Math.atan2(anchorNode.y() - centerY, anchorNode.x() - centerX);
+            } else if (this._movingAnchorName === "rotator-bottom-right") {
+                delta = Math.atan2(centerY, centerX) - Math.atan2(anchorNode.y() - centerY, anchorNode.x() - centerX);
+            }
+
             if (attrs.height < 0) {
                 delta -= Math.PI;
             }
             const oldRotation = Konva.getAngle(this.rotation());
-            const newRotation = oldRotation + delta;
+            const newRotation = oldRotation - delta;
             const tol = Konva.getAngle(this.rotationSnapTolerance());
             const snappedRot = getSnap(this.rotationSnaps(), newRotation, tol);
             const diff = snappedRot - attrs.rotation;
@@ -781,6 +800,7 @@ export class Transformer extends Group {
         const padding = this.padding();
         const anchorSize = this.anchorSize();
         const anchors = this.find("._anchor");
+        const rotateOffset = this.rotateAnchorOffset();
         anchors.forEach((node) => {
             node.setAttrs({
                 width: anchorSize,
@@ -803,7 +823,10 @@ export class Transformer extends Group {
         this._batchChangeChild(".top-center", {
             x: width / 2,
             y: 0,
-            offsetY: anchorSize / 2 + padding,
+            width: 18,
+            height: 6,
+            offsetX: 9,
+            offsetY: 3 + padding,
             visible: resizeEnabled && enabledAnchors.indexOf("top-center") >= 0,
         });
         this._batchChangeChild(".top-right", {
@@ -816,13 +839,19 @@ export class Transformer extends Group {
         this._batchChangeChild(".middle-left", {
             x: 0,
             y: height / 2,
-            offsetX: anchorSize / 2 + padding,
+            width: 6,
+            height: 18,
+            offsetX: 3 + padding,
+            offsetY: 9,
             visible: resizeEnabled && enabledAnchors.indexOf("middle-left") >= 0,
         });
         this._batchChangeChild(".middle-right", {
             x: width,
             y: height / 2,
-            offsetX: anchorSize / 2 - padding,
+            width: 6,
+            height: 18,
+            offsetX: 3 - padding,
+            offsetY: 9,
             visible: resizeEnabled && enabledAnchors.indexOf("middle-right") >= 0,
         });
         this._batchChangeChild(".bottom-left", {
@@ -835,7 +864,10 @@ export class Transformer extends Group {
         this._batchChangeChild(".bottom-center", {
             x: width / 2,
             y: height,
-            offsetY: anchorSize / 2 - padding,
+            width: 18,
+            height: 6,
+            offsetX: 9,
+            offsetY: 3 - padding,
             visible: resizeEnabled && enabledAnchors.indexOf("bottom-center") >= 0,
         });
         this._batchChangeChild(".bottom-right", {
@@ -845,9 +877,28 @@ export class Transformer extends Group {
             offsetY: anchorSize / 2 - padding,
             visible: resizeEnabled && enabledAnchors.indexOf("bottom-right") >= 0,
         });
-        this._batchChangeChild(".rotater", {
-            x: width / 2,
-            y: -this.rotateAnchorOffset() * Util._sign(height) - padding,
+        this._batchChangeChild(".rotator-top-left", {
+            x: -rotateOffset,
+            y: -rotateOffset,
+            opacity: 0,
+            visible: this.rotateEnabled(),
+        });
+        this._batchChangeChild(".rotator-top-right", {
+            x: width + rotateOffset,
+            y: -rotateOffset,
+            opacity: 0,
+            visible: this.rotateEnabled(),
+        });
+        this._batchChangeChild(".rotator-bottom-left", {
+            x: -rotateOffset,
+            y: height + rotateOffset,
+            opacity: 0,
+            visible: this.rotateEnabled(),
+        });
+        this._batchChangeChild(".rotator-bottom-right", {
+            x: width + rotateOffset,
+            y: height + rotateOffset,
+            opacity: 0,
             visible: this.rotateEnabled(),
         });
         this._batchChangeChild(".back", {
@@ -926,12 +977,12 @@ _registerNode(Transformer);
 Factory.addGetterSetter(Transformer, "enabledAnchors", ANCHORS_NAMES, validateAnchors);
 Factory.addGetterSetter(Transformer, "flipEnabled", true, getBooleanValidator());
 Factory.addGetterSetter(Transformer, "resizeEnabled", true);
-Factory.addGetterSetter(Transformer, "anchorSize", 12, getNumberValidator());
+Factory.addGetterSetter(Transformer, "anchorSize", 11, getNumberValidator());
 Factory.addGetterSetter(Transformer, "rotateEnabled", true);
 Factory.addGetterSetter(Transformer, "rotateLineVisible", true);
 Factory.addGetterSetter(Transformer, "rotationSnaps", []);
-Factory.addGetterSetter(Transformer, "rotateAnchorOffset", 22, getNumberValidator());
-Factory.addGetterSetter(Transformer, "rotateAnchorCursor", "crosshair");
+Factory.addGetterSetter(Transformer, "rotateAnchorOffset", 15.6, getNumberValidator()); // Hypotenuse is 22
+Factory.addGetterSetter(Transformer, "rotateAnchorCursor", rotate);
 Factory.addGetterSetter(Transformer, "rotationSnapTolerance", 5, getNumberValidator());
 Factory.addGetterSetter(Transformer, "borderEnabled", true);
 Factory.addGetterSetter(Transformer, "anchorStroke", "#4882ed");

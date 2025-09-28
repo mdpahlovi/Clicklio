@@ -59,7 +59,9 @@ export const fontFamilyOptions = [
     { value: "Helvetica", label: "Helvetica" },
 ];
 
-export const circle = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='20' height='20' color='currentColor' fill='none'%3E%3Ccircle cx='12' cy='12' r='10' stroke='currentColor' stroke-width='1.5' stroke-linejoin='round' /%3E%3C/svg%3E"), auto`;
+export const circle = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16' color='currentColor' fill='none'%3E%3Ccircle cx='12' cy='12' r='10' stroke='currentColor' stroke-width='1.5' stroke-linejoin='round' /%3E%3C/svg%3E"), auto`;
+
+export const rotate = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16' color='currentColor' fill='none'%3E%3Cpath d='M20.0092 2V5.13219C20.0092 5.42605 19.6418 5.55908 19.4537 5.33333C17.6226 3.2875 14.9617 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' /%3E%3C/svg%3E") 11 11, auto`;
 
 export const tools = [
     { name: "Hand Tool", key: "H" },
@@ -93,6 +95,15 @@ export const editors = [
 export const defaultColors = {
     fill: ["#FFF6B6", "#F8D3AF", "#FFC6C6", "#ADF0C7", "#C6DCFF", "#DEDAFF"],
     stroke: ["#FFDC4A", "#FE9F4D", "#FF6464", "#2DC75C", "#659DF2", "#8F7FEE"],
+};
+
+export const getRandomColor = () => {
+    const index = ((Math.random() * 6) | 0) + 1;
+
+    return {
+        fill: defaultColors.fill[index],
+        stroke: defaultColors.stroke[index],
+    };
 };
 
 export const selectRectConfig: Konva.RectConfig = {

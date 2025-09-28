@@ -1,4 +1,4 @@
-import { circle } from "@/constants";
+import { circle, getRandomColor } from "@/constants";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { BuildRecord, ShapeEvent } from "@/types";
 import { getVisibleCenter } from "@/utils/utils";
@@ -75,6 +75,7 @@ export function useToolActions({
                     (image) => {
                         const canvasCenter = getVisibleCenter(stage);
                         const height = 192 * (image.height() / image.width());
+                        const stroke = getRandomColor().stroke;
 
                         image.setAttrs({
                             x: canvasCenter.x - 192 / 2,
@@ -82,7 +83,7 @@ export function useToolActions({
                             imageSrc: reader.result as string,
                             width: 192,
                             height,
-                            stroke: "#000000",
+                            stroke,
                             strokeWidth: 1,
                             id: uuid(),
                             draggable: true,
@@ -177,6 +178,7 @@ export function useToolActions({
 
             const canvasCenter = getVisibleCenter(stage);
             const height = 192 * (video.videoHeight / video.videoWidth);
+            const stroke = getRandomColor().stroke;
 
             const webcamImage = new Konva.Image({
                 image: video,
@@ -184,7 +186,7 @@ export function useToolActions({
                 y: canvasCenter.y - height / 2,
                 width: 192,
                 height,
-                stroke: "#000000",
+                stroke,
                 strokeWidth: 1,
                 name: "Webcam",
                 draggable: true,

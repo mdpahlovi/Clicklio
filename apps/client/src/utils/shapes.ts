@@ -1,17 +1,18 @@
+import { getRandomColor } from "@/constants";
 import { Circle, Diamond, Triangle } from "@/constants/konva";
 import type { Tool } from "@/types";
 import Konva from "konva";
 import type { Vector2d } from "konva/lib/types";
 import { v4 as uuid } from "uuid";
 
-export const createRectangle = (pointer: Vector2d, baseColor: string) => {
+export const createRectangle = (pointer: Vector2d, fill: string, stroke: string) => {
     return new Konva.Rect({
         x: pointer.x,
         y: pointer.y,
         width: 0,
         height: 0,
-        fill: baseColor,
-        stroke: baseColor,
+        fill,
+        stroke,
         strokeWidth: 1,
         id: uuid(),
         draggable: true,
@@ -19,14 +20,14 @@ export const createRectangle = (pointer: Vector2d, baseColor: string) => {
     });
 };
 
-export const createDiamond = (pointer: Vector2d, baseColor: string) => {
+export const createDiamond = (pointer: Vector2d, fill: string, stroke: string) => {
     return new Diamond({
         x: pointer.x,
         y: pointer.y,
         width: 0,
         height: 0,
-        fill: baseColor,
-        stroke: baseColor,
+        fill,
+        stroke,
         strokeWidth: 1,
         id: uuid(),
         draggable: true,
@@ -34,14 +35,14 @@ export const createDiamond = (pointer: Vector2d, baseColor: string) => {
     });
 };
 
-export const createTriangle = (pointer: Vector2d, baseColor: string) => {
+export const createTriangle = (pointer: Vector2d, fill: string, stroke: string) => {
     return new Triangle({
         x: pointer.x,
         y: pointer.y,
         width: 0,
         height: 0,
-        fill: baseColor,
-        stroke: baseColor,
+        fill,
+        stroke,
         strokeWidth: 1,
         id: uuid(),
         draggable: true,
@@ -49,14 +50,14 @@ export const createTriangle = (pointer: Vector2d, baseColor: string) => {
     });
 };
 
-export const createCircle = (pointer: Vector2d, baseColor: string) => {
+export const createCircle = (pointer: Vector2d, fill: string, stroke: string) => {
     return new Circle({
         x: pointer.x,
         y: pointer.y,
         width: 0,
         height: 0,
-        fill: baseColor,
-        stroke: baseColor,
+        fill,
+        stroke,
         strokeWidth: 1,
         id: uuid(),
         draggable: true,
@@ -64,10 +65,10 @@ export const createCircle = (pointer: Vector2d, baseColor: string) => {
     });
 };
 
-export const createLine = (pointer: Vector2d, baseColor: string) => {
+export const createLine = (pointer: Vector2d, stroke: string) => {
     return new Konva.Line({
         points: [pointer.x, pointer.y, pointer.x, pointer.y],
-        stroke: baseColor,
+        stroke,
         strokeWidth: 3,
         lineCap: "round",
         id: uuid(),
@@ -77,10 +78,10 @@ export const createLine = (pointer: Vector2d, baseColor: string) => {
     });
 };
 
-export const createArrow = (pointer: Vector2d, baseColor: string) => {
+export const createArrow = (pointer: Vector2d, stroke: string) => {
     return new Konva.Arrow({
         points: [pointer.x, pointer.y, pointer.x, pointer.y],
-        stroke: baseColor,
+        stroke,
         strokeWidth: 3,
         lineCap: "round",
         id: uuid(),
@@ -90,10 +91,10 @@ export const createArrow = (pointer: Vector2d, baseColor: string) => {
     });
 };
 
-export const createPath = (pointer: Vector2d, baseColor: string) => {
+export const createPath = (pointer: Vector2d, stroke: string) => {
     return new Konva.Line({
         points: [pointer.x, pointer.y],
-        stroke: baseColor,
+        stroke,
         strokeWidth: 3,
         lineCap: "round",
         lineJoin: "round",
@@ -104,14 +105,12 @@ export const createPath = (pointer: Vector2d, baseColor: string) => {
     });
 };
 
-export const createText = (pointer: Vector2d, baseColor: string) => {
+export const createText = (pointer: Vector2d, stroke: string) => {
     return new Konva.Text({
         x: pointer.x,
         y: pointer.y,
         text: "Tap To Type",
-        fill: baseColor,
-        stroke: baseColor,
-        strokeWidth: 1,
+        fill: stroke,
         fontFamily: "Poppins",
         fontSize: 16,
         fontStyle: "normal",
@@ -122,32 +121,32 @@ export const createText = (pointer: Vector2d, baseColor: string) => {
 };
 
 export const createSpecificShape = (shape: Tool, pointer: Vector2d) => {
-    const baseColor = "#000000";
+    const { fill, stroke } = getRandomColor();
 
     switch (shape) {
         case "rect":
-            return createRectangle(pointer, baseColor);
+            return createRectangle(pointer, fill, stroke);
 
         case "diamond":
-            return createDiamond(pointer, baseColor);
+            return createDiamond(pointer, fill, stroke);
 
         case "triangle":
-            return createTriangle(pointer, baseColor);
+            return createTriangle(pointer, fill, stroke);
 
         case "circle":
-            return createCircle(pointer, baseColor);
+            return createCircle(pointer, fill, stroke);
 
         case "line":
-            return createLine(pointer, baseColor);
+            return createLine(pointer, stroke);
 
         case "arrow":
-            return createArrow(pointer, baseColor);
+            return createArrow(pointer, stroke);
 
         case "path":
-            return createPath(pointer, baseColor);
+            return createPath(pointer, stroke);
 
         case "text":
-            return createText(pointer, baseColor);
+            return createText(pointer, stroke);
     }
 };
 
