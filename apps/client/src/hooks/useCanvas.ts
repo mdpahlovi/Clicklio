@@ -34,12 +34,11 @@ type TCanvasMouseMove = {
 type TCanvasDragMove = {
     e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
-    controlLayer: Konva.Layer;
-    contentLayer: Konva.Layer;
-    sessionLayer: Konva.Layer;
     tr: Konva.Transformer;
     a1: Konva.Circle;
     a2: Konva.Circle;
+    vL: Konva.Line;
+    hL: Konva.Line;
 };
 
 type TCanvasTransform = {
@@ -72,7 +71,10 @@ export function useCanvas({ room }: { room: string | null }) {
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
     const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
     const prevRecordRef = useRef<ShapeEvent[]>([]);
-    const guideLinesRef = useRef<Konva.Line[]>([]);
+    const nodePointsRef = useRef<{ vPoints: number[]; hPoints: number[] }>({
+        vPoints: [],
+        hPoints: [],
+    });
 
     const throttleManagerRef = useRef<ThrottleManager | null>(null);
 
@@ -116,24 +118,20 @@ export function useCanvas({ room }: { room: string | null }) {
         });
     }, 16);
 
-    const throttledDragMove = useThrottledCallback(
-        ({ e, stage, controlLayer, contentLayer, sessionLayer, tr, a1, a2 }: TCanvasDragMove) => {
-            handleCanvasDragMove({
-                e,
-                stage,
-                contentLayer,
-                controlLayer,
-                sessionLayer,
-                tr,
-                a1,
-                a2,
-                guideLinesRef,
-                selectedShapesRef,
-                throttleSyncShape,
-            });
-        },
-        16,
-    );
+    const throttledDragMove = useThrottledCallback(({ e, stage, tr, a1, a2, vL, hL }: TCanvasDragMove) => {
+        handleCanvasDragMove({
+            e,
+            stage,
+            tr,
+            a1,
+            a2,
+            vL,
+            hL,
+            nodePointsRef,
+            selectedShapesRef,
+            throttleSyncShape,
+        });
+    }, 16);
 
     const throttledTransform = useThrottledCallback(({ e }: TCanvasTransform) => {
         handleTransform({
@@ -242,7 +240,10 @@ export function useCanvas({ room }: { room: string | null }) {
         konva.stage.on("dragstart", (e) => {
             handleCanvasDragStart({
                 e,
-                layer: konva.contentLayer,
+                stage: konva.stage,
+                contentLayer: konva.contentLayer,
+                sessionLayer: konva.sessionLayer,
+                nodePointsRef,
                 selectedShapesRef,
                 prevRecordRef,
                 setCurrentObject,
@@ -253,12 +254,11 @@ export function useCanvas({ room }: { room: string | null }) {
             throttledDragMove({
                 e,
                 stage: konva.stage,
-                controlLayer: konva.controlLayer,
-                contentLayer: konva.contentLayer,
-                sessionLayer: konva.sessionLayer,
                 tr: konva.tr,
                 a1: konva.a1,
                 a2: konva.a2,
+                vL: konva.vL,
+                hL: konva.hL,
             });
         });
 
@@ -267,7 +267,9 @@ export function useCanvas({ room }: { room: string | null }) {
                 tr: konva.tr,
                 a1: konva.a1,
                 a2: konva.a2,
-                guideLinesRef,
+                vL: konva.vL,
+                hL: konva.hL,
+                nodePointsRef,
                 selectedShapesRef,
                 prevRecordRef,
                 setCurrentObject,
@@ -278,7 +280,10 @@ export function useCanvas({ room }: { room: string | null }) {
         konva.tr.on("transformstart", (e) => {
             handleCanvasDragStart({
                 e,
-                layer: konva.contentLayer,
+                stage: konva.stage,
+                contentLayer: konva.contentLayer,
+                sessionLayer: konva.sessionLayer,
+                nodePointsRef,
                 selectedShapesRef,
                 prevRecordRef,
                 setCurrentObject,
@@ -292,7 +297,9 @@ export function useCanvas({ room }: { room: string | null }) {
                 tr: konva.tr,
                 a1: konva.a1,
                 a2: konva.a2,
-                guideLinesRef,
+                vL: konva.vL,
+                hL: konva.hL,
+                nodePointsRef,
                 selectedShapesRef,
                 prevRecordRef,
                 setCurrentObject,

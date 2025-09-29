@@ -147,14 +147,26 @@ export const selectRectConfig: Konva.RectConfig = {
     strokeWidth: 1,
     visible: false,
     listening: false,
+    perfectDrawEnabled: false,
 };
 
 export const anchorConfig: Konva.CircleConfig = {
     x: 0,
     y: 0,
-    radius: 6,
-    fill: "rgba(72, 130, 237, 1)",
-    strokeWidth: 0,
+    radius: 5,
+    fill: "white",
+    stroke: "#4882ed",
+    strokeWidth: 1,
     draggable: true,
     visible: false,
+    perfectDrawEnabled: false,
+};
+
+export const guideLineConfig: Konva.LineConfig = {
+    stroke: "#4882ED",
+    strokeWidth: 1,
+    dash: [4, 6],
+    visible: false,
+    listening: false,
+    perfectDrawEnabled: false,
 };

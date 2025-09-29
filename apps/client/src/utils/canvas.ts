@@ -1,4 +1,4 @@
-import { anchorConfig, selectRectConfig, transformerConfig } from "@/constants";
+import { anchorConfig, guideLineConfig, selectRectConfig, transformerConfig } from "@/constants";
 import type {
     CanvasClick,
     CanvasDoubleClick,
@@ -22,61 +22,79 @@ export type Guide = {
     lineGuide: number;
     offset: number;
     orientation: "H" | "V";
-    snap: "start" | "center" | "end";
 };
 
-export const GUIDELINE_OFFSET = 5;
-
-export function getGuidePoints(
+export function getNodesPoints(
     contentLayer: Konva.Layer,
     overlayLayer: Konva.Layer,
     stage: Konva.Stage,
-    nodes: Konva.Shape[],
-    snapTolerance = GUIDELINE_OFFSET,
-): Guide[] {
-    if (!nodes?.length) return [];
+    tNode: Konva.Shape,
+): { vPoints: number[]; hPoints: number[] } {
+    const vPoints: number[] = [0, stage.width() / 2, stage.width()];
+    const hPoints: number[] = [0, stage.height() / 2, stage.height()];
 
-    const stageWidth = stage.width();
-    const stageHeight = stage.height();
+    const allNode = [...contentLayer.getChildren(), ...overlayLayer.getChildren()];
 
-    const allVNodes: number[] = [0, stageWidth / 2, stageWidth];
-    const allHNodes: number[] = [0, stageHeight / 2, stageHeight];
+    for (const node of allNode) {
+        if (Object.is(node, tNode)) continue;
 
-    const referenceNodes = [...contentLayer.getChildren(), ...overlayLayer.getChildren()];
+        const cltRect = node.getClientRect();
 
-    for (const node of referenceNodes) {
-        if (nodes.includes(node as Konva.Shape)) continue;
-
-        const rect = node.getClientRect({ skipStroke: true, skipShadow: true });
-
-        allVNodes.push(rect.x, rect.x + rect.width, rect.x + rect.width / 2);
-        allHNodes.push(rect.y, rect.y + rect.height, rect.y + rect.height / 2);
+        vPoints.push(cltRect.x, cltRect.x + cltRect.width / 2, cltRect.x + cltRect.width);
+        hPoints.push(cltRect.y, cltRect.y + cltRect.height / 2, cltRect.y + cltRect.height);
     }
 
-    const cltRec = nodes[0].getClientRect({ skipStroke: true, skipShadow: true });
-    const absPos = nodes[0].getAbsolutePosition();
+    return { vPoints, hPoints };
+}
 
-    const currVNode = [
-        { guide: cltRec.x, offset: absPos.x - cltRec.x, snap: "start" as const },
-        { guide: cltRec.x + cltRec.width / 2, offset: absPos.x - cltRec.x - cltRec.width / 2, snap: "center" as const },
-        { guide: cltRec.x + cltRec.width, offset: absPos.x - cltRec.x - cltRec.width, snap: "end" as const },
-    ];
+export function getClosePoints(
+    nodePointsRef: React.RefObject<{ vPoints: number[]; hPoints: number[] }>,
+    tNode: Konva.Shape,
+    snapTolerance: number = 5,
+): Guide[] {
+    const tNodeVPoints: Array<{ guide: number; offset: number }> = [];
+    const tNodeHPoints: Array<{ guide: number; offset: number }> = [];
 
-    const currHNode = [
-        { guide: cltRec.y, offset: absPos.y - cltRec.y, snap: "start" as const },
-        { guide: cltRec.y + cltRec.height / 2, offset: absPos.y - cltRec.y - cltRec.height / 2, snap: "center" as const },
-        { guide: cltRec.y + cltRec.height, offset: absPos.y - cltRec.y - cltRec.height, snap: "end" as const },
-    ];
+    const cltRec = tNode.getClientRect();
+    const absPos = tNode.getAbsolutePosition();
+
+    if ((tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) && tNode.points().length === 4) {
+        const points = tNode.points();
+        const scaleX = tNode.scaleX();
+        const scaleY = tNode.scaleY();
+
+        tNodeVPoints.push(
+            { guide: points[0] * scaleX + absPos.x, offset: points[0] * scaleX },
+            { guide: points[2] * scaleX + absPos.x, offset: points[2] * scaleX },
+        );
+
+        tNodeHPoints.push(
+            { guide: points[1] * scaleY + absPos.y, offset: points[1] * scaleY },
+            { guide: points[3] * scaleY + absPos.y, offset: points[3] * scaleY },
+        );
+    } else {
+        tNodeVPoints.push(
+            { guide: cltRec.x, offset: absPos.x - cltRec.x },
+            { guide: cltRec.x + cltRec.width / 2, offset: absPos.x - cltRec.x - cltRec.width / 2 },
+            { guide: cltRec.x + cltRec.width, offset: absPos.x - cltRec.x - cltRec.width },
+        );
+
+        tNodeHPoints.push(
+            { guide: cltRec.y, offset: absPos.y - cltRec.y },
+            { guide: cltRec.y + cltRec.height / 2, offset: absPos.y - cltRec.y - cltRec.height / 2 },
+            { guide: cltRec.y + cltRec.height, offset: absPos.y - cltRec.y - cltRec.height },
+        );
+    }
 
     let bestVertical: Guide | null = null;
     let bestVDiff = Infinity;
 
-    vSearch: for (const g of allVNodes) {
-        for (const anchor of currVNode) {
+    vSearch: for (const g of nodePointsRef.current.vPoints) {
+        for (const anchor of tNodeVPoints) {
             const diff = Math.abs(g - anchor.guide);
             if (diff < bestVDiff && diff < snapTolerance) {
                 bestVDiff = diff;
-                bestVertical = { lineGuide: g, offset: anchor.offset, orientation: "V", snap: anchor.snap };
+                bestVertical = { lineGuide: g, offset: anchor.offset, orientation: "V" };
                 if (bestVDiff === 0) break vSearch;
             }
         }
@@ -85,12 +103,12 @@ export function getGuidePoints(
     let bestHorizontal: Guide | null = null;
     let bestHDiff = Infinity;
 
-    hSearch: for (const g of allHNodes) {
-        for (const anchor of currHNode) {
+    hSearch: for (const g of nodePointsRef.current.hPoints) {
+        for (const anchor of tNodeHPoints) {
             const diff = Math.abs(g - anchor.guide);
             if (diff < bestHDiff && diff < snapTolerance) {
                 bestHDiff = diff;
-                bestHorizontal = { lineGuide: g, offset: anchor.offset, orientation: "H", snap: anchor.snap };
+                bestHorizontal = { lineGuide: g, offset: anchor.offset, orientation: "H" };
                 if (bestHDiff === 0) break hSearch;
             }
         }
@@ -99,32 +117,21 @@ export function getGuidePoints(
     return [bestVertical, bestHorizontal].filter(Boolean) as Guide[];
 }
 
-export function drawGuideLines(guides: Guide[], guideLinesRef: React.RefObject<Konva.Line[]>, layer: Konva.Layer, stage: Konva.Stage) {
-    const len = Math.max(stage.width(), stage.height()) * 4;
+export function showGuideLines(guides: Guide[], stage: Konva.Stage, vL: Konva.Line, hL: Konva.Line) {
     for (const g of guides) {
-        const line = new Konva.Line({
-            points: g.orientation === "H" ? [-len, 0, len, 0] : [0, -len, 0, len],
-            stroke: "#4882ED",
-            strokeWidth: 1,
-            dash: [4, 6],
-            name: "GuideLine",
-            listening: false,
-            perfectDrawEnabled: false,
-        });
-        layer.add(line);
         if (g.orientation === "H") {
-            line.absolutePosition({ x: 0, y: g.lineGuide });
-        } else {
-            line.absolutePosition({ x: g.lineGuide, y: 0 });
+            hL.points([0, g.lineGuide, stage.width(), g.lineGuide]);
+            hL.visible(true);
+        } else if (g.orientation === "V") {
+            vL.points([g.lineGuide, 0, g.lineGuide, stage.height()]);
+            vL.visible(true);
         }
-        guideLinesRef.current.push(line);
     }
 }
 
-export function clearGuideLines(guideLinesRef: React.RefObject<Konva.Line[]>) {
-    if (!guideLinesRef.current) return;
-    guideLinesRef.current.forEach((line) => line.destroy());
-    guideLinesRef.current = [];
+export function hideGuideLines(vL: Konva.Line, hL: Konva.Line) {
+    vL.visible(false);
+    hL.visible(false);
 }
 
 export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef, sessionLayerRef }: InitializeKonva) => {
@@ -142,6 +149,8 @@ export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef, se
     const tr = new Konva.Transformer(transformerConfig);
     const a1 = new Konva.Circle({ ...anchorConfig, name: "Anchor_1" });
     const a2 = new Konva.Circle({ ...anchorConfig, name: "Anchor_2" });
+    const vL = new Konva.Line({ ...guideLineConfig, name: "V_GuideLine" });
+    const hL = new Konva.Line({ ...guideLineConfig, name: "H_GuideLine" });
 
     stageRef.current = stage;
     controlLayerRef.current = controlLayer;
@@ -152,9 +161,11 @@ export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef, se
     controlLayer.add(tr);
     controlLayer.add(a1);
     controlLayer.add(a2);
+    controlLayer.add(vL);
+    controlLayer.add(hL);
     controlLayer.add(sr);
 
-    return { stage, controlLayer, contentLayer, sessionLayer, sr, tr, a1, a2 };
+    return { stage, controlLayer, contentLayer, sessionLayer, sr, tr, a1, a2, vL, hL };
 };
 
 export const handleCanvasMouseDown = ({
@@ -518,11 +529,20 @@ export const handleCanvasDoubleClick = ({ e, stage, tr, isEditing, throttleSyncS
     });
 };
 
-export const handleCanvasDragStart = ({ e, layer, selectedShapesRef, prevRecordRef, setCurrentObject }: CanvasDragStart) => {
+export const handleCanvasDragStart = ({
+    e,
+    stage,
+    contentLayer,
+    sessionLayer,
+    nodePointsRef,
+    selectedShapesRef,
+    prevRecordRef,
+    setCurrentObject,
+}: CanvasDragStart) => {
     let tNode = e.target;
 
     if (tNode.name().includes("Anchor_") && tNode.getAttr("shapeId")) {
-        tNode = layer.findOne(`#${tNode.getAttr("shapeId")}`) as Konva.Shape;
+        tNode = contentLayer.findOne(`#${tNode.getAttr("shapeId")}`) as Konva.Shape;
     }
 
     if (tNode instanceof Konva.Shape) {
@@ -535,41 +555,32 @@ export const handleCanvasDragStart = ({ e, layer, selectedShapesRef, prevRecordR
                 shapeData: tNode.toObject(),
             });
         }
+
+        nodePointsRef.current = getNodesPoints(contentLayer, sessionLayer, stage, tNode);
     }
 
     setCurrentObject(null);
 };
 
-export const handleCanvasDragMove = ({
-    e,
-    stage,
-    controlLayer,
-    contentLayer,
-    sessionLayer,
-    a1,
-    a2,
-    guideLinesRef,
-    selectedShapesRef,
-    throttleSyncShape,
-}: CanvasDragMove) => {
+export const handleCanvasDragMove = ({ e, stage, a1, a2, vL, hL, nodePointsRef, selectedShapesRef, throttleSyncShape }: CanvasDragMove) => {
     if (!selectedShapesRef.current.length) return;
 
-    clearGuideLines(guideLinesRef);
+    hideGuideLines(vL, hL);
 
     const nodes = selectedShapesRef.current;
     const tNode = e.target;
 
     if (tNode.name().includes("Anchor_")) {
         const shape = nodes[0];
-        if (!shape || !shape.id()) return;
+        if (!shape || !shape.id() || !(shape instanceof Konva.Line || shape instanceof Konva.Arrow)) return;
+
+        const anchorNum = parseInt(tNode.name().split("_")[1]);
 
         const relativeX = (tNode.x() - shape.x()) / shape.scaleX();
         const relativeY = (tNode.y() - shape.y()) / shape.scaleY();
 
-        const currPoint = (shape as Konva.Line).points();
-        const anchorNum = parseInt(tNode.name().split("_")[1]);
-
-        (shape as Konva.Line).points(getPoint(currPoint, anchorNum, [relativeX, relativeY]));
+        const currPoint = shape.points();
+        shape.points(getPoint(currPoint, anchorNum, [relativeX, relativeY]));
 
         throttleSyncShape({
             type: "UPDATE",
@@ -581,21 +592,21 @@ export const handleCanvasDragMove = ({
     }
 
     if (nodes.length === 1) {
-        const guidePoint = getGuidePoints(contentLayer, sessionLayer, stage, nodes);
+        const closePoints = getClosePoints(nodePointsRef, nodes[0]);
 
-        if (guidePoint.length) {
-            drawGuideLines(guidePoint, guideLinesRef, controlLayer, stage);
+        if (closePoints.length) {
+            showGuideLines(closePoints, stage, vL, hL);
 
             const absPos = nodes[0].getAbsolutePosition();
 
-            guidePoint.forEach((gp) => {
-                switch (gp.orientation) {
+            closePoints.forEach((cp) => {
+                switch (cp.orientation) {
                     case "V": {
-                        absPos.x = gp.lineGuide + gp.offset;
+                        absPos.x = cp.lineGuide + cp.offset;
                         break;
                     }
                     case "H": {
-                        absPos.y = gp.lineGuide + gp.offset;
+                        absPos.y = cp.lineGuide + cp.offset;
                         break;
                     }
                 }
@@ -607,8 +618,8 @@ export const handleCanvasDragMove = ({
 
     if ((tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) && tNode.points().length === 4) {
         const points = tNode.points();
-        a1.setPosition({ x: points[0] + tNode.x(), y: points[1] + tNode.y() });
-        a2.setPosition({ x: points[2] + tNode.x(), y: points[3] + tNode.y() });
+        a1.setPosition({ x: points[0] * tNode.scaleX() + tNode.x(), y: points[1] * tNode.scaleY() + tNode.y() });
+        a2.setPosition({ x: points[2] * tNode.scaleX() + tNode.x(), y: points[3] * tNode.scaleY() + tNode.y() });
     }
 
     if (tNode.id()) {
@@ -624,7 +635,9 @@ export const handleCanvasDragEnd = ({
     tr,
     a1,
     a2,
-    guideLinesRef,
+    vL,
+    hL,
+    nodePointsRef,
     selectedShapesRef,
     prevRecordRef,
     setCurrentObject,
@@ -632,7 +645,7 @@ export const handleCanvasDragEnd = ({
 }: CanvasDragEnd) => {
     if (!selectedShapesRef.current.length) return;
 
-    clearGuideLines(guideLinesRef);
+    hideGuideLines(vL, hL);
 
     const currShapes = selectedShapesRef.current;
     const nextRecord: ShapeEvent[] = [];
@@ -657,6 +670,7 @@ export const handleCanvasDragEnd = ({
 
     selectedShapesRef.current = [];
     prevRecordRef.current = [];
+    nodePointsRef.current = { vPoints: [], hPoints: [] };
 
     if (currShapes.length === 1) setTransformer(tr, a1, a2, currShapes, setCurrentObject);
 };
