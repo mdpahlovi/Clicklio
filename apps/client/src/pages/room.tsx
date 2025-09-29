@@ -3,7 +3,6 @@ import Navbar from "@/components/rooms/room-navbar";
 import ApiError from "@/components/ui/api-error";
 import Loader from "@/components/ui/loader";
 import { useCanvas } from "@/hooks/useCanvas";
-import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import type { ShapeEvent } from "@/types";
 import type { ApiResponse, Room } from "@/types/room";
@@ -43,7 +42,6 @@ export default function RoomPage() {
 function Room({ room, name, currUser, users }: RoomProps) {
     const [device, setDevice] = useState<Device | null>(null);
 
-    const { setCurrentObject } = useCanvasStore();
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
     const { stageRef, controlLayerRef, contentLayerRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndoRedo } =
         useCanvas({ room });
@@ -71,10 +69,10 @@ function Room({ room, name, currUser, users }: RoomProps) {
                 renderShape({ layer: contentLayer, event, nodes });
 
                 if (a1.getAttr("shapeId") === event.shapeId) {
-                    setTransformer(tr, a1, a2, [], setCurrentObject);
+                    setTransformer(tr, a1, a2, []);
                 } else if (tr.getNodes().length) {
                     let fltNodes = tr.getNodes().filter((node) => node.id() !== event.shapeId);
-                    setTransformer(tr, a1, a2, fltNodes, setCurrentObject);
+                    setTransformer(tr, a1, a2, fltNodes);
                 }
             }
         });

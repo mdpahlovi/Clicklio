@@ -193,7 +193,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
                         }
                         break;
                     case "cornerRadius":
-                        (node as Konva.Rect).cornerRadius(Number(value));
+                        (node as Konva.Rect).setAttr("cornerRadius", Number(value));
                         break;
                     case "opacity":
                         (node as any).opacity(Number(value));

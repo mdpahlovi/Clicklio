@@ -34,7 +34,10 @@ type TCanvasMouseMove = {
 type TCanvasDragMove = {
     e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
-    layer: Konva.Layer;
+    controlLayer: Konva.Layer;
+    contentLayer: Konva.Layer;
+    sessionLayer: Konva.Layer;
+    tr: Konva.Transformer;
     a1: Konva.Circle;
     a2: Konva.Circle;
 };
@@ -69,7 +72,7 @@ export function useCanvas({ room }: { room: string | null }) {
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
     const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
     const prevRecordRef = useRef<ShapeEvent[]>([]);
-    const nextRecordRef = useRef<ShapeEvent[]>([]);
+    const guideLinesRef = useRef<Konva.Line[]>([]);
 
     const throttleManagerRef = useRef<ThrottleManager | null>(null);
 
@@ -113,16 +116,24 @@ export function useCanvas({ room }: { room: string | null }) {
         });
     }, 16);
 
-    const throttledDragMove = useThrottledCallback(({ e, stage, layer, a1, a2 }: TCanvasDragMove) => {
-        handleCanvasDragMove({
-            e,
-            stage,
-            layer,
-            a1,
-            a2,
-            throttleSyncShape,
-        });
-    }, 16);
+    const throttledDragMove = useThrottledCallback(
+        ({ e, stage, controlLayer, contentLayer, sessionLayer, tr, a1, a2 }: TCanvasDragMove) => {
+            handleCanvasDragMove({
+                e,
+                stage,
+                contentLayer,
+                controlLayer,
+                sessionLayer,
+                tr,
+                a1,
+                a2,
+                guideLinesRef,
+                selectedShapesRef,
+                throttleSyncShape,
+            });
+        },
+        16,
+    );
 
     const throttledTransform = useThrottledCallback(({ e }: TCanvasTransform) => {
         handleTransform({
@@ -232,11 +243,8 @@ export function useCanvas({ room }: { room: string | null }) {
             handleCanvasDragStart({
                 e,
                 layer: konva.contentLayer,
-                tr: konva.tr,
-                a1: konva.a1,
-                a2: konva.a2,
+                selectedShapesRef,
                 prevRecordRef,
-                nextRecordRef,
                 setCurrentObject,
             });
         });
@@ -245,21 +253,23 @@ export function useCanvas({ room }: { room: string | null }) {
             throttledDragMove({
                 e,
                 stage: konva.stage,
-                layer: konva.contentLayer,
+                controlLayer: konva.controlLayer,
+                contentLayer: konva.contentLayer,
+                sessionLayer: konva.sessionLayer,
+                tr: konva.tr,
                 a1: konva.a1,
                 a2: konva.a2,
             });
         });
 
-        konva.stage.on("dragend", (e) => {
+        konva.stage.on("dragend", () => {
             handleCanvasDragEnd({
-                e,
-                layer: konva.contentLayer,
                 tr: konva.tr,
                 a1: konva.a1,
                 a2: konva.a2,
+                guideLinesRef,
+                selectedShapesRef,
                 prevRecordRef,
-                nextRecordRef,
                 setCurrentObject,
                 handleBuildRecord,
             });
@@ -269,26 +279,22 @@ export function useCanvas({ room }: { room: string | null }) {
             handleCanvasDragStart({
                 e,
                 layer: konva.contentLayer,
-                tr: konva.tr,
-                a1: konva.a1,
-                a2: konva.a2,
+                selectedShapesRef,
                 prevRecordRef,
-                nextRecordRef,
                 setCurrentObject,
             });
         });
 
         konva.tr.on("transform", (e) => throttledTransform({ e }));
 
-        konva.tr.on("transformend", (e) => {
+        konva.tr.on("transformend", () => {
             handleCanvasDragEnd({
-                e,
-                layer: konva.contentLayer,
                 tr: konva.tr,
                 a1: konva.a1,
                 a2: konva.a2,
+                guideLinesRef,
+                selectedShapesRef,
                 prevRecordRef,
-                nextRecordRef,
                 setCurrentObject,
                 handleBuildRecord,
             });

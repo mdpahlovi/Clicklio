@@ -155,31 +155,32 @@ export type CanvasDoubleClick = {
 export type CanvasDragStart = {
     e: Konva.KonvaEventObject<any>;
     layer: Konva.Layer;
-    tr: Konva.Transformer;
-    a1: Konva.Circle;
-    a2: Konva.Circle;
+    selectedShapesRef: React.RefObject<Konva.Shape[]>;
     prevRecordRef: React.RefObject<ShapeEvent[]>;
-    nextRecordRef: React.RefObject<ShapeEvent[]>;
     setCurrentObject: (object: Konva.Shape | null) => void;
 };
 
 export type CanvasDragMove = {
     e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
-    layer: Konva.Layer;
+    controlLayer: Konva.Layer;
+    contentLayer: Konva.Layer;
+    sessionLayer: Konva.Layer;
+    tr: Konva.Transformer;
     a1: Konva.Circle;
     a2: Konva.Circle;
+    guideLinesRef: React.RefObject<Konva.Line[]>;
+    selectedShapesRef: React.RefObject<Konva.Shape[]>;
     throttleSyncShape: (event: ShapeEvent) => void;
 };
 
 export type CanvasDragEnd = {
-    e: Konva.KonvaEventObject<DragEvent>;
-    layer: Konva.Layer;
     tr: Konva.Transformer;
     a1: Konva.Circle;
     a2: Konva.Circle;
+    guideLinesRef: React.RefObject<Konva.Line[]>;
+    selectedShapesRef: React.RefObject<Konva.Shape[]>;
     prevRecordRef: React.RefObject<ShapeEvent[]>;
-    nextRecordRef: React.RefObject<ShapeEvent[]>;
     setCurrentObject: (object: Konva.Shape | null) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
 };

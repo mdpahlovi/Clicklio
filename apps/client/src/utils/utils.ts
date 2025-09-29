@@ -131,7 +131,7 @@ export const setTransformer = (
     a1: Konva.Circle,
     a2: Konva.Circle,
     nodes: Konva.Node[],
-    setCurrentObject: (object: Konva.Shape | null) => void,
+    setCurrentObject?: (object: Konva.Shape | null) => void,
 ) => {
     if (nodes.length === 1) {
         const node = nodes[0];
@@ -160,13 +160,13 @@ export const setTransformer = (
             a2.setAttrs({ shapeId: null, visible: false });
         }
 
-        setCurrentObject(node as Konva.Shape);
+        if (setCurrentObject) setCurrentObject(node as Konva.Shape);
     } else {
         tr.setNodes(nodes);
         a1.setAttrs({ shapeId: null, visible: false });
         a2.setAttrs({ shapeId: null, visible: false });
 
-        setCurrentObject(null);
+        if (setCurrentObject) setCurrentObject(null);
     }
 };
 
@@ -179,4 +179,18 @@ export const getReverseType = (type: Action): Action => {
         case "DELETE":
             return "CREATE";
     }
+};
+
+export const getPoint = (points: number[], anchorNo: number, newPoint: [number, number]): number[] => {
+    const start = (anchorNo - 1) * 2;
+
+    if (start < 0 || start + 1 >= points.length) {
+        return points;
+    }
+
+    const result = [...points];
+    result[start] = newPoint[0];
+    result[start + 1] = newPoint[1];
+
+    return result;
 };
