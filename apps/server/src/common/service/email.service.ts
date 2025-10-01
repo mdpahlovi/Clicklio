@@ -21,7 +21,7 @@ export class EmailService {
         const verifyUrl = `${this.config.get("origin")}/verify/${verifyToken}`;
 
         return await this.transporter.sendMail({
-            from: "Clicklio <mdpahlovi07@gmail.com>",
+            from: "Clicklio <mdpahlovi.se@gmail.com>",
             to: [email],
             subject: "Verify Your Clicklio Account",
             html: `

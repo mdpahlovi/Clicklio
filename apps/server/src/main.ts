@@ -45,7 +45,7 @@ async function bootstrap() {
 
     // Global prefix
     const apiPrefix = configService.get<string>("apiPrefix");
-    app.setGlobalPrefix(apiPrefix || "api/v1");
+    app.setGlobalPrefix(apiPrefix || "api");
 
     // Port
     const port = configService.get<number>("port");
