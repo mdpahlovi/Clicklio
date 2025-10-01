@@ -171,8 +171,7 @@ export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef, se
 export const handleCanvasMouseDown = ({
     e,
     stage,
-    contentLayer,
-    sessionLayer,
+    layer,
     sr,
     hasDraggedRef,
     startPointRef,
@@ -189,8 +188,6 @@ export const handleCanvasMouseDown = ({
     if (selectedToolRef.current === "panning") {
         stage.draggable(true);
         stage.container().style.cursor = "grabbing";
-        contentLayer.listening(false);
-        sessionLayer.listening(false);
         return;
     }
 
@@ -215,7 +212,7 @@ export const handleCanvasMouseDown = ({
 
     let shape = createSpecificShape(selectedToolRef.current, pointer) || null;
     if (shape) {
-        contentLayer.add(shape);
+        layer.add(shape);
         throttleSyncShape({
             type: "CREATE",
             shapeId: shape.id(),
@@ -304,8 +301,6 @@ export const handleCanvasMouseUp = ({
     if (selectedToolRef.current === "panning") {
         stage.draggable(false);
         stage.container().style.cursor = "grab";
-        contentLayer.listening(true);
-        sessionLayer.listening(true);
         return;
     }
 
@@ -315,8 +310,8 @@ export const handleCanvasMouseUp = ({
         if (sr.width() > 10 || sr.height() > 10) {
             const cr = sr.getClientRect();
 
-            const allShapes = contentLayer.find("Shape").filter((shape) => !!shape.id());
-            const allMedias = sessionLayer.find("Image").filter((media) => !!media.name());
+            const allShapes = contentLayer.children;
+            const allMedias = sessionLayer.children;
             const fltShapes = [...allShapes, ...allMedias].filter((shape) => {
                 return Konva.Util.haveIntersection(cr, shape.getClientRect());
             });

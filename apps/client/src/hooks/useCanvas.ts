@@ -101,7 +101,7 @@ export function useCanvas({ room }: { room: string | null }) {
 
     const { handleBuildRecord, ...viewActions } = useViewActions({ stageRef, controlLayerRef, contentLayerRef, room });
 
-    useToolActions({ stageRef, contentLayerRef, sessionLayerRef, selectedToolRef, throttleSyncShape, handleBuildRecord });
+    useToolActions({ stageRef, controlLayerRef, contentLayerRef, sessionLayerRef, selectedToolRef, throttleSyncShape, handleBuildRecord });
     const itemActions = useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttleSyncShape, handleBuildRecord });
 
     const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
@@ -174,8 +174,7 @@ export function useCanvas({ room }: { room: string | null }) {
             handleCanvasMouseDown({
                 e,
                 stage: konva.stage,
-                contentLayer: konva.contentLayer,
-                sessionLayer: konva.sessionLayer,
+                layer: konva.contentLayer,
                 sr: konva.sr,
                 hasDraggedRef,
                 startPointRef,

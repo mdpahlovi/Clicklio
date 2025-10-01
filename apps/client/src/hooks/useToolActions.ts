@@ -9,6 +9,7 @@ import { v4 as uuid } from "uuid";
 
 type ToolActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
+    controlLayerRef: React.RefObject<Konva.Layer | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     sessionLayerRef: React.RefObject<Konva.Layer | null>;
     selectedToolRef: React.RefObject<string | null>;
@@ -18,6 +19,7 @@ type ToolActionsProps = {
 
 export function useToolActions({
     stageRef,
+    controlLayerRef,
     contentLayerRef,
     sessionLayerRef,
     selectedToolRef,
@@ -275,15 +277,24 @@ export function useToolActions({
 
     useEffect(() => {
         const stage = stageRef.current;
-        if (!stage) return;
+        const controlLayer = controlLayerRef.current;
+        const contentLayer = contentLayerRef.current;
+        const sessionLayer = sessionLayerRef.current;
+        if (!stage || !controlLayer || !contentLayer || !sessionLayer) return;
 
         switch (tool) {
             case "panning":
                 stage.container().style.cursor = "grab";
+                controlLayer.listening(false);
+                contentLayer.listening(false);
+                sessionLayer.listening(false);
                 selectedToolRef.current = tool;
                 break;
             case "select":
                 stage.container().style.cursor = "default";
+                controlLayer.listening(true);
+                contentLayer.listening(true);
+                sessionLayer.listening(true);
                 selectedToolRef.current = tool;
                 break;
             case "image":
@@ -291,10 +302,16 @@ export function useToolActions({
                 break;
             case "eraser":
                 stage.container().style.cursor = circle;
+                controlLayer.listening(true);
+                contentLayer.listening(true);
+                sessionLayer.listening(true);
                 selectedToolRef.current = tool;
                 break;
             default:
                 stage.container().style.cursor = "crosshair";
+                controlLayer.listening(false);
+                contentLayer.listening(false);
+                sessionLayer.listening(false);
                 selectedToolRef.current = tool;
                 break;
         }

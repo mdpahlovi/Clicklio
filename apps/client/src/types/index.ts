@@ -92,8 +92,7 @@ export type InitializeKonva = {
 export type CanvasMouseDown = {
     e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
-    contentLayer: Konva.Layer;
-    sessionLayer: Konva.Layer;
+    layer: Konva.Layer;
     sr: Konva.Rect;
     hasDraggedRef: React.RefObject<boolean>;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
