@@ -304,7 +304,10 @@ export function useCanvas({ room }: { room: string | null }) {
             });
         });
 
-        konva.stage.on("wheel", (e) => throttledZoom({ e, stage: konva.stage }));
+        konva.stage.on("wheel", (e) => {
+            e.evt.preventDefault();
+            throttledZoom({ e, stage: konva.stage });
+        });
 
         window.addEventListener("resize", () => throttledResize(konva.stage));
         window.addEventListener("keyup", (e) => e.keyCode === 32 && setTool("select"));

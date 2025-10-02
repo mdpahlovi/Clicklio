@@ -829,29 +829,29 @@ export const handleResize = ({ stage }: { stage: Konva.Stage | null }) => {
 };
 
 export const handleCanvasZoom = ({ e, stage, setZoom }: CanvasZoom) => {
-    const scaleBy = 1.1;
-    const oldZoom = stage.scaleX() * 100;
+    const oldZoom = stage.scaleX();
     const pointer = stage.getPointerPosition();
     if (!pointer) return;
 
     const mousePointTo = {
-        x: (pointer.x - stage.x()) / stage.scaleX(),
-        y: (pointer.y - stage.y()) / stage.scaleX(),
+        x: (pointer.x - stage.x()) / oldZoom,
+        y: (pointer.y - stage.y()) / oldZoom,
     };
 
-    let newZoom = e.evt.deltaY > 0 ? oldZoom * scaleBy : oldZoom / scaleBy;
+    let newZoom = e.evt.deltaY > 0 ? oldZoom * 1.05 : oldZoom / 1.05;
+    if (e.evt.ctrlKey) {
+        newZoom = e.evt.deltaY < 0 ? oldZoom * 1.01 : oldZoom / 1.01;
+    }
 
-    newZoom = Math.min(Math.max(newZoom, 10), 1000);
-    newZoom = Math.round(newZoom / 10) * 10;
+    newZoom = Math.min(Math.max(newZoom, 0.1), 10);
 
-    setZoom(newZoom);
-
-    const scale = newZoom / 100;
-    stage.scale({ x: scale, y: scale });
+    stage.scale({ x: newZoom, y: newZoom });
 
     const newPos = {
-        x: pointer.x - mousePointTo.x * scale,
-        y: pointer.y - mousePointTo.y * scale,
+        x: pointer.x - mousePointTo.x * newZoom,
+        y: pointer.y - mousePointTo.y * newZoom,
     };
     stage.position(newPos);
+
+    setZoom((newZoom * 100) | 0);
 };
