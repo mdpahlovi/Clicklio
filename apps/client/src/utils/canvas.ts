@@ -9,6 +9,7 @@ import type {
     CanvasMouseMove,
     CanvasMouseUp,
     CanvasTransform,
+    CanvasTransformStart,
     CanvasZoom,
     InitializeKonva,
     RenderShape,
@@ -40,12 +41,10 @@ export function getNodesPoints(
 
         if ((node instanceof Konva.Line || node instanceof Konva.Arrow) && node.points().length === 4) {
             const points = node.points();
-            const scaleX = node.scaleX();
-            const scaleY = node.scaleY();
             const absPos = node.getAbsolutePosition();
 
-            vPoints.push(points[0] * scaleX + absPos.x, ((points[0] + points[2]) / 2) * scaleX + absPos.x, points[2] * scaleX + absPos.x);
-            hPoints.push(points[1] * scaleY + absPos.y, ((points[1] + points[3]) / 2) * scaleY + absPos.y, points[3] * scaleY + absPos.y);
+            vPoints.push(points[0] + absPos.x, (points[0] + points[2]) / 2 + absPos.x, points[2] + absPos.x);
+            hPoints.push(points[1] + absPos.y, (points[1] + points[3]) / 2 + absPos.y, points[3] + absPos.y);
         } else {
             const cltRect = node.getClientRect();
 
@@ -70,18 +69,9 @@ export function getClosePoints(
 
     if ((tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) && tNode.points().length === 4) {
         const points = tNode.points();
-        const scaleX = tNode.scaleX();
-        const scaleY = tNode.scaleY();
 
-        tNodeVPoints.push(
-            { guide: points[0] * scaleX + absPos.x, offset: -points[0] * scaleX },
-            { guide: points[2] * scaleX + absPos.x, offset: -points[2] * scaleX },
-        );
-
-        tNodeHPoints.push(
-            { guide: points[1] * scaleY + absPos.y, offset: -points[1] * scaleY },
-            { guide: points[3] * scaleY + absPos.y, offset: -points[3] * scaleY },
-        );
+        tNodeVPoints.push({ guide: points[0] + absPos.x, offset: -points[0] }, { guide: points[2] + absPos.x, offset: -points[2] });
+        tNodeHPoints.push({ guide: points[1] + absPos.y, offset: -points[1] }, { guide: points[3] + absPos.y, offset: -points[3] });
     } else {
         tNodeVPoints.push(
             { guide: cltRec.x, offset: absPos.x - cltRec.x },
@@ -581,8 +571,8 @@ export const handleCanvasDragMove = ({ e, stage, a1, a2, vL, hL, nodePointsRef, 
 
         const anchorNum = parseInt(tNode.name().split("_")[1]);
 
-        const relativeX = (tNode.x() - shape.x()) / shape.scaleX();
-        const relativeY = (tNode.y() - shape.y()) / shape.scaleY();
+        const relativeX = tNode.x() - shape.x();
+        const relativeY = tNode.y() - shape.y();
 
         const currPoint = shape.points();
         shape.points(getPoint(currPoint, anchorNum, [relativeX, relativeY]));
@@ -623,8 +613,8 @@ export const handleCanvasDragMove = ({ e, stage, a1, a2, vL, hL, nodePointsRef, 
 
     if ((tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) && tNode.points().length === 4) {
         const points = tNode.points();
-        a1.setPosition({ x: points[0] * tNode.scaleX() + tNode.x(), y: points[1] * tNode.scaleY() + tNode.y() });
-        a2.setPosition({ x: points[2] * tNode.scaleX() + tNode.x(), y: points[3] * tNode.scaleY() + tNode.y() });
+        a1.setPosition({ x: points[0] + tNode.x(), y: points[1] + tNode.y() });
+        a2.setPosition({ x: points[2] + tNode.x(), y: points[3] + tNode.y() });
     }
 
     if (tNode.id()) {
@@ -680,43 +670,92 @@ export const handleCanvasDragEnd = ({
     if (currShapes.length === 1) setTransformer(tr, a1, a2, currShapes, setCurrentObject);
 };
 
-export const handleTransform = ({ e, throttleSyncShape }: CanvasTransform) => {
-    const tNode = e.target;
+export const handleCanvasTransformStart = ({ tr, selectedShapesRef, prevRecordRef, setCurrentObject }: CanvasTransformStart) => {
+    const nodes = tr.nodes();
 
-    if (tNode instanceof Konva.Shape && !(tNode instanceof Konva.Line || tNode instanceof Konva.Arrow)) {
-        if (tNode instanceof Konva.Text) {
-            const currentFontSize = tNode.fontSize();
-            const scaleX = tNode.scaleX();
-            const scaleY = tNode.scaleY();
+    nodes.forEach((node) => {
+        selectedShapesRef.current.push(node as Konva.Shape);
+
+        if (node.id()) {
+            prevRecordRef.current.push({
+                type: "UPDATE",
+                shapeId: node.id(),
+                shapeData: node.toObject(),
+            });
+        }
+    });
+
+    setCurrentObject(null);
+};
+
+export const handleTransform = ({ selectedShapesRef, throttleSyncShape }: CanvasTransform) => {
+    if (!selectedShapesRef.current.length) return;
+
+    selectedShapesRef.current.forEach((shape) => {
+        if ((shape instanceof Konva.Line || shape instanceof Konva.Arrow) && shape.points().length === 4) {
+            const points = shape.points();
+            const x = shape.x();
+            const y = shape.y();
+            const scaleX = shape.scaleX();
+            const scaleY = shape.scaleY();
+            const rotation = shape.rotation();
+
+            const rotRad = (rotation * Math.PI) / 180;
+            const cos = Math.cos(rotRad);
+            const sin = Math.sin(rotRad);
+
+            const updatedPoints: number[] = [];
+            for (let i = 0; i < points.length; i += 2) {
+                const px = points[i] * scaleX;
+                const py = points[i + 1] * scaleY;
+
+                const rotatedX = px * cos - py * sin;
+                const rotatedY = px * sin + py * cos;
+
+                updatedPoints.push(rotatedX + x, rotatedY + y);
+            }
+
+            shape.setAttrs({
+                points: updatedPoints,
+                scaleX: 1,
+                scaleY: 1,
+                rotation: 0,
+                x: 0,
+                y: 0,
+            });
+        } else if (shape instanceof Konva.Text) {
+            const currentFontSize = shape.fontSize();
+            const scaleX = shape.scaleX();
+            const scaleY = shape.scaleY();
 
             const scaleFactor = (scaleX + scaleY) / 2;
             const newFontSize = currentFontSize * scaleFactor;
 
-            tNode.setAttrs({
+            shape.setAttrs({
                 fontSize: Math.round(newFontSize),
                 scaleX: 1,
                 scaleY: 1,
             });
         } else {
-            const newWidth = tNode.width() * tNode.scaleX();
-            const newHeight = tNode.height() * tNode.scaleY();
+            const newWidth = shape.width() * shape.scaleX();
+            const newHeight = shape.height() * shape.scaleY();
 
-            tNode.setAttrs({
-                width: Math.round(newWidth),
-                height: Math.round(newHeight),
+            shape.setAttrs({
+                width: newWidth,
+                height: newHeight,
                 scaleX: 1,
                 scaleY: 1,
             });
         }
 
-        if (tNode.id()) {
+        if (shape.id()) {
             throttleSyncShape({
                 type: "UPDATE",
-                shapeId: tNode.id(),
-                shapeData: tNode.toObject(),
+                shapeId: shape.id(),
+                shapeData: shape.toObject(),
             });
         }
-    }
+    });
 };
 
 export const renderShape = ({ layer, event, nodes }: RenderShape) => {

@@ -13,6 +13,7 @@ import {
     handleCanvasMouseDown,
     handleCanvasMouseMove,
     handleCanvasMouseUp,
+    handleCanvasTransformStart,
     handleCanvasZoom,
     handleResize,
     handleTransform,
@@ -136,6 +137,7 @@ export function useCanvas({ room }: { room: string | null }) {
     const throttledTransform = useThrottledCallback(({ e }: TCanvasTransform) => {
         handleTransform({
             e,
+            selectedShapesRef,
             throttleSyncShape,
         });
     }, 16);
@@ -276,13 +278,9 @@ export function useCanvas({ room }: { room: string | null }) {
             });
         });
 
-        konva.tr.on("transformstart", (e) => {
-            handleCanvasDragStart({
-                e,
-                stage: konva.stage,
-                contentLayer: konva.contentLayer,
-                sessionLayer: konva.sessionLayer,
-                nodePointsRef,
+        konva.tr.on("transformstart", () => {
+            handleCanvasTransformStart({
+                tr: konva.tr,
                 selectedShapesRef,
                 prevRecordRef,
                 setCurrentObject,

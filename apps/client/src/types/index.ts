@@ -188,8 +188,16 @@ export type CanvasDragEnd = {
     handleBuildRecord: (prop: BuildRecord) => void;
 };
 
+export type CanvasTransformStart = {
+    tr: Konva.Transformer;
+    selectedShapesRef: React.RefObject<Konva.Shape[]>;
+    prevRecordRef: React.RefObject<ShapeEvent[]>;
+    setCurrentObject: (object: Konva.Shape | null) => void;
+};
+
 export type CanvasTransform = {
     e: Konva.KonvaEventObject<any>;
+    selectedShapesRef: React.RefObject<Konva.Shape[]>;
     throttleSyncShape: (event: ShapeEvent) => void;
 };
 

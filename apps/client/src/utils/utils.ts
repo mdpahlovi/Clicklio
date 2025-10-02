@@ -138,19 +138,17 @@ export const setTransformer = (
 
         if ((node instanceof Konva.Line || node instanceof Konva.Arrow) && node.points().length === 4) {
             const points = node.points();
-            const scaleX = node.scaleX();
-            const scaleY = node.scaleY();
 
             tr.setNodes([]);
             a1.setAttrs({
-                x: points[0] * scaleX + node.x(),
-                y: points[1] * scaleY + node.y(),
+                x: points[0] + node.x(),
+                y: points[1] + node.y(),
                 shapeId: node.id(),
                 visible: true,
             });
             a2.setAttrs({
-                x: points[2] * scaleX + node.x(),
-                y: points[3] * scaleY + node.y(),
+                x: points[2] + node.x(),
+                y: points[3] + node.y(),
                 shapeId: node.id(),
                 visible: true,
             });
