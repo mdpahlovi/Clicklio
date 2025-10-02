@@ -38,10 +38,20 @@ export function getNodesPoints(
     for (const node of allNode) {
         if (Object.is(node, tNode)) continue;
 
-        const cltRect = node.getClientRect();
+        if ((node instanceof Konva.Line || node instanceof Konva.Arrow) && node.points().length === 4) {
+            const points = node.points();
+            const scaleX = node.scaleX();
+            const scaleY = node.scaleY();
+            const absPos = node.getAbsolutePosition();
 
-        vPoints.push(cltRect.x, cltRect.x + cltRect.width / 2, cltRect.x + cltRect.width);
-        hPoints.push(cltRect.y, cltRect.y + cltRect.height / 2, cltRect.y + cltRect.height);
+            vPoints.push(points[0] * scaleX + absPos.x, ((points[0] + points[2]) / 2) * scaleX + absPos.x, points[2] * scaleX + absPos.x);
+            hPoints.push(points[1] * scaleY + absPos.y, ((points[1] + points[3]) / 2) * scaleY + absPos.y, points[3] * scaleY + absPos.y);
+        } else {
+            const cltRect = node.getClientRect();
+
+            vPoints.push(cltRect.x, cltRect.x + cltRect.width / 2, cltRect.x + cltRect.width);
+            hPoints.push(cltRect.y, cltRect.y + cltRect.height / 2, cltRect.y + cltRect.height);
+        }
     }
 
     return { vPoints, hPoints };
@@ -64,13 +74,13 @@ export function getClosePoints(
         const scaleY = tNode.scaleY();
 
         tNodeVPoints.push(
-            { guide: points[0] * scaleX + absPos.x, offset: points[0] * scaleX },
-            { guide: points[2] * scaleX + absPos.x, offset: points[2] * scaleX },
+            { guide: points[0] * scaleX + absPos.x, offset: -points[0] * scaleX },
+            { guide: points[2] * scaleX + absPos.x, offset: -points[2] * scaleX },
         );
 
         tNodeHPoints.push(
-            { guide: points[1] * scaleY + absPos.y, offset: points[1] * scaleY },
-            { guide: points[3] * scaleY + absPos.y, offset: points[3] * scaleY },
+            { guide: points[1] * scaleY + absPos.y, offset: -points[1] * scaleY },
+            { guide: points[3] * scaleY + absPos.y, offset: -points[3] * scaleY },
         );
     } else {
         tNodeVPoints.push(
@@ -592,7 +602,7 @@ export const handleCanvasDragMove = ({ e, stage, a1, a2, vL, hL, nodePointsRef, 
         if (closePoints.length) {
             showGuideLines(closePoints, stage, vL, hL);
 
-            const absPos = nodes[0].getAbsolutePosition();
+            const absPos = tNode.getAbsolutePosition();
 
             closePoints.forEach((cp) => {
                 switch (cp.orientation) {
@@ -607,7 +617,7 @@ export const handleCanvasDragMove = ({ e, stage, a1, a2, vL, hL, nodePointsRef, 
                 }
             });
 
-            nodes[0].setAbsolutePosition(absPos);
+            tNode.setAbsolutePosition(absPos);
         }
     }
 
