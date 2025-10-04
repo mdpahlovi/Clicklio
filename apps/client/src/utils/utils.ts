@@ -192,3 +192,7 @@ export const getPoint = (points: number[], anchorNo: number, newPoint: [number, 
 
     return result;
 };
+
+export const round = (number: number) => {
+    return Math.round((number + Number.EPSILON) * 100) / 100;
+};

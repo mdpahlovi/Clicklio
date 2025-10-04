@@ -16,7 +16,7 @@ import type {
     ShapeEvent,
 } from "@/types";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
-import { getNodes, getPoint, setTransformer } from "@/utils/utils";
+import { getNodes, getPoint, round, setTransformer } from "@/utils/utils";
 import Konva from "konva";
 
 export type Guide = {
@@ -698,28 +698,19 @@ export const handleTransform = ({ selectedShapesRef, throttleSyncShape }: Canvas
             const y = shape.y();
             const scaleX = shape.scaleX();
             const scaleY = shape.scaleY();
-            const rotation = shape.rotation();
-
-            const rotRad = (rotation * Math.PI) / 180;
-            const cos = Math.cos(rotRad);
-            const sin = Math.sin(rotRad);
 
             const updatedPoints: number[] = [];
             for (let i = 0; i < points.length; i += 2) {
-                const px = points[i] * scaleX;
-                const py = points[i + 1] * scaleY;
+                const pointX = points[i] * scaleX + x;
+                const pointY = points[i + 1] * scaleY + y;
 
-                const rotatedX = px * cos - py * sin;
-                const rotatedY = px * sin + py * cos;
-
-                updatedPoints.push(rotatedX + x, rotatedY + y);
+                updatedPoints.push(Math.round(pointX), Math.round(pointY));
             }
 
             shape.setAttrs({
                 points: updatedPoints,
                 scaleX: 1,
                 scaleY: 1,
-                rotation: 0,
                 x: 0,
                 y: 0,
             });
@@ -735,16 +726,20 @@ export const handleTransform = ({ selectedShapesRef, throttleSyncShape }: Canvas
                 fontSize: Math.round(newFontSize),
                 scaleX: 1,
                 scaleY: 1,
+                x: Math.round(shape.x()),
+                y: Math.round(shape.y()),
             });
         } else {
             const newWidth = shape.width() * shape.scaleX();
             const newHeight = shape.height() * shape.scaleY();
 
             shape.setAttrs({
-                width: newWidth,
-                height: newHeight,
+                width: Math.round(newWidth),
+                height: Math.round(newHeight),
                 scaleX: 1,
                 scaleY: 1,
+                x: Math.round(shape.x()),
+                y: Math.round(shape.y()),
             });
         }
 
@@ -844,14 +839,15 @@ export const handleCanvasZoom = ({ e, stage, setZoom }: CanvasZoom) => {
     }
 
     newZoom = Math.min(Math.max(newZoom, 0.1), 10);
+    newZoom = round(newZoom);
 
     stage.scale({ x: newZoom, y: newZoom });
 
     const newPos = {
-        x: pointer.x - mousePointTo.x * newZoom,
-        y: pointer.y - mousePointTo.y * newZoom,
+        x: round(pointer.x - mousePointTo.x * newZoom),
+        y: round(pointer.y - mousePointTo.y * newZoom),
     };
     stage.position(newPos);
 
-    setZoom((newZoom * 100) | 0);
+    setZoom(Math.round(newZoom * 100));
 };

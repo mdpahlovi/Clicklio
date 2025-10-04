@@ -43,7 +43,7 @@ export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete
         }
 
         const absoluteX = Number(currentObject.x || 0) + Number(currentObject.width || 0) / 2;
-        const absoluteY = Number(currentObject.y || 0) - 37.6 - 32;
+        const absoluteY = Number(currentObject.y || 0) - 37.6 - 16;
 
         const menuHalfWidth = menuMeasureRef.current.width / 2 + 16;
 

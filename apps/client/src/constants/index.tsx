@@ -114,7 +114,7 @@ export const transformerConfig: Konva.TransformerConfig = {
     anchorCornerRadius: 6,
     borderStroke: "#4882ed",
     borderStrokeWidth: 1,
-    rotateAnchorOffset: 16,
+    rotateEnabled: false,
     anchorStyleFunc(anchor) {
         if (anchor.name().includes("middle-")) {
             anchor.x(anchor.x() + 3);
