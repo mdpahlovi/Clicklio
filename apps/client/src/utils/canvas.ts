@@ -31,8 +31,12 @@ export function getNodesPoints(
     stage: Konva.Stage,
     tNode: Konva.Shape,
 ): { vPoints: number[]; hPoints: number[] } {
-    const vPoints: number[] = [0, stage.width() / 2, stage.width()];
-    const hPoints: number[] = [0, stage.height() / 2, stage.height()];
+    const transform = stage.getAbsoluteTransform().copy().invert();
+    const topLeft = transform.point({ x: 0, y: 0 });
+    const bottomRight = transform.point({ x: stage.width(), y: stage.height() });
+
+    const vPoints = [topLeft.x, (topLeft.x + bottomRight.x) / 2, bottomRight.x];
+    const hPoints = [topLeft.y, (topLeft.y + bottomRight.y) / 2, bottomRight.y];
 
     const allNode = [...contentLayer.getChildren(), ...overlayLayer.getChildren()];
 
@@ -41,15 +45,19 @@ export function getNodesPoints(
 
         if ((node instanceof Konva.Line || node instanceof Konva.Arrow) && node.points().length === 4) {
             const points = node.points();
-            const absPos = node.getAbsolutePosition();
+            const x = node.x();
+            const y = node.y();
 
-            vPoints.push(points[0] + absPos.x, (points[0] + points[2]) / 2 + absPos.x, points[2] + absPos.x);
-            hPoints.push(points[1] + absPos.y, (points[1] + points[3]) / 2 + absPos.y, points[3] + absPos.y);
+            vPoints.push(points[0] + x, (points[0] + points[2]) / 2 + x, points[2] + x);
+            hPoints.push(points[1] + y, (points[1] + points[3]) / 2 + y, points[3] + y);
         } else {
-            const cltRect = node.getClientRect();
+            const x = node.x();
+            const y = node.y();
+            const width = node.width();
+            const height = node.height();
 
-            vPoints.push(cltRect.x, cltRect.x + cltRect.width / 2, cltRect.x + cltRect.width);
-            hPoints.push(cltRect.y, cltRect.y + cltRect.height / 2, cltRect.y + cltRect.height);
+            vPoints.push(x, x + width / 2, x + width);
+            hPoints.push(y, y + height / 2, y + height);
         }
     }
 
@@ -58,72 +66,85 @@ export function getNodesPoints(
 
 export function getClosePoints(
     nodePointsRef: React.RefObject<{ vPoints: number[]; hPoints: number[] }>,
+    stage: Konva.Stage,
     tNode: Konva.Shape,
-    snapTolerance: number = 5,
 ): Guide[] {
     const tNodeVPoints: Array<{ guide: number; offset: number }> = [];
     const tNodeHPoints: Array<{ guide: number; offset: number }> = [];
 
-    const cltRec = tNode.getClientRect();
-    const absPos = tNode.getAbsolutePosition();
+    const sTolerance = 10 / stage.scaleX();
 
     if ((tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) && tNode.points().length === 4) {
         const points = tNode.points();
+        const x = tNode.x();
+        const y = tNode.y();
 
-        tNodeVPoints.push({ guide: points[0] + absPos.x, offset: -points[0] }, { guide: points[2] + absPos.x, offset: -points[2] });
-        tNodeHPoints.push({ guide: points[1] + absPos.y, offset: -points[1] }, { guide: points[3] + absPos.y, offset: -points[3] });
-    } else {
         tNodeVPoints.push(
-            { guide: cltRec.x, offset: absPos.x - cltRec.x },
-            { guide: cltRec.x + cltRec.width / 2, offset: absPos.x - cltRec.x - cltRec.width / 2 },
-            { guide: cltRec.x + cltRec.width, offset: absPos.x - cltRec.x - cltRec.width },
+            { guide: points[0] + x, offset: -points[0] },
+            { guide: (points[0] + points[2]) / 2 + x, offset: -((points[0] + points[2]) / 2) },
+            { guide: points[2] + x, offset: -points[2] },
         );
-
         tNodeHPoints.push(
-            { guide: cltRec.y, offset: absPos.y - cltRec.y },
-            { guide: cltRec.y + cltRec.height / 2, offset: absPos.y - cltRec.y - cltRec.height / 2 },
-            { guide: cltRec.y + cltRec.height, offset: absPos.y - cltRec.y - cltRec.height },
+            { guide: points[1] + y, offset: -points[1] },
+            { guide: (points[1] + points[3]) / 2 + y, offset: -((points[1] + points[3]) / 2) },
+            { guide: points[3] + y, offset: -points[3] },
+        );
+    } else {
+        const x = tNode.x();
+        const y = tNode.y();
+        const width = tNode.width();
+        const height = tNode.height();
+
+        tNodeVPoints.push({ guide: x, offset: 0 }, { guide: x + width / 2, offset: -(width / 2) }, { guide: x + width, offset: -width });
+        tNodeHPoints.push(
+            { guide: y, offset: 0 },
+            { guide: y + height / 2, offset: -(height / 2) },
+            { guide: y + height, offset: -height },
         );
     }
 
-    let bestVertical: Guide | null = null;
-    let bestVDiff = Infinity;
+    let bestVPoint: Guide | null = null;
+    let bestVDefer = Infinity;
 
     vSearch: for (const g of nodePointsRef.current.vPoints) {
         for (const anchor of tNodeVPoints) {
             const diff = Math.abs(g - anchor.guide);
-            if (diff < bestVDiff && diff < snapTolerance) {
-                bestVDiff = diff;
-                bestVertical = { lineGuide: g, offset: anchor.offset, orientation: "V" };
-                if (bestVDiff === 0) break vSearch;
+            if (diff < bestVDefer && diff < sTolerance) {
+                bestVDefer = diff;
+                bestVPoint = { lineGuide: g, offset: anchor.offset, orientation: "V" };
+                if (bestVDefer === 0) break vSearch;
             }
         }
     }
 
-    let bestHorizontal: Guide | null = null;
-    let bestHDiff = Infinity;
+    let bestHPoint: Guide | null = null;
+    let bestHDefer = Infinity;
 
     hSearch: for (const g of nodePointsRef.current.hPoints) {
         for (const anchor of tNodeHPoints) {
             const diff = Math.abs(g - anchor.guide);
-            if (diff < bestHDiff && diff < snapTolerance) {
-                bestHDiff = diff;
-                bestHorizontal = { lineGuide: g, offset: anchor.offset, orientation: "H" };
-                if (bestHDiff === 0) break hSearch;
+            if (diff < bestHDefer && diff < sTolerance) {
+                bestHDefer = diff;
+                bestHPoint = { lineGuide: g, offset: anchor.offset, orientation: "H" };
+                if (bestHDefer === 0) break hSearch;
             }
         }
     }
 
-    return [bestVertical, bestHorizontal].filter(Boolean) as Guide[];
+    return [bestVPoint, bestHPoint].filter(Boolean) as Guide[];
 }
 
 export function showGuideLines(guides: Guide[], stage: Konva.Stage, vL: Konva.Line, hL: Konva.Line) {
+    const transform = stage.getAbsoluteTransform().copy().invert();
+    const topLeft = transform.point({ x: 0, y: 0 });
+    const bottomRight = transform.point({ x: stage.width(), y: stage.height() });
+
     for (const g of guides) {
         if (g.orientation === "H") {
-            hL.points([0, g.lineGuide, stage.width(), g.lineGuide]);
+            hL.points([topLeft.x, g.lineGuide, bottomRight.x, g.lineGuide]);
             hL.visible(true);
         } else if (g.orientation === "V") {
-            vL.points([g.lineGuide, 0, g.lineGuide, stage.height()]);
+            vL.points([g.lineGuide, topLeft.y, g.lineGuide, bottomRight.y]);
             vL.visible(true);
         }
     }
@@ -587,27 +608,27 @@ export const handleCanvasDragMove = ({ e, stage, a1, a2, vL, hL, nodePointsRef, 
     }
 
     if (nodes.length === 1) {
-        const closePoints = getClosePoints(nodePointsRef, nodes[0]);
+        const closePoints = getClosePoints(nodePointsRef, stage, nodes[0]);
 
         if (closePoints.length) {
             showGuideLines(closePoints, stage, vL, hL);
 
-            const absPos = tNode.getAbsolutePosition();
+            const tNodePos = tNode.position();
 
             closePoints.forEach((cp) => {
                 switch (cp.orientation) {
                     case "V": {
-                        absPos.x = cp.lineGuide + cp.offset;
+                        tNodePos.x = cp.lineGuide + cp.offset;
                         break;
                     }
                     case "H": {
-                        absPos.y = cp.lineGuide + cp.offset;
+                        tNodePos.y = cp.lineGuide + cp.offset;
                         break;
                     }
                 }
             });
 
-            tNode.setAbsolutePosition(absPos);
+            tNode.position(tNodePos);
         }
     }
 

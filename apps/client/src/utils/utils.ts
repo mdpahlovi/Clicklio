@@ -196,3 +196,25 @@ export const getPoint = (points: number[], anchorNo: number, newPoint: [number, 
 export const round = (number: number) => {
     return Math.round((number + Number.EPSILON) * 100) / 100;
 };
+
+export function debounce<T extends (...args: any[]) => any>(func: T, wait: number): (...args: Parameters<T>) => void {
+    let timeout: ReturnType<typeof setTimeout>;
+
+    return function (this: any, ...args: Parameters<T>) {
+        const context = this;
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(context, args), wait);
+    };
+}
+
+export function throttle<T extends (...args: any[]) => any>(func: T, wait: number): (...args: Parameters<T>) => void {
+    let lastTime = 0;
+
+    return function (this: any, ...args: Parameters<T>) {
+        const now = Date.now();
+        if (now - lastTime >= wait) {
+            lastTime = now;
+            func.apply(this, args);
+        }
+    };
+}
