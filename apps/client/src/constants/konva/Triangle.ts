@@ -1,3 +1,4 @@
+import { getMaxCornerRadius } from "@/utils/utils";
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
 
@@ -15,29 +16,32 @@ export class Triangle extends Konva.Shape<TriangleConfig> {
         const height = this.height();
         let cornerRadius = this.getAttr("cornerRadius") || 0;
 
+        const vertices = [
+            { x: width / 2, y: 0 },
+            { x: width, y: height },
+            { x: 0, y: height },
+        ];
+
         ctx.beginPath();
 
         if (cornerRadius > 0) {
-            cornerRadius = Math.min(cornerRadius, Math.round(Math.min(width, height) / 4));
+            cornerRadius = Math.min(cornerRadius, getMaxCornerRadius("Triangle", width, height));
 
-            const top = { x: width / 2, y: 0 };
-            const bottomRight = { x: width, y: height };
-            const bottomLeft = { x: 0, y: height };
+            const startX = (vertices[2].x + vertices[0].x) / 2;
+            const startY = (vertices[2].y + vertices[0].y) / 2;
 
-            const dx = bottomRight.x - top.x;
-            const dy = bottomRight.y - top.y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            const ratio = cornerRadius / dist;
+            ctx.moveTo(startX, startY);
 
-            ctx.moveTo(top.x + dx * ratio, top.y + dy * ratio);
+            for (let i = 0; i < 3; i++) {
+                const curr = vertices[i];
+                const next = vertices[(i + 1) % 3];
 
-            ctx.arcTo(bottomRight.x, bottomRight.y, bottomLeft.x, bottomLeft.y, cornerRadius);
-            ctx.arcTo(bottomLeft.x, bottomLeft.y, top.x, top.y, cornerRadius);
-            ctx.arcTo(top.x, top.y, bottomRight.x, bottomRight.y, cornerRadius);
+                ctx.arcTo(curr.x, curr.y, next.x, next.y, cornerRadius);
+            }
         } else {
-            ctx.moveTo(width / 2, 0);
-            ctx.lineTo(width, height);
-            ctx.lineTo(0, height);
+            ctx.moveTo(vertices[0].x, vertices[0].y);
+            ctx.lineTo(vertices[1].x, vertices[1].y);
+            ctx.lineTo(vertices[2].x, vertices[2].y);
         }
 
         ctx.closePath();

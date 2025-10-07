@@ -218,3 +218,29 @@ export function throttle<T extends (...args: any[]) => any>(func: T, wait: numbe
         }
     };
 }
+
+export function getMaxCornerRadius(type: string, width: number, height: number) {
+    const minSize = Math.min(width, height);
+
+    switch (type) {
+        case "Rect": {
+            return Math.floor(minSize / 2);
+        }
+        case "Triangle": {
+            const slanted = Math.hypot(minSize / 2, minSize);
+            const base = minSize;
+            const semi = (slanted + slanted + base) / 2;
+            const area = (minSize * minSize) / 2;
+            return Math.floor(area / semi);
+        }
+        case "Diamond": {
+            const side = Math.hypot(minSize / 2, minSize / 2);
+            const semi = 2 * side;
+            const area = (minSize * minSize) / 2;
+            return Math.floor(area / semi);
+        }
+        default: {
+            return 0;
+        }
+    }
+}
