@@ -138,17 +138,22 @@ export const setTransformer = (
 
         if ((node instanceof Konva.Line || node instanceof Konva.Arrow) && node.points().length === 4) {
             const points = node.points();
+            const stage = node.getStage();
 
             tr.setNodes([]);
             a1.setAttrs({
                 x: points[0] + node.x(),
                 y: points[1] + node.y(),
+                radius: 5.5 / (stage?.scaleX() || 1),
+                strokeWidth: 1 / (stage?.scaleX() || 1),
                 shapeId: node.id(),
                 visible: true,
             });
             a2.setAttrs({
                 x: points[2] + node.x(),
                 y: points[3] + node.y(),
+                radius: 5.5 / (stage?.scaleX() || 1),
+                strokeWidth: 1 / (stage?.scaleX() || 1),
                 shapeId: node.id(),
                 visible: true,
             });
@@ -238,6 +243,9 @@ export function getMaxCornerRadius(type: string, width: number, height: number) 
             const semi = 2 * side;
             const area = (minSize * minSize) / 2;
             return Math.floor(area / semi);
+        }
+        case "Image": {
+            return Math.floor(minSize / 2);
         }
         default: {
             return 0;

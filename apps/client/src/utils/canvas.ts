@@ -74,7 +74,13 @@ export function getClosePoints(
 
     const sTolerance = 10 / stage.scaleX();
 
-    if ((tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) && tNode.points().length === 4) {
+    if (tNode instanceof Konva.Circle && tNode.name().includes("Anchor_")) {
+        const x = tNode.x();
+        const y = tNode.y();
+
+        tNodeVPoints.push({ guide: x, offset: 0 });
+        tNodeHPoints.push({ guide: y, offset: 0 });
+    } else if ((tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) && tNode.points().length === 4) {
         const points = tNode.points();
         const x = tNode.x();
         const y = tNode.y();
@@ -142,9 +148,13 @@ export function showGuideLines(guides: Guide[], stage: Konva.Stage, vL: Konva.Li
     for (const g of guides) {
         if (g.orientation === "H") {
             hL.points([topLeft.x, g.lineGuide, bottomRight.x, g.lineGuide]);
+            hL.strokeWidth(1 / (stage.scaleX() || 1));
+            hL.dash([4 / (stage.scaleX() || 1), 6 / (stage.scaleX() || 1)]);
             hL.visible(true);
         } else if (g.orientation === "V") {
             vL.points([g.lineGuide, topLeft.y, g.lineGuide, bottomRight.y]);
+            vL.strokeWidth(1 / (stage.scaleX() || 1));
+            vL.dash([4 / (stage.scaleX() || 1), 6 / (stage.scaleX() || 1)]);
             vL.visible(true);
         }
     }
@@ -586,6 +596,31 @@ export const handleCanvasDragMove = ({ e, stage, a1, a2, vL, hL, nodePointsRef, 
     const nodes = selectedShapesRef.current;
     const tNode = e.target;
 
+    if (nodes.length === 1) {
+        const closePoints = getClosePoints(nodePointsRef, stage, tNode as Konva.Shape);
+
+        if (closePoints.length) {
+            showGuideLines(closePoints, stage, vL, hL);
+
+            const currPos = tNode.position();
+
+            closePoints.forEach((cp) => {
+                switch (cp.orientation) {
+                    case "V": {
+                        currPos.x = cp.lineGuide + cp.offset;
+                        break;
+                    }
+                    case "H": {
+                        currPos.y = cp.lineGuide + cp.offset;
+                        break;
+                    }
+                }
+            });
+
+            tNode.position(currPos);
+        }
+    }
+
     if (tNode.name().includes("Anchor_")) {
         const shape = nodes[0];
         if (!shape || !shape.id() || !(shape instanceof Konva.Line || shape instanceof Konva.Arrow)) return;
@@ -605,31 +640,6 @@ export const handleCanvasDragMove = ({ e, stage, a1, a2, vL, hL, nodePointsRef, 
         });
 
         return;
-    }
-
-    if (nodes.length === 1) {
-        const closePoints = getClosePoints(nodePointsRef, stage, nodes[0]);
-
-        if (closePoints.length) {
-            showGuideLines(closePoints, stage, vL, hL);
-
-            const tNodePos = tNode.position();
-
-            closePoints.forEach((cp) => {
-                switch (cp.orientation) {
-                    case "V": {
-                        tNodePos.x = cp.lineGuide + cp.offset;
-                        break;
-                    }
-                    case "H": {
-                        tNodePos.y = cp.lineGuide + cp.offset;
-                        break;
-                    }
-                }
-            });
-
-            tNode.position(tNodePos);
-        }
     }
 
     if ((tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) && tNode.points().length === 4) {

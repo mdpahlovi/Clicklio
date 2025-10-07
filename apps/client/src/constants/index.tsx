@@ -153,7 +153,7 @@ export const selectRectConfig: Konva.RectConfig = {
 export const anchorConfig: Konva.CircleConfig = {
     x: 0,
     y: 0,
-    radius: 5,
+    radius: 5.5,
     fill: "white",
     stroke: "#4882ed",
     strokeWidth: 1,

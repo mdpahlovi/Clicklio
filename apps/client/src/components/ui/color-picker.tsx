@@ -14,7 +14,7 @@ export default function ColorPicker({ defaultValue = "", onChange, presetColors 
     const throttledSetColor = useThrottledCallback((newColor: string) => {
         setColor(newColor);
         onChange(newColor);
-    }, 100);
+    }, 50);
 
     useEffect(() => {
         setColor(defaultValue);

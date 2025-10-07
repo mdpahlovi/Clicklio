@@ -154,7 +154,7 @@ export function useCanvas({ room }: { room: string | null }) {
         if (!stage) return;
 
         handleResize({ stage });
-    }, 100);
+    }, 50);
 
     const throttledKeyDown = useThrottledCallback(({ e, stage }: TWindowKeyDown) => {
         if (!stage) return;

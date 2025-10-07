@@ -47,15 +47,11 @@ export default function RemoteCursor({ room }: { room: string }) {
 
     const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
-    const throttledEmitCursor = useThrottledCallback(
-        (e: MouseEvent) => {
-            if (typeof e?.clientX !== "number" || typeof e?.clientY !== "number") return;
+    const throttledEmitCursor = useThrottledCallback((e: MouseEvent) => {
+        if (typeof e?.clientX !== "number" || typeof e?.clientY !== "number") return;
 
-            socket.emit("cursor", { room, cursor: { x: e.clientX, y: e.clientY } });
-        },
-        50,
-        { leading: true, trailing: false },
-    );
+        socket.emit("cursor", { room, cursor: { x: e.clientX, y: e.clientY } });
+    }, 50);
 
     const handleCursorUpdate = useCallback(
         ({ key, value }: { key: string; value: Pointer }) => {
