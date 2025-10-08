@@ -97,21 +97,21 @@ export class Anchor extends Konva.Group {
         });
 
         anchor.on("mouseenter", (e) => {
-            anchor.getStage()!.content && (anchor.getStage()!.content.style.cursor = "crosshair");
+            anchor.getStage() && (anchor.getStage()!.container().style.cursor = "crosshair");
             anchor.stroke("rgba(72, 130, 237, 0.75)");
             anchor.strokeWidth(2.5 / this._scale);
             e.cancelBubble = true;
         });
 
         anchor.on("mouseleave", (e) => {
-            anchor.getStage()!.content && (anchor.getStage()!.content.style.cursor = "default");
+            anchor.getStage() && (anchor.getStage()!.container().style.cursor = "default");
             anchor.stroke("#4882ED");
             anchor.strokeWidth(1 / this._scale);
             e.cancelBubble = true;
         });
 
         anchor.on("dragstart", () => {
-            anchor.getStage()!.content && (anchor.getStage()!.content.style.cursor = "crosshair");
+            anchor.getStage() && (anchor.getStage()!.container().style.cursor = "crosshair");
             anchor.stroke("rgba(72, 130, 237, 0.75)");
             anchor.strokeWidth(2.5 / this._scale);
         });
@@ -121,7 +121,7 @@ export class Anchor extends Konva.Group {
         });
 
         anchor.on("dragend", () => {
-            anchor.getStage()!.content && (anchor.getStage()!.content.style.cursor = "default");
+            anchor.getStage() && (anchor.getStage()!.container().style.cursor = "default");
             anchor.stroke("#4882ED");
             anchor.strokeWidth(1 / this._scale);
         });
