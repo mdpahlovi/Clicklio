@@ -10,12 +10,13 @@ import { useRecord } from "./useRecord";
 
 type ViewActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
-    controlLayerRef: React.RefObject<Konva.Layer | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
+    trRef: React.RefObject<Konva.Transformer | null>;
+    arRef: React.RefObject<Anchor | null>;
     room: string | null;
 };
 
-export function useViewActions({ stageRef, controlLayerRef, contentLayerRef, room }: ViewActionsProps) {
+export function useViewActions({ stageRef, contentLayerRef, trRef, arRef, room }: ViewActionsProps) {
     const { zoom, setZoom, setCurrentObject } = useCanvasStore();
     const { undo, redo, canUndo, canRedo, handleBuildRecord } = useRecord();
 
@@ -50,20 +51,16 @@ export function useViewActions({ stageRef, controlLayerRef, contentLayerRef, roo
     const handleUndoRedo = useCallback(
         (action: "undo" | "redo") => {
             const contentLayer = contentLayerRef.current;
-            const controlLayer = controlLayerRef.current;
-
+            const tr = trRef.current;
+            const ar = arRef.current;
             const canPerformAction = action === "undo" ? canUndo() : canRedo();
-            if (!contentLayer || !controlLayer || !canPerformAction) return;
+
+            if (!contentLayer || !tr || !ar || !canPerformAction) return;
 
             const historyEvent = action === "undo" ? undo() : redo();
 
             if (historyEvent && historyEvent.length > 0) {
                 const nodes: Konva.Node[] = [];
-
-                const tr = controlLayer.findOne<Konva.Transformer>("Transformer");
-                const ar = controlLayer.findOne<Anchor>("Anchor");
-
-                if (!tr || !ar) return;
 
                 for (const event of historyEvent) {
                     if (event.type === "DELETE") {

@@ -2,7 +2,6 @@ import Canvas from "@/components/canvas";
 import Navbar from "@/components/rooms/room-navbar";
 import ApiError from "@/components/ui/api-error";
 import Loader from "@/components/ui/loader";
-import { Anchor } from "@/constants/konva/Anchor";
 import { useCanvas } from "@/hooks/useCanvas";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import type { ShapeEvent } from "@/types";
@@ -44,7 +43,7 @@ function Room({ room, name, currUser, users }: RoomProps) {
     const [device, setDevice] = useState<Device | null>(null);
 
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
-    const { stageRef, controlLayerRef, contentLayerRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndoRedo } =
+    const { stageRef, contentLayerRef, trRef, arRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndoRedo } =
         useCanvas({ room });
 
     useEffect(() => {
@@ -56,24 +55,21 @@ function Room({ room, name, currUser, users }: RoomProps) {
         socket.on("delete:user", ({ key }: { key: string }) => deleteUser(key));
 
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
-            let controlLayer = controlLayerRef.current;
-            let contentLayer = contentLayerRef.current;
-            if (controlLayer && contentLayer) {
-                const nodes: Konva.Node[] = [];
+            const contentLayer = contentLayerRef.current;
+            const tr = trRef.current;
+            const ar = arRef.current;
 
-                const tr = controlLayer.findOne<Konva.Transformer>("Transformer");
-                const ar = controlLayer.findOne<Anchor>("Anchor");
+            if (!contentLayer || !tr || !ar) return;
 
-                if (!tr || !ar) return;
+            const nodes: Konva.Node[] = [];
 
-                renderShape({ layer: contentLayer, event, nodes });
+            renderShape({ layer: contentLayer, event, nodes });
 
-                if (ar.getLine()) {
-                    setTransformer(tr, ar, []);
-                } else if (tr.getNodes().length) {
-                    let fltNodes = tr.getNodes().filter((node) => node.id() !== event.shapeId);
-                    setTransformer(tr, ar, fltNodes);
-                }
+            if (ar.getLine()) {
+                setTransformer(tr, ar, []);
+            } else if (tr.getNodes().length) {
+                let fltNodes = tr.getNodes().filter((node) => node.id() !== event.shapeId);
+                setTransformer(tr, ar, fltNodes);
             }
         });
 

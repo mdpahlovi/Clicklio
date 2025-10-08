@@ -1,4 +1,4 @@
-import { guideLineConfig, selectRectConfig, transformerConfig } from "@/constants";
+import { selectRectConfig, transformerConfig } from "@/constants";
 import { Anchor } from "@/constants/konva/Anchor";
 import type {
     CanvasClick,
@@ -20,36 +20,34 @@ import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { getNodes, round, setTransformer } from "@/utils/utils";
 import Konva from "konva";
 
-export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef, sessionLayerRef }: InitializeKonva) => {
+export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef, sessionLayerRef, trRef, arRef }: InitializeKonva) => {
     const stage = new Konva.Stage({
         container: "canvas",
         width: window.innerWidth,
         height: window.innerHeight,
     });
 
-    const controlLayer = new Konva.Layer({ name: "Control" });
-    const contentLayer = new Konva.Layer({ name: "Content" });
-    const sessionLayer = new Konva.Layer({ name: "Session" });
+    const controlLayer = new Konva.Layer();
+    const contentLayer = new Konva.Layer();
+    const sessionLayer = new Konva.Layer();
 
     const sr = new Konva.Rect(selectRectConfig);
     const tr = new Konva.Transformer(transformerConfig);
     const ar = new Anchor();
-    const vL = new Konva.Line({ ...guideLineConfig, name: "V_GuideLine" });
-    const hL = new Konva.Line({ ...guideLineConfig, name: "H_GuideLine" });
 
     stageRef.current = stage;
     controlLayerRef.current = controlLayer;
     contentLayerRef.current = contentLayer;
     sessionLayerRef.current = sessionLayer;
+    trRef.current = tr;
+    arRef.current = ar;
 
     stage.add(contentLayer, sessionLayer, controlLayer);
     controlLayer.add(tr);
     controlLayer.add(ar);
-    controlLayer.add(vL);
-    controlLayer.add(hL);
     controlLayer.add(sr);
 
-    return { stage, controlLayer, contentLayer, sessionLayer, sr, tr, ar, vL, hL };
+    return { stage, controlLayer, contentLayer, sessionLayer, sr, tr, ar };
 };
 
 export const handleCanvasMouseDown = ({

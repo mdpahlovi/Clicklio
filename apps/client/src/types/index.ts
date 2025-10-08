@@ -88,10 +88,12 @@ export type InitializeKonva = {
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     controlLayerRef: React.RefObject<Konva.Layer | null>;
     sessionLayerRef: React.RefObject<Konva.Layer | null>;
+    trRef: React.RefObject<Konva.Transformer | null>;
+    arRef: React.RefObject<Anchor | null>;
 };
 
 export type CanvasMouseDown = {
-    e: Konva.KonvaEventObject<any>;
+    e: Konva.KonvaEventObject<PointerEvent>;
     stage: Konva.Stage;
     layer: Konva.Layer;
     sr: Konva.Rect;
@@ -104,7 +106,7 @@ export type CanvasMouseDown = {
 };
 
 export type CanvasMouseMove = {
-    e: Konva.KonvaEventObject<any>;
+    e: Konva.KonvaEventObject<PointerEvent>;
     stage: Konva.Stage;
     sr: Konva.Rect;
     hasDraggedRef: React.RefObject<boolean>;
@@ -116,7 +118,7 @@ export type CanvasMouseMove = {
 };
 
 export type CanvasMouseUp = {
-    e: Konva.KonvaEventObject<any>;
+    e: Konva.KonvaEventObject<PointerEvent>;
     stage: Konva.Stage;
     contentLayer: Konva.Layer;
     sessionLayer: Konva.Layer;
@@ -151,7 +153,7 @@ export type CanvasDoubleClick = {
 };
 
 export type CanvasDragStart = {
-    e: Konva.KonvaEventObject<any>;
+    e: Konva.KonvaEventObject<DragEvent>;
     ar: Anchor;
     selectedShapesRef: React.RefObject<Konva.Shape[]>;
     prevRecordRef: React.RefObject<ShapeEvent[]>;

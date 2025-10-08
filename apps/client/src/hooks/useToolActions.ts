@@ -1,4 +1,5 @@
 import { circle, getRandomColor } from "@/constants";
+import type { Anchor } from "@/constants/konva/Anchor";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { BuildRecord, ShapeEvent } from "@/types";
 import { getVisibleCenter } from "@/utils/utils";
@@ -12,6 +13,8 @@ type ToolActionsProps = {
     controlLayerRef: React.RefObject<Konva.Layer | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     sessionLayerRef: React.RefObject<Konva.Layer | null>;
+    trRef: React.RefObject<Konva.Transformer | null>;
+    arRef: React.RefObject<Anchor | null>;
     selectedToolRef: React.RefObject<string | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
@@ -22,6 +25,8 @@ export function useToolActions({
     controlLayerRef,
     contentLayerRef,
     sessionLayerRef,
+    trRef,
+    arRef,
     selectedToolRef,
     throttleSyncShape,
     handleBuildRecord,
@@ -47,7 +52,6 @@ export function useToolActions({
             if (document.body.contains(fileInput)) {
                 document.body.removeChild(fileInput);
             }
-            fileInput.onchange = null;
             setTool("select");
         };
 
@@ -72,59 +76,49 @@ export function useToolActions({
 
             const reader = new FileReader();
             reader.onload = () => {
-                Konva.Image.fromURL(
-                    reader.result as string,
-                    (image) => {
-                        const canvasCenter = getVisibleCenter(stage);
-                        const height = 192 * (image.height() / image.width());
-                        const stroke = getRandomColor().stroke;
+                Konva.Image.fromURL(reader.result as string, (image) => {
+                    const canvasCenter = getVisibleCenter(stage);
+                    const height = 192 * (image.height() / image.width());
+                    const stroke = getRandomColor().stroke;
 
-                        image.setAttrs({
-                            x: canvasCenter.x - 192 / 2,
-                            y: canvasCenter.y - height / 2,
-                            imageSrc: reader.result as string,
-                            width: 192,
-                            height,
-                            stroke,
-                            strokeWidth: 1,
-                            id: uuid(),
-                            draggable: true,
-                            perfectDrawEnabled: false,
-                        });
+                    image.setAttrs({
+                        x: canvasCenter.x - 192 / 2,
+                        y: canvasCenter.y - height / 2,
+                        imageSrc: reader.result as string,
+                        width: 192,
+                        height,
+                        stroke,
+                        strokeWidth: 1,
+                        id: uuid(),
+                        draggable: true,
+                        perfectDrawEnabled: false,
+                    });
 
-                        layer.add(image);
+                    layer.add(image);
 
-                        throttleSyncShape({
-                            type: "CREATE",
-                            shapeId: image.id(),
-                            shapeData: image.toObject(),
-                        });
-                        handleBuildRecord({
-                            kind: "action",
-                            type: "CREATE",
-                            shapes: [image],
-                        });
-                        cleanup();
-                    },
-                    (_error) => {
-                        toast.error("Failed to load file. Please try again.");
-                        cleanup();
-                    },
-                );
-
-                reader.onload = null;
-                reader.onerror = null;
+                    throttleSyncShape({
+                        type: "CREATE",
+                        shapeId: image.id(),
+                        shapeData: image.toObject(),
+                    });
+                    handleBuildRecord({
+                        kind: "action",
+                        type: "CREATE",
+                        shapes: [image],
+                    });
+                    cleanup();
+                });
             };
 
             reader.onerror = () => {
                 toast.error("Failed to read file. Please try again.");
-                reader.onload = null;
-                reader.onerror = null;
                 cleanup();
             };
 
             reader.readAsDataURL(file);
         };
+
+        fileInput.oncancel = () => cleanup();
 
         document.body.appendChild(fileInput);
         fileInput.click();
@@ -280,7 +274,9 @@ export function useToolActions({
         const controlLayer = controlLayerRef.current;
         const contentLayer = contentLayerRef.current;
         const sessionLayer = sessionLayerRef.current;
-        if (!stage || !controlLayer || !contentLayer || !sessionLayer) return;
+        const tr = trRef.current;
+        const ar = arRef.current;
+        if (!stage || !controlLayer || !contentLayer || !sessionLayer || !tr || !ar) return;
 
         switch (tool) {
             case "panning":

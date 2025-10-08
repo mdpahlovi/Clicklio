@@ -8,15 +8,16 @@ import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
 
 type ItemActionsProps = {
-    controlLayerRef: React.RefObject<Konva.Layer | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
+    trRef: React.RefObject<Konva.Transformer | null>;
+    arRef: React.RefObject<Anchor | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
 };
 
 export type EditProps = { attr: keyof CurrentObject; value: string };
 
-export function useItemActions({ controlLayerRef, contentLayerRef, throttleSyncShape, handleBuildRecord }: ItemActionsProps) {
+export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShape, handleBuildRecord }: ItemActionsProps) {
     const { setCurrentObject } = useCanvasStore();
 
     const copiedObjectRef = React.useRef<Konva.Shape[] | null>(null);
@@ -46,14 +47,11 @@ export function useItemActions({ controlLayerRef, contentLayerRef, throttleSyncS
     }, 500);
 
     const checkInit = useCallback(() => {
-        const controlLayer = controlLayerRef.current;
         const contentLayer = contentLayerRef.current;
-        if (!controlLayer || !contentLayer) return null;
+        const tr = trRef.current;
+        const ar = arRef.current;
 
-        const tr = controlLayer.findOne<Konva.Transformer>("Transformer");
-        const ar = controlLayer.findOne<Anchor>("Anchor");
-
-        if (!tr || !ar) return null;
+        if (!contentLayer || !tr || !ar) return null;
 
         return { layer: contentLayer, tr, ar };
     }, []);
