@@ -134,7 +134,7 @@ export const setTransformer = (
     if (nodes.length === 1) {
         const node = nodes[0];
 
-        if ((node instanceof Konva.Line || node instanceof Konva.Arrow) && node.points().length === 4) {
+        if (node instanceof Konva.Line || node instanceof Konva.Arrow) {
             tr.setNodes([]);
             ar.setLine(node);
         } else {

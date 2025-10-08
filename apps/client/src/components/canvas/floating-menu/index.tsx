@@ -78,13 +78,15 @@ export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete
                     handleEdit={handleEdit}
                 />
             )}
-            <Colors
-                name="stroke"
-                open={isOpen === "stroke"}
-                onOpenChange={() => onOpenChange("stroke")}
-                currentObject={currentObject}
-                handleEdit={handleEdit}
-            />
+            {!["Freehand"].includes(currentObject.type) && (
+                <Colors
+                    name="stroke"
+                    open={isOpen === "stroke"}
+                    onOpenChange={() => onOpenChange("stroke")}
+                    currentObject={currentObject}
+                    handleEdit={handleEdit}
+                />
+            )}
             <Properties
                 open={isOpen === "opacity"}
                 onOpenChange={() => onOpenChange("opacity")}

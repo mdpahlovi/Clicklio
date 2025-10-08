@@ -1,5 +1,6 @@
 import { getRandomColor } from "@/constants";
 import { Circle, Diamond, Triangle } from "@/constants/konva";
+import { Freehand } from "@/constants/konva/Freehand";
 import type { Tool } from "@/types";
 import Konva from "konva";
 import type { Vector2d } from "konva/lib/types";
@@ -91,18 +92,20 @@ export const createArrow = (pointer: Vector2d, stroke: string) => {
     });
 };
 
-export const createPath = (pointer: Vector2d, stroke: string) => {
-    return new Konva.Line({
-        points: [pointer.x, pointer.y],
-        stroke,
-        strokeWidth: 3,
-        lineCap: "round",
-        lineJoin: "round",
+export const createPath = (pointer: Vector2d, stroke: string, pressure: number) => {
+    const freehand = new Freehand({
+        x: 0,
+        y: 0,
+        data: "",
+        fill: stroke,
         id: uuid(),
         draggable: true,
-        hitStrokeWidth: 20,
         perfectDrawEnabled: false,
     });
+
+    freehand.setPoints([pointer.x, pointer.y, pressure]);
+
+    return freehand;
 };
 
 export const createText = (pointer: Vector2d, stroke: string) => {
@@ -120,7 +123,7 @@ export const createText = (pointer: Vector2d, stroke: string) => {
     });
 };
 
-export const createSpecificShape = (shape: Tool, pointer: Vector2d) => {
+export const createSpecificShape = (shape: Tool, pointer: Vector2d, pressure: number = 0.5) => {
     const { fill, stroke } = getRandomColor();
 
     switch (shape) {
@@ -143,14 +146,21 @@ export const createSpecificShape = (shape: Tool, pointer: Vector2d) => {
             return createArrow(pointer, stroke);
 
         case "path":
-            return createPath(pointer, stroke);
+            return createPath(pointer, stroke, pressure);
 
         case "text":
             return createText(pointer, stroke);
     }
 };
 
-export const updateSpecificShape = (shape: Tool, startPoint: Vector2d, pointer: Vector2d, object: Konva.Node, shiftKey: boolean) => {
+export const updateSpecificShape = (
+    shape: Tool,
+    startPoint: Vector2d,
+    pointer: Vector2d,
+    pressure: number,
+    object: Konva.Node,
+    shiftKey: boolean,
+) => {
     const x = Math.min(startPoint.x, pointer.x);
     const y = Math.min(startPoint.y, pointer.y);
     const width = Math.abs(pointer.x - startPoint.x);
@@ -191,8 +201,7 @@ export const updateSpecificShape = (shape: Tool, startPoint: Vector2d, pointer: 
             break;
         }
         case "path": {
-            const [...points] = (object as Konva.Line).points();
-            (object as Konva.Line).points([...points, pointer.x, pointer.y]);
+            (object as Freehand).setPoints([pointer.x, pointer.y, pressure]);
             break;
         }
     }

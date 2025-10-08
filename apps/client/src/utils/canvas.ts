@@ -1,5 +1,6 @@
 import { selectRectConfig, transformerConfig } from "@/constants";
 import { Anchor } from "@/constants/konva/Anchor";
+import { Freehand } from "@/constants/konva/Freehand";
 import type {
     CanvasClick,
     CanvasDoubleClick,
@@ -92,7 +93,7 @@ export const handleCanvasMouseDown = ({
         return;
     }
 
-    let shape = createSpecificShape(selectedToolRef.current, pointer) || null;
+    let shape = createSpecificShape(selectedToolRef.current, pointer, e.evt.pressure) || null;
     if (shape) {
         layer.add(shape);
         throttleSyncShape({
@@ -154,7 +155,7 @@ export const handleCanvasMouseMove = ({
 
     let shape = selectedShapesRef.current[0];
     if (shape) {
-        updateSpecificShape(selectedToolRef.current, startPointRef.current, pointer, shape, e.evt.shiftKey);
+        updateSpecificShape(selectedToolRef.current, startPointRef.current, pointer, e.evt.pressure, shape, e.evt.shiftKey);
         throttleSyncShape({
             type: "UPDATE",
             shapeId: shape.id(),
@@ -228,7 +229,9 @@ export const handleCanvasMouseUp = ({
 
     let shape = selectedShapesRef.current[0];
     if (shape) {
-        if (shape.width() > 10 || shape.height() > 10) {
+        const clRect = shape.getClientRect();
+
+        if (clRect.width > 10 || clRect.height > 10) {
             handleBuildRecord({
                 kind: "action",
                 type: "CREATE",
@@ -495,7 +498,7 @@ export const handleTransform = ({ selectedShapesRef, throttleSyncShape }: Canvas
     if (!selectedShapesRef.current.length) return;
 
     selectedShapesRef.current.forEach((shape) => {
-        if ((shape instanceof Konva.Line || shape instanceof Konva.Arrow) && shape.points().length === 4) {
+        if (shape instanceof Konva.Line || shape instanceof Konva.Arrow) {
             const points = shape.points();
             const x = shape.x();
             const y = shape.y();
@@ -516,6 +519,11 @@ export const handleTransform = ({ selectedShapesRef, throttleSyncShape }: Canvas
                 scaleY: 1,
                 x: 0,
                 y: 0,
+            });
+        } else if (shape instanceof Freehand) {
+            shape.setAttrs({
+                x: Math.round(shape.x()),
+                y: Math.round(shape.y()),
             });
         } else if (shape instanceof Konva.Text) {
             const currentFontSize = shape.fontSize();
@@ -582,11 +590,13 @@ export const renderShape = ({ layer, event, nodes }: RenderShape) => {
                 y: 0,
                 fill: null,
                 stroke: null,
-                rotation: 0,
+                strokeWidth: 1,
+                dash: undefined,
+                ...(["Rect", "Diamond", "Triangle", "Image"].includes(shape.className) ? { cornerRadius: 0 } : {}),
                 opacity: 1,
+                rotation: 0,
                 scaleX: 1,
                 scaleY: 1,
-                ...(["Rect", "Diamond", "Triangle", "Image"].includes(shape.className) ? { cornerRadius: 0 } : {}),
             };
 
             shape.setAttrs({ ...defaults, ...event.shapeData });

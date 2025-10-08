@@ -2,7 +2,7 @@ import { circle, getRandomColor } from "@/constants";
 import type { Anchor } from "@/constants/konva/Anchor";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { BuildRecord, ShapeEvent } from "@/types";
-import { getVisibleCenter } from "@/utils/utils";
+import { getVisibleCenter, setTransformer } from "@/utils/utils";
 import Konva from "konva";
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
@@ -31,7 +31,7 @@ export function useToolActions({
     throttleSyncShape,
     handleBuildRecord,
 }: ToolActionsProps) {
-    const { tool, webcam, setTool, setWebcam, setWebcamLoading } = useCanvasStore();
+    const { tool, webcam, setTool, setWebcam, setWebcamLoading, setCurrentObject } = useCanvasStore();
 
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
@@ -284,6 +284,7 @@ export function useToolActions({
                 controlLayer.listening(false);
                 contentLayer.listening(false);
                 sessionLayer.listening(false);
+                setTransformer(tr, ar, [], setCurrentObject);
                 selectedToolRef.current = tool;
                 break;
             case "select":
@@ -298,9 +299,10 @@ export function useToolActions({
                 break;
             case "eraser":
                 stage.container().style.cursor = circle;
-                controlLayer.listening(true);
+                controlLayer.listening(false);
                 contentLayer.listening(true);
                 sessionLayer.listening(true);
+                setTransformer(tr, ar, [], setCurrentObject);
                 selectedToolRef.current = tool;
                 break;
             default:
@@ -308,6 +310,7 @@ export function useToolActions({
                 controlLayer.listening(false);
                 contentLayer.listening(false);
                 sessionLayer.listening(false);
+                setTransformer(tr, ar, [], setCurrentObject);
                 selectedToolRef.current = tool;
                 break;
         }

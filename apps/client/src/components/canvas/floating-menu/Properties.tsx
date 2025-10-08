@@ -40,7 +40,7 @@ export default function Properties({ open, onOpenChange, currentObject, handleEd
                 </MenuButton>
             </Tooltip>
             <Menu placement="bottom" sx={{ p: 1.5, m: "4px 0 !important", width: 188, gap: 1 }}>
-                {!["Line", "Arrow", "Text"].includes(currentObject.type) ? (
+                {!["CCircle", "Line", "Arrow", "Freehand", "Text"].includes(currentObject.type) ? (
                     <Stack gap={0.25}>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
                             <Typography fontSize={12}>Corner Radius</Typography>

@@ -121,96 +121,72 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
         setTransformer(init.tr, init.ar, [], setCurrentObject);
     }, []);
 
-    const canApplyAttr = useCallback((shape: Konva.Shape, attr: keyof CurrentObject): boolean => {
-        switch (attr) {
-            case "fontSize":
-            case "fontFamily":
-                return shape.className === "Text";
-            case "fill":
-                return ["Rect", "Diamond", "Triangle", "CCircle", "Text"].includes(shape.className);
-            case "stroke":
-            case "strokeWidth":
-            case "strokeStyle":
-            case "opacity":
-                return ["Rect", "Diamond", "Triangle", "CCircle", "Line", "Arrow", "Text", "Image"].includes(shape.className);
-            case "cornerRadius":
-                return ["Rect", "Diamond", "Triangle", "Image"].includes(shape.className);
-            default:
-                return false;
-        }
-    }, []);
+    const handleEdit = useCallback(({ attr, value }: EditProps) => {
+        const init = checkInit();
+        if (!init) return;
 
-    const handleEdit = useCallback(
-        ({ attr, value }: EditProps) => {
-            const init = checkInit();
-            if (!init) return;
+        const nodes = getNodes(init.tr, init.ar);
+        if (!nodes?.length) return;
 
-            const nodes = getNodes(init.tr, init.ar);
-            if (!nodes?.length) return;
-
-            if (prevRecordRef.current.length === 0) {
-                for (const node of nodes) {
-                    if (node.id()) {
-                        prevRecordRef.current.push({
-                            type: "UPDATE",
-                            shapeId: node.id(),
-                            shapeData: node.toObject(),
-                        });
-                    }
-                }
-            }
-
+        if (prevRecordRef.current.length === 0) {
             for (const node of nodes) {
-                if (!canApplyAttr(node, attr)) continue;
-
-                switch (attr) {
-                    case "fontSize":
-                        (node as Konva.Text).fontSize(Number(value));
-                        break;
-                    case "fontFamily":
-                        (node as Konva.Text).fontFamily(value);
-                        break;
-                    case "fill":
-                        (node as any).fill(value);
-                        break;
-                    case "stroke":
-                        (node as any).stroke(value);
-                        break;
-                    case "strokeWidth":
-                        (node as any).strokeWidth(Number(value));
-                        break;
-                    case "strokeStyle":
-                        if (value === "solid") {
-                            (node as any).dash([]);
-                        } else if (value === "dashed") {
-                            (node as any).dash([10, 5]);
-                        } else if (value === "dotted") {
-                            (node as any).dash([2, 3]);
-                        }
-                        break;
-                    case "cornerRadius":
-                        (node as Konva.Rect).setAttr("cornerRadius", Number(value));
-                        break;
-                    case "opacity":
-                        (node as any).opacity(Number(value));
-                        break;
-                    default:
-                        continue;
-                }
-
                 if (node.id()) {
-                    throttleSyncShape({
+                    prevRecordRef.current.push({
                         type: "UPDATE",
                         shapeId: node.id(),
                         shapeData: node.toObject(),
                     });
                 }
             }
+        }
 
-            debouncedBuildRecord(nodes);
-        },
-        [debouncedBuildRecord, canApplyAttr],
-    );
+        for (const node of nodes) {
+            switch (attr) {
+                case "fontSize":
+                    (node as Konva.Text).fontSize(Number(value));
+                    break;
+                case "fontFamily":
+                    (node as Konva.Text).fontFamily(value);
+                    break;
+                case "fill":
+                    (node as any).fill(value);
+                    break;
+                case "stroke":
+                    (node as any).stroke(value);
+                    break;
+                case "strokeWidth":
+                    (node as any).strokeWidth(Number(value));
+                    break;
+                case "strokeStyle":
+                    if (value === "solid") {
+                        (node as any).dash([]);
+                    } else if (value === "dashed") {
+                        (node as any).dash([10, 5]);
+                    } else if (value === "dotted") {
+                        (node as any).dash([2, 3]);
+                    }
+                    break;
+                case "cornerRadius":
+                    (node as Konva.Rect).setAttr("cornerRadius", Number(value));
+                    break;
+                case "opacity":
+                    (node as any).opacity(Number(value));
+                    break;
+                default:
+                    continue;
+            }
+
+            if (node.id()) {
+                throttleSyncShape({
+                    type: "UPDATE",
+                    shapeId: node.id(),
+                    shapeData: node.toObject(),
+                });
+            }
+        }
+
+        debouncedBuildRecord(nodes);
+    }, []);
 
     const handleCopy = useCallback(() => {
         copiedObjectRef.current = copyShape();

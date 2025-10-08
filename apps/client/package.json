@@ -20,6 +20,7 @@
         "idb": "^8.0.3",
         "konva": "^10.0.2",
         "mediasoup-client": "^3.16.7",
+        "perfect-freehand": "^1.2.2",
         "react": "^19.1.1",
         "react-dom": "^19.1.1",
         "react-error-boundary": "^6.0.0",
