@@ -1,3 +1,4 @@
+import { Anchor } from "@/constants/konva/Anchor";
 import { ThrottleManager } from "@/constants/throttle-manager";
 import { useItemActions } from "@/hooks/useItemActions";
 import { useToolActions } from "@/hooks/useToolActions";
@@ -34,12 +35,7 @@ type TCanvasMouseMove = {
 
 type TCanvasDragMove = {
     e: Konva.KonvaEventObject<any>;
-    stage: Konva.Stage;
-    tr: Konva.Transformer;
-    a1: Konva.Circle;
-    a2: Konva.Circle;
-    vL: Konva.Line;
-    hL: Konva.Line;
+    ar: Anchor;
 };
 
 type TCanvasTransform = {
@@ -72,10 +68,6 @@ export function useCanvas({ room }: { room: string | null }) {
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
     const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
     const prevRecordRef = useRef<ShapeEvent[]>([]);
-    const nodePointsRef = useRef<{ vPoints: number[]; hPoints: number[] }>({
-        vPoints: [],
-        hPoints: [],
-    });
 
     const throttleManagerRef = useRef<ThrottleManager | null>(null);
 
@@ -103,7 +95,7 @@ export function useCanvas({ room }: { room: string | null }) {
     const { handleBuildRecord, ...viewActions } = useViewActions({ stageRef, controlLayerRef, contentLayerRef, room });
 
     useToolActions({ stageRef, controlLayerRef, contentLayerRef, sessionLayerRef, selectedToolRef, throttleSyncShape, handleBuildRecord });
-    const itemActions = useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttleSyncShape, handleBuildRecord });
+    const itemActions = useItemActions({ controlLayerRef, contentLayerRef, throttleSyncShape, handleBuildRecord });
 
     const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
         handleCanvasMouseMove({
@@ -119,16 +111,10 @@ export function useCanvas({ room }: { room: string | null }) {
         });
     }, 16);
 
-    const throttledDragMove = useThrottledCallback(({ e, stage, tr, a1, a2, vL, hL }: TCanvasDragMove) => {
+    const throttledDragMove = useThrottledCallback(({ e, ar }: TCanvasDragMove) => {
         handleCanvasDragMove({
             e,
-            stage,
-            tr,
-            a1,
-            a2,
-            vL,
-            hL,
-            nodePointsRef,
+            ar,
             selectedShapesRef,
             throttleSyncShape,
         });
@@ -203,8 +189,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 sessionLayer: konva.sessionLayer,
                 sr: konva.sr,
                 tr: konva.tr,
-                a1: konva.a1,
-                a2: konva.a2,
+                ar: konva.ar,
                 startPointRef,
                 selectedToolRef,
                 selectedShapesRef,
@@ -220,8 +205,7 @@ export function useCanvas({ room }: { room: string | null }) {
             handleCanvasClick({
                 e,
                 tr: konva.tr,
-                a1: konva.a1,
-                a2: konva.a2,
+                ar: konva.ar,
                 hasDraggedRef,
                 setCurrentObject,
             });
@@ -241,10 +225,7 @@ export function useCanvas({ room }: { room: string | null }) {
         konva.stage.on("dragstart", (e) => {
             handleCanvasDragStart({
                 e,
-                stage: konva.stage,
-                contentLayer: konva.contentLayer,
-                sessionLayer: konva.sessionLayer,
-                nodePointsRef,
+                ar: konva.ar,
                 selectedShapesRef,
                 prevRecordRef,
                 setCurrentObject,
@@ -254,23 +235,14 @@ export function useCanvas({ room }: { room: string | null }) {
         konva.stage.on("dragmove", (e) => {
             throttledDragMove({
                 e,
-                stage: konva.stage,
-                tr: konva.tr,
-                a1: konva.a1,
-                a2: konva.a2,
-                vL: konva.vL,
-                hL: konva.hL,
+                ar: konva.ar,
             });
         });
 
         konva.stage.on("dragend", () => {
             handleCanvasDragEnd({
                 tr: konva.tr,
-                a1: konva.a1,
-                a2: konva.a2,
-                vL: konva.vL,
-                hL: konva.hL,
-                nodePointsRef,
+                ar: konva.ar,
                 selectedShapesRef,
                 prevRecordRef,
                 setCurrentObject,
@@ -292,11 +264,7 @@ export function useCanvas({ room }: { room: string | null }) {
         konva.tr.on("transformend", () => {
             handleCanvasDragEnd({
                 tr: konva.tr,
-                a1: konva.a1,
-                a2: konva.a2,
-                vL: konva.vL,
-                hL: konva.hL,
-                nodePointsRef,
+                ar: konva.ar,
                 selectedShapesRef,
                 prevRecordRef,
                 setCurrentObject,
@@ -309,14 +277,18 @@ export function useCanvas({ room }: { room: string | null }) {
             throttledZoom({ e, stage: konva.stage });
         });
 
+        konva.stage.on("scaleXChange", () => {
+            konva.ar._updateStyle();
+        });
+
         window.addEventListener("resize", () => throttledResize(konva.stage));
-        window.addEventListener("keyup", (e) => e.keyCode === 32 && setTool("select"));
+        window.addEventListener("keyup", (e) => e.key === " " && setTool("select"));
         window.addEventListener("keydown", (e) => throttledKeyDown({ e, stage: konva.stage }));
 
         return () => {
             konva.stage.destroy();
             window.removeEventListener("resize", () => throttledResize(null));
-            window.removeEventListener("keyup", (e) => e.keyCode === 32 && setTool("select"));
+            window.removeEventListener("keyup", (e) => e.key === " " && setTool("select"));
             window.removeEventListener("keydown", (e) => throttledKeyDown({ e, stage: null }));
 
             throttledMouseMove.cancel();

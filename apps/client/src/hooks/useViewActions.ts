@@ -1,3 +1,4 @@
+import { Anchor } from "@/constants/konva/Anchor";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { renderShape } from "@/utils/canvas";
 import { delShape, setShape } from "@/utils/shapesDB";
@@ -59,11 +60,10 @@ export function useViewActions({ stageRef, controlLayerRef, contentLayerRef, roo
             if (historyEvent && historyEvent.length > 0) {
                 const nodes: Konva.Node[] = [];
 
-                const tr = controlLayer.findOne("Transformer") as Konva.Transformer;
-                const a1 = controlLayer.findOne(".Anchor_1") as Konva.Circle;
-                const a2 = controlLayer.findOne(".Anchor_2") as Konva.Circle;
+                const tr = controlLayer.findOne<Konva.Transformer>("Transformer");
+                const ar = controlLayer.findOne<Anchor>("Anchor");
 
-                if (!tr || !a1 || !a2) return;
+                if (!tr || !ar) return;
 
                 for (const event of historyEvent) {
                     if (event.type === "DELETE") {
@@ -79,9 +79,9 @@ export function useViewActions({ stageRef, controlLayerRef, contentLayerRef, roo
                 }
 
                 if (historyEvent[0].type === "DELETE") {
-                    setTransformer(tr, a1, a2, [], setCurrentObject);
+                    setTransformer(tr, ar, [], setCurrentObject);
                 } else {
-                    setTransformer(tr, a1, a2, nodes, setCurrentObject);
+                    setTransformer(tr, ar, nodes, setCurrentObject);
                 }
             }
         },

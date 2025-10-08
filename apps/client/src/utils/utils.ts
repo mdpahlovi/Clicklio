@@ -1,3 +1,4 @@
+import { Anchor } from "@/constants/konva/Anchor";
 import type { Action } from "@/types";
 import Konva from "konva";
 import toast from "react-hot-toast";
@@ -113,14 +114,12 @@ export const getVisibleCenter = (stage: Konva.Stage) => {
     return stageTransform.point(stageCenterScreen);
 };
 
-export const getNodes = (layer: Konva.Layer, tr: Konva.Transformer, a1: Konva.Circle, a2: Konva.Circle) => {
+export const getNodes = (tr: Konva.Transformer, ar: Anchor) => {
     const trNodes = tr.getNodes();
-    const a1ShapeId = a1.getAttr("shapeId");
-    const a2ShapeId = a2.getAttr("shapeId");
+    const arLine = ar.getLine();
 
-    if (a1ShapeId && a2ShapeId && a1ShapeId === a2ShapeId) {
-        const node = layer.findOne(`#${a1ShapeId}`);
-        return (node ? [node] : []) as Konva.Shape[];
+    if (arLine) {
+        return [arLine] as Konva.Shape[];
     } else {
         return trNodes as Konva.Shape[];
     }
@@ -128,8 +127,7 @@ export const getNodes = (layer: Konva.Layer, tr: Konva.Transformer, a1: Konva.Ci
 
 export const setTransformer = (
     tr: Konva.Transformer,
-    a1: Konva.Circle,
-    a2: Konva.Circle,
+    ar: Anchor,
     nodes: Konva.Node[],
     setCurrentObject?: (object: Konva.Shape | null) => void,
 ) => {
@@ -137,37 +135,17 @@ export const setTransformer = (
         const node = nodes[0];
 
         if ((node instanceof Konva.Line || node instanceof Konva.Arrow) && node.points().length === 4) {
-            const points = node.points();
-            const stage = node.getStage();
-
             tr.setNodes([]);
-            a1.setAttrs({
-                x: points[0] + node.x(),
-                y: points[1] + node.y(),
-                radius: 5.5 / (stage?.scaleX() || 1),
-                strokeWidth: 1 / (stage?.scaleX() || 1),
-                shapeId: node.id(),
-                visible: true,
-            });
-            a2.setAttrs({
-                x: points[2] + node.x(),
-                y: points[3] + node.y(),
-                radius: 5.5 / (stage?.scaleX() || 1),
-                strokeWidth: 1 / (stage?.scaleX() || 1),
-                shapeId: node.id(),
-                visible: true,
-            });
+            ar.setLine(node);
         } else {
             tr.setNodes(nodes);
-            a1.setAttrs({ shapeId: null, visible: false });
-            a2.setAttrs({ shapeId: null, visible: false });
+            ar.setLine(null);
         }
 
         if (setCurrentObject) setCurrentObject(node as Konva.Shape);
     } else {
         tr.setNodes(nodes);
-        a1.setAttrs({ shapeId: null, visible: false });
-        a2.setAttrs({ shapeId: null, visible: false });
+        ar.setLine(null);
 
         if (setCurrentObject) setCurrentObject(null);
     }
@@ -182,20 +160,6 @@ export const getReverseType = (type: Action): Action => {
         case "DELETE":
             return "CREATE";
     }
-};
-
-export const getPoint = (points: number[], anchorNo: number, newPoint: [number, number]): number[] => {
-    const start = (anchorNo - 1) * 2;
-
-    if (start < 0 || start + 1 >= points.length) {
-        return points;
-    }
-
-    const result = [...points];
-    result[start] = newPoint[0];
-    result[start + 1] = newPoint[1];
-
-    return result;
 };
 
 export const round = (number: number) => {
@@ -251,4 +215,152 @@ export function getMaxCornerRadius(type: string, width: number, height: number) 
             return 0;
         }
     }
+}
+
+// Snapping Functions
+
+type Guide = {
+    lineGuide: number;
+    offset: number;
+    orientation: "H" | "V";
+};
+
+export function getNodesPoints(
+    contentLayer: Konva.Layer,
+    overlayLayer: Konva.Layer,
+    stage: Konva.Stage,
+    tNode: Konva.Shape,
+): { vPoints: number[]; hPoints: number[] } {
+    const transform = stage.getAbsoluteTransform().copy().invert();
+    const topLeft = transform.point({ x: 0, y: 0 });
+    const bottomRight = transform.point({ x: stage.width(), y: stage.height() });
+
+    const vPoints = [topLeft.x, (topLeft.x + bottomRight.x) / 2, bottomRight.x];
+    const hPoints = [topLeft.y, (topLeft.y + bottomRight.y) / 2, bottomRight.y];
+
+    const allNode = [...contentLayer.getChildren(), ...overlayLayer.getChildren()];
+
+    for (const node of allNode) {
+        if (Object.is(node, tNode)) continue;
+
+        if ((node instanceof Konva.Line || node instanceof Konva.Arrow) && node.points().length === 4) {
+            const points = node.points();
+            const x = node.x();
+            const y = node.y();
+
+            vPoints.push(points[0] + x, (points[0] + points[2]) / 2 + x, points[2] + x);
+            hPoints.push(points[1] + y, (points[1] + points[3]) / 2 + y, points[3] + y);
+        } else {
+            const x = node.x();
+            const y = node.y();
+            const width = node.width();
+            const height = node.height();
+
+            vPoints.push(x, x + width / 2, x + width);
+            hPoints.push(y, y + height / 2, y + height);
+        }
+    }
+
+    return { vPoints, hPoints };
+}
+
+export function getClosePoints(
+    nodePointsRef: React.RefObject<{ vPoints: number[]; hPoints: number[] }>,
+    stage: Konva.Stage,
+    tNode: Konva.Shape,
+): Guide[] {
+    const tNodeVPoints: Array<{ guide: number; offset: number }> = [];
+    const tNodeHPoints: Array<{ guide: number; offset: number }> = [];
+
+    const sTolerance = 10 / stage.scaleX();
+
+    if (tNode.name().includes("Anchor_")) {
+        const x = tNode.x();
+        const y = tNode.y();
+
+        tNodeVPoints.push({ guide: x, offset: 0 });
+        tNodeHPoints.push({ guide: y, offset: 0 });
+    } else if ((tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) && tNode.points().length === 4) {
+        const points = tNode.points();
+        const x = tNode.x();
+        const y = tNode.y();
+
+        tNodeVPoints.push(
+            { guide: points[0] + x, offset: -points[0] },
+            { guide: (points[0] + points[2]) / 2 + x, offset: -((points[0] + points[2]) / 2) },
+            { guide: points[2] + x, offset: -points[2] },
+        );
+        tNodeHPoints.push(
+            { guide: points[1] + y, offset: -points[1] },
+            { guide: (points[1] + points[3]) / 2 + y, offset: -((points[1] + points[3]) / 2) },
+            { guide: points[3] + y, offset: -points[3] },
+        );
+    } else {
+        const x = tNode.x();
+        const y = tNode.y();
+        const width = tNode.width();
+        const height = tNode.height();
+
+        tNodeVPoints.push({ guide: x, offset: 0 }, { guide: x + width / 2, offset: -(width / 2) }, { guide: x + width, offset: -width });
+        tNodeHPoints.push(
+            { guide: y, offset: 0 },
+            { guide: y + height / 2, offset: -(height / 2) },
+            { guide: y + height, offset: -height },
+        );
+    }
+
+    let bestVPoint: Guide | null = null;
+    let bestVDefer = Infinity;
+
+    vSearch: for (const g of nodePointsRef.current.vPoints) {
+        for (const anchor of tNodeVPoints) {
+            const diff = Math.abs(g - anchor.guide);
+            if (diff < bestVDefer && diff < sTolerance) {
+                bestVDefer = diff;
+                bestVPoint = { lineGuide: g, offset: anchor.offset, orientation: "V" };
+                if (bestVDefer === 0) break vSearch;
+            }
+        }
+    }
+
+    let bestHPoint: Guide | null = null;
+    let bestHDefer = Infinity;
+
+    hSearch: for (const g of nodePointsRef.current.hPoints) {
+        for (const anchor of tNodeHPoints) {
+            const diff = Math.abs(g - anchor.guide);
+            if (diff < bestHDefer && diff < sTolerance) {
+                bestHDefer = diff;
+                bestHPoint = { lineGuide: g, offset: anchor.offset, orientation: "H" };
+                if (bestHDefer === 0) break hSearch;
+            }
+        }
+    }
+
+    return [bestVPoint, bestHPoint].filter(Boolean) as Guide[];
+}
+
+export function showGuideLines(guides: Guide[], stage: Konva.Stage, vL: Konva.Line, hL: Konva.Line) {
+    const transform = stage.getAbsoluteTransform().copy().invert();
+    const topLeft = transform.point({ x: 0, y: 0 });
+    const bottomRight = transform.point({ x: stage.width(), y: stage.height() });
+
+    for (const g of guides) {
+        if (g.orientation === "H") {
+            hL.points([topLeft.x, g.lineGuide, bottomRight.x, g.lineGuide]);
+            hL.strokeWidth(1 / (stage.scaleX() || 1));
+            hL.dash([4 / (stage.scaleX() || 1), 6 / (stage.scaleX() || 1)]);
+            hL.visible(true);
+        } else if (g.orientation === "V") {
+            vL.points([g.lineGuide, topLeft.y, g.lineGuide, bottomRight.y]);
+            vL.strokeWidth(1 / (stage.scaleX() || 1));
+            vL.dash([4 / (stage.scaleX() || 1), 6 / (stage.scaleX() || 1)]);
+            vL.visible(true);
+        }
+    }
+}
+
+export function hideGuideLines(vL: Konva.Line, hL: Konva.Line) {
+    vL.visible(false);
+    hL.visible(false);
 }

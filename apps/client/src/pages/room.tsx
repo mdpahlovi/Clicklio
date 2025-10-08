@@ -2,6 +2,7 @@ import Canvas from "@/components/canvas";
 import Navbar from "@/components/rooms/room-navbar";
 import ApiError from "@/components/ui/api-error";
 import Loader from "@/components/ui/loader";
+import { Anchor } from "@/constants/konva/Anchor";
 import { useCanvas } from "@/hooks/useCanvas";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import type { ShapeEvent } from "@/types";
@@ -60,19 +61,18 @@ function Room({ room, name, currUser, users }: RoomProps) {
             if (controlLayer && contentLayer) {
                 const nodes: Konva.Node[] = [];
 
-                const tr = controlLayer.findOne("Transformer") as Konva.Transformer;
-                const a1 = controlLayer.findOne(".Anchor_1") as Konva.Circle;
-                const a2 = controlLayer.findOne(".Anchor_2") as Konva.Circle;
+                const tr = controlLayer.findOne<Konva.Transformer>("Transformer");
+                const ar = controlLayer.findOne<Anchor>("Anchor");
 
-                if (!tr || !a1 || !a2) return;
+                if (!tr || !ar) return;
 
                 renderShape({ layer: contentLayer, event, nodes });
 
-                if (a1.getAttr("shapeId") === event.shapeId) {
-                    setTransformer(tr, a1, a2, []);
+                if (ar.getLine()) {
+                    setTransformer(tr, ar, []);
                 } else if (tr.getNodes().length) {
                     let fltNodes = tr.getNodes().filter((node) => node.id() !== event.shapeId);
-                    setTransformer(tr, a1, a2, fltNodes);
+                    setTransformer(tr, ar, fltNodes);
                 }
             }
         });

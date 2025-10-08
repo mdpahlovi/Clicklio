@@ -1,3 +1,4 @@
+import { Anchor } from "@/constants/konva/Anchor";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { BuildRecord, CurrentObject, ShapeEvent } from "@/types";
 import { getNodes, setTransformer } from "@/utils/utils";
@@ -7,7 +8,6 @@ import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
 
 type ItemActionsProps = {
-    stageRef: React.RefObject<Konva.Stage | null>;
     controlLayerRef: React.RefObject<Konva.Layer | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
@@ -16,7 +16,7 @@ type ItemActionsProps = {
 
 export type EditProps = { attr: keyof CurrentObject; value: string };
 
-export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, throttleSyncShape, handleBuildRecord }: ItemActionsProps) {
+export function useItemActions({ controlLayerRef, contentLayerRef, throttleSyncShape, handleBuildRecord }: ItemActionsProps) {
     const { setCurrentObject } = useCanvasStore();
 
     const copiedObjectRef = React.useRef<Konva.Shape[] | null>(null);
@@ -46,25 +46,23 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
     }, 500);
 
     const checkInit = useCallback(() => {
-        const stage = stageRef.current;
         const controlLayer = controlLayerRef.current;
         const contentLayer = contentLayerRef.current;
-        if (!stage || !controlLayer || !contentLayer) return null;
+        if (!controlLayer || !contentLayer) return null;
 
-        const tr = controlLayer.findOne("Transformer") as Konva.Transformer;
-        const a1 = controlLayer.findOne(".Anchor_1") as Konva.Circle;
-        const a2 = controlLayer.findOne(".Anchor_2") as Konva.Circle;
+        const tr = controlLayer.findOne<Konva.Transformer>("Transformer");
+        const ar = controlLayer.findOne<Anchor>("Anchor");
 
-        if (!tr || !a1 || !a2) return null;
+        if (!tr || !ar) return null;
 
-        return { stage, layer: contentLayer, tr, a1, a2 };
+        return { layer: contentLayer, tr, ar };
     }, []);
 
     const copyShape = useCallback(() => {
         const init = checkInit();
         if (!init) return [];
 
-        return getNodes(init.layer, init.tr, init.a1, init.a2).filter((node) => node.id());
+        return getNodes(init.tr, init.ar).filter((node) => node.id());
     }, []);
 
     const pasteShape = useCallback((shapes: Konva.Shape[]) => {
@@ -98,7 +96,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
             type: "CREATE",
             shapes: copiedObjects,
         });
-        setTransformer(init.tr, init.a1, init.a2, copiedObjects, setCurrentObject);
+        setTransformer(init.tr, init.ar, copiedObjects, setCurrentObject);
         return copiedObjects;
     }, []);
 
@@ -122,7 +120,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
             type: "DELETE",
             shapes: shapes,
         });
-        setTransformer(init.tr, init.a1, init.a2, [], setCurrentObject);
+        setTransformer(init.tr, init.ar, [], setCurrentObject);
     }, []);
 
     const canApplyAttr = useCallback((shape: Konva.Shape, attr: keyof CurrentObject): boolean => {
@@ -149,7 +147,7 @@ export function useItemActions({ stageRef, controlLayerRef, contentLayerRef, thr
             const init = checkInit();
             if (!init) return;
 
-            const nodes = getNodes(init.layer, init.tr, init.a1, init.a2);
+            const nodes = getNodes(init.tr, init.ar);
             if (!nodes?.length) return;
 
             if (prevRecordRef.current.length === 0) {

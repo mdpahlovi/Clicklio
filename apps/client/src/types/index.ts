@@ -1,3 +1,4 @@
+import { Anchor } from "@/constants/konva/Anchor";
 import type { EditProps } from "@/hooks/useItemActions";
 import Konva from "konva";
 import type { Device } from "mediasoup-client";
@@ -121,8 +122,7 @@ export type CanvasMouseUp = {
     sessionLayer: Konva.Layer;
     sr: Konva.Rect;
     tr: Konva.Transformer;
-    a1: Konva.Circle;
-    a2: Konva.Circle;
+    ar: Anchor;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
     selectedShapesRef: React.RefObject<Konva.Shape[]>;
@@ -136,8 +136,7 @@ export type CanvasMouseUp = {
 export type CanvasClick = {
     e: Konva.KonvaEventObject<any>;
     tr: Konva.Transformer;
-    a1: Konva.Circle;
-    a2: Konva.Circle;
+    ar: Anchor;
     hasDraggedRef: React.RefObject<boolean>;
     setCurrentObject: (object: Konva.Shape | null) => void;
 };
@@ -153,10 +152,7 @@ export type CanvasDoubleClick = {
 
 export type CanvasDragStart = {
     e: Konva.KonvaEventObject<any>;
-    stage: Konva.Stage;
-    contentLayer: Konva.Layer;
-    sessionLayer: Konva.Layer;
-    nodePointsRef: React.RefObject<{ vPoints: number[]; hPoints: number[] }>;
+    ar: Anchor;
     selectedShapesRef: React.RefObject<Konva.Shape[]>;
     prevRecordRef: React.RefObject<ShapeEvent[]>;
     setCurrentObject: (object: Konva.Shape | null) => void;
@@ -164,24 +160,14 @@ export type CanvasDragStart = {
 
 export type CanvasDragMove = {
     e: Konva.KonvaEventObject<any>;
-    stage: Konva.Stage;
-    tr: Konva.Transformer;
-    a1: Konva.Circle;
-    a2: Konva.Circle;
-    vL: Konva.Line;
-    hL: Konva.Line;
-    nodePointsRef: React.RefObject<{ vPoints: number[]; hPoints: number[] }>;
+    ar: Anchor;
     selectedShapesRef: React.RefObject<Konva.Shape[]>;
     throttleSyncShape: (event: ShapeEvent) => void;
 };
 
 export type CanvasDragEnd = {
     tr: Konva.Transformer;
-    a1: Konva.Circle;
-    a2: Konva.Circle;
-    vL: Konva.Line;
-    hL: Konva.Line;
-    nodePointsRef: React.RefObject<{ vPoints: number[]; hPoints: number[] }>;
+    ar: Anchor;
     selectedShapesRef: React.RefObject<Konva.Shape[]>;
     prevRecordRef: React.RefObject<ShapeEvent[]>;
     setCurrentObject: (object: Konva.Shape | null) => void;
