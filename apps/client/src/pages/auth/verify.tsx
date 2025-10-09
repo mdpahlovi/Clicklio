@@ -41,7 +41,7 @@ export default function VerifyPage() {
                         sx={{
                             width: 64,
                             height: 64,
-                            borderRadius: "50%",
+                            borderRadius: 99,
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -70,7 +70,7 @@ export default function VerifyPage() {
                         sx={{
                             width: 64,
                             height: 64,
-                            borderRadius: "50%",
+                            borderRadius: 99,
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -100,7 +100,7 @@ export default function VerifyPage() {
                     sx={{
                         width: 64,
                         height: 64,
-                        borderRadius: "50%",
+                        borderRadius: 99,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",

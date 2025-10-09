@@ -13,7 +13,7 @@ export default function NotFound({ onClick }: { onClick?: () => void }) {
                         justifyContent: "center",
                         width: 80,
                         height: 80,
-                        borderRadius: "50%",
+                        borderRadius: 99,
                         bgcolor: "neutral.50",
                         border: "2px solid",
                         borderColor: "neutral.200",

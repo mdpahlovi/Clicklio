@@ -18,7 +18,7 @@ export default function ApiError({ onRetry }: RoomErrorProps) {
                         justifyContent: "center",
                         width: 80,
                         height: 80,
-                        borderRadius: "50%",
+                        borderRadius: 99,
                         bgcolor: "danger.50",
                         border: "2px solid",
                         borderColor: "danger.200",

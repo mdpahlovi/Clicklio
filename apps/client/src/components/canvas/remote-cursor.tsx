@@ -116,7 +116,7 @@ export default function RemoteCursor({ room }: { room: string }) {
                 {user?.name ? (
                     <div
                         style={{
-                            borderRadius: 9999,
+                            borderRadius: 99,
                             margin: "-10px 10px",
                             padding: "1px 8px 0",
                             backgroundColor: color,

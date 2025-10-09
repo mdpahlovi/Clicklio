@@ -78,14 +78,14 @@ export function useToolActions({
             reader.onload = () => {
                 Konva.Image.fromURL(reader.result as string, (image) => {
                     const canvasCenter = getVisibleCenter(stage);
-                    const height = 192 * (image.height() / image.width());
+                    const height = 256 * (image.height() / image.width());
                     const stroke = getRandomColor().stroke;
 
                     image.setAttrs({
-                        x: canvasCenter.x - 192 / 2,
+                        x: canvasCenter.x - 256 / 2,
                         y: canvasCenter.y - height / 2,
                         imageSrc: reader.result as string,
-                        width: 192,
+                        width: 256,
                         height,
                         stroke,
                         strokeWidth: 1,
@@ -173,14 +173,14 @@ export function useToolActions({
             await video.play();
 
             const canvasCenter = getVisibleCenter(stage);
-            const height = 192 * (video.videoHeight / video.videoWidth);
+            const height = 256 * (video.videoHeight / video.videoWidth);
             const stroke = getRandomColor().stroke;
 
             const webcamImage = new Konva.Image({
                 image: video,
-                x: canvasCenter.x - 192 / 2,
+                x: canvasCenter.x - 256 / 2,
                 y: canvasCenter.y - height / 2,
-                width: 192,
+                width: 256,
                 height,
                 stroke,
                 strokeWidth: 1,

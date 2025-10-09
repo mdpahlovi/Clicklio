@@ -229,7 +229,9 @@ export function useCanvas({ room }: { room: string | null }) {
                 e,
                 stage: konva.stage,
                 tr: konva.tr,
+                ar: konva.ar,
                 isEditing,
+                setCurrentObject,
                 throttleSyncShape,
                 handleBuildRecord,
             });

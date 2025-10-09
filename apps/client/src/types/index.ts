@@ -147,7 +147,9 @@ export type CanvasDoubleClick = {
     e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
     tr: Konva.Transformer;
+    ar: Anchor;
     isEditing: React.RefObject<boolean>;
+    setCurrentObject: (object: Konva.Shape | null) => void;
     throttleSyncShape: (event: ShapeEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
 };

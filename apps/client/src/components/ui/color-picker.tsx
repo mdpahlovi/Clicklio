@@ -36,7 +36,7 @@ export default function ColorPicker({ defaultValue = "", onChange, presetColors 
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
-                            borderRadius: "50%",
+                            borderRadius: 99,
                         }}
                     >
                         <TickFillIcon />
@@ -109,7 +109,7 @@ function Button({ color, isSelected, selectedIcon = <TickFillIcon />, children, 
                 border: isSelected
                     ? "2px solid var(--joy-palette-primary-outlinedBorder)"
                     : "1px solid var(--joy-palette-neutral-outlinedBorder)",
-                borderRadius: 18,
+                borderRadius: 99,
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",

@@ -112,11 +112,11 @@ export const createText = (pointer: Vector2d, stroke: string) => {
     return new Konva.Text({
         x: pointer.x,
         y: pointer.y,
+        width: 256,
         text: "Tap To Type",
         fill: stroke,
-        fontFamily: "Poppins",
         fontSize: 16,
-        fontStyle: "normal",
+        fontFamily: "Poppins",
         id: uuid(),
         draggable: true,
         perfectDrawEnabled: false,

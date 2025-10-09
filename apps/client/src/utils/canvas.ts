@@ -65,6 +65,9 @@ export const handleCanvasMouseDown = ({
 }: CanvasMouseDown) => {
     const pointer = stage.getRelativePointerPosition();
     if (!pointer) return;
+    pointer.x = Math.round(pointer.x);
+    pointer.y = Math.round(pointer.y);
+
     hasDraggedRef.current = false;
     startPointRef.current = { x: pointer.x, y: pointer.y };
 
@@ -119,6 +122,8 @@ export const handleCanvasMouseMove = ({
 }: CanvasMouseMove) => {
     const pointer = stage.getRelativePointerPosition();
     if (!pointer || !startPointRef.current) return;
+    pointer.x = Math.round(pointer.x);
+    pointer.y = Math.round(pointer.y);
 
     const distance = Math.sqrt(Math.pow(pointer.x - startPointRef.current.x, 2) + Math.pow(pointer.y - startPointRef.current.y, 2));
     if (distance > 10) hasDraggedRef.current = true;
@@ -287,122 +292,115 @@ export const handleCanvasClick = ({ e, tr, ar, hasDraggedRef, setCurrentObject }
     }
 };
 
-export const handleCanvasDoubleClick = ({ e, stage, tr, isEditing, throttleSyncShape, handleBuildRecord }: CanvasDoubleClick) => {
-    if (isEditing.current || !(e.target instanceof Konva.Text)) return;
+export const handleCanvasDoubleClick = ({
+    e,
+    stage,
+    tr,
+    ar,
+    isEditing,
+    setCurrentObject,
+    throttleSyncShape,
+    handleBuildRecord,
+}: CanvasDoubleClick) => {
+    let tNode = e.target;
+    if (isEditing.current || !(tNode instanceof Konva.Text)) return;
+
+    setTransformer(tr, ar, [], setCurrentObject);
+
+    let prevRecord: ShapeEvent[] = [];
+    if (tNode.id()) {
+        prevRecord = [
+            {
+                type: "UPDATE",
+                shapeId: tNode.id(),
+                shapeData: tNode.toObject(),
+            },
+        ];
+    }
 
     isEditing.current = true;
-    const textNode = e.target;
-    textNode.hide();
-    tr.hide();
+    tNode.hide();
 
-    const textPosition = textNode.absolutePosition();
-    const stageBox = stage.container().getBoundingClientRect();
-
-    const areaPosition = {
-        x: stageBox.left + textPosition.x,
-        y: stageBox.top + textPosition.y,
-    };
+    const textRect = tNode.getClientRect();
 
     const textarea = document.createElement("textarea");
     document.body.appendChild(textarea);
 
-    textarea.value = textNode.text();
+    textarea.value = tNode.text();
     textarea.style.position = "absolute";
-    textarea.style.top = areaPosition.y + "px";
-    textarea.style.left = areaPosition.x + "px";
-    textarea.style.width = textNode.width() - textNode.padding() * 2 + "px";
-    textarea.style.height = textNode.height() - textNode.padding() * 2 + 5 + "px";
-    textarea.style.fontSize = textNode.fontSize() + "px";
-    textarea.style.border = "none";
+    textarea.style.top = textRect.y + "px";
+    textarea.style.left = textRect.x + "px";
+    textarea.style.width = textRect.width + "px";
+    textarea.style.height = textRect.height + "px";
+    textarea.style.fontSize = tNode.fontSize() * stage.scaleX() + "px";
+    textarea.style.border = "1px dashed #4882ed";
     textarea.style.padding = "0px";
     textarea.style.margin = "0px";
     textarea.style.overflow = "hidden";
     textarea.style.background = "none";
     textarea.style.outline = "none";
     textarea.style.resize = "none";
-    textarea.style.lineHeight = textNode.lineHeight().toString();
-    textarea.style.fontFamily = textNode.fontFamily();
+    textarea.style.lineHeight = tNode.lineHeight().toString();
+    textarea.style.fontFamily = tNode.fontFamily();
     textarea.style.transformOrigin = "left top";
-    textarea.style.textAlign = textNode.align();
-    textarea.style.color = textNode.fill().toString();
-
-    const rotation = textNode.rotation();
-    let transform = "";
-    if (rotation) {
-        transform += "rotateZ(" + rotation + "deg)";
-    }
-    transform += "translateY(-" + 2 + "px)";
-    textarea.style.transform = transform;
-
-    textarea.style.height = "auto";
-    textarea.style.height = textarea.scrollHeight + 3 + "px";
+    textarea.style.textAlign = tNode.align();
+    textarea.style.color = tNode.fill().toString();
 
     textarea.focus();
 
     function removeTextarea() {
+        isEditing.current = false;
+        tNode.show();
         textarea.parentNode?.removeChild(textarea);
-        window.removeEventListener("click", handleOutsideClick);
-        window.removeEventListener("touchstart", handleOutsideClick);
-        textNode.show();
-        tr.show();
-        tr.forceUpdate();
-    }
+        window.removeEventListener("click", removeTextarea);
 
-    function setTextareaWidth(newWidth = 0) {
-        if (!newWidth) {
-            newWidth = textNode.text().length * textNode.fontSize();
+        if (tNode.id()) {
+            handleBuildRecord({
+                kind: "record",
+                prevRecord,
+                nextRecord: [
+                    {
+                        type: "UPDATE",
+                        shapeId: tNode.id(),
+                        shapeData: tNode.toObject(),
+                    },
+                ],
+            });
         }
-        textarea.style.width = newWidth + "px";
+        setTransformer(tr, ar, [tNode], setCurrentObject);
     }
 
     textarea.addEventListener("keydown", function (e) {
         if (e.key === "Enter" && !e.shiftKey) {
-            textNode.text(textarea.value);
-            throttleSyncShape({
-                type: "UPDATE",
-                shapeId: textNode.id(),
-                shapeData: textNode.toObject(),
-            });
-            handleBuildRecord({
-                kind: "action",
-                type: "UPDATE",
-                shapes: [textNode],
-            });
-            isEditing.current = false;
+            e.preventDefault();
             removeTextarea();
-        }
-        if (e.key === "Escape") {
-            isEditing.current = false;
+        } else if (e.key === "Escape") {
+            e.preventDefault();
             removeTextarea();
         }
     });
 
-    textarea.addEventListener("keydown", function () {
-        const scale = textNode.getAbsoluteScale().x;
-        setTextareaWidth(textNode.width() * scale);
+    textarea.addEventListener("input", function () {
         textarea.style.height = "auto";
-        textarea.style.height = textarea.scrollHeight + textNode.fontSize() + "px";
-    });
+        textarea.style.height = textarea.scrollHeight + "px";
 
-    function handleOutsideClick(e: PointerEvent | TouchEvent) {
-        if (e.target !== textarea) {
-            textNode.text(textarea.value);
+        tNode.setText(textarea.value);
+        tNode.height(Math.round(textarea.scrollHeight / stage.scaleX()));
+
+        if (tNode.id()) {
+            const shapeId = tNode.id();
+            const shapeData = tNode.toObject();
+            shapeData.attrs.visible = undefined;
             throttleSyncShape({
                 type: "UPDATE",
-                shapeId: textNode.id(),
-                shapeData: textNode.toObject(),
+                shapeId,
+                shapeData,
             });
-            handleBuildRecord({
-                kind: "action",
-                type: "UPDATE",
-                shapes: [textNode],
-            });
-            isEditing.current = false;
-            removeTextarea();
         }
-    }
+    });
+
     setTimeout(() => {
-        window.addEventListener("click", handleOutsideClick);
+        window.addEventListener("click", removeTextarea);
     });
 };
 
@@ -525,21 +523,6 @@ export const handleTransform = ({ selectedShapesRef, throttleSyncShape }: Canvas
                 x: Math.round(shape.x()),
                 y: Math.round(shape.y()),
             });
-        } else if (shape instanceof Konva.Text) {
-            const currentFontSize = shape.fontSize();
-            const scaleX = shape.scaleX();
-            const scaleY = shape.scaleY();
-
-            const scaleFactor = (scaleX + scaleY) / 2;
-            const newFontSize = currentFontSize * scaleFactor;
-
-            shape.setAttrs({
-                fontSize: Math.round(newFontSize),
-                scaleX: 1,
-                scaleY: 1,
-                x: Math.round(shape.x()),
-                y: Math.round(shape.y()),
-            });
         } else {
             const newWidth = shape.width() * shape.scaleX();
             const newHeight = shape.height() * shape.scaleY();
@@ -588,6 +571,8 @@ export const renderShape = ({ layer, event, nodes }: RenderShape) => {
             const defaults = {
                 x: 0,
                 y: 0,
+                width: 0,
+                height: 0,
                 fill: null,
                 stroke: null,
                 strokeWidth: 1,
