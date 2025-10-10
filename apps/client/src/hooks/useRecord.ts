@@ -1,6 +1,12 @@
+import { Anchor } from "@/constants/konva/Anchor";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { BuildRecord, ShapeEvent } from "@/types";
+import { renderShape } from "@/utils/canvas";
+import { delShape, setShape } from "@/utils/shapesDB";
+import { socket } from "@/utils/socket";
+import { getReverseType, setTransformer } from "@/utils/utils";
+import Konva from "konva";
 import { useCallback, useRef } from "react";
-import { getReverseType } from "../utils/utils";
 
 export type RecordEntry = {
     event: ShapeEvent[];
@@ -8,7 +14,16 @@ export type RecordEntry = {
     timestamp: number;
 };
 
-export function useRecord() {
+type ViewActionsProps = {
+    contentLayerRef: React.RefObject<Konva.Layer | null>;
+    trRef: React.RefObject<Konva.Transformer | null>;
+    arRef: React.RefObject<Anchor | null>;
+    room: string | null;
+};
+
+export function useRecord({ contentLayerRef, trRef, arRef, room }: ViewActionsProps) {
+    const { setCurrentObject } = useCanvasStore();
+
     const recordRef = useRef<RecordEntry[]>([]);
     const indexRef = useRef(-1);
 
@@ -36,10 +51,10 @@ export function useRecord() {
 
         if (event.length && inverseEvent.length && event.length === inverseEvent.length) {
             const record = recordRef.current;
-            let idx = indexRef.current;
+            const index = indexRef.current;
 
-            if (idx < record.length - 1) {
-                record.splice(idx + 1);
+            if (index < record.length - 1) {
+                record.splice(index + 1);
             }
 
             record.push({
@@ -57,33 +72,67 @@ export function useRecord() {
     }, []);
 
     const undo = useCallback((): ShapeEvent[] | null => {
-        const idx = indexRef.current;
-        if (idx < 0) return null;
+        const record = recordRef.current;
+        const index = indexRef.current;
 
-        const entry = recordRef.current[idx];
-        indexRef.current = idx - 1;
+        if (index < 0) return null;
+
+        const entry = record[index];
+        indexRef.current = index - 1;
         return entry.inverseEvent;
     }, []);
 
     const redo = useCallback((): ShapeEvent[] | null => {
         const record = recordRef.current;
-        const idx = indexRef.current;
+        const index = indexRef.current;
 
-        if (idx >= record.length - 1) return null;
+        if (index >= record.length - 1) return null;
 
-        const entry = record[idx + 1];
-        indexRef.current = idx + 1;
+        const entry = record[index + 1];
+        indexRef.current = index + 1;
         return entry.event;
     }, []);
 
-    const canUndo = useCallback(() => indexRef.current >= 0, []);
-    const canRedo = useCallback(() => indexRef.current < recordRef.current.length - 1, []);
+    const applyRecordAction = useCallback(
+        (action: "undo" | "redo") => {
+            const contentLayer = contentLayerRef.current;
+            const tr = trRef.current;
+            const ar = arRef.current;
+
+            if (!contentLayer || !tr || !ar) return;
+
+            const recordEvent = action === "undo" ? undo() : redo();
+
+            if (!recordEvent || recordEvent.length === 0) return;
+
+            const nodes: Konva.Node[] = [];
+
+            for (const event of recordEvent) {
+                if (event.type === "DELETE") {
+                    delShape(event.shapeId);
+                } else {
+                    setShape(event.shapeId, JSON.stringify(event.shapeData));
+                }
+                renderShape({ layer: contentLayer, event, nodes });
+
+                if (socket.connected && room) {
+                    socket.emit("create:event", { room, event });
+                }
+            }
+
+            if (recordEvent[0].type === "DELETE") {
+                setTransformer(tr, ar, [], setCurrentObject);
+            } else {
+                setTransformer(tr, ar, nodes, setCurrentObject);
+            }
+        },
+        [room],
+    );
 
     return {
         handleBuildRecord,
         undo,
         redo,
-        canUndo,
-        canRedo,
+        applyRecordAction,
     };
 }

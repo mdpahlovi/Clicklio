@@ -18,8 +18,7 @@ export default function Canvas({
     handleEdit,
     handleDuplicate,
     handleDelete,
-    handleZoom,
-    handleUndoRedo,
+    applyRecordAction,
 }: CanvasProps) {
     const { zoom } = useCanvasStore();
     const [isOpen, setIsOpen] = useState(false);
@@ -31,7 +30,7 @@ export default function Canvas({
             <Menubar stageRef={stageRef} setIsOpen={setIsOpen} />
             <FloatingMenu handleEdit={handleEdit} handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
             <Toolbar />
-            <BottomTooler handleZoom={handleZoom} handleUndoRedo={handleUndoRedo} />
+            <BottomTooler stageRef={stageRef} applyRecordAction={applyRecordAction} />
             {room ? (
                 <>
                     <RemoteCursor room={room} />

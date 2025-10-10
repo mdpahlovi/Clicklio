@@ -25,8 +25,9 @@ export default function HomePage() {
 
     const { setCurrentObject } = useCanvasStore();
     const { currUser, createCurrUser, deleteCurrUser, createUser, deleteUser, resetUser } = useUserStore();
-    const { stageRef, contentLayerRef, trRef, arRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndoRedo } =
-        useCanvas({ room });
+    const { stageRef, contentLayerRef, trRef, arRef, isEditing, handleEdit, handleDuplicate, handleDelete, applyRecordAction } = useCanvas({
+        room,
+    });
 
     useEffect(() => {
         if (room) {
@@ -105,7 +106,7 @@ export default function HomePage() {
     return (
         <div>
             <Navbar {...{ room, device, setIsOpen, setDevice }} />
-            <Canvas {...{ room, device, stageRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndoRedo }} />
+            <Canvas {...{ room, device, stageRef, isEditing, handleEdit, handleDuplicate, handleDelete, applyRecordAction }} />
 
             <ShareModal {...{ isOpen, setIsOpen }} />
         </div>

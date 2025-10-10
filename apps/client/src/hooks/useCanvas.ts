@@ -1,8 +1,8 @@
 import { Anchor } from "@/constants/konva/Anchor";
 import { ThrottleManager } from "@/constants/throttle-manager";
 import { useItemActions } from "@/hooks/useItemActions";
+import { useRecord } from "@/hooks/useRecord";
 import { useToolActions } from "@/hooks/useToolActions";
-import { useViewActions } from "@/hooks/useViewActions";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { ShapeEvent, Tool } from "@/types";
 import {
@@ -94,7 +94,7 @@ export function useCanvas({ room }: { room: string | null }) {
         throttleManagerRef.current?.execute(event);
     }, []);
 
-    const { handleBuildRecord, ...viewActions } = useViewActions({ stageRef, contentLayerRef, trRef, arRef, room });
+    const { handleBuildRecord, applyRecordAction } = useRecord({ contentLayerRef, trRef, arRef, room });
 
     useToolActions({
         stageRef,
@@ -163,7 +163,7 @@ export function useCanvas({ room }: { room: string | null }) {
             isEditing,
             setTool,
             ...itemActions,
-            ...viewActions,
+            applyRecordAction,
         });
     }, 50);
 
@@ -324,6 +324,6 @@ export function useCanvas({ room }: { room: string | null }) {
         isEditing,
         ...itemActions,
         throttleSyncShape,
-        ...viewActions,
+        applyRecordAction,
     };
 }

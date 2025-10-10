@@ -3,12 +3,13 @@ import Modal from "@/components/ui/modal";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { BottomToolerProps } from "@/types";
 import { downloadMedia } from "@/utils/download";
+import { setCanvasZoom } from "@/utils/utils";
 import { Button, IconButton, Sheet, styled, Tooltip } from "@mui/joy";
 import { useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { ReactMediaRecorder } from "react-media-recorder";
 
-export default function BottomTooler({ handleZoom, handleUndoRedo }: BottomToolerProps) {
+export default function BottomTooler({ stageRef, applyRecordAction }: BottomToolerProps) {
     const { zoom } = useCanvasStore();
 
     return (
@@ -27,26 +28,44 @@ export default function BottomTooler({ handleZoom, handleUndoRedo }: BottomToole
                 </ErrorBoundary>
             </BottomToolbarSheet>
             <BottomToolbarSheet sx={{ right: 178 }}>
-                <IconButton onClick={() => handleUndoRedo("undo")}>
+                <IconButton onClick={() => applyRecordAction("undo")}>
                     <UndoIcon />
                 </IconButton>
-                <IconButton onClick={() => handleUndoRedo("redo")}>
+                <IconButton onClick={() => applyRecordAction("redo")}>
                     <RedoIcon />
                 </IconButton>
             </BottomToolbarSheet>
             <BottomToolbarSheet sx={{ right: 16 }}>
-                <IconButton onClick={() => handleZoom("zoomIn")} disabled={zoom === 1000}>
+                <IconButton
+                    onClick={() => {
+                        if (stageRef.current) {
+                            setCanvasZoom(stageRef.current, "zoomIn");
+                        }
+                    }}
+                    disabled={zoom === 1000}
+                >
                     <PlusIcon />
                 </IconButton>
                 <Button
                     color="neutral"
                     variant="plain"
                     sx={{ display: { xs: "none", sm: "block" }, p: 0.75, width: 64 }}
-                    onClick={() => handleZoom("resetZoom")}
+                    onClick={() => {
+                        if (stageRef.current) {
+                            setCanvasZoom(stageRef.current, "resetZoom");
+                        }
+                    }}
                 >
                     {zoom}%
                 </Button>
-                <IconButton onClick={() => handleZoom("zoomOut")} disabled={zoom === 10}>
+                <IconButton
+                    onClick={() => {
+                        if (stageRef.current) {
+                            setCanvasZoom(stageRef.current, "zoomOut");
+                        }
+                    }}
+                    disabled={zoom === 10}
+                >
                     <MinusIcon />
                 </IconButton>
             </BottomToolbarSheet>

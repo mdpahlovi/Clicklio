@@ -1,9 +1,8 @@
 import { Anchor } from "@/constants/konva/Anchor";
 import type { Action } from "@/types";
 import Konva from "konva";
-import toast from "react-hot-toast";
 
-export function getRandomName() {
+export const getRandomName = () => {
     const firstNames = [
         "James",
         "Mary",
@@ -74,37 +73,30 @@ export function getRandomName() {
     const randomLastName = lastNames[Math.floor(Math.random() * lastNames.length)];
 
     return `${randomFirstName} ${randomLastName}`;
-}
+};
 
-export const handleMediaError = (error: { name: string; message: string; constraint: string }) => {
-    switch (error.name) {
-        case "NotAllowedError":
-            toast.error("Permission denied: User or browser blocked access.");
+export const setCanvasZoom = (stage: Konva.Stage, type: "zoomIn" | "zoomOut" | "resetZoom") => {
+    const oldZoom = stage.scaleX();
+
+    switch (type) {
+        case "zoomIn": {
+            const newZoom = round(Math.min(oldZoom + 0.1, 10));
+            stage.scale({ x: newZoom, y: newZoom });
             break;
-        case "NotFoundError":
-            toast.error("No media devices found: Check camera/microphone connection.");
+        }
+        case "zoomOut": {
+            const newZoom = round(Math.max(oldZoom - 0.1, 0.1));
+            stage.scale({ x: newZoom, y: newZoom });
             break;
-        case "NotReadableError":
-            toast.error("Device inaccessible: Already in use or hardware error.");
+        }
+        case "resetZoom":
+            stage.scale({ x: 1, y: 1 });
+            stage.position({ x: 0, y: 0 });
             break;
-        case "OverconstrainedError":
-            toast.error(`Constraint '${error.constraint}' cannot be met.`);
-            break;
-        case "SecurityError":
-            toast.error("Access blocked due to security restrictions.");
-            break;
-        case "TypeError":
-            toast.error("Invalid constraints provided.");
-            break;
-        case "AbortError":
-            toast.error("Operation aborted by the user or browser.");
-            break;
-        default:
-            toast.error(`Something went wrong! ${error.message}`);
     }
 };
 
-export const getVisibleCenter = (stage: Konva.Stage) => {
+export const getCanvasCenter = (stage: Konva.Stage) => {
     const stageCenterScreen = {
         x: stage.width() / 2,
         y: stage.height() / 2,

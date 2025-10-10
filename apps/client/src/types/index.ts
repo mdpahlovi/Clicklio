@@ -46,8 +46,7 @@ export type CanvasProps = {
     handleEdit: (props: EditProps) => void;
     handleDuplicate: () => void;
     handleDelete: () => void;
-    handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
-    handleUndoRedo: (action: "undo" | "redo") => void;
+    applyRecordAction: (action: "undo" | "redo") => void;
 };
 
 export type SidebarProps = {
@@ -79,8 +78,8 @@ export type ActionsProps = {
 };
 
 export type BottomToolerProps = {
-    handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
-    handleUndoRedo: (action: "undo" | "redo") => void;
+    stageRef: React.RefObject<Konva.Stage | null>;
+    applyRecordAction: (action: "undo" | "redo") => void;
 };
 
 export type InitializeKonva = {
@@ -212,8 +211,7 @@ export type WindowKeyDown = {
     handlePaste: () => void;
     handleDuplicate: () => void;
     handleDelete: () => void;
-    handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
-    handleUndoRedo: (action: "undo" | "redo") => void;
+    applyRecordAction: (action: "undo" | "redo") => void;
 };
 
 export type ShapeEvent = {

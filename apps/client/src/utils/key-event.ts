@@ -1,4 +1,5 @@
 import type { WindowKeyDown } from "@/types";
+import { setCanvasZoom } from "./utils";
 
 export const handleKeyDown = ({
     e,
@@ -10,8 +11,7 @@ export const handleKeyDown = ({
     handlePaste,
     handleDuplicate,
     handleDelete,
-    handleZoom,
-    handleUndoRedo,
+    applyRecordAction,
 }: WindowKeyDown) => {
     if (!stage || isEditing.current) return;
 
@@ -22,13 +22,13 @@ export const handleKeyDown = ({
 
         switch (key) {
             case "+":
-                handleZoom("zoomIn");
+                setCanvasZoom(stage, "zoomIn");
                 break;
             case "-":
-                handleZoom("zoomOut");
+                setCanvasZoom(stage, "zoomOut");
                 break;
             case "0":
-                handleZoom("resetZoom");
+                setCanvasZoom(stage, "resetZoom");
                 break;
             case "c":
                 handleCopy();
@@ -43,10 +43,10 @@ export const handleKeyDown = ({
                 handleCut();
                 break;
             case "y":
-                handleUndoRedo("redo");
+                applyRecordAction("redo");
                 break;
             case "z":
-                handleUndoRedo("undo");
+                applyRecordAction("undo");
                 break;
         }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {

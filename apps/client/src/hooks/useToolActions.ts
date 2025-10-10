@@ -2,7 +2,7 @@ import { circle, getRandomColor } from "@/constants";
 import type { Anchor } from "@/constants/konva/Anchor";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { BuildRecord, ShapeEvent } from "@/types";
-import { getVisibleCenter, setTransformer } from "@/utils/utils";
+import { getCanvasCenter, setTransformer } from "@/utils/utils";
 import Konva from "konva";
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
@@ -77,7 +77,7 @@ export function useToolActions({
             const reader = new FileReader();
             reader.onload = () => {
                 Konva.Image.fromURL(reader.result as string, (image) => {
-                    const canvasCenter = getVisibleCenter(stage);
+                    const canvasCenter = getCanvasCenter(stage);
                     const height = 256 * (image.height() / image.width());
                     const stroke = getRandomColor().stroke;
 
@@ -172,7 +172,7 @@ export function useToolActions({
 
             await video.play();
 
-            const canvasCenter = getVisibleCenter(stage);
+            const canvasCenter = getCanvasCenter(stage);
             const height = 256 * (video.videoHeight / video.videoWidth);
             const stroke = getRandomColor().stroke;
 
