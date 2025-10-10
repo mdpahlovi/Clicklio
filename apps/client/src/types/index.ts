@@ -83,6 +83,7 @@ export type InitializeKonva = {
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     controlLayerRef: React.RefObject<Konva.Layer | null>;
     sessionLayerRef: React.RefObject<Konva.Layer | null>;
+    animationRef: React.RefObject<Konva.Animation | null>;
     trRef: React.RefObject<Konva.Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
 };

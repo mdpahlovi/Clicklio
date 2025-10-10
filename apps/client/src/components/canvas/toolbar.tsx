@@ -6,7 +6,7 @@ import { Fragment } from "react";
 
 export default function Toolbar() {
     const { tool, setTool } = useCanvasStore();
-    const { loading } = useVideoChatStore();
+    const { loading, localStream, setLocalStream } = useVideoChatStore();
 
     return (
         <ToolbarSheet>
@@ -14,7 +14,14 @@ export default function Toolbar() {
                 if (value === "webcam") {
                     return (
                         <Tooltip key={idx} title={name} placement="right">
-                            <IconButton loading={loading}>{icon}</IconButton>
+                            <IconButton
+                                onClick={() => setLocalStream(!localStream)}
+                                variant={localStream ? "solid" : "plain"}
+                                color={localStream ? "primary" : "neutral"}
+                                loading={loading}
+                            >
+                                {icon}
+                            </IconButton>
                         </Tooltip>
                     );
                 }

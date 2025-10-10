@@ -21,7 +21,15 @@ import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { getNodes, round, setTransformer } from "@/utils/utils";
 import Konva from "konva";
 
-export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef, sessionLayerRef, trRef, arRef }: InitializeKonva) => {
+export const initializeKonva = ({
+    stageRef,
+    controlLayerRef,
+    contentLayerRef,
+    sessionLayerRef,
+    animationRef,
+    trRef,
+    arRef,
+}: InitializeKonva) => {
     const stage = new Konva.Stage({
         container: "canvas",
         width: window.innerWidth,
@@ -31,6 +39,7 @@ export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef, se
     const controlLayer = new Konva.Layer();
     const contentLayer = new Konva.Layer();
     const sessionLayer = new Konva.Layer();
+    const animation = new Konva.Animation(() => {}, sessionLayer);
 
     const sr = new Konva.Rect(selectRectConfig);
     const tr = new Konva.Transformer(transformerConfig);
@@ -40,6 +49,7 @@ export const initializeKonva = ({ stageRef, controlLayerRef, contentLayerRef, se
     controlLayerRef.current = controlLayer;
     contentLayerRef.current = contentLayer;
     sessionLayerRef.current = sessionLayer;
+    animationRef.current = animation;
     trRef.current = tr;
     arRef.current = ar;
 

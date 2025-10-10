@@ -2,7 +2,6 @@ import Canvas from "@/components/canvas";
 import ShareModal from "@/components/canvas/share-modal";
 import Navbar from "@/components/home/navbar";
 import { useCanvas } from "@/hooks/useCanvas";
-import { useVideoChat } from "@/hooks/useVideoChat";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import type { ShapeEvent } from "@/types";
@@ -24,8 +23,8 @@ export default function HomePage() {
 
     const { setCurrentObject } = useCanvasStore();
     const { currUser, createCurrUser, deleteCurrUser, createUser, deleteUser, resetUser } = useUserStore();
-    const { stageRef, contentLayerRef, trRef, arRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction } = useCanvas({ room });
-    const { createDevice } = useVideoChat({ room });
+    const { stageRef, contentLayerRef, trRef, arRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction, createDevice } =
+        useCanvas({ room });
 
     useEffect(() => {
         if (room) {

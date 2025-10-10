@@ -3,21 +3,21 @@ import { create } from "zustand";
 type VideoChatStore = {
     initialized: boolean;
     loading: boolean;
-    clientStream: boolean;
+    localStream: boolean;
     remoteStream: number;
     setInitialized: (initialized: boolean) => void;
     setLoading: (loading: boolean) => void;
-    setClientStream: (clientStream: boolean) => void;
+    setLocalStream: (localStream: boolean) => void;
     setRemoteStream: (remoteStream: number) => void;
 };
 
 export const useVideoChatStore = create<VideoChatStore>((set) => ({
     initialized: false,
     loading: false,
-    clientStream: false,
+    localStream: false,
     remoteStream: 0,
     setInitialized: (initialized) => set({ initialized }),
     setLoading: (loading) => set({ loading }),
-    setClientStream: (clientStream) => set({ clientStream }),
+    setLocalStream: (localStream) => set({ localStream }),
     setRemoteStream: (remoteStream) => set({ remoteStream }),
 }));

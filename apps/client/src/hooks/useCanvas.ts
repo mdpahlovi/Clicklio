@@ -3,6 +3,7 @@ import { ThrottleManager } from "@/constants/throttle-manager";
 import { useItemActions } from "@/hooks/useItemActions";
 import { useRecord } from "@/hooks/useRecord";
 import { useToolActions } from "@/hooks/useToolActions";
+import { useVideoChat } from "@/hooks/useVideoChat";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { ShapeEvent, Tool } from "@/types";
 import {
@@ -59,6 +60,7 @@ export function useCanvas({ room }: { room: string | null }) {
     const controlLayerRef = useRef<Konva.Layer | null>(null);
     const contentLayerRef = useRef<Konva.Layer | null>(null);
     const sessionLayerRef = useRef<Konva.Layer | null>(null);
+    const animationRef = useRef<Konva.Animation | null>(null);
     const trRef = useRef<Konva.Transformer | null>(null);
     const arRef = useRef<Anchor | null>(null);
 
@@ -109,6 +111,7 @@ export function useCanvas({ room }: { room: string | null }) {
     });
 
     const itemActions = useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShape, handleBuildRecord });
+    const { createDevice } = useVideoChat({ room, stageRef, sessionLayerRef, animationRef, trRef, arRef });
 
     const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
         handleCanvasMouseMove({
@@ -168,7 +171,15 @@ export function useCanvas({ room }: { room: string | null }) {
     }, 50);
 
     useEffect(() => {
-        const konva = initializeKonva({ stageRef, controlLayerRef, contentLayerRef, sessionLayerRef, trRef, arRef });
+        const konva = initializeKonva({
+            stageRef,
+            controlLayerRef,
+            contentLayerRef,
+            sessionLayerRef,
+            animationRef,
+            trRef,
+            arRef,
+        });
 
         konva.stage.on("pointerdown", (e) => {
             handleCanvasMouseDown({
@@ -325,5 +336,6 @@ export function useCanvas({ room }: { room: string | null }) {
         ...itemActions,
         throttleSyncShape,
         applyRecordAction,
+        createDevice,
     };
 }

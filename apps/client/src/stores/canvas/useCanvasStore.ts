@@ -26,7 +26,7 @@ export const useCanvasStore = create<CanvasStateStore>((set) => ({
 
             set({
                 currentObject: {
-                    type: object.className,
+                    type: object.name().includes("Video_") ? "Video" : object.className,
                     x: String(clientRect.x),
                     y: String(clientRect.y),
                     width: String(clientRect.width),

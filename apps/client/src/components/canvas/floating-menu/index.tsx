@@ -103,19 +103,19 @@ const FloatingMenuSheet = styled(Sheet)(() => ({
     position: "fixed",
     overflow: "hidden",
     zIndex: 20,
-    borderRadius: 99,
+    borderRadius: 12,
     display: "flex",
     transform: "translateX(-50%)",
     transition: "opacity 0.1s ease-in-out",
     "& > button": {
         borderRadius: 0,
         "&:first-of-type": {
-            borderTopLeftRadius: 99,
-            borderBottomLeftRadius: 99,
+            borderTopLeftRadius: 12,
+            borderBottomLeftRadius: 12,
         },
         "&:last-of-type": {
-            borderTopRightRadius: 99,
-            borderBottomRightRadius: 99,
+            borderTopRightRadius: 12,
+            borderBottomRightRadius: 12,
         },
     },
 }));
