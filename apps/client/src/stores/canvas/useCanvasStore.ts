@@ -6,13 +6,9 @@ import { create } from "zustand";
 type CanvasStateStore = {
     tool: Tool;
     zoom: number;
-    webcam: boolean;
-    webcamLoading: boolean;
     currentObject: CurrentObject | null;
     setTool: (tool: Tool) => void;
     setZoom: (zoom: number) => void;
-    setWebcam: (webcam: boolean) => void;
-    setWebcamLoading: (webcamLoading: boolean) => void;
     setCurrentObject: (object: Konva.Shape | null) => void;
     updateCurrentObject: (attr: string, value: string) => void;
 };
@@ -20,13 +16,9 @@ type CanvasStateStore = {
 export const useCanvasStore = create<CanvasStateStore>((set) => ({
     tool: "select",
     zoom: 100,
-    webcam: false,
-    webcamLoading: false,
     currentObject: null,
     setTool: (tool) => set({ tool }),
     setZoom: (zoom) => set({ zoom }),
-    setWebcam: (webcam) => set({ webcam }),
-    setWebcamLoading: (webcamLoading) => set({ webcamLoading }),
     setCurrentObject: (object) => {
         if (object) {
             const clientRect = object.getClientRect();

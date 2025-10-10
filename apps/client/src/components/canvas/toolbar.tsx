@@ -4,7 +4,7 @@ import { Dropdown, IconButton, Menu, MenuButton, Sheet, styled, Tooltip } from "
 import { Fragment } from "react";
 
 export default function Toolbar() {
-    const { tool, webcam, webcamLoading, setTool, setWebcam } = useCanvasStore();
+    const { tool, setTool } = useCanvasStore();
 
     return (
         <ToolbarSheet>
@@ -12,14 +12,7 @@ export default function Toolbar() {
                 if (value === "webcam") {
                     return (
                         <Tooltip key={idx} title={name} placement="right">
-                            <IconButton
-                                onClick={() => setWebcam(!webcam)}
-                                variant={webcam ? "solid" : "plain"}
-                                color={webcam ? "primary" : "neutral"}
-                                loading={webcamLoading}
-                            >
-                                {icon}
-                            </IconButton>
+                            <IconButton>{icon}</IconButton>
                         </Tooltip>
                     );
                 }

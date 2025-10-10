@@ -4,7 +4,7 @@ import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { BuildRecord, ShapeEvent } from "@/types";
 import { getCanvasCenter, setTransformer } from "@/utils/utils";
 import Konva from "konva";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { v4 as uuid } from "uuid";
 
@@ -31,12 +31,7 @@ export function useToolActions({
     throttleSyncShape,
     handleBuildRecord,
 }: ToolActionsProps) {
-    const { tool, webcam, setTool, setWebcam, setWebcamLoading, setCurrentObject } = useCanvasStore();
-
-    const videoRef = useRef<HTMLVideoElement | null>(null);
-    const streamRef = useRef<MediaStream | null>(null);
-    const webcamRef = useRef<Konva.Image | null>(null);
-    const animRef = useRef<Konva.Animation | null>(null);
+    const { tool, setTool, setCurrentObject } = useCanvasStore();
 
     const handleImageUpload = useCallback(() => {
         const stage = stageRef.current;
@@ -123,151 +118,6 @@ export function useToolActions({
         document.body.appendChild(fileInput);
         fileInput.click();
     }, []);
-
-    const startWebcam = useCallback(async () => {
-        const stage = stageRef.current;
-        const layer = sessionLayerRef.current;
-        if (!stage || !layer) return;
-
-        setWebcamLoading(true);
-
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({
-                video: { width: 640, height: 480 },
-                audio: false,
-            });
-
-            streamRef.current = stream;
-
-            const video = document.createElement("video");
-            video.autoplay = true;
-            video.muted = true;
-            video.playsInline = true;
-            video.srcObject = stream;
-            videoRef.current = video;
-
-            video.onerror = (_error) => {
-                toast.error("Camera feed error");
-                setWebcam(false);
-            };
-
-            stream.getVideoTracks().forEach((track) => {
-                track.onended = () => {
-                    toast.error("Camera disconnected");
-                    setWebcam(false);
-                };
-            });
-
-            await new Promise<void>((resolve, reject) => {
-                const timeout = setTimeout(() => {
-                    reject(new Error("Video load timeout"));
-                }, 10000);
-
-                video.onloadedmetadata = () => {
-                    clearTimeout(timeout);
-                    video.onloadedmetadata = null;
-                    resolve();
-                };
-            });
-
-            await video.play();
-
-            const canvasCenter = getCanvasCenter(stage);
-            const height = 256 * (video.videoHeight / video.videoWidth);
-            const stroke = getRandomColor().stroke;
-
-            const webcamImage = new Konva.Image({
-                image: video,
-                x: canvasCenter.x - 256 / 2,
-                y: canvasCenter.y - height / 2,
-                width: 256,
-                height,
-                stroke,
-                strokeWidth: 1,
-                name: "Webcam",
-                draggable: true,
-                perfectDrawEnabled: false,
-            });
-
-            webcamRef.current = webcamImage;
-            layer.add(webcamImage);
-
-            const animation = new Konva.Animation(() => {}, layer);
-            animRef.current = animation;
-            animation.start();
-        } catch (error: any) {
-            let message = "Could not access camera";
-
-            if (error.name === "NotAllowedError") {
-                message = "Camera permission denied";
-            } else if (error.name === "NotFoundError") {
-                message = "No camera found";
-            } else if (error.name === "NotReadableError") {
-                message = "Camera is already in use";
-            } else if (error.message) {
-                message = error.message;
-            }
-
-            toast.error(message);
-            setWebcam(false);
-        } finally {
-            setWebcamLoading(false);
-        }
-    }, []);
-
-    const stopWebcam = useCallback(() => {
-        setWebcamLoading(true);
-
-        if (animRef.current) {
-            animRef.current.stop();
-            animRef.current = null;
-        }
-
-        if (webcamRef.current) {
-            webcamRef.current.remove();
-            webcamRef.current.destroy();
-            webcamRef.current = null;
-        }
-
-        if (streamRef.current) {
-            streamRef.current.getTracks().forEach((track) => {
-                track.stop();
-                track.onended = null;
-            });
-            streamRef.current = null;
-        }
-
-        if (videoRef.current) {
-            videoRef.current.onerror = null;
-            videoRef.current.onloadedmetadata = null;
-
-            videoRef.current.pause();
-            videoRef.current.srcObject = null;
-            videoRef.current.removeAttribute("src");
-
-            if (videoRef.current.parentNode) {
-                videoRef.current.parentNode.removeChild(videoRef.current);
-            }
-
-            videoRef.current = null;
-        }
-
-        setTimeout(() => {
-            setWebcamLoading(false);
-        }, 500);
-    }, []);
-
-    useEffect(() => {
-        if (webcam) {
-            startWebcam();
-        } else {
-            stopWebcam();
-        }
-
-        return () => {
-            stopWebcam();
-        };
-    }, [webcam]);
 
     useEffect(() => {
         const stage = stageRef.current;

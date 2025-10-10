@@ -1,7 +1,6 @@
 import { Anchor } from "@/constants/konva/Anchor";
 import type { EditProps } from "@/hooks/useItemActions";
 import Konva from "konva";
-import type { Device } from "mediasoup-client";
 
 export type Action = "CREATE" | "UPDATE" | "DELETE";
 
@@ -40,9 +39,7 @@ export type Tool =
 
 export type CanvasProps = {
     room: string | null;
-    device: Device | null;
     stageRef: React.RefObject<Konva.Stage | null>;
-    isEditing: React.RefObject<boolean>;
     handleEdit: (props: EditProps) => void;
     handleDuplicate: () => void;
     handleDelete: () => void;

@@ -3,23 +3,13 @@ import type { CanvasProps } from "@/types";
 import { Box, styled } from "@mui/joy";
 import { useState } from "react";
 import BottomTooler from "./bottom-tooler";
-import Conference from "./conference/index";
 import FloatingMenu from "./floating-menu";
 import GuideModal from "./guide-modal";
 import Menubar from "./menubar";
 import RemoteCursor from "./remote-cursor";
 import Toolbar from "./toolbar";
 
-export default function Canvas({
-    room,
-    device,
-    stageRef,
-    isEditing,
-    handleEdit,
-    handleDuplicate,
-    handleDelete,
-    applyRecordAction,
-}: CanvasProps) {
+export default function Canvas({ room, stageRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction }: CanvasProps) {
     const { zoom } = useCanvasStore();
     const [isOpen, setIsOpen] = useState(false);
 
@@ -31,12 +21,7 @@ export default function Canvas({
             <FloatingMenu handleEdit={handleEdit} handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
             <Toolbar />
             <BottomTooler stageRef={stageRef} applyRecordAction={applyRecordAction} />
-            {room ? (
-                <>
-                    <RemoteCursor room={room} />
-                    {device ? <Conference room={room} device={device} isEditing={isEditing} /> : null}
-                </>
-            ) : null}
+            {room ? <RemoteCursor room={room} /> : null}
 
             <GuideModal isOpen={isOpen} setIsOpen={setIsOpen} />
         </CanvasContainer>

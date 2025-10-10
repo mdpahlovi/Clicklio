@@ -1,11 +1,8 @@
 import { CopyIcon, DeleteIcon } from "@/components/icons";
-import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { ActionsProps } from "@/types";
 import { IconButton, Tooltip } from "@mui/joy";
 
 export default function Actions({ currentObject, handleDuplicate, handleDelete }: ActionsProps) {
-    const { setWebcam } = useCanvasStore();
-
     return (
         <>
             {currentObject.name !== "Webcam" ? (
@@ -16,17 +13,7 @@ export default function Actions({ currentObject, handleDuplicate, handleDelete }
                 </Tooltip>
             ) : null}
             <Tooltip title="Delete">
-                <IconButton
-                    color="danger"
-                    variant="soft"
-                    onClick={() => {
-                        if (currentObject.name !== "Webcam") {
-                            handleDelete();
-                        } else {
-                            setWebcam(false);
-                        }
-                    }}
-                >
+                <IconButton color="danger" variant="soft" onClick={() => handleDelete()}>
                     <DeleteIcon />
                 </IconButton>
             </Tooltip>

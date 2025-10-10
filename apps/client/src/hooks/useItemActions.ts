@@ -69,7 +69,7 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
         const init = checkInit();
         if (!init) return [];
 
-        const copiedObjects: Konva.Shape[] = [];
+        const copiedObject: Konva.Shape[] = [];
         shapes.forEach((shape) => {
             const newShape = shape.clone();
 
@@ -86,16 +86,16 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
             });
 
             init.layer.add(newShape);
-            copiedObjects.push(newShape);
+            copiedObject.push(newShape);
         });
 
         handleBuildRecord({
             kind: "action",
             type: "CREATE",
-            shapes: copiedObjects,
+            shapes: copiedObject,
         });
-        setTransformer(init.tr, init.ar, copiedObjects, setCurrentObject);
-        return copiedObjects;
+        setTransformer(init.tr, init.ar, copiedObject, setCurrentObject);
+        return copiedObject;
     }, []);
 
     const delShape = useCallback((shapes: Konva.Shape[]) => {
@@ -193,34 +193,34 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
     }, []);
 
     const handleCut = useCallback(() => {
-        const copiedObjects = copyShape();
-        if (!copiedObjects?.length) return;
+        const copiedObject = copyShape();
+        if (!copiedObject?.length) return;
 
-        copiedObjectRef.current = copiedObjects;
-        delShape(copiedObjects);
+        copiedObjectRef.current = copiedObject;
+        delShape(copiedObject);
     }, []);
 
     const handlePaste = useCallback(() => {
-        const copiedObjects = copiedObjectRef.current;
-        if (!copiedObjects?.length) return;
+        const copiedObject = copiedObjectRef.current;
+        if (!copiedObject?.length) return;
 
-        const pastedObjects = pasteShape(copiedObjects);
-        copiedObjectRef.current = pastedObjects;
+        const pastedObject = pasteShape(copiedObject);
+        copiedObjectRef.current = pastedObject;
     }, []);
 
     const handleDuplicate = useCallback(() => {
-        const copiedObjects = copyShape();
-        if (!copiedObjects?.length) return;
+        const copiedObject = copyShape();
+        if (!copiedObject?.length) return;
 
-        const pastedObjects = pasteShape(copiedObjects);
-        copiedObjectRef.current = pastedObjects;
+        const pastedObject = pasteShape(copiedObject);
+        copiedObjectRef.current = pastedObject;
     }, []);
 
     const handleDelete = useCallback(() => {
-        const copiedObjects = copyShape();
-        if (!copiedObjects?.length) return;
+        const copiedObject = copyShape();
+        if (!copiedObject?.length) return;
 
-        delShape(copiedObjects);
+        delShape(copiedObject);
     }, []);
 
     return {

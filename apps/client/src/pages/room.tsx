@@ -13,8 +13,7 @@ import { socket } from "@/utils/socket";
 import { getNodes, setTransformer } from "@/utils/utils";
 import { useQuery } from "@tanstack/react-query";
 import Konva from "konva";
-import type { Device } from "mediasoup-client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 
 type RoomProps = {
@@ -41,8 +40,6 @@ export default function RoomPage() {
 }
 
 function Room({ room, name, currUser, users }: RoomProps) {
-    const [device, setDevice] = useState<Device | null>(null);
-
     const { setCurrentObject } = useCanvasStore();
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
     const { stageRef, contentLayerRef, trRef, arRef, isEditing, handleEdit, handleDuplicate, handleDelete, applyRecordAction } = useCanvas({
@@ -83,8 +80,8 @@ function Room({ room, name, currUser, users }: RoomProps) {
 
     return (
         <>
-            <Navbar {...{ room, device, isEditing, name, setDevice }} />
-            <Canvas {...{ room, device, stageRef, isEditing, handleEdit, handleDuplicate, handleDelete, applyRecordAction }} />
+            <Navbar {...{ room, isEditing, name }} />
+            <Canvas {...{ room, stageRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction }} />
         </>
     );
 }
