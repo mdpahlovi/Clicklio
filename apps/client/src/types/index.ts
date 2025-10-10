@@ -78,7 +78,7 @@ export type ActionsProps = {
     handleDelete: () => void;
 };
 
-export type BottomToolbarProps = {
+export type BottomToolerProps = {
     handleZoom: (type: "zoomIn" | "zoomOut" | "resetZoom") => void;
     handleUndoRedo: (action: "undo" | "redo") => void;
 };
@@ -200,7 +200,6 @@ export type RenderShape = {
 export type CanvasZoom = {
     e: Konva.KonvaEventObject<WheelEvent>;
     stage: Konva.Stage;
-    setZoom: (zoom: number) => void;
 };
 
 export type WindowKeyDown = {

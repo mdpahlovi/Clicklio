@@ -145,7 +145,6 @@ export function useCanvas({ room }: { room: string | null }) {
         handleCanvasZoom({
             e,
             stage,
-            setZoom,
         });
     }, 16);
 
@@ -292,8 +291,9 @@ export function useCanvas({ room }: { room: string | null }) {
             throttledZoom({ e, stage: konva.stage });
         });
 
-        konva.stage.on("scaleXChange", () => {
+        konva.stage.on("scaleXChange", (e: any) => {
             konva.ar._updateStyle();
+            setZoom(Math.round(e.newVal * 100));
         });
 
         window.addEventListener("resize", () => throttledResize(konva.stage));

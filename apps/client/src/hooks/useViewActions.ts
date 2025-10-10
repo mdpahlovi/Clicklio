@@ -3,7 +3,7 @@ import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { renderShape } from "@/utils/canvas";
 import { delShape, setShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import { setTransformer } from "@/utils/utils";
+import { round, setTransformer } from "@/utils/utils";
 import Konva from "konva";
 import React, { useCallback } from "react";
 import { useRecord } from "./useRecord";
@@ -17,36 +17,32 @@ type ViewActionsProps = {
 };
 
 export function useViewActions({ stageRef, contentLayerRef, trRef, arRef, room }: ViewActionsProps) {
-    const { zoom, setZoom, setCurrentObject } = useCanvasStore();
+    const { setCurrentObject } = useCanvasStore();
     const { undo, redo, canUndo, canRedo, handleBuildRecord } = useRecord();
 
-    const handleZoom = useCallback(
-        (type: "zoomIn" | "zoomOut" | "resetZoom") => {
-            const stage = stageRef.current;
-            if (!stage) return;
+    const handleZoom = useCallback((type: "zoomIn" | "zoomOut" | "resetZoom") => {
+        const stage = stageRef.current;
+        if (!stage) return;
 
-            switch (type) {
-                case "zoomIn": {
-                    const newZoom = Math.min(zoom + 10, 1000);
-                    stage.scale({ x: newZoom / 100, y: newZoom / 100 });
-                    setZoom(newZoom);
-                    break;
-                }
-                case "zoomOut": {
-                    const newZoom = Math.max(zoom - 10, 10);
-                    stage.scale({ x: newZoom / 100, y: newZoom / 100 });
-                    setZoom(newZoom);
-                    break;
-                }
-                case "resetZoom":
-                    stage.scale({ x: 1, y: 1 });
-                    stage.position({ x: 0, y: 0 });
-                    setZoom(100);
-                    break;
+        const oldZoom = stage.scaleX();
+
+        switch (type) {
+            case "zoomIn": {
+                const newZoom = round(Math.min(oldZoom + 0.1, 10));
+                stage.scale({ x: newZoom, y: newZoom });
+                break;
             }
-        },
-        [zoom],
-    );
+            case "zoomOut": {
+                const newZoom = round(Math.max(oldZoom - 0.1, 0.1));
+                stage.scale({ x: newZoom, y: newZoom });
+                break;
+            }
+            case "resetZoom":
+                stage.scale({ x: 1, y: 1 });
+                stage.position({ x: 0, y: 0 });
+                break;
+        }
+    }, []);
 
     const handleUndoRedo = useCallback(
         (action: "undo" | "redo") => {
