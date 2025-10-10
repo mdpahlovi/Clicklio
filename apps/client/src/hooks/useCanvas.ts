@@ -292,6 +292,7 @@ export function useCanvas({ room }: { room: string | null }) {
         });
 
         konva.stage.on("scaleXChange", (e: any) => {
+            setCurrentObject(null);
             konva.ar._updateStyle();
             setZoom(Math.round(e.newVal * 100));
         });

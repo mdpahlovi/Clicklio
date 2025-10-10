@@ -3,13 +3,14 @@ import Navbar from "@/components/rooms/room-navbar";
 import ApiError from "@/components/ui/api-error";
 import Loader from "@/components/ui/loader";
 import { useCanvas } from "@/hooks/useCanvas";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import type { ShapeEvent } from "@/types";
 import type { ApiResponse, Room } from "@/types/room";
 import axios from "@/utils/axios";
 import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
-import { setTransformer } from "@/utils/utils";
+import { getNodes, setTransformer } from "@/utils/utils";
 import { useQuery } from "@tanstack/react-query";
 import Konva from "konva";
 import type { Device } from "mediasoup-client";
@@ -42,6 +43,7 @@ export default function RoomPage() {
 function Room({ room, name, currUser, users }: RoomProps) {
     const [device, setDevice] = useState<Device | null>(null);
 
+    const { setCurrentObject } = useCanvasStore();
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
     const { stageRef, contentLayerRef, trRef, arRef, isEditing, handleEdit, handleDuplicate, handleDelete, handleZoom, handleUndoRedo } =
         useCanvas({ room });
@@ -65,12 +67,8 @@ function Room({ room, name, currUser, users }: RoomProps) {
 
             renderShape({ layer: contentLayer, event, nodes });
 
-            if (ar.getLine()) {
-                setTransformer(tr, ar, []);
-            } else if (tr.getNodes().length) {
-                let fltNodes = tr.getNodes().filter((node) => node.id() !== event.shapeId);
-                setTransformer(tr, ar, fltNodes);
-            }
+            const fltNodes = getNodes(tr, ar).filter((node) => node.id() !== event.shapeId);
+            setTransformer(tr, ar, fltNodes, setCurrentObject);
         });
 
         return () => {
