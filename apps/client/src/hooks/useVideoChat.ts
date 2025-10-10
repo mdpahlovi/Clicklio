@@ -1,3 +1,4 @@
+import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
 import { socketResponse } from "@/utils/socket";
 import { Device, types } from "mediasoup-client";
 import { useCallback, useRef } from "react";
@@ -14,28 +15,39 @@ export type CreateTransportResponse = {
 };
 
 export function useVideoChat({ room }: { room: string | null }) {
+    const { setInitialized, setLoading } = useVideoChatStore();
+
     const deviceRef = useRef<Device | null>(null);
     const sendTransportRef = useRef<types.Transport | null>(null);
     const recvTransportRef = useRef<types.Transport | null>(null);
 
     const createDevice = useCallback(async () => {
+        if (!room) return;
+
         try {
+            setLoading(true);
             const response = await socketResponse<CreateRouterResponse>("create:router", { room });
 
             const device = new Device();
             await device.load({ routerRtpCapabilities: response.data.rtpCapabilities });
 
-            const [sendTransport, recvTransport] = await Promise.all([createSendTransport(device), createRecvTransport(device)]);
+            const [sendTransport, recvTransport] = await Promise.all([
+                createSendTransport(room, device),
+                createRecvTransport(room, device),
+            ]);
 
             deviceRef.current = device;
             sendTransportRef.current = sendTransport;
             recvTransportRef.current = recvTransport;
+            setInitialized(true);
         } catch (error) {
             toast.error((error as Error)?.message || "Failed to create router");
+        } finally {
+            setLoading(false);
         }
     }, [room]);
 
-    const createSendTransport = useCallback(async (device: Device): Promise<types.Transport> => {
+    const createSendTransport = useCallback(async (room: string, device: Device) => {
         try {
             const response = await socketResponse<CreateTransportResponse>("create:send:transport", { room });
 
@@ -66,7 +78,7 @@ export function useVideoChat({ room }: { room: string | null }) {
         }
     }, []);
 
-    const createRecvTransport = useCallback(async (device: Device): Promise<types.Transport> => {
+    const createRecvTransport = useCallback(async (room: string, device: Device) => {
         try {
             const response = await socketResponse<CreateTransportResponse>("create:receive:transport", { room });
 

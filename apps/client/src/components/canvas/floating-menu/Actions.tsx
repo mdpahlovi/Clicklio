@@ -5,7 +5,7 @@ import { IconButton, Tooltip } from "@mui/joy";
 export default function Actions({ currentObject, handleDuplicate, handleDelete }: ActionsProps) {
     return (
         <>
-            {currentObject.name !== "Webcam" ? (
+            {currentObject.type !== "Video" ? (
                 <Tooltip title="Duplicate">
                     <IconButton color="primary" variant="soft" onClick={() => handleDuplicate()}>
                         <CopyIcon />

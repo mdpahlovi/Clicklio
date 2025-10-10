@@ -69,7 +69,7 @@ export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete
                     handleEdit={handleEdit}
                 />
             )}
-            {!["Line", "Arrow", "Image"].includes(currentObject.type) && (
+            {!["Line", "Arrow", "Image", "Video"].includes(currentObject.type) && (
                 <Colors
                     name="fill"
                     open={isOpen === "fill"}
@@ -78,7 +78,7 @@ export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete
                     handleEdit={handleEdit}
                 />
             )}
-            {!["Freehand"].includes(currentObject.type) && (
+            {!["Freehand", "Text"].includes(currentObject.type) && (
                 <Colors
                     name="stroke"
                     open={isOpen === "stroke"}

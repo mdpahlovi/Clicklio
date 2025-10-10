@@ -1,10 +1,12 @@
 import { navElements } from "@/constants";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
+import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
 import { Dropdown, IconButton, Menu, MenuButton, Sheet, styled, Tooltip } from "@mui/joy";
 import { Fragment } from "react";
 
 export default function Toolbar() {
     const { tool, setTool } = useCanvasStore();
+    const { loading } = useVideoChatStore();
 
     return (
         <ToolbarSheet>
@@ -12,7 +14,7 @@ export default function Toolbar() {
                 if (value === "webcam") {
                     return (
                         <Tooltip key={idx} title={name} placement="right">
-                            <IconButton>{icon}</IconButton>
+                            <IconButton loading={loading}>{icon}</IconButton>
                         </Tooltip>
                     );
                 }

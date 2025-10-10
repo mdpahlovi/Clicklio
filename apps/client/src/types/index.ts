@@ -5,7 +5,6 @@ import Konva from "konva";
 export type Action = "CREATE" | "UPDATE" | "DELETE";
 
 export type CurrentObject = {
-    name: string;
     type: string;
     x: string;
     y: string;

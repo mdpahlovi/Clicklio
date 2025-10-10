@@ -26,7 +26,6 @@ export const useCanvasStore = create<CanvasStateStore>((set) => ({
 
             set({
                 currentObject: {
-                    name: object.name(),
                     type: object.className,
                     x: String(clientRect.x),
                     y: String(clientRect.y),
