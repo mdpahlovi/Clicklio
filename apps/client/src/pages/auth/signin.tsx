@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import AuthLayout from "@/layout/auth";
 import { useAuthState } from "@/stores/auth/useAuthStore";
 import { useGoogleLogin } from "@react-oauth/google";
-import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import * as yup from "yup";
 
 const signinSchema = yup.object().shape({

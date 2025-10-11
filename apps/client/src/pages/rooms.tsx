@@ -10,7 +10,7 @@ import type { ApiResponse, Room } from "@/types/room";
 import axios from "@/utils/axios";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import toast from "react-hot-toast";
+import { toast } from "react-toastify";
 import * as yup from "yup";
 
 const createRoomSchema = yup.object().shape({

@@ -1,7 +1,10 @@
+import { Button } from "@/components/ui/button";
+import { Menubar, MenubarContent, MenubarMenu, MenubarTrigger } from "@/components/ui/menubar";
+import { Tooltip } from "@/components/ui/tooltip";
 import { navElements } from "@/constants";
+import { cn } from "@/lib/utils";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
-import { Dropdown, IconButton, Menu, MenuButton, Sheet, styled, Tooltip } from "@mui/joy";
 import { Fragment } from "react";
 
 export default function Toolbar() {
@@ -13,15 +16,15 @@ export default function Toolbar() {
             {navElements.map(({ name, value, values, icon, type, children }, idx) => {
                 if (value === "webcam") {
                     return (
-                        <Tooltip key={idx} title={name} placement="right">
-                            <IconButton
+                        <Tooltip key={idx} content={name} side="right">
+                            <Button
+                                size="icon"
                                 onClick={() => setLocalStream(!localStream)}
-                                variant={localStream ? "solid" : "plain"}
-                                color={localStream ? "primary" : "neutral"}
+                                variant={localStream ? "default" : "ghost"}
                                 loading={loading}
                             >
                                 {icon}
-                            </IconButton>
+                            </Button>
                         </Tooltip>
                     );
                 }
@@ -29,47 +32,38 @@ export default function Toolbar() {
                 switch (type) {
                     case "tool":
                         return (
-                            <Tooltip key={idx} title={name} placement="right">
-                                <IconButton
-                                    onClick={() => value && setTool(value)}
-                                    variant={value === tool ? "solid" : "plain"}
-                                    color={value === tool ? "primary" : "neutral"}
-                                >
+                            <Tooltip key={idx} content={name} side="right">
+                                <Button size="icon" onClick={() => value && setTool(value)} variant={value === tool ? "default" : "ghost"}>
                                     {icon}
-                                </IconButton>
+                                </Button>
                             </Tooltip>
                         );
                     case "dropdown":
                         return (
-                            <Dropdown key={idx}>
-                                <Tooltip title={name} placement="right">
-                                    <MenuButton
-                                        slots={{ root: IconButton }}
-                                        slotProps={{
-                                            root: {
-                                                variant: values?.includes(tool) ? "solid" : "plain",
-                                                color: values?.includes(tool) ? "primary" : "neutral",
-                                            },
-                                        }}
-                                    >
-                                        {icon}
-                                    </MenuButton>
-                                </Tooltip>
-                                <ToolbarMenu>
-                                    {children?.length &&
-                                        children.map(({ icon, name, value }, idx) => (
-                                            <Tooltip key={idx} title={name}>
-                                                <IconButton
-                                                    onClick={() => setTool(value)}
-                                                    variant={value === tool ? "solid" : "plain"}
-                                                    color={value === tool ? "primary" : "neutral"}
+                            <Menubar key={idx}>
+                                <MenubarMenu>
+                                    <Tooltip content={name} side="right">
+                                        <MenubarTrigger asChild>
+                                            <Button size="icon" variant={values?.includes(tool) ? "default" : "ghost"}>
+                                                {icon}
+                                            </Button>
+                                        </MenubarTrigger>
+                                    </Tooltip>
+                                    <MenubarContent className="rounded-full flex gap-1" side="right">
+                                        {children?.map(({ icon, name, value }, idx) => (
+                                            <Tooltip key={idx} content={name} side="top">
+                                                <Button
+                                                    size="icon"
+                                                    onClick={() => value && setTool(value)}
+                                                    variant={value === tool ? "default" : "ghost"}
                                                 >
                                                     {icon}
-                                                </IconButton>
+                                                </Button>
                                             </Tooltip>
                                         ))}
-                                </ToolbarMenu>
-                            </Dropdown>
+                                    </MenubarContent>
+                                </MenubarMenu>
+                            </Menubar>
                         );
 
                     case "divider":
@@ -80,22 +74,14 @@ export default function Toolbar() {
     );
 }
 
-const ToolbarSheet = styled(Sheet)(() => ({
-    position: "fixed",
-    top: "50%",
-    left: 16,
-    zIndex: 10,
-    padding: 4,
-    borderRadius: 99,
-    display: "grid",
-    gap: 4,
-    transform: "translateY(-50%)",
-}));
-
-const ToolbarMenu = styled(Menu)(() => ({
-    padding: 4,
-    margin: "0 0 0 16px !important",
-    borderRadius: 99,
-    flexDirection: "row",
-    gap: 4,
-}));
+function ToolbarSheet({ className, ...props }: React.ComponentProps<"div">) {
+    return (
+        <div
+            className={cn(
+                "bg-background border fixed top-1/2 left-4 z-10 grid gap-1 p-1 transform -translate-y-1/2 rounded-full",
+                className,
+            )}
+            {...props}
+        />
+    );
+}

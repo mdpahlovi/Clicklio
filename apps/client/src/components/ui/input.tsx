@@ -1,5 +1,5 @@
-import * as React from "react";
 import { cn } from "@/lib/utils";
+import * as React from "react";
 
 type InputProps = {
     label: string;
@@ -12,8 +12,10 @@ function Input({ type = "text", className, label, error, ...props }: InputProps)
             <input
                 id={props.name}
                 type={type}
+                placeholder=" "
                 className={cn(
-                    "peer w-full px-0 pt-3.75 pb-1 border-0 border-b-2 border-input focus:border-primary focus:outline-none",
+                    "peer w-full px-0 pt-3.75 pb-1 border-0 border-b-2 transition-all focus:outline-none",
+                    error ? "border-destructive" : " border-input focus:border-primary",
                     className,
                 )}
                 {...props}
@@ -21,8 +23,9 @@ function Input({ type = "text", className, label, error, ...props }: InputProps)
             <label
                 htmlFor={props.name}
                 className={cn(
-                    "absolute left-0 top-3.75 text-muted-foreground transition-all",
-                    props.value ? "-top-1 text-primary" : "peer-focus:-top-1 peer-focus:text-primary",
+                    "absolute left-0 top-3.75 transition-all pointer-events-none",
+                    "peer-focus:-top-1 peer-not-placeholder-shown:-top-1",
+                    error ? "text-destructive" : "text-muted-foreground peer-focus:text-primary",
                 )}
             >
                 {label}

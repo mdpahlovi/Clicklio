@@ -14,8 +14,8 @@ import {
     TriangleIcon,
     WebcamIcon,
 } from "@/components/icons";
+import { Separator } from "@/components/ui/separator";
 import type { Tool } from "@/types";
-import { Divider } from "@mui/joy";
 import Konva from "konva";
 
 export const navElements: {
@@ -28,7 +28,7 @@ export const navElements: {
 }[] = [
     { icon: <HandIcon />, name: "Panning - H", value: "panning", type: "tool" },
     { icon: <CursorIcon />, name: "Select - V", value: "select", type: "tool" },
-    { icon: <Divider orientation="horizontal" />, type: "divider" },
+    { icon: <Separator orientation="horizontal" />, type: "divider" },
     {
         icon: <ShapersIcon />,
         name: "Shapes",
@@ -47,7 +47,7 @@ export const navElements: {
     { icon: <TextIcon />, name: "Text - A", value: "text", type: "tool" },
     { icon: <ImageAddIcon />, name: "Image - I", value: "image", type: "tool" },
     { icon: <WebcamIcon />, name: "Webcam", value: "webcam", type: "tool" },
-    { icon: <Divider orientation="horizontal" />, type: "divider" },
+    { icon: <Separator orientation="horizontal" />, type: "divider" },
     { icon: <EraserIcon />, name: "Eraser - E", value: "eraser", type: "tool" },
 ];
 

@@ -1,6 +1,6 @@
 import axios, { type AxiosResponse } from "@/utils/axios";
-import { toast } from "react-hot-toast";
 import type { NavigateFunction } from "react-router-dom";
+import { toast } from "react-toastify";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 

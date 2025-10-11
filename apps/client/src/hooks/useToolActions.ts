@@ -5,7 +5,7 @@ import type { BuildRecord, ShapeEvent } from "@/types";
 import { getCanvasCenter, setTransformer } from "@/utils/utils";
 import Konva from "konva";
 import { useCallback, useEffect } from "react";
-import { toast } from "react-hot-toast";
+import { toast } from "react-toastify";
 import { v4 as uuid } from "uuid";
 
 type ToolActionsProps = {

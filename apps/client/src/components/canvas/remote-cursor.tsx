@@ -2,7 +2,6 @@ import { CursorIcon } from "@/components/icons";
 import { usePointerStore, type Pointer } from "@/stores/room/usePointerStore";
 import { useUserStore } from "@/stores/room/useUserStore";
 import { socket } from "@/utils/socket";
-import { Typography } from "@mui/joy";
 import { useCallback, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
 
@@ -123,9 +122,7 @@ export default function RemoteCursor({ room }: { room: string }) {
                             border: "none",
                         }}
                     >
-                        <Typography fontSize={12} whiteSpace="nowrap">
-                            {user.name}
-                        </Typography>
+                        <div className="text-xs whitespace-nowrap">{user.name}</div>
                     </div>
                 ) : null}
             </div>

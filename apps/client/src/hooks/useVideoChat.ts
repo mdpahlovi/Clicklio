@@ -7,7 +7,7 @@ import { getCanvasCenter, setTransformer } from "@/utils/utils";
 import Konva from "konva";
 import { Device, types } from "mediasoup-client";
 import { useCallback, useEffect, useRef } from "react";
-import toast from "react-hot-toast";
+import { toast } from "react-toastify";
 
 type VideoChatProps = {
     room: string | null;

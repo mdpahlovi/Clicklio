@@ -1,10 +1,12 @@
 import { MinusIcon, PlusIcon, PreviewIcon, RedoIcon, ScreenRecordStartIcon, ScreenRecordStopIcon, UndoIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import { Tooltip } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { BottomToolerProps } from "@/types";
 import { downloadMedia } from "@/utils/download";
 import { setCanvasZoom } from "@/utils/utils";
-import { Button, IconButton, Sheet, styled, Tooltip } from "@mui/joy";
 import { useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { ReactMediaRecorder } from "react-media-recorder";
@@ -14,60 +16,72 @@ export default function BottomTooler({ stageRef, applyRecordAction }: BottomTool
 
     return (
         <>
-            <BottomToolbarSheet sx={{ left: 16 }}>
+            <BottomToolbarSheet className="left-4">
                 <ErrorBoundary
                     fallback={
-                        <Tooltip title="Not supported" placement="top">
-                            <IconButton disabled>
+                        <Tooltip content="Not supported" side="top">
+                            <Button size="icon" disabled>
                                 <ScreenRecordStartIcon />
-                            </IconButton>
+                            </Button>
                         </Tooltip>
                     }
                 >
                     <ScreenRecorder />
                 </ErrorBoundary>
             </BottomToolbarSheet>
-            <BottomToolbarSheet sx={{ right: 178 }}>
-                <IconButton onClick={() => applyRecordAction("undo")}>
-                    <UndoIcon />
-                </IconButton>
-                <IconButton onClick={() => applyRecordAction("redo")}>
-                    <RedoIcon />
-                </IconButton>
+            <BottomToolbarSheet className="right-[178px]">
+                <Tooltip content="Undo" side="top">
+                    <Button variant="ghost" size="icon" onClick={() => applyRecordAction("undo")}>
+                        <UndoIcon />
+                    </Button>
+                </Tooltip>
+                <Tooltip content="Redo" side="top">
+                    <Button variant="ghost" size="icon" onClick={() => applyRecordAction("redo")}>
+                        <RedoIcon />
+                    </Button>
+                </Tooltip>
             </BottomToolbarSheet>
-            <BottomToolbarSheet sx={{ right: 16 }}>
-                <IconButton
-                    onClick={() => {
-                        if (stageRef.current) {
-                            setCanvasZoom(stageRef.current, "zoomIn");
-                        }
-                    }}
-                    disabled={zoom === 1000}
-                >
-                    <PlusIcon />
-                </IconButton>
-                <Button
-                    color="neutral"
-                    variant="plain"
-                    sx={{ display: { xs: "none", sm: "block" }, p: 0.75, width: 64 }}
-                    onClick={() => {
-                        if (stageRef.current) {
-                            setCanvasZoom(stageRef.current, "resetZoom");
-                        }
-                    }}
-                >
-                    {zoom}%
-                </Button>
-                <IconButton
-                    onClick={() => {
-                        if (stageRef.current) {
-                            setCanvasZoom(stageRef.current, "zoomOut");
-                        }
-                    }}
-                    disabled={zoom === 10}
-                >
-                    <MinusIcon />
-                </IconButton>
+            <BottomToolbarSheet className="right-4">
+                <Tooltip content="Zoom In" side="top">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => {
+                            if (stageRef.current) {
+                                setCanvasZoom(stageRef.current, "zoomIn");
+                            }
+                        }}
+                        disabled={zoom === 1000}
+                    >
+                        <PlusIcon />
+                    </Button>
+                </Tooltip>
+                <Tooltip content="Reset Zoom" side="top">
+                    <Button
+                        variant="ghost"
+                        onClick={() => {
+                            if (stageRef.current) {
+                                setCanvasZoom(stageRef.current, "resetZoom");
+                            }
+                        }}
+                    >
+                        {zoom}%
+                    </Button>
+                </Tooltip>
+                <Tooltip content="Zoom Out" side="top">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => {
+                            if (stageRef.current) {
+                                setCanvasZoom(stageRef.current, "zoomOut");
+                            }
+                        }}
+                        disabled={zoom === 10}
+                    >
+                        <MinusIcon />
+                    </Button>
+                </Tooltip>
             </BottomToolbarSheet>
         </>
     );
@@ -84,28 +98,30 @@ const ScreenRecorder = () => {
                 render={({ status, startRecording, stopRecording, mediaBlobUrl }) => (
                     <>
                         {status !== "recording" ? (
-                            <Tooltip title="Record" placement="top">
-                                <IconButton onClick={() => startRecording()}>
+                            <Tooltip content="Record" side="top">
+                                <Button variant="ghost" size="icon" onClick={() => startRecording()}>
                                     <ScreenRecordStartIcon />
-                                </IconButton>
+                                </Button>
                             </Tooltip>
                         ) : (
-                            <Tooltip title="Stop Recording" placement="top">
-                                <IconButton
+                            <Tooltip content="Stop Recording" side="top">
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
                                     onClick={() => {
                                         stopRecording();
                                         setIsOpen(true);
                                     }}
                                 >
                                     <ScreenRecordStopIcon />
-                                </IconButton>
+                                </Button>
                             </Tooltip>
                         )}
                         {mediaBlobUrl ? (
-                            <Tooltip title="Preview" placement="top">
-                                <IconButton onClick={() => setIsOpen(true)}>
+                            <Tooltip content="Preview" side="top">
+                                <Button variant="ghost" size="icon" onClick={() => setIsOpen(true)}>
                                     <PreviewIcon />
-                                </IconButton>
+                                </Button>
                             </Tooltip>
                         ) : null}
 
@@ -114,7 +130,7 @@ const ScreenRecorder = () => {
                             <video style={{ aspectRatio: "16 / 9", width: "100%", borderRadius: 12 }} controls src={mediaBlobUrl} />
                             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 12 }}>
                                 <Button
-                                    color="warning"
+                                    variant="outline"
                                     onClick={() => {
                                         startRecording();
                                         setIsOpen(false);
@@ -141,11 +157,6 @@ const ScreenRecorder = () => {
     );
 };
 
-const BottomToolbarSheet = styled(Sheet)(() => ({
-    position: "fixed",
-    bottom: 16,
-    zIndex: 10,
-    padding: 4,
-    borderRadius: 99,
-    display: "flex",
-}));
+function BottomToolbarSheet({ className, ...props }: React.ComponentProps<"div">) {
+    return <div className={cn("bg-background border fixed bottom-4 z-10 p-1 flex rounded-full", className)} {...props} />;
+}

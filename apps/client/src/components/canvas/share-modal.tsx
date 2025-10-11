@@ -4,8 +4,8 @@ import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import { getAllShapesWithKey } from "@/utils/shapesDB";
 import { socket, socketResponse } from "@/utils/socket";
 import { Button, Divider, Input, Stack, Typography } from "@mui/joy";
-import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
 
