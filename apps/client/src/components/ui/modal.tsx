@@ -11,7 +11,7 @@ type ModalProps = {
 export default function Modal({ sx, open, onClose, title, children }: ModalProps) {
     return (
         <JUIModal open={open} onClose={onClose}>
-            <Sheet variant="outlined" sx={{ width: "100%", maxWidth: 512, borderRadius: 16, p: 2, ...sx }}>
+            <Sheet variant="outlined" sx={{ width: "100%", maxWidth: 512, borderRadius: 12, p: 2, ...sx }}>
                 <ModalClose variant="plain" />
                 <Typography level="h4" fontWeight="lg" mt={-0.5} mb={1}>
                     {title}

@@ -36,7 +36,9 @@ export function useToolActions({
     const handleImageUpload = useCallback(() => {
         const stage = stageRef.current;
         const layer = contentLayerRef.current;
-        if (!stage || !layer) return;
+        const tr = trRef.current;
+        const ar = arRef.current;
+        if (!stage || !layer || !tr || !ar) return;
 
         const fileInput = document.createElement("input");
         fileInput.type = "file";
@@ -101,6 +103,7 @@ export function useToolActions({
                         type: "CREATE",
                         shapes: [image],
                     });
+                    setTransformer(tr, ar, [image], setCurrentObject);
                     cleanup();
                 });
             };

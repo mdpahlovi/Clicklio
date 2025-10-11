@@ -41,14 +41,14 @@ export default extendTheme({
         JoyAvatar: { defaultProps: { sx: { width: 36, height: 36 } } },
         JoyAvatarGroup: { defaultProps: { sx: { "--AvatarGroup-gap": "-20px", alignItems: "center" } } },
         JoySheet: { defaultProps: { variant: "outlined" } },
-        JoyCard: { styleOverrides: { root: { padding: 0, borderRadius: 16, gap: 0 } } },
+        JoyCard: { styleOverrides: { root: { padding: 0, borderRadius: 12, gap: 0 } } },
         JoyInput: { styleOverrides: { root: { borderRadius: 8, fontSize: 14, overflow: "hidden" } } },
         JoyButton: { styleOverrides: { root: { borderRadius: 99 } } },
         JoySelect: { styleOverrides: { root: { borderRadius: 8 } } },
         JoyTextarea: { styleOverrides: { root: { borderRadius: 8, fontSize: 14 } } },
         JoyIconButton: { styleOverrides: { root: { borderRadius: 99 } } },
-        JoyListItemButton: { styleOverrides: { root: { borderRadius: 16 } } },
-        JoyMenu: { defaultProps: { placement: "auto" }, styleOverrides: { root: { borderRadius: 16, paddingBlock: 0 } } },
+        JoyListItemButton: { styleOverrides: { root: { borderRadius: 12 } } },
+        JoyMenu: { defaultProps: { placement: "auto" }, styleOverrides: { root: { borderRadius: 12, paddingBlock: 0 } } },
         JoyMenuItem: {
             defaultProps: {
                 sx: {

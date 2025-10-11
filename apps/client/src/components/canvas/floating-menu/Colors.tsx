@@ -26,7 +26,7 @@ export default function Colors({ name, open, onOpenChange, currentObject, handle
                     <ColorPicker
                         defaultValue={currentObject[name]}
                         onChange={(color) => handleEdit({ attr: name, value: color })}
-                        presetColors={currentObject.type === "Freehand" ? defaultColors.stroke : defaultColors[name]}
+                        presetColors={["Freehand", "Text"].includes(currentObject.type) ? defaultColors.stroke : defaultColors[name]}
                     />
                 </Stack>
             </Menu>
