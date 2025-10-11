@@ -13,6 +13,7 @@ export default function FormImage({ disabled }: { disabled?: boolean }) {
                     <input
                         type="file"
                         accept="image/*"
+                        onBlur={field.handleBlur}
                         onChange={(e) => {
                             const fileReader = new FileReader();
                             fileReader.onload = () => {

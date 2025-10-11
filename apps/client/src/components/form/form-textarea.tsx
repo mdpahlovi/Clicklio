@@ -22,6 +22,7 @@ export default function FormTextarea({ label, minRows = 3, maxRows = 6, disabled
             <Textarea
                 placeholder={`Enter ${label}`}
                 value={field.state.value}
+                onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
                 minRows={minRows}
                 maxRows={maxRows}

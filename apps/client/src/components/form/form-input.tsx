@@ -22,6 +22,7 @@ export default function FormInput({ type = "text", label, disabled }: FormInputP
                 type={type}
                 placeholder={`Enter ${label}`}
                 value={field.state.value}
+                onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
                 disabled={disabled}
             />

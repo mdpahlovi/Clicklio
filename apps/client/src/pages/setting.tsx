@@ -27,7 +27,7 @@ export default function MyProfile() {
             address: user?.otherInfo?.address ? user?.otherInfo?.address : "",
         },
         validators: {
-            onChangeAsync: updateProfileSchema,
+            onBlur: updateProfileSchema,
         },
         onSubmit: ({ value: { first_name, last_name, email, phone, photo, address } }) =>
             updateProfile({ name: `${first_name} ${last_name}`, email, phone, photo, otherInfo: { address } }),

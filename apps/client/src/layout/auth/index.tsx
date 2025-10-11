@@ -19,7 +19,7 @@ export default function AuthLayout({ children }: React.PropsWithChildren) {
                 </Stack>
             </Sheet>
             <Box
-                sx={(theme) => ({
+                sx={{
                     height: "100%",
                     position: "fixed",
                     inset: 0,
@@ -28,11 +28,8 @@ export default function AuthLayout({ children }: React.PropsWithChildren) {
                     backgroundPosition: "center",
                     backgroundRepeat: "no-repeat",
                     backgroundColor: "background.level1",
-                    backgroundImage: "url(https://images.unsplash.com/photo-1527181152855-fc03fc7949c8?auto=format&w=1000&dpr=2)",
-                    [theme.getColorSchemeSelector("dark")]: {
-                        backgroundImage: "url(https://images.unsplash.com/photo-1572072393749-3ca9c8ea0831?auto=format&w=1000&dpr=2)",
-                    },
-                })}
+                    backgroundImage: "url(/auth.webp)",
+                }}
             />
         </>
     );

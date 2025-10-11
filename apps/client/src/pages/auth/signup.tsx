@@ -21,7 +21,7 @@ export default function SignupPage() {
     const form = useAppForm({
         defaultValues: { name: "", email: "", password: "" },
         validators: {
-            onChangeAsync: signupSchema,
+            onBlur: signupSchema,
         },
         onSubmit: ({ value }) => signup(value),
     });

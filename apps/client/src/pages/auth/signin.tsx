@@ -29,7 +29,7 @@ export default function JoySignInSideTemplate() {
     const form = useAppForm({
         defaultValues: { email: "", password: "" },
         validators: {
-            onChangeAsync: signinSchema,
+            onBlur: signinSchema,
         },
         onSubmit: ({ value }) => signin(value, navigate),
     });

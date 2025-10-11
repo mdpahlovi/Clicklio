@@ -37,7 +37,7 @@ export default function RoomsPage() {
     const form = useAppForm({
         defaultValues: { id: "", name: "", description: "" },
         validators: {
-            onChangeAsync: createRoomSchema,
+            onBlur: createRoomSchema,
         },
         onSubmit: async ({ value: { id, ...value } }) => {
             try {
