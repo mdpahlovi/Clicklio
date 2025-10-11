@@ -1,11 +1,11 @@
 import { useAppForm } from "@/components/form";
 import { GoogleIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import AuthLayout from "@/layout/auth";
 import { useAuthState } from "@/stores/auth/useAuthStore";
-import { Button, CircularProgress, Divider, Link, Stack, Typography } from "@mui/joy";
 import { useGoogleLogin } from "@react-oauth/google";
 import toast from "react-hot-toast";
-import { Link as RLink, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import * as yup from "yup";
 
 const signinSchema = yup.object().shape({
@@ -29,47 +29,45 @@ export default function JoySignInSideTemplate() {
     const form = useAppForm({
         defaultValues: { email: "", password: "" },
         validators: {
-            onBlur: signinSchema,
+            onChangeAsyncDebounceMs: 500,
+            onChangeAsync: signinSchema,
         },
         onSubmit: ({ value }) => signin(value, navigate),
     });
 
     return (
         <AuthLayout>
-            <Stack sx={{ mb: 2.5, gap: 0.5 }}>
-                <Typography component="h1" level="h3">
-                    Sign in
-                </Typography>
-                <Typography level="body-sm">
-                    Don't have any account?{" "}
-                    <Link component={RLink} to="/signup" level="title-sm">
-                        Sign up
-                    </Link>
-                </Typography>
-            </Stack>
-            <Button
-                variant="outlined"
-                color="neutral"
-                startDecorator={oAuthSigninLoading ? <CircularProgress /> : <GoogleIcon />}
-                onClick={() => googleSignin()}
-                disabled={oAuthSigninLoading}
-            >
-                Continue with Google
-            </Button>
-            <Divider sx={{ mt: 2, mb: 1 }}>OR</Divider>
-            <form
-                style={{ display: "grid", gap: 12 }}
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    form.handleSubmit();
-                }}
-            >
-                <form.AppField name="email" children={(field) => <field.FormInput type="email" label="Email" />} />
-                <form.AppField name="password" children={(field) => <field.FormInput type="password" label="Password" />} />
-                <form.AppForm>
-                    <form.FormSubmit label="Sign in" />
-                </form.AppForm>
-            </form>
+            <div className="flex-1 flex items-center justify-center">
+                <div className="w-full max-w-xs grid gap-6">
+                    <div className="text-center grid gap-2">
+                        <h2>Welcome back</h2>
+                        <p>Please enter your details to sign in</p>
+                    </div>
+                    <form
+                        className="grid gap-4"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            form.handleSubmit();
+                        }}
+                    >
+                        <form.AppField name="email" children={(field) => <field.FormInput type="email" label="Email" />} />
+                        <form.AppField name="password" children={(field) => <field.FormInput type="password" label="Password" />} />
+                        <Link to="/forgot-password" className="my-2 ml-auto">
+                            Forgot Password?
+                        </Link>
+                        <form.AppForm>
+                            <form.FormSubmit label="Sign in" />
+                        </form.AppForm>
+                        <Button variant="outline" loading={oAuthSigninLoading} onClick={() => googleSignin()}>
+                            <GoogleIcon />
+                            Continue with Google
+                        </Button>
+                    </form>
+                </div>
+            </div>
+            <p className="text-center">
+                Don&apos;t have an account? <Link to="/signup">Sign up</Link>
+            </p>
         </AuthLayout>
     );
 }

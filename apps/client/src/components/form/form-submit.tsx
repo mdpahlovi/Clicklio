@@ -1,4 +1,4 @@
-import { Button } from "@mui/joy";
+import { Button } from "@/components/ui/button";
 import { useFormContext } from "./form-context";
 
 export default function FormSubmit({ label }: { label: string }) {
@@ -8,7 +8,7 @@ export default function FormSubmit({ label }: { label: string }) {
         <form.Subscribe
             selector={(state) => [state.canSubmit, state.isSubmitting]}
             children={([canSubmit, isSubmitting]) => (
-                <Button type="submit" sx={{ mt: 1 }} loading={isSubmitting} disabled={!canSubmit}>
+                <Button type="submit" loading={isSubmitting} disabled={!canSubmit}>
                     {label}
                 </Button>
             )}

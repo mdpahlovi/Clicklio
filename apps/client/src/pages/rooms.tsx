@@ -3,11 +3,11 @@ import { PlusIcon } from "@/components/icons";
 import RoomCard from "@/components/rooms/room-card";
 import RoomSkeletonGrid from "@/components/rooms/room-skeleton";
 import ApiError from "@/components/ui/api-error";
+import { Button } from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import NotFound from "@/components/ui/not-found";
 import type { ApiResponse, Room } from "@/types/room";
 import axios from "@/utils/axios";
-import { Box, Button, Stack, Typography } from "@mui/joy";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -37,7 +37,8 @@ export default function RoomsPage() {
     const form = useAppForm({
         defaultValues: { id: "", name: "", description: "" },
         validators: {
-            onBlur: createRoomSchema,
+            onChangeAsyncDebounceMs: 500,
+            onChangeAsync: createRoomSchema,
         },
         onSubmit: async ({ value: { id, ...value } }) => {
             try {
@@ -73,26 +74,17 @@ export default function RoomsPage() {
     const { rooms, total } = data?.data || {};
 
     return (
-        <Box sx={{ height: "100%" }}>
+        <>
             {rooms?.length ? (
                 <>
-                    <Stack p={2} direction="row" alignItems="center" justifyContent="space-between">
-                        <Typography level="title-md" fontWeight="bold">
-                            Total Room ({total})
-                        </Typography>
-                        <Button startDecorator={<PlusIcon />} onClick={() => setIsOpen(true)}>
+                    <div className="flex items-center justify-between p-4">
+                        <h4 className="leading-none">Total Room ({total})</h4>
+                        <Button onClick={() => setIsOpen(true)}>
+                            <PlusIcon />
                             Create Room
                         </Button>
-                    </Stack>
-                    <Box
-                        sx={{
-                            display: "grid",
-                            gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-                            gap: 2,
-                            px: 2,
-                            pb: 0,
-                        }}
-                    >
+                    </div>
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 px-4 pb-0">
                         {rooms?.map((room, index) => (
                             <RoomCard
                                 key={index}
@@ -106,7 +98,7 @@ export default function RoomsPage() {
                                 handleDelete={() => setDeleteRoom(room)}
                             />
                         ))}
-                    </Box>
+                    </div>
                 </>
             ) : (
                 <NotFound onClick={() => setIsOpen(true)} />
@@ -121,7 +113,7 @@ export default function RoomsPage() {
                 title={form.getFieldValue("id") ? "Update Room" : "Create Room"}
             >
                 <form
-                    style={{ display: "grid", gap: 12 }}
+                    className="grid gap-4"
                     onSubmit={(e) => {
                         e.preventDefault();
                         form.handleSubmit();
@@ -136,26 +128,25 @@ export default function RoomsPage() {
             </Modal>
 
             <Modal open={deleteRoom !== null} onClose={() => setDeleteRoom(null)} title="Confirm Delete">
-                <Typography level="body-sm">
+                <p>
                     Are you sure you want to delete the room "{deleteRoom?.name}"?
                     <br />
                     This action cannot be undone and all associated data will be permanently removed.
-                </Typography>
-                <Stack mt={1.75} flexDirection="row" justifyContent="flex-end" gap={1.5}>
-                    <Button variant="outlined" color="neutral" onClick={() => setDeleteRoom(null)}>
+                </p>
+                <div className="mt-4 flex justify-end gap-4">
+                    <Button variant="outline" onClick={() => setDeleteRoom(null)}>
                         Cancel
                     </Button>
                     <Button
-                        variant="solid"
-                        color="danger"
+                        variant="destructive"
                         onClick={() => {
                             if (deleteRoom) handleDeleteRoom(deleteRoom);
                         }}
                     >
                         Delete Room
                     </Button>
-                </Stack>
+                </div>
             </Modal>
-        </Box>
+        </>
     );
 }

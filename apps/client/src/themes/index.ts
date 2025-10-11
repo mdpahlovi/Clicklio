@@ -36,7 +36,7 @@ export default extendTheme({
         },
     },
     breakpoints: { values: { xs: 0, sm: 448, md: 640, lg: 768, xl: 1024 } },
-    fontFamily: { body: "Inter", code: "Inter", display: "Inter", fallback: "Inter" },
+    fontFamily: { body: "Poppins", code: "Poppins", display: "Poppins", fallback: "Poppins" },
     components: {
         JoyAvatar: { defaultProps: { sx: { width: 36, height: 36 } } },
         JoyAvatarGroup: { defaultProps: { sx: { "--AvatarGroup-gap": "-20px", alignItems: "center" } } },

@@ -1,8 +1,9 @@
 import { useAppForm } from "@/components/form";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import AuthLayout from "@/layout/auth";
 import { useAuthState } from "@/stores/auth/useAuthStore";
-import { Link, Stack, Typography } from "@mui/joy";
-import { Link as RLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import * as yup from "yup";
 
 const signupSchema = yup.object().shape({
@@ -21,38 +22,43 @@ export default function SignupPage() {
     const form = useAppForm({
         defaultValues: { name: "", email: "", password: "" },
         validators: {
-            onBlur: signupSchema,
+            onChangeAsyncDebounceMs: 500,
+            onChangeAsync: signupSchema,
         },
         onSubmit: ({ value }) => signup(value),
     });
 
     return (
         <AuthLayout>
-            <Stack sx={{ mb: 1.75, gap: 0.5 }}>
-                <Typography component="h1" level="h3">
-                    Sign up
-                </Typography>
-                <Typography level="body-sm">
-                    Already have an account?{" "}
-                    <Link component={RLink} to="/signin" level="title-sm">
-                        Sign in
-                    </Link>
-                </Typography>
-            </Stack>
-            <form
-                style={{ display: "grid", gap: 12 }}
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    form.handleSubmit();
-                }}
-            >
-                <form.AppField name="name" children={(field) => <field.FormInput label="Name" />} />
-                <form.AppField name="email" children={(field) => <field.FormInput type="email" label="Email" />} />
-                <form.AppField name="password" children={(field) => <field.FormInput type="password" label="Password" />} />
-                <form.AppForm>
-                    <form.FormSubmit label="Sign up" />
-                </form.AppForm>
-            </form>
+            <div className="flex-1 flex items-center justify-center">
+                <div className="w-full max-w-xs grid gap-6">
+                    <div className="text-center grid gap-2">
+                        <h2>Create an account</h2>
+                        <p>Please enter your details to get started</p>
+                    </div>
+                    <form
+                        className="grid gap-4"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            form.handleSubmit();
+                        }}
+                    >
+                        <form.AppField name="name" children={(field) => <field.FormInput label="Name" />} />
+                        <form.AppField name="email" children={(field) => <field.FormInput type="email" label="Email" />} />
+                        <form.AppField name="password" children={(field) => <field.FormInput type="password" label="Password" />} />
+                        <div className="my-2 flex items-center gap-2">
+                            <Checkbox id="terms" />
+                            <Label htmlFor="terms">Accept terms and conditions</Label>
+                        </div>
+                        <form.AppForm>
+                            <form.FormSubmit label="Sign up" />
+                        </form.AppForm>
+                    </form>
+                </div>
+            </div>
+            <p className="text-center">
+                Already have an account? <Link to="/signin">Sign in</Link>
+            </p>
         </AuthLayout>
     );
 }

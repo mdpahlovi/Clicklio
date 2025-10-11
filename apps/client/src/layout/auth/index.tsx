@@ -1,36 +1,21 @@
-import Logo from "@/components/ui/logo";
-import { Box, Sheet, Stack, Typography } from "@mui/joy";
 import { Link } from "react-router-dom";
 
 export default function AuthLayout({ children }: React.PropsWithChildren) {
     return (
-        <>
-            <Sheet sx={{ width: { xs: "100%", lg: "50vw" } }} style={{ zIndex: 1, borderWidth: 0 }}>
-                <Stack minHeight="100dvh" width="100%">
-                    <Link to="/">
-                        <Logo sx={{ p: 2 }} />
-                    </Link>
-                    <Stack sx={{ flex: 1, width: "100%", maxWidth: 400, mx: "auto", p: 2, justifyContent: "center" }}>{children}</Stack>
-                    <Box sx={{ py: 3 }}>
-                        <Typography level="body-xs" textAlign="center">
-                            © {new Date().getFullYear()} Clicklio. All Rights Reserved.
-                        </Typography>
-                    </Box>
-                </Stack>
-            </Sheet>
-            <Box
-                sx={{
-                    height: "100%",
-                    position: "fixed",
-                    inset: 0,
-                    left: { xs: 0, lg: "50vw" },
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                    backgroundRepeat: "no-repeat",
-                    backgroundColor: "background.level1",
-                    backgroundImage: "url(/auth.webp)",
-                }}
-            />
-        </>
+        <div className="grid min-h-svh lg:grid-cols-2">
+            <div className="flex flex-col gap-6 p-6 md:p-10">
+                <Link to="/">
+                    <img src="/logo.png" alt="Logo" width={48} height={48} />
+                </Link>
+                {children}
+            </div>
+            <div className="bg-muted relative hidden lg:block">
+                <img
+                    src="/auth.webp"
+                    alt="Image"
+                    className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+                />
+            </div>
+        </div>
     );
 }
