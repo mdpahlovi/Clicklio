@@ -1,45 +1,22 @@
 import { PlusIcon, SearchOffIcon } from "@/components/icons";
-import { Box, Button, Stack, Typography } from "@mui/joy";
+import { Button } from "@/components/ui/button";
 
 export default function NotFound({ onClick }: { onClick?: () => void }) {
     return (
-        <div style={{ width: "100%", height: "100%", display: "flex", justifyContent: "center", alignItems: "center" }}>
-            <Stack spacing={2} alignItems="center">
-                <Box
-                    sx={{
-                        color: "neutral.500",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: 80,
-                        height: 80,
-                        borderRadius: 99,
-                        bgcolor: "neutral.50",
-                        border: "2px solid",
-                        borderColor: "neutral.200",
-                    }}
-                >
+        <div className="w-full h-full flex items-center justify-center">
+            <div className="flex flex-col items-center gap-4">
+                <div className="flex items-center justify-center w-20 h-20 rounded-full bg-muted text-muted-foreground">
                     <SearchOffIcon size={48} />
-                </Box>
-
-                <div>
-                    <Typography level="title-lg" textAlign="center" sx={{ fontWeight: "bold", color: "neutral.700" }}>
-                        Room Not Found
-                    </Typography>
-                    <Typography level="body-sm" textAlign="center" sx={{ maxWidth: 320, lineHeight: 1.35, mt: 1 }}>
-                        No content found on this page. Please create a new room.
-                    </Typography>
                 </div>
-                <Button
-                    variant="solid"
-                    color="primary"
-                    startDecorator={<PlusIcon />}
-                    onClick={onClick}
-                    sx={{ mt: 1, transition: "transform 0.15s ease-in-out", "&:hover": { transform: "scale(1.02)" } }}
-                >
+                <div className="text-center grid gap-2">
+                    <h4>Room Not Found</h4>
+                    <p>No content found on this page. Please create a new room.</p>
+                </div>
+                <Button onClick={onClick}>
+                    <PlusIcon />
                     Create Room
                 </Button>
-            </Stack>
+            </div>
         </div>
     );
 }

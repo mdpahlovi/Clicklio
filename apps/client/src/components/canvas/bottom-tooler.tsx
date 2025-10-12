@@ -2,7 +2,7 @@ import { MinusIcon, PlusIcon, PreviewIcon, RedoIcon, ScreenRecordStartIcon, Scre
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/utils";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { BottomToolerProps } from "@/types";
 import { downloadMedia } from "@/utils/download";

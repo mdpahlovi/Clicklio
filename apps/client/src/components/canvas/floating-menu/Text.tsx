@@ -1,61 +1,97 @@
-import { ParagraphIcon } from "@/components/icons";
+import { MinusIcon, PlusIcon, TypographyIcon } from "@/components/icons";
 import { NavigationMenuContent, NavigationMenuItem, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import { fontFamilyOptions } from "@/constants";
+import { cn } from "@/utils/utils";
 import type { FloatingMenuItemProps } from "@/types";
-import { Input, styled } from "@mui/joy";
+import { CheckIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 
 export default function Text({ currentObject, handleEdit }: FloatingMenuItemProps) {
-    const debouncedUpdate = useDebouncedCallback((attr: "fontSize", value: string) => {
-        handleEdit({ attr, value });
+    const [fontFamily, setFontFamily] = useState("");
+    const [fontSize, setFontSize] = useState(0);
+
+    useEffect(() => {
+        setFontFamily(currentObject?.fontFamily ? currentObject?.fontFamily : "");
+        setFontSize(currentObject?.fontSize ? Number(currentObject?.fontSize) : 0);
+    }, [currentObject]);
+
+    const debouncedEdit = useDebouncedCallback((value: string) => {
+        handleEdit({ attr: "fontSize", value });
     }, 500);
 
     return (
-        <NavigationMenuItem>
-            <Tooltip content="Text">
-                <NavigationMenuTrigger>
-                    <ParagraphIcon />
-                </NavigationMenuTrigger>
-            </Tooltip>
-            <NavigationMenuContent>
-                <Select
-                    defaultValue={currentObject?.fontFamily ? currentObject?.fontFamily : ""}
-                    onChange={(e) => handleEdit({ attr: "fontFamily", value: e.target.value })}
-                >
-                    {fontFamilyOptions.map((option) => (
-                        <Option key={option.value} value={option.value} style={{ fontFamily: "Poppins" }}>
-                            {option.label}
-                        </Option>
-                    ))}
-                </Select>
+        <>
+            <NavigationMenuItem>
+                <Tooltip content="Typography">
+                    <NavigationMenuTrigger>
+                        <TypographyIcon />
+                    </NavigationMenuTrigger>
+                </Tooltip>
+                <NavigationMenuContent>
+                    {fontFamilyOptions.map((option) => {
+                        const selected = fontFamily === option.value;
+
+                        return (
+                            <button
+                                key={option.value}
+                                onClick={() => {
+                                    setFontFamily(option.value);
+                                    handleEdit({ attr: "fontFamily", value: option.value });
+                                }}
+                                className={cn(
+                                    "px-2 py-1 w-32 rounded text-xs text-left flex items-center gap-2",
+                                    selected ? "bg-primary text-primary-foreground" : "hover:bg-primary/10",
+                                )}
+                            >
+                                {selected ? <CheckIcon className="size-3" /> : <div className="size-3" />}
+                                {option.label}
+                            </button>
+                        );
+                    })}
+                </NavigationMenuContent>
+            </NavigationMenuItem>
+            <Tooltip content="Font Size">
                 <Input
-                    defaultValue={currentObject?.fontSize ? Number(currentObject?.fontSize) : 0}
-                    onChange={(e) => debouncedUpdate("fontSize", e.target.value)}
+                    value={fontSize}
+                    onValueChange={(value) => {
+                        setFontSize(value);
+                        debouncedEdit(value.toString());
+                    }}
                 />
-            </NavigationMenuContent>
-        </NavigationMenuItem>
+            </Tooltip>
+        </>
     );
 }
 
-const Select = styled("select")(({ theme: { palette, fontFamily, fontSize, lineHeight, shadow } }) => ({
-    width: "100%",
-    height: 36,
-    border: "1px solid",
-    paddingInline: 8,
-    borderRadius: 8,
-    backgroundColor: palette.background.surface,
-    borderColor: palette.neutral.outlinedBorder,
-    fontFamily: fontFamily.body,
-    fontSize: fontSize.md,
-    lineHeight: lineHeight.md,
-    color: palette.neutral.outlinedColor,
-    boxShadow: shadow.xs,
-    ":focus": { borderColor: palette.focusVisible },
-}));
+type InputProps = {
+    value: number;
+    onValueChange: (value: number) => void;
+};
 
-const Option = styled("option")(({ theme: { fontFamily, fontSize, lineHeight } }) => ({
-    fontFamily: fontFamily.body,
-    fontSize: fontSize.md,
-    lineHeight: lineHeight.md,
-}));
+function Input({ value, onValueChange }: InputProps) {
+    return (
+        <div className="relative text-white">
+            <input
+                type="number"
+                value={value}
+                onChange={(e) => {
+                    const numValue = Number(e.target.value);
+                    if (!isNaN(numValue)) {
+                        onValueChange(numValue);
+                    }
+                }}
+                className={cn("w-14 pl-3 pr-7 py-2 bg-[#1B1D21] focus:outline-none")}
+            />
+            <div className="absolute h-full right-0 top-0 grid grid-rows-2 border-l border-white/20 divide-y divide-white/20">
+                <button className="px-0.5" onClick={() => onValueChange(Number(value) + 1)}>
+                    <PlusIcon size={12} />
+                </button>
+                <button className="px-0.5" onClick={() => onValueChange(Math.max(Number(value) - 1, 1))}>
+                    <MinusIcon size={12} />
+                </button>
+            </div>
+        </div>
+    );
+}

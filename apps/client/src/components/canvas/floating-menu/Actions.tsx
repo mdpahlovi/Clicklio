@@ -1,6 +1,6 @@
 import { CopyIcon, DeleteIcon } from "@/components/icons";
 import { Tooltip } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/utils";
 import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
 import type { ActionsProps } from "@/types";
 

@@ -1,6 +1,9 @@
 import { DeleteIcon, MenuDotIcon, RenameIcon } from "@/components/icons";
+import { AvatarFallback, AvatarImage, AvatarRoot } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Room } from "@/types/room";
-import { Avatar, AvatarGroup, Box, Card, CardContent, Dropdown, IconButton, Menu, MenuButton, MenuItem, Stack, Typography } from "@mui/joy";
 import { useNavigate } from "react-router-dom";
 
 type RoomCardProps = {
@@ -22,135 +25,80 @@ export default function RoomCard({ room, handleRename, handleDelete }: RoomCardP
 
     return (
         <Card
-            variant="outlined"
             onClick={() => navigate(`/room/${room.id}`)}
-            sx={{
-                position: "relative",
-                overflow: "hidden",
-                cursor: "pointer",
-                transition: "all 0.3s ease-in-out",
-                transform: "translateY(0)",
-                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-                "&:hover": {
-                    borderColor: "primary.500",
-                    transform: "translateY(-4px)",
-                    boxShadow: "0 10px 25px rgba(0, 0, 0, 0.15)",
-                    "& .hover-overlay": {
-                        opacity: 1,
-                    },
-                    "& .hover-button": {
-                        opacity: 1,
-                    },
-                },
-            }}
+            className="relative overflow-hidden cursor-pointer transition-all duration-300 ease-in-out hover:border-primary hover:-translate-y-1 hover:shadow-xl group"
         >
-            <Box
-                sx={({ palette: { mode, background } }) => ({
-                    aspectRatio: "16/9",
-                    backgroundColor: background.body,
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='8' height='8' fill='none'%3E%3Ccircle fill='${mode === "light" ? "rgb(0 0 0 / 0.25)" : "rgb(255 255 255 / 0.25)"}' cx='10' cy='10' r='1.6257413380501518'%3E%3C/circle%3E%3C/svg%3E")`,
-                })}
-            >
-                {room?.photo ? (
-                    <img
-                        src={room.photo}
-                        alt={room.name}
-                        style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center" }}
-                    />
-                ) : null}
-            </Box>
-            <CardContent sx={{ p: 1.5, pt: 0.75 }}>
-                <Stack gap={0.75}>
-                    <Typography
-                        level="title-md"
-                        fontWeight="bold"
-                        sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
-                    >
-                        {room.name}
-                    </Typography>
-                    <Stack direction="row" justifyContent="space-between" alignItems="center">
-                        <Stack direction="row" alignItems="center" gap={1}>
-                            <div>
-                                <AvatarGroup>
-                                    {room.roomUsers.map(({ userInfo: user }) => (
-                                        <Avatar key={user.id} src={user.photo || undefined} alt={user.name} sx={{ width: 32, height: 32 }}>
-                                            {user.name.charAt(0).toUpperCase()}
-                                        </Avatar>
-                                    ))}
-                                    {room.roomUsers.length > 3 ? (
-                                        <Avatar sx={{ width: 32, height: 32 }}>+{room.roomUsers.length - 3}</Avatar>
-                                    ) : null}
-                                </AvatarGroup>
+            <div className="aspect-video bg-muted bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2032%2032%27%20width=%278%27%20height=%278%27%20fill=%27none%27%3E%3Ccircle%20fill=%27rgb(0%200%200%20/%200.25)%27%20cx=%2710%27%20cy=%2710%27%20r=%271.6257413380501518%27%3E%3C/circle%3E%3C/svg%3E')] dark:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2032%2032%27%20width=%278%27%20height=%278%27%20fill=%27none%27%3E%3Ccircle%20fill=%27rgb(255%20255%20255%20/%200.25)%27%20cx=%2710%27%20cy=%2710%27%20r=%271.6257413380501518%27%3E%3C/circle%3E%3C/svg%3E')]">
+                {room?.photo ? <img src={room.photo} alt={room.name} className="w-full h-full object-cover object-center" /> : null}
+            </div>
+
+            <CardContent className="p-3">
+                <div className="grid gap-3">
+                    <h5>{room.name}</h5>
+                    <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-2">
+                            <div className="flex -space-x-2">
+                                {room.roomUsers.slice(0, 3).map(({ userInfo: user }) => (
+                                    <AvatarRoot key={user.id} className="w-8 h-8">
+                                        <AvatarImage src={user.photo || undefined} alt={user.name} />
+                                        <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
+                                    </AvatarRoot>
+                                ))}
+                                {room.roomUsers.length > 3 ? (
+                                    <AvatarRoot className="w-8 h-8">
+                                        <AvatarFallback>+{room.roomUsers.length - 3}</AvatarFallback>
+                                    </AvatarRoot>
+                                ) : null}
                             </div>
-                            <Typography level="body-xs">{formatDate(room.createdAt)}</Typography>
-                        </Stack>
-                        <Dropdown>
-                            <MenuButton
-                                slots={{ root: IconButton }}
-                                slotProps={{
-                                    root: {
-                                        size: "sm",
-                                        variant: "outlined",
-                                        color: "primary",
-                                        onClick: (e) => {
-                                            e.stopPropagation();
-                                        },
-                                    },
-                                }}
-                            >
-                                <MenuDotIcon />
-                            </MenuButton>
-                            <Menu placement="left-end">
-                                <MenuItem
+                            <p>{formatDate(room.createdAt)}</p>
+                        </div>
+
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="h-8 w-8 p-0"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                    }}
+                                >
+                                    <MenuDotIcon />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         handleRename();
                                     }}
                                 >
                                     <RenameIcon />
-                                    Rename
-                                </MenuItem>
-                                <MenuItem
-                                    color="danger"
+                                    <span className="ml-2">Rename</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    variant="destructive"
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         handleDelete();
                                     }}
                                 >
                                     <DeleteIcon />
-                                    Delete
-                                </MenuItem>
-                            </Menu>
-                        </Dropdown>
-                    </Stack>
-                </Stack>
+                                    <span className="ml-2">Delete</span>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
+                </div>
             </CardContent>
 
-            <Box
-                className="hover-overlay"
-                sx={({ palette: { mode } }) => ({
-                    position: "absolute",
-                    inset: 0,
-                    background: mode === "light" ? "rgba(0, 0, 0, 0.05)" : "rgba(255, 255, 255, 0.05)",
-                    opacity: 0,
-                    transition: "opacity 0.3s ease-in-out",
-                })}
-            />
+            <div className="absolute inset-0 bg-black/5 dark:bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
-            <Box
-                className="hover-button"
-                sx={{
-                    position: "absolute",
-                    top: 12,
-                    right: 12,
-                    opacity: 0,
-                    transition: "opacity 0.3s ease-in-out",
-                }}
-            >
-                <IconButton
+            <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <Button
                     size="sm"
-                    variant="outlined"
-                    color="primary"
+                    variant="outline"
+                    className="h-8 w-8 p-0"
                     onClick={(e) => {
                         e.stopPropagation();
                         navigate(`/room/${room.id}`);
@@ -163,10 +111,10 @@ export default function RoomCard({ room, handleRename, handleDelete }: RoomCardP
                             strokeWidth="1.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
-                        ></path>
+                        />
                     </svg>
-                </IconButton>
-            </Box>
+                </Button>
+            </div>
         </Card>
     );
 }

@@ -1,5 +1,5 @@
 import { ErrorIcon, RefreshIcon } from "@/components/icons";
-import { Box, Button, Stack, Typography } from "@mui/joy";
+import { Button } from "@/components/ui/button";
 
 interface RoomErrorProps {
     onRetry?: () => void;
@@ -7,48 +7,22 @@ interface RoomErrorProps {
 
 export default function ApiError({ onRetry }: RoomErrorProps) {
     return (
-        <div style={{ width: "100%", height: "100%", display: "flex", justifyContent: "center", alignItems: "center" }}>
-            <Stack spacing={2} alignItems="center">
-                {/* Error Icon */}
-                <Box
-                    sx={{
-                        color: "danger.500",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: 80,
-                        height: 80,
-                        borderRadius: 99,
-                        bgcolor: "danger.50",
-                        border: "2px solid",
-                        borderColor: "danger.200",
-                    }}
-                >
+        <div className="w-full h-full flex items-center justify-center">
+            <div className="flex flex-col items-center gap-4">
+                <div className="flex items-center justify-center w-20 h-20 rounded-full bg-destructive/5 text-destructive">
                     <ErrorIcon size={48} />
-                </Box>
-
-                <div>
-                    <Typography level="title-lg" textAlign="center" sx={{ fontWeight: "bold", color: "danger.700" }}>
-                        Something went wrong
-                    </Typography>
-                    <Typography level="body-sm" textAlign="center" sx={{ maxWidth: 320, lineHeight: 1.35, mt: 1 }}>
-                        An unexpected error occurred while please try again
-                    </Typography>
                 </div>
-
-                {/* Retry Button */}
+                <div className="text-center grid gap-2">
+                    <h4>Something went wrong</h4>
+                    <p>An unexpected error occurred while please try again</p>
+                </div>
                 {onRetry && (
-                    <Button
-                        variant="solid"
-                        color="danger"
-                        startDecorator={<RefreshIcon />}
-                        onClick={onRetry}
-                        sx={{ mt: 1, transition: "transform 0.15s ease-in-out", "&:hover": { transform: "scale(1.02)" } }}
-                    >
+                    <Button variant="destructive" onClick={onRetry}>
+                        <RefreshIcon />
                         Try Again
                     </Button>
                 )}
-            </Stack>
+            </div>
         </div>
     );
 }

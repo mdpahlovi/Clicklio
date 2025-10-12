@@ -2,7 +2,7 @@ import * as NavigationMenuPrimitive from "@radix-ui/react-navigation-menu";
 import { ChevronDownIcon } from "lucide-react";
 import * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/utils";
 
 function NavigationMenu({
     className,
@@ -55,7 +55,7 @@ function NavigationMenuTrigger({ className, children, ...props }: React.Componen
         >
             {children}{" "}
             <ChevronDownIcon
-                className="relative top-[1px] ml-1 size-3 transition duration-300 group-data-[state=open]:rotate-180"
+                className="relative top-[1px] ml-1 size-3 transition duration-300 group-data-[state=delayed-open]:rotate-180"
                 aria-hidden="true"
             />
         </NavigationMenuPrimitive.Trigger>

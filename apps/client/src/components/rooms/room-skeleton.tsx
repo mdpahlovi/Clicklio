@@ -1,24 +1,27 @@
-import { Box, Card, CardContent, Skeleton, Stack } from "@mui/joy";
+import { PlusIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const RoomSkeleton = () => {
     return (
-        <Card variant="outlined" sx={{ overflow: "hidden" }}>
-            <Skeleton variant="rectangular" animation="wave" sx={{ aspectRatio: "16/9" }} />
-            <CardContent sx={{ p: 2, pt: 1.5 }}>
-                <Stack spacing={1.5}>
-                    <Skeleton variant="text" level="title-md" animation="wave" sx={{ width: "80%" }} />
-                    <Stack direction="row" justifyContent="space-between" alignItems="center">
-                        <Stack direction="row" alignItems="center" spacing={1}>
-                            <Stack direction="row" spacing={-0.5}>
+        <Card>
+            <Skeleton className="w-full aspect-video" />
+            <CardContent className="p-3">
+                <div className="space-y-3">
+                    <Skeleton className="h-5 w-4/5" />
+                    <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-2">
+                            <div className="flex -space-x-2">
                                 {[...Array(3)].map((_, i) => (
-                                    <Skeleton key={i} variant="circular" width={24} height={24} animation="wave" />
+                                    <Skeleton key={i} className="w-8 h-8 rounded-full" />
                                 ))}
-                            </Stack>
-                            <Skeleton variant="text" level="body-xs" animation="wave" sx={{ width: "60px" }} />
-                        </Stack>
-                        <Skeleton variant="text" level="body-xs" animation="wave" sx={{ width: "80px" }} />
-                    </Stack>
-                </Stack>
+                            </div>
+                            <Skeleton className="h-4 w-16" />
+                        </div>
+                        <Skeleton className="h-4 w-20" />
+                    </div>
+                </div>
             </CardContent>
         </Card>
     );
@@ -26,17 +29,19 @@ export const RoomSkeleton = () => {
 
 export default function RoomSkeletonGrid({ count = 6 }: { count?: number }) {
     return (
-        <Box
-            sx={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-                gap: 2,
-                p: 2,
-            }}
-        >
-            {[...Array(count)].map((_, index) => (
-                <RoomSkeleton key={index} />
-            ))}
-        </Box>
+        <>
+            <div className="flex items-center justify-between p-4">
+                <h4>Total Room (6)</h4>
+                <Button>
+                    <PlusIcon />
+                    Create Room
+                </Button>
+            </div>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 px-4">
+                {[...Array(count)].map((_, index) => (
+                    <RoomSkeleton key={index} />
+                ))}
+            </div>
+        </>
     );
 }

@@ -209,6 +209,13 @@ export function getMaxCornerRadius(type: string, width: number, height: number) 
     }
 }
 
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+    return twMerge(clsx(inputs));
+}
+
 // Snapping Functions
 
 type Guide = {

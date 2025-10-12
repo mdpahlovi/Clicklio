@@ -1,7 +1,8 @@
 import { CheckFillIcon, ErrorIcon } from "@/components/icons";
 import { Logo } from "@/components/ui/logo";
+import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner";
 import axios from "@/utils/axios";
-import { CircularProgress, Divider, Sheet, Stack, Typography } from "@mui/joy";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -33,88 +34,55 @@ export default function VerifyPage() {
 
     if (vLoading) {
         return (
-            <Stack justifyContent="center" alignItems="center" sx={{ minHeight: "100vh" }}>
-                <Stack alignItems="center" gap={2} sx={{ p: 3, pb: 2, border: "1px solid #CCC", borderRadius: 8 }}>
-                    <Sheet
-                        variant="soft"
-                        color="primary"
-                        sx={{
-                            width: 64,
-                            height: 64,
-                            borderRadius: 99,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                        }}
-                    >
-                        <CircularProgress size="md" />
-                    </Sheet>
+            <div className="h-screen flex items-center justify-center">
+                <div className="flex flex-col items-center gap-4 p-4 border rounded-md">
+                    <div className="flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary">
+                        <Spinner className="size-8" />
+                    </div>
                     <Logo />
-                    <Divider sx={{ width: "100%" }} />
-                    <Stack spacing={1} textAlign="center">
-                        <Typography level="h4">Verifying your email...</Typography>
-                        <Typography level="body-sm">Please wait while we confirm your email address.</Typography>
-                    </Stack>
-                </Stack>
-            </Stack>
+                    <Separator />
+                    <div className="text-center grid gap-2">
+                        <h4>Verifying your email...</h4>
+                        <p>Please wait while we confirm your email address.</p>
+                    </div>
+                </div>
+            </div>
         );
     }
 
     if (verified) {
         return (
-            <Stack justifyContent="center" alignItems="center" sx={{ minHeight: "100vh" }}>
-                <Stack alignItems="center" gap={2} sx={{ p: 3, pb: 2, border: "1px solid #CCC", borderRadius: 8 }}>
-                    <Sheet
-                        variant="soft"
-                        color="success"
-                        sx={{
-                            width: 64,
-                            height: 64,
-                            borderRadius: 99,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                        }}
-                    >
+            <div className="h-screen flex items-center justify-center">
+                <div className="flex flex-col items-center gap-4 p-4 border rounded-md">
+                    <div className="flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary">
                         <CheckFillIcon size={32} />
-                    </Sheet>
+                    </div>
                     <Logo />
-                    <Divider sx={{ width: "100%" }} />
-                    <Stack spacing={1} textAlign="center">
-                        <Typography level="h4">Email verified successfully! 🎉</Typography>
-                        <Typography level="body-sm">
+                    <Separator />
+                    <div className="text-center grid gap-2">
+                        <h4>Email verified successfully! 🎉</h4>
+                        <p>
                             Welcome to Clicklio — you can now <Link to="/signin">sign in</Link> to continue.
-                        </Typography>
-                    </Stack>
-                </Stack>
-            </Stack>
+                        </p>
+                    </div>
+                </div>
+            </div>
         );
     }
 
     return (
-        <Stack justifyContent="center" alignItems="center" sx={{ minHeight: "100vh" }}>
-            <Stack alignItems="center" gap={2} sx={{ p: 3, pb: 2, border: "1px solid #CCC", borderRadius: 8 }}>
-                <Sheet
-                    variant="soft"
-                    color="danger"
-                    sx={{
-                        width: 64,
-                        height: 64,
-                        borderRadius: 99,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                    }}
-                >
+        <div className="h-screen flex items-center justify-center">
+            <div className="flex flex-col items-center gap-4 p-4 border rounded-md">
+                <div className="flex items-center justify-center w-16 h-16 rounded-full bg-destructive/10 text-destructive">
                     <ErrorIcon size={32} />
-                </Sheet>
+                </div>
                 <Logo />
-                <Divider sx={{ width: "100%" }} />
-                <Stack spacing={1} textAlign="center">
-                    <Typography level="h4">Email verification failed</Typography>
-                    <Typography level="body-sm">{error}</Typography>
-                </Stack>
-            </Stack>
-        </Stack>
+                <Separator />
+                <div className="text-center grid gap-2">
+                    <h4>Email verification failed</h4>
+                    <p>{error}</p>
+                </div>
+            </div>
+        </div>
     );
 }

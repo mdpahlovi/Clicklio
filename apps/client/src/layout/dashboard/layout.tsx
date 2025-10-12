@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/utils";
 
 export function Root({ className, ...props }: React.ComponentProps<"div">) {
     return <div className={cn("flex h-[calc(100dvh-64px)]", className)} {...props} />;
