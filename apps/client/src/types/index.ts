@@ -56,8 +56,6 @@ export type FloatingMenuProps = {
 };
 
 export type FloatingMenuItemProps = {
-    open: boolean;
-    onOpenChange: () => void;
     currentObject: CurrentObject;
     handleEdit: (props: EditProps) => void;
 };

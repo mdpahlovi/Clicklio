@@ -1,33 +1,56 @@
 import { CopyIcon, DeleteIcon } from "@/components/icons";
+import { Tooltip } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
 import type { ActionsProps } from "@/types";
-import { IconButton, Tooltip } from "@mui/joy";
 
 export default function Actions({ currentObject, handleDuplicate, handleDelete }: ActionsProps) {
     const { setLocalStream } = useVideoChatStore();
 
     if (currentObject.type === "Video") {
         return (
-            <Tooltip title="Delete">
-                <IconButton color="danger" variant="soft" onClick={() => setLocalStream(false)}>
+            <Tooltip content="Delete">
+                <Button variant="destructive" onClick={() => setLocalStream(false)}>
                     <DeleteIcon />
-                </IconButton>
+                </Button>
             </Tooltip>
         );
     } else {
         return (
             <>
-                <Tooltip title="Duplicate">
-                    <IconButton color="primary" variant="soft" onClick={() => handleDuplicate()}>
+                <Tooltip content="Duplicate">
+                    <Button onClick={() => handleDuplicate()}>
                         <CopyIcon />
-                    </IconButton>
+                    </Button>
                 </Tooltip>
-                <Tooltip title="Delete">
-                    <IconButton color="danger" variant="soft" onClick={() => handleDelete()}>
+                <Tooltip content="Delete">
+                    <Button variant="destructive" onClick={() => handleDelete()}>
                         <DeleteIcon />
-                    </IconButton>
+                    </Button>
                 </Tooltip>
             </>
         );
     }
+}
+
+function Button({
+    variant = "default",
+    className,
+    children,
+    ...props
+}: { variant?: "default" | "destructive" } & React.ComponentProps<"button">) {
+    return (
+        <li>
+            <button className={cn("size-9 bg-foreground overflow-hidden", className)} {...props}>
+                <span
+                    className={cn(
+                        "w-full h-full flex justify-center items-center",
+                        variant === "default" ? "bg-primary/25 text-primary" : "bg-[#FF6467]/25 text-[#FF6467]",
+                    )}
+                >
+                    {children}
+                </span>
+            </button>
+        </li>
+    );
 }

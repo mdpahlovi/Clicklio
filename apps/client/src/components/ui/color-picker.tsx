@@ -21,7 +21,7 @@ export default function ColorPicker({ defaultValue = "", onChange, presetColors 
     }, [defaultValue]);
 
     return (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 36px)", gap: 6 }}>
+        <div className="flex flex-wrap gap-0.75">
             <Button
                 onClick={() => throttledSetColor("")}
                 color="#FFFFFF"
@@ -105,10 +105,8 @@ function Button({ color, isSelected, selectedIcon = <TickFillIcon />, children, 
                 width: 36,
                 height: 36,
                 backgroundColor: color,
-                color: "var(--joy-palette-primary-plainColor)",
-                border: isSelected
-                    ? "2px solid var(--joy-palette-primary-outlinedBorder)"
-                    : "1px solid var(--joy-palette-neutral-outlinedBorder)",
+                color: "var(--primary)",
+                border: isSelected ? "2px solid var(--primary)" : "1px solid var(--border)",
                 borderRadius: 99,
                 cursor: "pointer",
                 display: "flex",

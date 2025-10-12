@@ -1,22 +1,24 @@
 import { ParagraphIcon } from "@/components/icons";
+import { NavigationMenuContent, NavigationMenuItem, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
+import { Tooltip } from "@/components/ui/tooltip";
 import { fontFamilyOptions } from "@/constants";
 import type { FloatingMenuItemProps } from "@/types";
-import { Dropdown, IconButton, Input, Menu, MenuButton, styled, Tooltip } from "@mui/joy";
+import { Input, styled } from "@mui/joy";
 import { useDebouncedCallback } from "use-debounce";
 
-export default function Text({ open, onOpenChange, currentObject, handleEdit }: FloatingMenuItemProps) {
+export default function Text({ currentObject, handleEdit }: FloatingMenuItemProps) {
     const debouncedUpdate = useDebouncedCallback((attr: "fontSize", value: string) => {
         handleEdit({ attr, value });
     }, 500);
 
     return (
-        <Dropdown open={open} onOpenChange={onOpenChange}>
-            <Tooltip title="Text">
-                <MenuButton slots={{ root: IconButton }}>
+        <NavigationMenuItem>
+            <Tooltip content="Text">
+                <NavigationMenuTrigger>
                     <ParagraphIcon />
-                </MenuButton>
+                </NavigationMenuTrigger>
             </Tooltip>
-            <Menu placement="bottom" sx={{ p: 1.5, m: "4px 0 !important", width: 188, gap: 1 }}>
+            <NavigationMenuContent>
                 <Select
                     defaultValue={currentObject?.fontFamily ? currentObject?.fontFamily : ""}
                     onChange={(e) => handleEdit({ attr: "fontFamily", value: e.target.value })}
@@ -31,8 +33,8 @@ export default function Text({ open, onOpenChange, currentObject, handleEdit }: 
                     defaultValue={currentObject?.fontSize ? Number(currentObject?.fontSize) : 0}
                     onChange={(e) => debouncedUpdate("fontSize", e.target.value)}
                 />
-            </Menu>
-        </Dropdown>
+            </NavigationMenuContent>
+        </NavigationMenuItem>
     );
 }
 

@@ -1,4 +1,4 @@
-export default function ColorIcon({ color = "currentColor" }: { color: string }) {
+export default function ColorIcon({ color = "currentColor" }: { color?: string }) {
     return (
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
             <path

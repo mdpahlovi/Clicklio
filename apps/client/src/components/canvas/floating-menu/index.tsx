@@ -2,16 +2,13 @@ import Actions from "@/components/canvas/floating-menu/Actions";
 import Colors from "@/components/canvas/floating-menu/Colors";
 import Properties from "@/components/canvas/floating-menu/Properties";
 import Text from "@/components/canvas/floating-menu/Text";
+import { NavigationMenu, NavigationMenuList } from "@/components/ui/navigation-menu";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { FloatingMenuProps } from "@/types";
-import { Divider, Sheet, styled } from "@mui/joy";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
-type Dropdown = "text" | "fill" | "stroke" | "opacity";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete }: FloatingMenuProps) {
     const { currentObject } = useCanvasStore();
-    const [isOpen, setIsOpen] = useState<Dropdown | null>(null);
     const [render, setRender] = useState(false);
 
     const menuElementRef = useRef<HTMLDivElement | null>(null);
@@ -28,10 +25,6 @@ export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete
 
         if (!render) setRender(true);
     }, [currentObject, render]);
-
-    const onOpenChange = useCallback((name: Dropdown) => {
-        setIsOpen((prev) => (prev === name ? null : name));
-    }, []);
 
     const menuPosition = useMemo(() => {
         if (!currentObject || !render) {
@@ -56,62 +49,18 @@ export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete
     if (!currentObject) return null;
 
     return (
-        <FloatingMenuSheet ref={menuElementRef} sx={menuPosition} onClick={(e) => e.stopPropagation()}>
-            {currentObject.type === "Text" && (
-                <Text
-                    open={isOpen === "text"}
-                    onOpenChange={() => onOpenChange("text")}
-                    currentObject={currentObject}
-                    handleEdit={handleEdit}
-                />
-            )}
-            {!["Line", "Arrow", "Image", "Video"].includes(currentObject.type) && (
-                <Colors
-                    name="fill"
-                    open={isOpen === "fill"}
-                    onOpenChange={() => onOpenChange("fill")}
-                    currentObject={currentObject}
-                    handleEdit={handleEdit}
-                />
-            )}
-            {!["Freehand", "Text"].includes(currentObject.type) && (
-                <Colors
-                    name="stroke"
-                    open={isOpen === "stroke"}
-                    onOpenChange={() => onOpenChange("stroke")}
-                    currentObject={currentObject}
-                    handleEdit={handleEdit}
-                />
-            )}
-            <Properties
-                open={isOpen === "opacity"}
-                onOpenChange={() => onOpenChange("opacity")}
-                currentObject={currentObject}
-                handleEdit={handleEdit}
-            />
-            <Divider orientation="vertical" sx={{ mx: 0.5 }} />
-            <Actions currentObject={currentObject} handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
-        </FloatingMenuSheet>
+        <NavigationMenu ref={menuElementRef} style={menuPosition} className="fixed z-20 -translate-x-1/2 transition-all">
+            <NavigationMenuList>
+                {currentObject.type === "Text" && <Text currentObject={currentObject} handleEdit={handleEdit} />}
+                {!["Line", "Arrow", "Image", "Video"].includes(currentObject.type) && (
+                    <Colors name="fill" currentObject={currentObject} handleEdit={handleEdit} />
+                )}
+                {!["Freehand", "Text"].includes(currentObject.type) && (
+                    <Colors name="stroke" currentObject={currentObject} handleEdit={handleEdit} />
+                )}
+                <Properties currentObject={currentObject} handleEdit={handleEdit} />
+                <Actions currentObject={currentObject} handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
+            </NavigationMenuList>
+        </NavigationMenu>
     );
 }
-
-const FloatingMenuSheet = styled(Sheet)(() => ({
-    position: "fixed",
-    overflow: "hidden",
-    zIndex: 20,
-    borderRadius: 12,
-    display: "flex",
-    transform: "translateX(-50%)",
-    transition: "opacity 0.1s ease-in-out",
-    "& > button": {
-        borderRadius: 0,
-        "&:first-of-type": {
-            borderTopLeftRadius: 12,
-            borderBottomLeftRadius: 12,
-        },
-        "&:last-of-type": {
-            borderTopRightRadius: 12,
-            borderBottomRightRadius: 12,
-        },
-    },
-}));
