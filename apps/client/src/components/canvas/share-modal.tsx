@@ -1,9 +1,11 @@
 import { CopyIcon, PlayFillIcon, SquareFillIcon } from "@/components/icons";
-import Modal from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import { getAllShapesWithKey } from "@/utils/shapesDB";
 import { socket, socketResponse } from "@/utils/socket";
-import { Button, Divider, Input, Stack, Typography } from "@mui/joy";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
@@ -27,83 +29,93 @@ export default function ShareModal({ isOpen, setIsOpen, createDevice }: ShareMod
     }, 500);
 
     return (
-        <Modal open={isOpen} onClose={() => setIsOpen(false)} title="Live collaboration">
-            {room && currUser ? (
-                <>
-                    <Input
-                        placeholder="Type Your Name!..."
-                        sx={{ mt: 1.75, mb: 1.5 }}
-                        defaultValue={currUser?.name}
-                        onChange={(e) => debouncedUpdate({ ...currUser, name: e.target.value })}
-                        onKeyDown={(e) => e.stopPropagation()}
-                    />
-                    <Stack flexDirection="row" gap={1.5}>
-                        <Input value={window.location.href} sx={{ width: "100%", pointerEvents: "none" }} />
-                        <Button
-                            startDecorator={<CopyIcon />}
-                            onClick={() => navigator.clipboard.writeText(window.location.href)}
-                            sx={{ whiteSpace: "nowrap" }}
-                        >
-                            Copy Link
-                        </Button>
-                    </Stack>
-                    <Divider sx={{ mt: 2, mb: 1.25 }} />
-                    <Typography level="body-sm">
-                        Stopping the session will disconnect you from the room, but you'll be able to continue working with the scene,
-                        locally. Note that this won't affect other people, and they'll still be able to collaborate on their version.
-                    </Typography>
-                    <Stack mt={1} flexDirection="row" justifyContent="center">
-                        <Button
-                            startDecorator={<SquareFillIcon />}
-                            color="danger"
-                            onClick={async () => {
-                                setIsOpen(false);
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Live collaboration</DialogTitle>
+                </DialogHeader>
+                {room && currUser ? (
+                    <>
+                        <Input
+                            placeholder="Type Your Name!..."
+                            defaultValue={currUser?.name}
+                            onChange={(e) => debouncedUpdate({ ...currUser, name: e.target.value })}
+                            onKeyDown={(e) => e.stopPropagation()}
+                        />
+                        <div className="flex gap-4">
+                            <Input value={window.location.href} readOnly />
+                            <Button onClick={() => navigator.clipboard.writeText(window.location.href)}>
+                                <CopyIcon />
+                                Copy Link
+                            </Button>
+                        </div>
+                        <Separator />
+                        <p>
+                            Stopping the session will disconnect you from the room, but you'll be able to continue working with the scene,
+                            locally. Note that this won't affect other people, and they'll still be able to collaborate on their version.
+                        </p>
+                        <div className="flex justify-center">
+                            <Button
+                                variant="destructive"
+                                onClick={async () => {
+                                    setIsOpen(false);
 
-                                try {
-                                    await socketResponse("leave:room", {});
-                                    deleteCurrUser();
-                                    setSearchParam({});
-                                } catch (error) {
-                                    toast.error("Failed to leave room");
-                                }
-                            }}
-                        >
-                            Stop Session
-                        </Button>
-                    </Stack>
-                </>
-            ) : (
-                <>
-                    <Typography level="body-sm">
-                        Invite People to Collaborate on Your Drawing! 🎨 Create something amazing together! Collaborate on a shared canvas
-                        in real time. The session is public anyone by like can join the room.
-                    </Typography>
-                    <Stack mt={1.75} flexDirection="row" justifyContent="center">
-                        <Button
-                            onClick={async () => {
-                                const room = uuid();
+                                    try {
+                                        await socketResponse("leave:room", {});
+                                        deleteCurrUser();
+                                        setSearchParam({});
+                                    } catch (error) {
+                                        toast.error("Failed to leave room");
+                                    }
+                                }}
+                            >
+                                <SquareFillIcon />
+                                Stop Session
+                            </Button>
+                        </div>
+                    </>
+                ) : (
+                    <>
+                        <p>
+                            Invite People to Collaborate on Your Drawing! 🎨 Create something amazing together! Collaborate on a shared
+                            canvas in real time. The session is public anyone by like can join the room.
+                        </p>
+                        <div className="flex justify-center">
+                            <Button
+                                onClick={async () => {
+                                    const room = uuid();
 
-                                try {
-                                    const user = createCurrUser(room, "ADMIN");
-                                    await socketResponse("create:room", {
-                                        room,
-                                        user,
-                                        shapes: await getAllShapesWithKey(),
-                                    });
-                                    setSearchParam({ room });
-                                    createDevice();
-                                } catch (error) {
-                                    deleteCurrUser();
-                                    toast.error("Failed to create room");
-                                }
-                            }}
-                            startDecorator={<PlayFillIcon />}
-                        >
-                            Start Session
-                        </Button>
-                    </Stack>
-                </>
-            )}
-        </Modal>
+                                    try {
+                                        const user = createCurrUser(room, "ADMIN");
+                                        await socketResponse("create:room", {
+                                            room,
+                                            user,
+                                            shapes: await getAllShapesWithKey(),
+                                        });
+                                        setSearchParam({ room });
+                                        createDevice();
+                                    } catch (error) {
+                                        deleteCurrUser();
+                                        toast.error("Failed to create room");
+                                    }
+                                }}
+                            >
+                                <PlayFillIcon />
+                                Start Session
+                            </Button>
+                        </div>
+                    </>
+                )}
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function Input({ className, ...props }: React.ComponentProps<"input">) {
+    return (
+        <input
+            className={cn("w-full h-9 px-3 py-2 border border-input rounded-lg focus:border-primary focus:outline-none", className)}
+            {...props}
+        />
     );
 }

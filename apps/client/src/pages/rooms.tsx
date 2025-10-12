@@ -4,7 +4,7 @@ import RoomCard from "@/components/rooms/room-card";
 import RoomSkeletonGrid from "@/components/rooms/room-skeleton";
 import ApiError from "@/components/ui/api-error";
 import { Button } from "@/components/ui/button";
-import Modal from "@/components/ui/modal";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import NotFound from "@/components/ui/not-found";
 import type { ApiResponse, Room } from "@/types/room";
 import axios from "@/utils/axios";
@@ -78,7 +78,7 @@ export default function RoomsPage() {
             {rooms?.length ? (
                 <>
                     <div className="flex items-center justify-between p-4">
-                        <h4 className="leading-none">Total Room ({total})</h4>
+                        <h4>Total Room ({total})</h4>
                         <Button onClick={() => setIsOpen(true)}>
                             <PlusIcon />
                             Create Room
@@ -104,49 +104,58 @@ export default function RoomsPage() {
                 <NotFound onClick={() => setIsOpen(true)} />
             )}
 
-            <Modal
+            <Dialog
                 open={isOpen}
-                onClose={() => {
+                onOpenChange={() => {
                     setIsOpen(false);
-                    form.reset();
+                    setTimeout(() => form.reset(), 150);
                 }}
-                title={form.getFieldValue("id") ? "Update Room" : "Create Room"}
             >
-                <form
-                    className="grid gap-4"
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        form.handleSubmit();
-                    }}
-                >
-                    <form.AppField name="name" children={(field) => <field.FormInput label="Room Name" />} />
-                    <form.AppField name="description" children={(field) => <field.FormTextarea label="Description" />} />
-                    <form.AppForm>
-                        <form.FormSubmit label={form.getFieldValue("id") ? "Update Room" : "Create Room"} />
-                    </form.AppForm>
-                </form>
-            </Modal>
-
-            <Modal open={deleteRoom !== null} onClose={() => setDeleteRoom(null)} title="Confirm Delete">
-                <p>
-                    Are you sure you want to delete the room "{deleteRoom?.name}"?
-                    <br />
-                    This action cannot be undone and all associated data will be permanently removed.
-                </p>
-                <div className="mt-4 flex justify-end gap-4">
-                    <Button variant="outline" onClick={() => setDeleteRoom(null)}>
-                        Cancel
-                    </Button>
-                    <Button
-                        variant="destructive"
-                        onClick={() => {
-                            if (deleteRoom) handleDeleteRoom(deleteRoom);
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>{form.getFieldValue("id") ? "Update Room" : "Create Room"}</DialogTitle>
+                    </DialogHeader>
+                    <form
+                        className="grid gap-4"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            form.handleSubmit();
                         }}
                     >
-                        Delete Room
-                    </Button>
-                </div>
-            </Modal>
+                        <form.AppField name="name" children={(field) => <field.FormInput label="Room Name" />} />
+                        <form.AppField name="description" children={(field) => <field.FormTextarea label="Description" />} />
+                        <form.AppForm>
+                            <form.FormSubmit label={form.getFieldValue("id") ? "Update Room" : "Create Room"} />
+                        </form.AppForm>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={deleteRoom !== null} onOpenChange={() => setDeleteRoom(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Confirm Delete</DialogTitle>
+                    </DialogHeader>
+                    <p>
+                        Are you sure you want to delete the room "{deleteRoom?.name}"?
+                        <br />
+                        This action cannot be undone and all associated data will be permanently removed.
+                    </p>
+                    <div className="flex justify-end gap-4">
+                        <Button variant="outline" onClick={() => setDeleteRoom(null)}>
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            onClick={() => {
+                                if (deleteRoom) handleDeleteRoom(deleteRoom);
+                            }}
+                        >
+                            Delete Room
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }

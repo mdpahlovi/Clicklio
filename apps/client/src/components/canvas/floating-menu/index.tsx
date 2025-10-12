@@ -5,7 +5,7 @@ import Text from "@/components/canvas/floating-menu/Text";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { FloatingMenuProps } from "@/types";
 import { Divider, Sheet, styled } from "@mui/joy";
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type Dropdown = "text" | "fill" | "stroke" | "opacity";
 
@@ -17,20 +17,16 @@ export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete
     const menuElementRef = useRef<HTMLDivElement | null>(null);
     const menuMeasureRef = useRef({ width: 0, height: 0 });
 
-    useLayoutEffect(() => {
+    useEffect(() => {
         const menuElement = menuElementRef.current;
         if (!menuElement || !currentObject) return;
 
-        const updateDimensions = () => {
-            menuMeasureRef.current = {
-                width: menuElement.offsetWidth,
-                height: menuElement.offsetHeight,
-            };
-
-            if (!render) setRender(true);
+        menuMeasureRef.current = {
+            width: menuElement.offsetWidth,
+            height: menuElement.offsetHeight,
         };
 
-        requestAnimationFrame(updateDimensions);
+        if (!render) setRender(true);
     }, [currentObject, render]);
 
     const onOpenChange = useCallback((name: Dropdown) => {

@@ -1,48 +1,41 @@
 import { FolderIcon, SignoutIcon } from "@/components/icons";
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger } from "@/components/ui/menubar";
 import { useAuthState } from "@/stores/auth/useAuthStore";
-import { Avatar, Box, Dropdown, Menu, MenuButton, MenuItem, Stack, Typography } from "@mui/joy";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 export default function AuthDropdown() {
+    const navigate = useNavigate();
     const { user, signOut } = useAuthState();
     if (!user || !user?.id) return null;
 
     return (
-        <Dropdown>
-            <MenuButton sx={{ p: 0, border: "none" }}>
-                <Avatar src={user?.photo || undefined} alt={user?.name} />
-            </MenuButton>
-            <Menu placement="bottom-end" sx={{ zIndex: 99 }}>
-                <Stack
-                    direction="row"
-                    alignItems="center"
-                    gap={1}
-                    sx={{
-                        px: 1.5,
-                        py: 1,
-                        borderBottom: "1px solid",
-                        borderBottomColor: "neutral.outlinedBorder",
-                    }}
-                >
-                    <Avatar src={user?.photo || undefined} alt={user?.name} />
-                    <Box>
-                        <Typography level="title-sm" lineHeight={1.25}>
-                            {user?.name}
-                        </Typography>
-                        <Typography level="body-xs" lineHeight={1.25}>
-                            {user?.email}
-                        </Typography>
-                    </Box>
-                </Stack>
-                <MenuItem component={Link} to="/rooms">
+        <MenubarMenu>
+            <MenubarTrigger asChild>
+                <Button variant="ghost" size="icon">
+                    <Avatar size={36} src={user?.photo || undefined} alt={user?.name} />
+                </Button>
+            </MenubarTrigger>
+            <MenubarContent>
+                <div className="px-2 py-1 flex items-center gap-2">
+                    <Avatar size={36} src={user?.photo || undefined} alt={user?.name} />
+                    <div className="grid gap-0.5">
+                        <h6>{user?.name}</h6>
+                        <p className="text-xs leading-none">{user?.email}</p>
+                    </div>
+                </div>
+                <MenubarSeparator />
+                <MenubarItem onClick={() => navigate("/rooms")}>
                     <FolderIcon />
                     Dashboard
-                </MenuItem>
-                <MenuItem color="danger" onClick={signOut}>
+                </MenubarItem>
+                <MenubarSeparator />
+                <MenubarItem variant="destructive" onClick={signOut}>
                     <SignoutIcon />
                     Signout
-                </MenuItem>
-            </Menu>
-        </Dropdown>
+                </MenubarItem>
+            </MenubarContent>
+        </MenubarMenu>
     );
 }

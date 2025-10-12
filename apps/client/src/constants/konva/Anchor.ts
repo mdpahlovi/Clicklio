@@ -79,7 +79,7 @@ export class Anchor extends Konva.Group {
             y: attrs.y,
             radius: 5.5 / this._scale,
             fill: "white",
-            stroke: "#4882ed",
+            stroke: "#6729FF",
             strokeWidth: 1 / this._scale,
             name: attrs.name,
             dragDistance: 0,
@@ -98,21 +98,21 @@ export class Anchor extends Konva.Group {
 
         anchor.on("mouseenter", (e) => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "crosshair");
-            anchor.stroke("rgba(72, 130, 237, 0.75)");
+            anchor.stroke("rgba(103, 41, 255, 0.75)");
             anchor.strokeWidth(2.5 / this._scale);
             e.cancelBubble = true;
         });
 
         anchor.on("mouseleave", (e) => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "default");
-            anchor.stroke("#4882ED");
+            anchor.stroke("#6729FF");
             anchor.strokeWidth(1 / this._scale);
             e.cancelBubble = true;
         });
 
         anchor.on("dragstart", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "crosshair");
-            anchor.stroke("rgba(72, 130, 237, 0.75)");
+            anchor.stroke("rgba(103, 41, 255, 0.75)");
             anchor.strokeWidth(2.5 / this._scale);
         });
 
@@ -122,7 +122,7 @@ export class Anchor extends Konva.Group {
 
         anchor.on("dragend", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "default");
-            anchor.stroke("#4882ED");
+            anchor.stroke("#6729FF");
             anchor.strokeWidth(1 / this._scale);
         });
 

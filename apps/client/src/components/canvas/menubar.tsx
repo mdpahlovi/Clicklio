@@ -1,8 +1,9 @@
-import { DeleteIcon, DownloadIcon, HelpIcon, ImageDownloadIcon, MenuIcon, UploadIcon } from "@/components/icons";
+import { DeleteIcon, DownloadIcon, HelpIcon, ImageDownloadIcon, UploadIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger } from "@/components/ui/menubar";
 import { downloadImage } from "@/utils/download";
-import { Dropdown, IconButton, Menu, MenuButton, MenuItem, Sheet, styled } from "@mui/joy";
 import Konva from "konva";
-import React from "react";
+import React, { Fragment } from "react";
 
 type MenubarProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
@@ -11,12 +12,11 @@ type MenubarProps = {
 type MenuItemProps = {
     label: string;
     icon: React.ReactNode;
-    color?: "danger";
     onClick?: () => void;
     disabled?: boolean;
 };
 
-export default function Menubar({ stageRef, setIsOpen }: MenubarProps) {
+export default function MenubarCom({ stageRef, setIsOpen }: MenubarProps) {
     const menuItems: MenuItemProps[] = [
         {
             label: "Open",
@@ -49,37 +49,37 @@ export default function Menubar({ stageRef, setIsOpen }: MenubarProps) {
         {
             label: "Reset canvas",
             icon: <DeleteIcon />,
-            color: "danger",
             disabled: true,
         },
     ];
 
     return (
-        <MenubarSheet>
-            <Dropdown>
-                <MenuButton slots={{ root: IconButton }}>
-                    <MenuIcon />
-                </MenuButton>
-                <Menu placement="bottom-start" sx={{ width: 224, zIndex: 99 }}>
-                    {menuItems.map((item, idx) => (
-                        <MenuItem key={idx} color={item.color} onClick={item.onClick} disabled={item.disabled}>
-                            {item.icon}
-                            {item.label}
-                        </MenuItem>
-                    ))}
-                </Menu>
-            </Dropdown>
-        </MenubarSheet>
+        <Menubar className="bg-background border fixed top-4 left-4 z-10 rounded-full p-1">
+            <MenubarMenu>
+                <MenubarTrigger asChild>
+                    <Button size="icon" variant="ghost">
+                        <img src="/logo.png" alt="Logo" width={24} height={24} />
+                    </Button>
+                </MenubarTrigger>
+                <MenubarContent side="bottom">
+                    {menuItems.map((item, idx) => {
+                        const isLastItem = idx === menuItems.length - 1;
+                        return (
+                            <Fragment key={idx}>
+                                <MenubarItem
+                                    variant={isLastItem ? "destructive" : "default"}
+                                    onClick={item.onClick}
+                                    disabled={item.disabled}
+                                >
+                                    {item.icon}
+                                    {item.label}
+                                </MenubarItem>
+                                {!isLastItem ? <MenubarSeparator /> : null}
+                            </Fragment>
+                        );
+                    })}
+                </MenubarContent>
+            </MenubarMenu>
+        </Menubar>
     );
 }
-
-const MenubarSheet = styled(Sheet)(() => ({
-    position: "fixed",
-    top: 16,
-    left: 16,
-    zIndex: 10,
-    padding: 4,
-    borderRadius: 99,
-    display: "flex",
-    gap: 4,
-}));

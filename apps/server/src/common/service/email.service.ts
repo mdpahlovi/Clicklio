@@ -46,7 +46,7 @@ export class EmailService {
                             background-color: #ffffff;
                         }
                         .header {
-                            background-color: #4882ed;
+                            background-color: #6729FF;
                             padding: 30px 20px;
                             text-align: center;
                         }
@@ -74,7 +74,7 @@ export class EmailService {
                         }
                         .verify-button {
                             display: inline-block;
-                            background-color: #4882ed;
+                            background-color: #6729FF;
                             color: #ffffff !important;
                             text-decoration: none;
                             padding: 6px 32px;
@@ -148,7 +148,7 @@ export class EmailService {
                                                         <div class="alternative-text">
                                                             If the button above doesn't work, copy and paste the following link into your browser:
                                                             <br />
-                                                            <span style="color: #4882ed; word-break: break-all">${verifyUrl}</span>
+                                                            <span style="color: #6729FF; word-break: break-all">${verifyUrl}</span>
                                                             <br /><br />
                                                             This verification link will expire in 1 hour for security reasons.
                                                             <br /><br />

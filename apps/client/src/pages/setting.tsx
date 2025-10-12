@@ -87,7 +87,7 @@ function Header({ title, body, onClick }: { title: string; body: string; onClick
         <>
             <div className="flex justify-between items-center p-4">
                 <div className="grid gap-1.5">
-                    <h4 className="leading-none">{title}</h4>
+                    <h4>{title}</h4>
                     <p className="leading-none">{body}</p>
                 </div>
                 <Button onClick={onClick}>Edit Profile</Button>

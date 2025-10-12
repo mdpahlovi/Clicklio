@@ -1,7 +1,8 @@
 import { ShareIcon, SigninIcon } from "@/components/icons";
 import AuthDropdown from "@/components/ui/auth-dropdown";
+import { Button } from "@/components/ui/button";
+import { Menubar } from "@/components/ui/menubar";
 import { useAuthState } from "@/stores/auth/useAuthStore";
-import { Button, IconButton, Sheet, styled } from "@mui/joy";
 import { Link } from "react-router-dom";
 
 type NavbarProps = {
@@ -13,35 +14,20 @@ export default function Navbar({ room, setIsOpen }: NavbarProps) {
     const { user } = useAuthState();
 
     return (
-        <NavbarSheet>
-            <Button
-                variant={room ? "solid" : "plain"}
-                color={room ? "success" : "neutral"}
-                startDecorator={<ShareIcon />}
-                onClick={() => setIsOpen(true)}
-                sx={{ p: 0.75, width: 100 }}
-            >
+        <Menubar className="bg-background border fixed top-4 right-4 z-10 p-1 rounded-full flex">
+            <Button variant={room ? "default" : "ghost"} onClick={() => setIsOpen(true)}>
+                <ShareIcon />
                 {room ? "Sharing" : "Share"}
             </Button>
             {user && user?.id ? (
                 <AuthDropdown />
             ) : (
                 <Link to="/signin">
-                    <IconButton>
+                    <Button variant="ghost" size="icon">
                         <SigninIcon />
-                    </IconButton>
+                    </Button>
                 </Link>
             )}
-        </NavbarSheet>
+        </Menubar>
     );
 }
-
-const NavbarSheet = styled(Sheet)(() => ({
-    position: "fixed",
-    top: 16,
-    right: 16,
-    zIndex: 10,
-    padding: 4,
-    borderRadius: 99,
-    display: "flex",
-}));

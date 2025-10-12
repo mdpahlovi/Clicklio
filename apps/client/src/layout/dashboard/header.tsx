@@ -1,7 +1,8 @@
 import { MenuIcon, SearchIcon } from "@/components/icons";
 import AuthDropdown from "@/components/ui/auth-dropdown";
 import Logo from "@/components/ui/logo";
-import { Box, IconButton, Input, Typography } from "@mui/joy";
+import { Menubar } from "@/components/ui/menubar";
+import { IconButton, Input, Typography } from "@mui/joy";
 
 export default function Header({ setIsOpen }: { setIsOpen: React.Dispatch<React.SetStateAction<boolean>> }) {
     return (
@@ -12,7 +13,7 @@ export default function Header({ setIsOpen }: { setIsOpen: React.Dispatch<React.
                 <MenuIcon />
             </IconButton>
 
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+            <Menubar className="flex items-center gap-4">
                 <Input
                     placeholder="Search anything…"
                     startDecorator={<SearchIcon />}
@@ -29,7 +30,7 @@ export default function Header({ setIsOpen }: { setIsOpen: React.Dispatch<React.
                     <SearchIcon />
                 </IconButton>
                 <AuthDropdown />
-            </Box>
+            </Menubar>
         </>
     );
 }
