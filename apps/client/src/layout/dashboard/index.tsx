@@ -1,38 +1,46 @@
+import { MenuIcon } from "@/components/icons";
+import AuthDropdown from "@/components/ui/auth-dropdown";
+import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
-import Header from "@/layout/dashboard/header";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import * as Layout from "@/layout/dashboard/layout";
 import Navigation from "@/layout/dashboard/navigation";
-import { Box, DialogTitle, Drawer, ModalClose } from "@mui/joy";
-import { useState } from "react";
 import { Outlet } from "react-router-dom";
 
 export default function DashboardLayout() {
-    const [isOpen, setIsOpen] = useState(false);
-
     return (
-        <>
+        <Sheet>
             <Layout.Header>
-                <Header setIsOpen={setIsOpen} />
+                <Logo className="hidden lg:inline-block" />
+
+                <SheetTrigger asChild>
+                    <Button variant="ghost" size="icon" className="lg:hidden">
+                        <MenuIcon />
+                    </Button>
+                </SheetTrigger>
+
+                <AuthDropdown />
             </Layout.Header>
             <Layout.Root>
                 <Layout.SideNav>
                     <Navigation />
                 </Layout.SideNav>
-                <div style={{ flex: 1, overflow: "auto" }}>
+                <div className="flex-1 overflow-hidden">
                     <Outlet />
                 </div>
             </Layout.Root>
 
             {/* Mobile SideBar */}
-            <Drawer open={isOpen} onClose={() => setIsOpen(false)} sx={{ display: { xl: "none" } }}>
-                <ModalClose />
-                <DialogTitle>
-                    <Logo />
-                </DialogTitle>
-                <Box sx={{ px: 1 }}>
+            <SheetContent>
+                <SheetHeader>
+                    <SheetTitle>
+                        <Logo />
+                    </SheetTitle>
+                </SheetHeader>
+                <div className="px-4">
                     <Navigation />
-                </Box>
-            </Drawer>
-        </>
+                </div>
+            </SheetContent>
+        </Sheet>
     );
 }

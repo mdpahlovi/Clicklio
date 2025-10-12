@@ -1,15 +1,9 @@
-import { CircularProgress } from "@mui/joy";
+import { Spinner } from "@/components/ui/spinner";
 
 export default function Loader() {
     return (
-        <div style={{ width: "100vw", height: "100vh", display: "flex", justifyContent: "center", alignItems: "center" }}>
-            <CircularProgress
-                sx={{
-                    "--CircularProgress-trackThickness": "16px",
-                    "--CircularProgress-size": "192px",
-                    "--CircularProgress-progressThickness": "12px",
-                }}
-            />
+        <div className="w-screen h-screen flex justify-center items-center">
+            <Spinner className="size-48" />
         </div>
     );
 }
