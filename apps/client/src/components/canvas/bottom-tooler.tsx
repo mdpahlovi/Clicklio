@@ -1,6 +1,6 @@
 import { MinusIcon, PlusIcon, PreviewIcon, RedoIcon, ScreenRecordStartIcon, ScreenRecordStopIcon, UndoIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import Modal from "@/components/ui/modal";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
@@ -125,31 +125,35 @@ const ScreenRecorder = () => {
                             </Tooltip>
                         ) : null}
 
-                        {/* Preview Modal */}
-                        <Modal open={isOpen} onClose={() => setIsOpen(false)} title="Recorded Media" sx={{ maxWidth: 768 }}>
-                            <video style={{ aspectRatio: "16 / 9", width: "100%", borderRadius: 12 }} controls src={mediaBlobUrl} />
-                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 12 }}>
-                                <Button
-                                    variant="outline"
-                                    onClick={() => {
-                                        startRecording();
-                                        setIsOpen(false);
-                                    }}
-                                >
-                                    Rerecord
-                                </Button>
-                                <Button
-                                    onClick={() => {
-                                        if (mediaBlobUrl) {
-                                            downloadMedia(mediaBlobUrl);
-                                        }
-                                    }}
-                                    disabled={!mediaBlobUrl}
-                                >
-                                    Download
-                                </Button>
-                            </div>
-                        </Modal>
+                        <Dialog open={isOpen} onOpenChange={() => setIsOpen(false)}>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Recorded Media</DialogTitle>
+                                </DialogHeader>
+                                <video className="w-full aspect-video rounded-lg" controls src={mediaBlobUrl} />
+                                <div className="grid grid-cols-2 gap-4">
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => {
+                                            startRecording();
+                                            setIsOpen(false);
+                                        }}
+                                    >
+                                        Rerecord
+                                    </Button>
+                                    <Button
+                                        onClick={() => {
+                                            if (mediaBlobUrl) {
+                                                downloadMedia(mediaBlobUrl);
+                                            }
+                                        }}
+                                        disabled={!mediaBlobUrl}
+                                    >
+                                        Download
+                                    </Button>
+                                </div>
+                            </DialogContent>
+                        </Dialog>
                     </>
                 )}
             />

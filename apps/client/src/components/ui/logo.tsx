@@ -1,9 +1,9 @@
-import { Box, type BoxProps } from "@mui/joy";
+import { Link } from "react-router-dom";
 
-export default function Logo({ style, ...props }: BoxProps) {
+export function Logo({ size = 36, className }: { size?: number; className?: string }) {
     return (
-        <Box style={{ ...style }} {...props}>
-            <img src={`/logo/light.png`} alt="" width={128} />
-        </Box>
+        <Link to="/" className={className}>
+            <img src="/logo.png" alt="Logo" width={size} height={size} />
+        </Link>
     );
 }

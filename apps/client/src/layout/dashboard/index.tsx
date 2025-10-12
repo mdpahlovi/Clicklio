@@ -1,4 +1,4 @@
-import Logo from "@/components/ui/logo";
+import { Logo } from "@/components/ui/logo";
 import Header from "@/layout/dashboard/header";
 import * as Layout from "@/layout/dashboard/layout";
 import Navigation from "@/layout/dashboard/navigation";

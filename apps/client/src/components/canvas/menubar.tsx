@@ -1,5 +1,6 @@
 import { DeleteIcon, DownloadIcon, HelpIcon, ImageDownloadIcon, UploadIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/ui/logo";
 import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger } from "@/components/ui/menubar";
 import { downloadImage } from "@/utils/download";
 import Konva from "konva";
@@ -58,7 +59,7 @@ export default function MenubarCom({ stageRef, setIsOpen }: MenubarProps) {
             <MenubarMenu>
                 <MenubarTrigger asChild>
                     <Button size="icon" variant="ghost">
-                        <img src="/logo.png" alt="Logo" width={24} height={24} />
+                        <Logo size={24} />
                     </Button>
                 </MenubarTrigger>
                 <MenubarContent side="bottom">

@@ -1,13 +1,13 @@
 import { MenuIcon, SearchIcon } from "@/components/icons";
 import AuthDropdown from "@/components/ui/auth-dropdown";
-import Logo from "@/components/ui/logo";
+import { Logo } from "@/components/ui/logo";
 import { Menubar } from "@/components/ui/menubar";
 import { IconButton, Input, Typography } from "@mui/joy";
 
 export default function Header({ setIsOpen }: { setIsOpen: React.Dispatch<React.SetStateAction<boolean>> }) {
     return (
         <>
-            <Logo sx={{ display: { xs: "none", xl: "flex" } }} />
+            <Logo className="hidden lg:inline-block" />
 
             <IconButton onClick={() => setIsOpen(true)} sx={{ display: { xl: "none" } }}>
                 <MenuIcon />

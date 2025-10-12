@@ -1,5 +1,5 @@
 import { CheckFillIcon, ErrorIcon } from "@/components/icons";
-import Logo from "@/components/ui/logo";
+import { Logo } from "@/components/ui/logo";
 import axios from "@/utils/axios";
 import { CircularProgress, Divider, Sheet, Stack, Typography } from "@mui/joy";
 import { useEffect, useState } from "react";
