@@ -1,4 +1,4 @@
-import "@/styles/index.css";
+import "@/app.css";
 
 import App from "@/app";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
