@@ -28,11 +28,11 @@ export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete
 
     const menuPosition = useMemo(() => {
         if (!currentObject || !render) {
-            return { left: -9999, top: -9999, opacity: 0 };
+            return { left: 0, top: -36, opacity: 0 };
         }
 
         const absoluteX = Number(currentObject.x || 0) + Number(currentObject.width || 0) / 2;
-        const absoluteY = Number(currentObject.y || 0) - 37.6 - 16;
+        const absoluteY = Number(currentObject.y || 0) - 36 - 16;
 
         const menuHalfWidth = menuMeasureRef.current.width / 2 + 16;
 
