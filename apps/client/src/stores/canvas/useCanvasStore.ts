@@ -36,7 +36,7 @@ export const useCanvasStore = create<CanvasStateStore>((set) => ({
                     fill: (objectData?.attrs?.fill as string) || "",
                     stroke: (objectData?.attrs?.stroke as string) || "",
                     strokeWidth: objectData?.attrs?.strokeWidth ? String(objectData?.attrs?.strokeWidth) : "",
-                    strokeStyle: objectData?.attrs?.dash ? "dash" : "solid",
+                    strokeStyle: objectData?.attrs?.dash?.length === 2 ? "dashed" : "solid",
                     cornerRadius: objectData?.attrs?.cornerRadius ? String(objectData?.attrs?.cornerRadius) : "",
                     maxCornerRadius: String(
                         getMaxCornerRadius(objectData.className, objectData?.attrs?.width || 0, objectData?.attrs?.height || 0),

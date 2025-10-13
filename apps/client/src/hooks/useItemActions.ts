@@ -161,9 +161,9 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
                     if (value === "solid") {
                         (node as any).dash([]);
                     } else if (value === "dashed") {
-                        (node as any).dash([10, 5]);
+                        (node as any).dash([8, 4]);
                     } else if (value === "dotted") {
-                        (node as any).dash([2, 3]);
+                        (node as any).dash([2, 2]);
                     }
                     break;
                 case "cornerRadius":
