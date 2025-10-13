@@ -77,7 +77,7 @@ export class Anchor extends Konva.Group {
         const anchor = new Konva.Circle({
             x: attrs.x,
             y: attrs.y,
-            radius: 5.5 / this._scale,
+            radius: 6 / this._scale,
             fill: "white",
             stroke: "#6729FF",
             strokeWidth: 1 / this._scale,
@@ -98,8 +98,8 @@ export class Anchor extends Konva.Group {
 
         anchor.on("mouseenter", (e) => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "crosshair");
-            anchor.stroke("rgba(103, 41, 255, 0.75)");
-            anchor.strokeWidth(2.5 / this._scale);
+            anchor.stroke("rgba(103, 41, 255, 0.5)");
+            anchor.strokeWidth(3 / this._scale);
             e.cancelBubble = true;
         });
 
@@ -112,8 +112,8 @@ export class Anchor extends Konva.Group {
 
         anchor.on("dragstart", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "crosshair");
-            anchor.stroke("rgba(103, 41, 255, 0.75)");
-            anchor.strokeWidth(2.5 / this._scale);
+            anchor.stroke("rgba(103, 41, 255, 0.5)");
+            anchor.strokeWidth(3 / this._scale);
         });
 
         anchor.on("dragmove", () => {
@@ -167,7 +167,7 @@ export class Anchor extends Konva.Group {
 
         this.children.forEach((anchor) => {
             if (anchor instanceof Konva.Circle) {
-                anchor.radius(5.5 / this._scale);
+                anchor.radius(6 / this._scale);
                 anchor.strokeWidth(1 / this._scale);
             }
         });

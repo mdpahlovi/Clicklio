@@ -108,7 +108,7 @@ export const getRandomColor = () => {
 
 export const transformerConfig: Konva.TransformerConfig = {
     nodes: [],
-    anchorSize: 11,
+    anchorSize: 12,
     anchorStroke: "#6729FF",
     anchorStrokeWidth: 1,
     anchorCornerRadius: 6,
@@ -142,23 +142,11 @@ export const selectRectConfig: Konva.RectConfig = {
     y: 0,
     width: 0,
     height: 0,
-    fill: "rgba(103, 41, 255, 0.3)",
+    fill: "rgba(103, 41, 255, 0.1)",
     stroke: "rgba(103, 41, 255, 1)",
     strokeWidth: 1,
     visible: false,
     listening: false,
-    perfectDrawEnabled: false,
-};
-
-export const anchorConfig: Konva.CircleConfig = {
-    x: 0,
-    y: 0,
-    radius: 5.5,
-    fill: "white",
-    stroke: "#6729FF",
-    strokeWidth: 1,
-    draggable: true,
-    visible: false,
     perfectDrawEnabled: false,
 };
 

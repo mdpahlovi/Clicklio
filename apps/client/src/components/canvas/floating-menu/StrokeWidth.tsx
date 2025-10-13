@@ -15,7 +15,7 @@ export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuS
     return (
         <>
             <div className="grid gap-1">
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <div className="flex justify-between">
                     <label className="text-xs">Stroke Width</label>
                     <label className="text-xs">{`${value}px`}</label>
                 </div>

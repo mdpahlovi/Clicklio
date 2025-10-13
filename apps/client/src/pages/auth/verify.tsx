@@ -54,7 +54,7 @@ export default function VerifyPage() {
         return (
             <div className="h-screen flex items-center justify-center">
                 <div className="flex flex-col items-center gap-4 p-4 border rounded-md">
-                    <div className="flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary">
+                    <div className="flex items-center justify-center w-16 h-16 rounded-full bg-success/10 text-success">
                         <CheckFillIcon size={32} />
                     </div>
                     <Logo />

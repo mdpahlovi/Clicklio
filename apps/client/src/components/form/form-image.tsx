@@ -10,7 +10,7 @@ export default function FormImage({ disabled }: { disabled?: boolean }) {
         <div className="relative w-max">
             <Avatar size={128} src={field.state.value} />
             {!disabled ? (
-                <div className="absolute bottom-0 right-0 z-2">
+                <div className="absolute right-0 bottom-0">
                     <input
                         type="file"
                         accept="image/*"
@@ -24,7 +24,7 @@ export default function FormImage({ disabled }: { disabled?: boolean }) {
                             };
                             fileReader.readAsDataURL(e.target.files![0]);
                         }}
-                        style={{ position: "absolute", zIndex: 3, width: 32, height: 32, opacity: 0 }}
+                        className="absolute size-9 opacity-0"
                         disabled={disabled}
                     />
                     <Button variant="outline" size="icon">

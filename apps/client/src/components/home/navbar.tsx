@@ -14,7 +14,7 @@ export default function Navbar({ room, setIsOpen }: NavbarProps) {
 
     return (
         <div className="bg-background border fixed top-4 right-4 z-10 p-1 rounded-full flex">
-            <Button variant={room ? "default" : "ghost"} onClick={() => setIsOpen(true)}>
+            <Button variant={room ? "success" : "ghost"} onClick={() => setIsOpen(true)}>
                 <ShareIcon />
                 {room ? "Sharing" : "Share"}
             </Button>

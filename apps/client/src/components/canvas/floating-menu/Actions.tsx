@@ -41,11 +41,11 @@ function Button({
 }: { variant?: "default" | "destructive" } & React.ComponentProps<"button">) {
     return (
         <li>
-            <button className={cn("size-9 bg-foreground overflow-hidden", className)} {...props}>
+            <button className={cn("size-9 bg-background overflow-hidden", className)} {...props}>
                 <span
                     className={cn(
                         "w-full h-full flex justify-center items-center",
-                        variant === "default" ? "bg-primary/25 text-primary" : "bg-[#FF6467]/25 text-[#FF6467]",
+                        variant === "default" ? "bg-primary/25 text-primary" : "bg-destructive/25 text-destructive",
                     )}
                 >
                     {children}

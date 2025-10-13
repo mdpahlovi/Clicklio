@@ -28,7 +28,7 @@ export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete
 
     const menuPosition = useMemo(() => {
         if (!currentObject || !render) {
-            return { left: 0, top: -36, opacity: 0 };
+            return { left: 0, top: 0, opacity: 0 };
         }
 
         const absoluteX = Number(currentObject.x || 0) + Number(currentObject.width || 0) / 2;
@@ -49,7 +49,7 @@ export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete
     if (!currentObject) return null;
 
     return (
-        <NavigationMenu ref={menuElementRef} style={menuPosition} className="fixed z-20 -translate-x-1/2 transition-all">
+        <NavigationMenu ref={menuElementRef} style={menuPosition} className="dark fixed z-20 -translate-x-1/2 transition-opacity">
             <NavigationMenuList>
                 {currentObject.type === "Text" && <Text currentObject={currentObject} handleEdit={handleEdit} />}
                 {!["Line", "Arrow", "Image", "Video"].includes(currentObject.type) && (

@@ -1,8 +1,15 @@
 import { DeleteIcon, DownloadIcon, HelpIcon, ImageDownloadIcon, UploadIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Logo } from "@/components/ui/logo";
-import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger } from "@/components/ui/menubar";
 import { downloadImage } from "@/utils/download";
+import { cn } from "@/utils/utils";
 import Konva from "konva";
 import React, { Fragment } from "react";
 
@@ -55,32 +62,36 @@ export default function MenubarCom({ stageRef, setIsOpen }: MenubarProps) {
     ];
 
     return (
-        <Menubar className="bg-background border fixed top-4 left-4 z-10 rounded-full p-1">
-            <MenubarMenu>
-                <MenubarTrigger asChild>
+        <MenubarSheet>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
                     <Button size="icon" variant="ghost">
                         <Logo size={24} />
                     </Button>
-                </MenubarTrigger>
-                <MenubarContent side="bottom">
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="ml-4">
                     {menuItems.map((item, idx) => {
                         const isLastItem = idx === menuItems.length - 1;
                         return (
                             <Fragment key={idx}>
-                                <MenubarItem
+                                <DropdownMenuItem
                                     variant={isLastItem ? "destructive" : "default"}
                                     onClick={item.onClick}
                                     disabled={item.disabled}
                                 >
                                     {item.icon}
                                     {item.label}
-                                </MenubarItem>
-                                {!isLastItem ? <MenubarSeparator /> : null}
+                                </DropdownMenuItem>
+                                {!isLastItem ? <DropdownMenuSeparator /> : null}
                             </Fragment>
                         );
                     })}
-                </MenubarContent>
-            </MenubarMenu>
-        </Menubar>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </MenubarSheet>
     );
+}
+
+function MenubarSheet({ className, ...props }: React.ComponentProps<"div">) {
+    return <div className={cn("bg-background border fixed top-4 left-4 z-10 rounded-full p-1", className)} {...props}></div>;
 }
