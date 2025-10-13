@@ -262,14 +262,6 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
             });
             clientInfo.transports.add(transport.id);
 
-            // Send existing producers to the new client
-            const producers: { id: string; kind: mediasoup.types.MediaKind }[] = [];
-            routerInfo.producers.forEach(({ producer, kind }, id) => {
-                if (producer.appData.clientId !== client.id) {
-                    producers.push({ id, kind });
-                }
-            });
-
             return {
                 success: true,
                 message: "Transport created successfully",
@@ -279,7 +271,6 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
                     iceCandidates: transport.iceCandidates,
                     dtlsParameters: transport.dtlsParameters,
                     sctpParameters: transport.sctpParameters,
-                    producers,
                 },
             };
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -331,7 +322,7 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
             clientInfo.producers.add(producer.id);
 
             // Notify existing clients about the new producer
-            client.to(room).emit("create:producer", { id: producer.id, kind });
+            client.to(room).emit("create:producer", { id: producer.id });
 
             return { success: true, message: "Producer created successfully", data: { id: producer.id } };
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -450,13 +441,24 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
         }
     }
 
-    deleteProducer(client: Socket, room: string, producers: string[]) {
+    initialProduce(client: Socket, room: string) {
+        const routerInfo = this.routers.get(room);
+        if (!routerInfo) return;
+
+        routerInfo.producers.forEach(({ producer }) => {
+            if (producer.appData.clientId !== client.id) {
+                client.emit("create:producer", { id: producer.id });
+            }
+        });
+    }
+
+    deleteProducer(client: Socket, room: string, producer: string[]) {
         const routerInfo = this.routers.get(room);
         if (!routerInfo) return;
         const clientInfo = routerInfo.clients.get(client.id);
         if (!clientInfo) return;
 
-        for (const producerId of producers) {
+        for (const producerId of producer) {
             const producerInfo = routerInfo.producers.get(producerId);
             if (producerInfo) {
                 producerInfo.producer.close();
@@ -466,14 +468,14 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
         }
 
         for (const [consumerId, consumer] of routerInfo.consumers) {
-            if (producers.includes(consumer.producerId)) {
+            if (producer.includes(consumer.producerId)) {
                 consumer.consumer.close();
                 routerInfo.consumers.delete(consumerId);
             }
         }
 
-        if (producers.length > 0) {
-            client.to(room).emit("delete:producer", { producers });
+        if (producer.length > 0) {
+            client.to(room).emit("delete:producer", { producer });
         }
     }
 
@@ -514,7 +516,7 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
         }
 
         if (removedProducers.length > 0) {
-            client.to(room).emit("delete:producer", { producers: removedProducers });
+            client.to(room).emit("delete:producer", { producer: removedProducers });
         }
     }
 

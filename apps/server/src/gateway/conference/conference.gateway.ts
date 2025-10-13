@@ -26,7 +26,7 @@ type CreateConsumePayload = {
 
 type DeleteProducerPayload = {
     room: string;
-    producers: string[];
+    producer: string[];
 };
 
 @WebSocketGateway({ cors: { origin: "*" } })
@@ -97,10 +97,10 @@ export class ConferenceGateway {
     }
 
     @SubscribeMessage("delete:producer")
-    handleDeleteProducer(@ConnectedSocket() client: Socket, @MessageBody() { room, producers }: DeleteProducerPayload) {
-        if (!room) return { success: false, message: "Room is required" };
+    handleDeleteProducer(@ConnectedSocket() client: Socket, @MessageBody() { room, producer }: DeleteProducerPayload) {
+        if (!room || !producer?.length) return { success: false, message: "Invalid parameters" };
 
-        return this.mediasoupService.deleteProducer(client, room, producers);
+        return this.mediasoupService.deleteProducer(client, room, producer);
     }
 
     @SubscribeMessage("remove:client")
@@ -108,5 +108,12 @@ export class ConferenceGateway {
         if (!room) return { success: false, message: "Room is required" };
 
         return this.mediasoupService.removeClient(room, client);
+    }
+
+    @SubscribeMessage("initial:producer")
+    handleInitialProduce(@ConnectedSocket() client: Socket, @MessageBody() { room }: { room: string }) {
+        if (!room) return { success: false, message: "Room is required" };
+
+        return this.mediasoupService.initialProduce(client, room);
     }
 }

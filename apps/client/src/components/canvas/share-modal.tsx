@@ -14,7 +14,7 @@ import { v4 as uuid } from "uuid";
 type ShareModalProps = {
     isOpen: boolean;
     setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    createDevice: () => void;
+    createDevice: (room: string) => void;
 };
 
 export default function ShareModal({ isOpen, setIsOpen, createDevice }: ShareModalProps) {
@@ -92,8 +92,8 @@ export default function ShareModal({ isOpen, setIsOpen, createDevice }: ShareMod
                                             user,
                                             shapes: await getAllShapesWithKey(),
                                         });
+                                        createDevice(room);
                                         setSearchParam({ room });
-                                        createDevice();
                                     } catch (error) {
                                         deleteCurrUser();
                                         toast.error("Failed to create room");

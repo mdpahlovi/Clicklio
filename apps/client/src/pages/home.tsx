@@ -41,7 +41,7 @@ export default function HomePage() {
                             createShape({ layer: contentLayer, shapeData: JSON.parse(value) });
                         }
                     });
-                    createDevice();
+                    createDevice(room);
                 } else {
                     deleteCurrUser();
                     setSearchParam({});
