@@ -37,7 +37,7 @@ export type Tool =
     | "eraser";
 
 export type CanvasProps = {
-    room: string | null;
+    roomRef: React.RefObject<string | null>;
     stageRef: React.RefObject<Konva.Stage | null>;
     handleEdit: (props: EditProps) => void;
     handleDuplicate: () => void;

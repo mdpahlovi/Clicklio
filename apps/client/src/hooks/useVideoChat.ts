@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
 
 type VideoChatProps = {
-    room: string | null;
+    roomRef: React.RefObject<string | null>;
     stageRef: React.RefObject<Konva.Stage | null>;
     sessionLayerRef: React.RefObject<Konva.Layer | null>;
     animationRef: React.RefObject<Konva.Animation | null>;
@@ -52,7 +52,7 @@ type RemoteClientData = {
     consumers: Map<string, types.Consumer>;
 };
 
-export function useVideoChat({ room, stageRef, sessionLayerRef, animationRef, trRef, arRef }: VideoChatProps) {
+export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef, trRef, arRef }: VideoChatProps) {
     const { setCurrentObject } = useCanvasStore();
     const { localStream, setInitialized, setLoading } = useVideoChatStore();
 
@@ -65,7 +65,7 @@ export function useVideoChat({ room, stageRef, sessionLayerRef, animationRef, tr
 
     const remoteClientsRef = useRef<Map<string, RemoteClientData>>(new Map());
 
-    const createDevice = useCallback(async (room: string) => {
+    const startVideoChat = useCallback(async (room: string) => {
         try {
             setLoading(true);
             const response = await socketResponse<CreateRouterResponse>("create:router", { room });
@@ -154,78 +154,76 @@ export function useVideoChat({ room, stageRef, sessionLayerRef, animationRef, tr
         }
     }, []);
 
-    const createConsumer = useCallback(
-        async (producerId: string) => {
-            const stage = stageRef.current;
-            const layer = sessionLayerRef.current;
-            const animation = animationRef.current;
-            const device = deviceRef.current;
-            const recvTransport = recvTransportRef.current;
-            if (!stage || !layer || !animation || !device || !recvTransport) return;
+    const createConsumer = useCallback(async (producerId: string) => {
+        const room = roomRef.current;
+        const stage = stageRef.current;
+        const layer = sessionLayerRef.current;
+        const animation = animationRef.current;
+        const device = deviceRef.current;
+        const recvTransport = recvTransportRef.current;
+        if (!room || !stage || !layer || !animation || !device || !recvTransport) return;
 
-            try {
-                const response = await socketResponse<CreateConsumerResponse>("create:consumer", {
-                    room,
-                    transportId: recvTransport.id,
-                    producerId,
-                    rtpCapabilities: device.rtpCapabilities,
+        try {
+            const response = await socketResponse<CreateConsumerResponse>("create:consumer", {
+                room,
+                transportId: recvTransport.id,
+                producerId,
+                rtpCapabilities: device.rtpCapabilities,
+            });
+
+            const consumer = await recvTransport.consume({
+                id: response.data.id,
+                producerId: response.data.producerId,
+                kind: response.data.kind,
+                rtpParameters: response.data.rtpParameters,
+            });
+
+            let clientData = remoteClientsRef.current.get(response.data.clientId);
+
+            if (!clientData) {
+                const stream = new MediaStream();
+                stream.addTrack(consumer.track);
+
+                const video = document.createElement("video");
+                video.autoplay = true;
+                video.muted = true;
+                video.playsInline = true;
+                video.srcObject = stream;
+
+                await video.play();
+
+                const canvasCenter = getCanvasCenter(stage);
+
+                const shape = new Konva.Image({
+                    image: video,
+                    x: canvasCenter.x - 256 / 2,
+                    y: canvasCenter.y - 256 / 2,
+                    width: 256,
+                    height: 256,
+                    name: `Video_${response.data.clientId}`,
+                    draggable: true,
+                    perfectDrawEnabled: false,
                 });
 
-                const consumer = await recvTransport.consume({
-                    id: response.data.id,
-                    producerId: response.data.producerId,
-                    kind: response.data.kind,
-                    rtpParameters: response.data.rtpParameters,
-                });
+                layer.add(shape);
+                if (!animation.isRunning()) animation.start();
 
-                let clientData = remoteClientsRef.current.get(response.data.clientId);
+                clientData = {
+                    stream,
+                    video,
+                    shape,
+                    consumers: new Map([[producerId, consumer]]),
+                };
 
-                if (!clientData) {
-                    const stream = new MediaStream();
-                    stream.addTrack(consumer.track);
-
-                    const video = document.createElement("video");
-                    video.autoplay = true;
-                    video.muted = true;
-                    video.playsInline = true;
-                    video.srcObject = stream;
-
-                    await video.play();
-
-                    const canvasCenter = getCanvasCenter(stage);
-
-                    const shape = new Konva.Image({
-                        image: video,
-                        x: canvasCenter.x - 256 / 2,
-                        y: canvasCenter.y - 256 / 2,
-                        width: 256,
-                        height: 256,
-                        name: `Video_${response.data.clientId}`,
-                        draggable: true,
-                        perfectDrawEnabled: false,
-                    });
-
-                    layer.add(shape);
-                    if (!animation.isRunning()) animation.start();
-
-                    clientData = {
-                        stream,
-                        video,
-                        shape,
-                        consumers: new Map([[producerId, consumer]]),
-                    };
-
-                    remoteClientsRef.current.set(response.data.clientId, clientData);
-                } else {
-                    clientData.stream.addTrack(consumer.track);
-                    clientData.consumers.set(producerId, consumer);
-                }
-            } catch (error) {
-                toast.error((error as Error)?.message || "Failed to create consumer");
+                remoteClientsRef.current.set(response.data.clientId, clientData);
+            } else {
+                clientData.stream.addTrack(consumer.track);
+                clientData.consumers.set(producerId, consumer);
             }
-        },
-        [room],
-    );
+        } catch (error) {
+            toast.error((error as Error)?.message || "Failed to create consumer");
+        }
+    }, []);
 
     const deleteProducer = useCallback((producer: string[]) => {
         const layer = sessionLayerRef.current;
@@ -257,7 +255,7 @@ export function useVideoChat({ room, stageRef, sessionLayerRef, animationRef, tr
     }, []);
 
     useEffect(() => {
-        if (!room) return;
+        if (!roomRef.current) return;
 
         socket.on("create:producer", async ({ id }) => await createConsumer(id));
         socket.on("delete:producer", ({ producer }) => deleteProducer(producer));
@@ -266,7 +264,7 @@ export function useVideoChat({ room, stageRef, sessionLayerRef, animationRef, tr
             socket.off("create:producer");
             socket.off("delete:producer");
         };
-    }, [room]);
+    }, []);
 
     const openCamera = useCallback(async () => {
         const stage = stageRef.current;
@@ -308,6 +306,7 @@ export function useVideoChat({ room, stageRef, sessionLayerRef, animationRef, tr
 
             localDataRef.current = { stream, video, shape };
 
+            const room = roomRef.current;
             const sendTransport = sendTransportRef.current;
             if (!room || !sendTransport) return;
 
@@ -347,14 +346,15 @@ export function useVideoChat({ room, stageRef, sessionLayerRef, animationRef, tr
         } finally {
             setLoading(false);
         }
-    }, [room]);
+    }, []);
 
     const stopCamera = useCallback(() => {
+        const room = roomRef.current;
         const layer = sessionLayerRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
         const localData = localDataRef.current;
-        if (!layer || !tr || !ar || !localData) return;
+        if (!room || !layer || !tr || !ar || !localData) return;
 
         setLoading(true);
 
@@ -379,7 +379,7 @@ export function useVideoChat({ room, stageRef, sessionLayerRef, animationRef, tr
         socket.emit("delete:producer", { room, producer });
 
         setLoading(false);
-    }, [room]);
+    }, []);
 
     useEffect(() => {
         if (localStream) {
@@ -393,5 +393,5 @@ export function useVideoChat({ room, stageRef, sessionLayerRef, animationRef, tr
         };
     }, [localStream]);
 
-    return { createDevice };
+    return startVideoChat;
 }

@@ -1,5 +1,5 @@
-import { CopyIcon, PlayFillIcon, SquareFillIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { PlayFillIcon, SquareFillIcon } from "@/components/icons";
+import { Button, CopyButton } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
@@ -12,12 +12,13 @@ import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
 
 type ShareModalProps = {
+    roomRef: React.RefObject<string | null>;
     isOpen: boolean;
     setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    createDevice: (room: string) => void;
+    startVideoChat: (room: string) => void;
 };
 
-export default function ShareModal({ isOpen, setIsOpen, createDevice }: ShareModalProps) {
+export default function ShareModal({ roomRef, isOpen, setIsOpen, startVideoChat }: ShareModalProps) {
     const { currUser, createCurrUser, updateCurrUser, deleteCurrUser } = useUserStore();
 
     const [searchParam, setSearchParam] = useSearchParams();
@@ -44,10 +45,7 @@ export default function ShareModal({ isOpen, setIsOpen, createDevice }: ShareMod
                         />
                         <div className="flex gap-4">
                             <Input value={window.location.href} readOnly />
-                            <Button onClick={() => navigator.clipboard.writeText(window.location.href)}>
-                                <CopyIcon />
-                                Copy Link
-                            </Button>
+                            <CopyButton value={window.location.href} />
                         </div>
                         <Separator />
                         <p>
@@ -61,8 +59,9 @@ export default function ShareModal({ isOpen, setIsOpen, createDevice }: ShareMod
                                     setIsOpen(false);
 
                                     try {
-                                        await socketResponse("leave:room", {});
                                         deleteCurrUser();
+                                        await socketResponse("leave:room", {});
+                                        roomRef.current = null;
                                         setSearchParam({});
                                     } catch (error) {
                                         toast.error("Failed to leave room");
@@ -92,8 +91,9 @@ export default function ShareModal({ isOpen, setIsOpen, createDevice }: ShareMod
                                             user,
                                             shapes: await getAllShapesWithKey(),
                                         });
-                                        createDevice(room);
+                                        roomRef.current = room;
                                         setSearchParam({ room });
+                                        startVideoChat(room);
                                     } catch (error) {
                                         deleteCurrUser();
                                         toast.error("Failed to create room");

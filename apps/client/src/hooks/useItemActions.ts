@@ -47,13 +47,13 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
     }, 500);
 
     const checkInit = useCallback(() => {
-        const contentLayer = contentLayerRef.current;
+        const layer = contentLayerRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
 
-        if (!contentLayer || !tr || !ar) return null;
+        if (!layer || !tr || !ar) return null;
 
-        return { layer: contentLayer, tr, ar };
+        return { layer, tr, ar };
     }, []);
 
     const copyShape = useCallback(() => {
@@ -63,7 +63,7 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
         return getNodes(init.tr, init.ar).filter((node) => node.id());
     }, []);
 
-    const pasteShape = useCallback((shapes: Konva.Shape[]) => {
+    const createShapes = useCallback((shapes: Konva.Shape[]) => {
         if (!shapes.length) return [];
 
         const init = checkInit();
@@ -98,7 +98,7 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
         return copiedObject;
     }, []);
 
-    const delShape = useCallback((shapes: Konva.Shape[]) => {
+    const deleteShapes = useCallback((shapes: Konva.Shape[]) => {
         if (!shapes.length) return;
 
         const init = checkInit();
@@ -197,14 +197,14 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
         if (!copiedObject?.length) return;
 
         copiedObjectRef.current = copiedObject;
-        delShape(copiedObject);
+        deleteShapes(copiedObject);
     }, []);
 
     const handlePaste = useCallback(() => {
         const copiedObject = copiedObjectRef.current;
         if (!copiedObject?.length) return;
 
-        const pastedObject = pasteShape(copiedObject);
+        const pastedObject = createShapes(copiedObject);
         copiedObjectRef.current = pastedObject;
     }, []);
 
@@ -212,7 +212,7 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
         const copiedObject = copyShape();
         if (!copiedObject?.length) return;
 
-        const pastedObject = pasteShape(copiedObject);
+        const pastedObject = createShapes(copiedObject);
         copiedObjectRef.current = pastedObject;
     }, []);
 
@@ -220,7 +220,7 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
         const copiedObject = copyShape();
         if (!copiedObject?.length) return;
 
-        delShape(copiedObject);
+        deleteShapes(copiedObject);
     }, []);
 
     return {

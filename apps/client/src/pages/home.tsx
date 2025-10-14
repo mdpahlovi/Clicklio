@@ -23,8 +23,18 @@ export default function HomePage() {
 
     const { setCurrentObject } = useCanvasStore();
     const { currUser, createCurrUser, deleteCurrUser, createUser, deleteUser, resetUser } = useUserStore();
-    const { stageRef, contentLayerRef, trRef, arRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction, createDevice } =
-        useCanvas({ room });
+    const {
+        roomRef,
+        stageRef,
+        contentLayerRef,
+        trRef,
+        arRef,
+        handleEdit,
+        handleDuplicate,
+        handleDelete,
+        applyRecordAction,
+        startVideoChat,
+    } = useCanvas();
 
     useEffect(() => {
         if (room) {
@@ -41,7 +51,8 @@ export default function HomePage() {
                             createShape({ layer: contentLayer, shapeData: JSON.parse(value) });
                         }
                     });
-                    createDevice(room);
+                    roomRef.current = room;
+                    startVideoChat(room);
                 } else {
                     deleteCurrUser();
                     setSearchParam({});
@@ -104,9 +115,9 @@ export default function HomePage() {
     return (
         <div>
             <Navbar {...{ room, setIsOpen }} />
-            <Canvas {...{ room, stageRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction }} />
+            <Canvas {...{ roomRef, stageRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction }} />
 
-            <ShareModal {...{ isOpen, setIsOpen, createDevice }} />
+            <ShareModal {...{ roomRef, isOpen, setIsOpen, startVideoChat }} />
         </div>
     );
 }

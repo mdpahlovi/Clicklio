@@ -40,7 +40,7 @@ const getUserColor = (userKey: string): string => {
     return CURSOR_COLORS[index];
 };
 
-export default function RemoteCursor({ room }: { room: string }) {
+export default function RemoteCursor({ roomRef }: { roomRef: React.RefObject<string | null> }) {
     const { roomUser } = useUserStore();
     const { pointers, setPointer, deletePointer } = usePointerStore();
 
@@ -49,29 +49,29 @@ export default function RemoteCursor({ room }: { room: string }) {
     const throttledEmitCursor = useThrottledCallback((e: MouseEvent) => {
         if (typeof e?.clientX !== "number" || typeof e?.clientY !== "number") return;
 
-        socket.emit("cursor", { room, cursor: { x: e.clientX, y: e.clientY } });
+        const room = roomRef.current;
+        if (socket.connected && room) {
+            socket.emit("cursor", { room, cursor: { x: e.clientX, y: e.clientY } });
+        }
     }, 50);
 
-    const handleCursorUpdate = useCallback(
-        ({ key, value }: { key: string; value: Pointer }) => {
-            if (!key || typeof value?.x !== "number" || typeof value?.y !== "number") return;
+    const handleCursorUpdate = useCallback(({ key, value }: { key: string; value: Pointer }) => {
+        if (!key || typeof value?.x !== "number" || typeof value?.y !== "number") return;
 
-            setPointer(key, value);
+        setPointer(key, value);
 
-            const existingTimer = timersRef.current.get(key);
-            if (existingTimer) {
-                clearTimeout(existingTimer);
-            }
+        const existingTimer = timersRef.current.get(key);
+        if (existingTimer) {
+            clearTimeout(existingTimer);
+        }
 
-            const newTimer = setTimeout(() => {
-                deletePointer(key);
-                timersRef.current.delete(key);
-            }, 500);
+        const newTimer = setTimeout(() => {
+            deletePointer(key);
+            timersRef.current.delete(key);
+        }, 500);
 
-            timersRef.current.set(key, newTimer);
-        },
-        [setPointer, deletePointer],
-    );
+        timersRef.current.set(key, newTimer);
+    }, []);
 
     useEffect(() => {
         window.addEventListener("mousemove", throttledEmitCursor);
@@ -85,7 +85,7 @@ export default function RemoteCursor({ room }: { room: string }) {
         return () => {
             socket.off("cursor", handleCursorUpdate);
         };
-    }, [handleCursorUpdate]);
+    }, []);
 
     useEffect(() => {
         return () => {

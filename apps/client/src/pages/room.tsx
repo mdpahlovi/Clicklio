@@ -42,12 +42,12 @@ export default function RoomPage() {
 function Room({ room, name, currUser, users }: RoomProps) {
     const { setCurrentObject } = useCanvasStore();
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
-    const { stageRef, contentLayerRef, trRef, arRef, isEditing, handleEdit, handleDuplicate, handleDelete, applyRecordAction } = useCanvas({
-        room,
-    });
+    const { roomRef, stageRef, contentLayerRef, trRef, arRef, isEditing, handleEdit, handleDuplicate, handleDelete, applyRecordAction } =
+        useCanvas();
 
     useEffect(() => {
         setInitialData({ currUser, users });
+        roomRef.current = room;
 
         socket.emit("join:room_private", { room, user: currUser });
 
@@ -75,13 +75,14 @@ function Room({ room, name, currUser, users }: RoomProps) {
             socket.off("delete:user");
             socket.off("create:event");
             resetUser();
+            roomRef.current = null;
         };
     }, []);
 
     return (
         <>
-            <Navbar {...{ room, isEditing, name }} />
-            <Canvas {...{ room, stageRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction }} />
+            <Navbar {...{ roomRef, isEditing, name }} />
+            <Canvas {...{ roomRef, stageRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction }} />
         </>
     );
 }

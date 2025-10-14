@@ -15,13 +15,13 @@ export type RecordEntry = {
 };
 
 type ViewActionsProps = {
+    roomRef: React.RefObject<string | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     trRef: React.RefObject<Konva.Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
-    room: string | null;
 };
 
-export function useRecord({ contentLayerRef, trRef, arRef, room }: ViewActionsProps) {
+export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewActionsProps) {
     const { setCurrentObject } = useCanvasStore();
 
     const recordRef = useRef<RecordEntry[]>([]);
@@ -93,41 +93,39 @@ export function useRecord({ contentLayerRef, trRef, arRef, room }: ViewActionsPr
         return entry.event;
     }, []);
 
-    const applyRecordAction = useCallback(
-        (action: "undo" | "redo") => {
-            const contentLayer = contentLayerRef.current;
-            const tr = trRef.current;
-            const ar = arRef.current;
+    const applyRecordAction = useCallback((action: "undo" | "redo") => {
+        const contentLayer = contentLayerRef.current;
+        const tr = trRef.current;
+        const ar = arRef.current;
 
-            if (!contentLayer || !tr || !ar) return;
+        if (!contentLayer || !tr || !ar) return;
 
-            const recordEvent = action === "undo" ? undo() : redo();
+        const recordEvent = action === "undo" ? undo() : redo();
 
-            if (!recordEvent || recordEvent.length === 0) return;
+        if (!recordEvent || recordEvent.length === 0) return;
 
-            const nodes: Konva.Node[] = [];
+        const nodes: Konva.Node[] = [];
 
-            for (const event of recordEvent) {
-                if (event.type === "DELETE") {
-                    delShape(event.shapeId);
-                } else {
-                    setShape(event.shapeId, JSON.stringify(event.shapeData));
-                }
-                renderShape({ layer: contentLayer, event, nodes });
-
-                if (socket.connected && room) {
-                    socket.emit("create:event", { room, event });
-                }
-            }
-
-            if (recordEvent[0].type === "DELETE") {
-                setTransformer(tr, ar, [], setCurrentObject);
+        for (const event of recordEvent) {
+            if (event.type === "DELETE") {
+                delShape(event.shapeId);
             } else {
-                setTransformer(tr, ar, nodes, setCurrentObject);
+                setShape(event.shapeId, JSON.stringify(event.shapeData));
             }
-        },
-        [room],
-    );
+            renderShape({ layer: contentLayer, event, nodes });
+
+            const room = roomRef.current;
+            if (socket.connected && room) {
+                socket.emit("create:event", { room, event });
+            }
+        }
+
+        if (recordEvent[0].type === "DELETE") {
+            setTransformer(tr, ar, [], setCurrentObject);
+        } else {
+            setTransformer(tr, ar, nodes, setCurrentObject);
+        }
+    }, []);
 
     return {
         handleBuildRecord,

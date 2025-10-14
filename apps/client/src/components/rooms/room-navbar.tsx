@@ -1,18 +1,18 @@
 import RoomUsers from "@/components/home/room-users";
 import AuthDropdown from "@/components/ui/auth-dropdown";
-import { cn } from "@/utils/utils";
 import axios from "@/utils/axios";
+import { cn } from "@/utils/utils";
 import { useDebouncedCallback } from "use-debounce";
 
 type NavbarProps = {
-    room: string;
-    name: string;
+    roomRef: React.RefObject<string | null>;
     isEditing: React.RefObject<boolean>;
+    name: string;
 };
 
-export default function Navbar({ room, isEditing, name }: NavbarProps) {
+export default function Navbar({ roomRef, isEditing, name }: NavbarProps) {
     const debouncedUpdate = useDebouncedCallback(async (name: string) => {
-        await axios.patch(`/room/${room}`, { name });
+        await axios.patch(`/room/${roomRef.current}`, { name });
     }, 500);
 
     return (

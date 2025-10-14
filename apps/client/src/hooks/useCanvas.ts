@@ -1,5 +1,5 @@
 import { Anchor } from "@/constants/konva/Anchor";
-import { ThrottleManager } from "@/constants/throttle-manager";
+import { ThrottleHelper } from "@/constants/throttle-helper";
 import { useItemActions } from "@/hooks/useItemActions";
 import { useRecord } from "@/hooks/useRecord";
 import { useToolActions } from "@/hooks/useToolActions";
@@ -53,9 +53,10 @@ type TWindowKeyDown = {
     stage: Konva.Stage | null;
 };
 
-export function useCanvas({ room }: { room: string | null }) {
+export function useCanvas() {
     const { setTool, setZoom, setCurrentObject } = useCanvasStore();
 
+    const roomRef = useRef<string | null>(null);
     const stageRef = useRef<Konva.Stage | null>(null);
     const controlLayerRef = useRef<Konva.Layer | null>(null);
     const contentLayerRef = useRef<Konva.Layer | null>(null);
@@ -73,30 +74,32 @@ export function useCanvas({ room }: { room: string | null }) {
     const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
     const prevRecordRef = useRef<ShapeEvent[]>([]);
 
-    const throttleManagerRef = useRef<ThrottleManager | null>(null);
+    const throttleHelperRef = useRef<ThrottleHelper | null>(null);
 
     useEffect(() => {
-        throttleManagerRef.current = new ThrottleManager((event: ShapeEvent) => {
+        throttleHelperRef.current = new ThrottleHelper((event: ShapeEvent) => {
             if (event.type === "DELETE") {
                 delShape(event.shapeId);
             } else {
                 setShape(event.shapeId, JSON.stringify(event.shapeData));
             }
+
+            const room = roomRef.current;
             if (socket.connected && room) {
                 socket.emit("create:event", { room, event });
             }
         }, 50);
 
         return () => {
-            throttleManagerRef.current?.cancel();
+            throttleHelperRef.current?.cleanup();
         };
-    }, [room]);
-
-    const throttleSyncShape = useCallback((event: ShapeEvent) => {
-        throttleManagerRef.current?.execute(event);
     }, []);
 
-    const { handleBuildRecord, applyRecordAction } = useRecord({ contentLayerRef, trRef, arRef, room });
+    const throttleSyncShape = useCallback((event: ShapeEvent) => {
+        throttleHelperRef.current?.execute(event);
+    }, []);
+
+    const recordAction = useRecord({ roomRef, contentLayerRef, trRef, arRef });
 
     useToolActions({
         stageRef,
@@ -107,11 +110,18 @@ export function useCanvas({ room }: { room: string | null }) {
         arRef,
         selectedToolRef,
         throttleSyncShape,
-        handleBuildRecord,
+        handleBuildRecord: recordAction.handleBuildRecord,
     });
 
-    const itemActions = useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShape, handleBuildRecord });
-    const { createDevice } = useVideoChat({ room, stageRef, sessionLayerRef, animationRef, trRef, arRef });
+    const itemActions = useItemActions({
+        contentLayerRef,
+        trRef,
+        arRef,
+        throttleSyncShape,
+        handleBuildRecord: recordAction.handleBuildRecord,
+    });
+
+    const startVideoChat = useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef, trRef, arRef });
 
     const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
         handleCanvasMouseMove({
@@ -166,7 +176,7 @@ export function useCanvas({ room }: { room: string | null }) {
             isEditing,
             setTool,
             ...itemActions,
-            applyRecordAction,
+            applyRecordAction: recordAction.applyRecordAction,
         });
     }, 50);
 
@@ -220,7 +230,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 setTool,
                 setCurrentObject,
                 throttleSyncShape,
-                handleBuildRecord,
+                handleBuildRecord: recordAction.handleBuildRecord,
             });
         });
 
@@ -243,7 +253,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 isEditing,
                 setCurrentObject,
                 throttleSyncShape,
-                handleBuildRecord,
+                handleBuildRecord: recordAction.handleBuildRecord,
             });
         });
 
@@ -271,7 +281,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 selectedShapesRef,
                 prevRecordRef,
                 setCurrentObject,
-                handleBuildRecord,
+                handleBuildRecord: recordAction.handleBuildRecord,
             });
         });
 
@@ -293,7 +303,7 @@ export function useCanvas({ room }: { room: string | null }) {
                 selectedShapesRef,
                 prevRecordRef,
                 setCurrentObject,
-                handleBuildRecord,
+                handleBuildRecord: recordAction.handleBuildRecord,
             });
         });
 
@@ -328,14 +338,14 @@ export function useCanvas({ room }: { room: string | null }) {
     }, []);
 
     return {
+        roomRef,
         stageRef,
         contentLayerRef,
         trRef,
         arRef,
         isEditing,
+        ...recordAction,
         ...itemActions,
-        throttleSyncShape,
-        applyRecordAction,
-        createDevice,
+        startVideoChat,
     };
 }

@@ -1,6 +1,7 @@
 import { Spinner } from "@/components/ui/spinner";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
+import { CheckIcon, CopyIcon } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "@/utils/utils";
@@ -60,4 +61,24 @@ function Button({
     );
 }
 
-export { Button, buttonVariants };
+function CopyButton({ value }: { value: string }) {
+    const [copied, setCopied] = React.useState(false);
+
+    return (
+        <Button
+            variant={copied ? "success" : "default"}
+            onClick={() => {
+                navigator.clipboard.writeText(value);
+                setCopied(true);
+                setTimeout(() => {
+                    setCopied(false);
+                }, 2000);
+            }}
+        >
+            {copied ? <CheckIcon /> : <CopyIcon />}
+            {copied ? "Copied" : "Copy Link"}
+        </Button>
+    );
+}
+
+export { Button, buttonVariants, CopyButton };
