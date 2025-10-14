@@ -1,23 +1,25 @@
 import { ShareIcon, SigninIcon } from "@/components/icons";
 import AuthDropdown from "@/components/ui/auth-dropdown";
 import { Button } from "@/components/ui/button";
+import { DialogTrigger } from "@/components/ui/dialog";
 import { useAuthState } from "@/stores/auth/useAuthStore";
 import { Link } from "react-router-dom";
 
 type NavbarProps = {
     room: string | null;
-    setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
-export default function Navbar({ room, setIsOpen }: NavbarProps) {
+export default function Navbar({ room }: NavbarProps) {
     const { user } = useAuthState();
 
     return (
         <div className="bg-background border fixed top-4 right-4 z-10 p-1 rounded-full flex">
-            <Button variant={room ? "success" : "ghost"} onClick={() => setIsOpen(true)}>
-                <ShareIcon />
-                {room ? "Sharing" : "Share"}
-            </Button>
+            <DialogTrigger asChild>
+                <Button variant={room ? "success" : "ghost"}>
+                    <ShareIcon />
+                    {room ? "Sharing" : "Share"}
+                </Button>
+            </DialogTrigger>
             {user && user?.id ? (
                 <AuthDropdown />
             ) : (

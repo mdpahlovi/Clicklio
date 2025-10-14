@@ -43,8 +43,8 @@ function Button({ selected, className, ...props }: { selected: boolean } & React
     return (
         <button
             className={cn(
-                "inline-flex items-center gap-2 whitespace-nowrap py-2 text-sm font-medium rounded transition-all",
-                selected ? "border-l-4 border-primary bg-primary/10 px-2" : "px-3",
+                "inline-flex items-center gap-2 whitespace-nowrap py-2 text-sm font-medium rounded transition-colors",
+                selected ? "border-l-4 border-primary bg-primary/10 px-2" : "px-3 hover:bg-primary/10",
                 className,
             )}
             {...props}

@@ -1,22 +1,20 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Separator } from "@/components/ui/separator";
 import { editors, tools } from "@/constants";
 import React from "react";
 
-export default function GuideModal({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen: React.Dispatch<React.SetStateAction<boolean>> }) {
+export default function GuideModal() {
     return (
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Keyboard shortcuts</DialogTitle>
-                </DialogHeader>
-                <div className="grid lg:grid-cols-2 gap-4">
-                    <KeyboardShortcuts title="Tool" shortcuts={tools} />
-                    <KeyboardShortcuts title="Editor" shortcuts={editors} />
-                </div>
-            </DialogContent>
-        </Dialog>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Keyboard shortcuts</DialogTitle>
+            </DialogHeader>
+            <div className="grid lg:grid-cols-2 gap-4">
+                <KeyboardShortcuts title="Tool" shortcuts={tools} />
+                <KeyboardShortcuts title="Editor" shortcuts={editors} />
+            </div>
+        </DialogContent>
     );
 }
 

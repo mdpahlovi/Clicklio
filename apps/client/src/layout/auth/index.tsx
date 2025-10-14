@@ -2,7 +2,7 @@ import { Logo } from "@/components/ui/logo";
 
 export default function AuthLayout({ children }: React.PropsWithChildren) {
     return (
-        <div className="grid min-h-svh lg:grid-cols-2">
+        <div className="relative z-10 min-h-svh grid lg:grid-cols-2">
             <div className="flex flex-col gap-6 p-6 md:p-10">
                 <Logo />
                 {children}

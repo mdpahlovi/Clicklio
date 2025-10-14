@@ -1,8 +1,9 @@
 import Canvas from "@/components/canvas";
 import Navbar from "@/components/rooms/room-navbar";
 import ApiError from "@/components/ui/api-error";
+import { Dialog } from "@/components/ui/dialog";
 import Loader from "@/components/ui/loader";
-import { useCanvas } from "@/hooks/useCanvas";
+import { useCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import type { ShapeEvent } from "@/types";
@@ -80,9 +81,9 @@ function Room({ room, name, currUser, users }: RoomProps) {
     }, []);
 
     return (
-        <>
+        <Dialog>
             <Navbar {...{ roomRef, isEditing, name }} />
             <Canvas {...{ roomRef, stageRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction }} />
-        </>
+        </Dialog>
     );
 }

@@ -1,5 +1,6 @@
 import { DeleteIcon, DownloadIcon, HelpIcon, ImageDownloadIcon, UploadIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { DialogTrigger } from "@/components/ui/dialog";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -11,56 +12,12 @@ import { Logo } from "@/components/ui/logo";
 import { downloadImage } from "@/utils/download";
 import { cn } from "@/utils/utils";
 import Konva from "konva";
-import React, { Fragment } from "react";
 
 type MenubarProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
-    setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-};
-type MenuItemProps = {
-    label: string;
-    icon: React.ReactNode;
-    onClick?: () => void;
-    disabled?: boolean;
 };
 
-export default function MenubarCom({ stageRef, setIsOpen }: MenubarProps) {
-    const menuItems: MenuItemProps[] = [
-        {
-            label: "Open",
-            icon: <UploadIcon />,
-            disabled: true,
-        },
-        {
-            label: "Save as",
-            icon: <DownloadIcon />,
-            disabled: true,
-        },
-        {
-            label: "Export image",
-            icon: <ImageDownloadIcon />,
-            onClick: () => {
-                if (stageRef.current) {
-                    downloadImage(
-                        stageRef.current.toDataURL({
-                            pixelRatio: 2,
-                        }),
-                    );
-                }
-            },
-        },
-        {
-            label: "Shortcuts",
-            icon: <HelpIcon />,
-            onClick: () => setIsOpen(true),
-        },
-        {
-            label: "Reset canvas",
-            icon: <DeleteIcon />,
-            disabled: true,
-        },
-    ];
-
+export default function MenubarCom({ stageRef }: MenubarProps) {
     return (
         <MenubarSheet>
             <DropdownMenu>
@@ -70,22 +27,43 @@ export default function MenubarCom({ stageRef, setIsOpen }: MenubarProps) {
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="ml-4">
-                    {menuItems.map((item, idx) => {
-                        const isLastItem = idx === menuItems.length - 1;
-                        return (
-                            <Fragment key={idx}>
-                                <DropdownMenuItem
-                                    variant={isLastItem ? "destructive" : "default"}
-                                    onClick={item.onClick}
-                                    disabled={item.disabled}
-                                >
-                                    {item.icon}
-                                    {item.label}
-                                </DropdownMenuItem>
-                                {!isLastItem ? <DropdownMenuSeparator /> : null}
-                            </Fragment>
-                        );
-                    })}
+                    <DropdownMenuItem variant="default" disabled>
+                        <UploadIcon />
+                        Open
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem variant="default" disabled>
+                        <DownloadIcon />
+                        Save as
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                        variant="default"
+                        onClick={() => {
+                            if (stageRef.current) {
+                                downloadImage(
+                                    stageRef.current.toDataURL({
+                                        pixelRatio: 2,
+                                    }),
+                                );
+                            }
+                        }}
+                    >
+                        <ImageDownloadIcon />
+                        Export image
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DialogTrigger asChild>
+                        <DropdownMenuItem variant="default">
+                            <HelpIcon />
+                            Shortcuts
+                        </DropdownMenuItem>
+                    </DialogTrigger>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem variant="destructive" disabled>
+                        <DeleteIcon />
+                        Reset canvas
+                    </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
         </MenubarSheet>

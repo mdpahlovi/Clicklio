@@ -1,7 +1,8 @@
 import Canvas from "@/components/canvas";
 import ShareModal from "@/components/canvas/share-modal";
 import Navbar from "@/components/home/navbar";
-import { useCanvas } from "@/hooks/useCanvas";
+import { Dialog } from "@/components/ui/dialog";
+import { useCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import type { ShapeEvent } from "@/types";
@@ -10,14 +11,12 @@ import { delAllShapes, delShape, getAllShapes, setShape } from "@/utils/shapesDB
 import { socket, type SocketResponse } from "@/utils/socket";
 import { getNodes, setTransformer } from "@/utils/utils";
 import Konva from "konva";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 
 type JoinRoomResponse = { users: Record<string, string>; shapes: Record<string, string> };
 
 export default function HomePage() {
-    const [isOpen, setIsOpen] = useState(false);
-
     const [searchParam, setSearchParam] = useSearchParams();
     const room = searchParam.get("room");
 
@@ -113,11 +112,14 @@ export default function HomePage() {
     }, []);
 
     return (
-        <div>
-            <Navbar {...{ room, setIsOpen }} />
-            <Canvas {...{ roomRef, stageRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction }} />
-
-            <ShareModal {...{ roomRef, isOpen, setIsOpen, startVideoChat }} />
-        </div>
+        <>
+            <Dialog>
+                <Navbar {...{ room }} />
+                <ShareModal {...{ roomRef, startVideoChat }} />
+            </Dialog>
+            <Dialog>
+                <Canvas {...{ roomRef, stageRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction }} />
+            </Dialog>
+        </>
     );
 }

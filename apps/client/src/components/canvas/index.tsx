@@ -1,6 +1,5 @@
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import type { CanvasProps } from "@/types";
-import React, { useState } from "react";
 import BottomTooler from "./bottom-tooler";
 import FloatingMenu from "./floating-menu";
 import GuideModal from "./guide-modal";
@@ -10,19 +9,16 @@ import Toolbar from "./toolbar";
 
 export default function Canvas({ roomRef, stageRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction }: CanvasProps) {
     const { zoom } = useCanvasStore();
-    const [isOpen, setIsOpen] = useState(false);
 
     return (
         <CanvasContainer zoom={zoom}>
-            <div id="canvas" />
-
-            <Menubar stageRef={stageRef} setIsOpen={setIsOpen} />
+            <Menubar stageRef={stageRef} />
             <FloatingMenu handleEdit={handleEdit} handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
             <Toolbar />
             <BottomTooler stageRef={stageRef} applyRecordAction={applyRecordAction} />
             <RemoteCursor roomRef={roomRef} />
 
-            <GuideModal isOpen={isOpen} setIsOpen={setIsOpen} />
+            <GuideModal />
         </CanvasContainer>
     );
 }

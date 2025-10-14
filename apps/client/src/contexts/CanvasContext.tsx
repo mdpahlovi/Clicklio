@@ -25,7 +25,7 @@ import { handleKeyDown } from "@/utils/key-event";
 import { delShape, setShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import Konva from "konva";
-import { useCallback, useEffect, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
 
 type TCanvasMouseMove = {
@@ -53,7 +53,20 @@ type TWindowKeyDown = {
     stage: Konva.Stage | null;
 };
 
-export function useCanvas() {
+type CanvasContextType = {
+    roomRef: React.RefObject<string | null>;
+    stageRef: React.RefObject<Konva.Stage | null>;
+    contentLayerRef: React.RefObject<Konva.Layer | null>;
+    trRef: React.RefObject<Konva.Transformer | null>;
+    arRef: React.RefObject<Anchor | null>;
+    isEditing: React.RefObject<boolean>;
+    startVideoChat: (room: string) => void;
+} & ReturnType<typeof useRecord> &
+    ReturnType<typeof useItemActions>;
+
+export const CanvasContext = createContext<CanvasContextType | null>(null);
+
+export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const { setTool, setZoom, setCurrentObject } = useCanvasStore();
 
     const roomRef = useRef<string | null>(null);
@@ -337,7 +350,7 @@ export function useCanvas() {
         };
     }, []);
 
-    return {
+    const value = {
         roomRef,
         stageRef,
         contentLayerRef,
@@ -348,4 +361,13 @@ export function useCanvas() {
         ...itemActions,
         startVideoChat,
     };
-}
+    return <CanvasContext.Provider value={value}>{children}</CanvasContext.Provider>;
+};
+
+export const useCanvas = () => {
+    const context = useContext(CanvasContext);
+    if (!context) {
+        throw new Error("useCanvas must be used within a CanvasProvider");
+    }
+    return context;
+};
