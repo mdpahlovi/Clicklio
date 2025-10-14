@@ -1,5 +1,4 @@
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import type { CanvasProps } from "@/types";
 import BottomTooler from "./bottom-tooler";
 import FloatingMenu from "./floating-menu";
 import GuideModal from "./guide-modal";
@@ -7,16 +6,16 @@ import Menubar from "./menubar";
 import RemoteCursor from "./remote-cursor";
 import Toolbar from "./toolbar";
 
-export default function Canvas({ roomRef, stageRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction }: CanvasProps) {
+export default function Canvas() {
     const { zoom } = useCanvasStore();
 
     return (
         <CanvasContainer zoom={zoom}>
-            <Menubar stageRef={stageRef} />
-            <FloatingMenu handleEdit={handleEdit} handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
+            <Menubar />
+            <FloatingMenu />
             <Toolbar />
-            <BottomTooler stageRef={stageRef} applyRecordAction={applyRecordAction} />
-            <RemoteCursor roomRef={roomRef} />
+            <BottomTooler />
+            <RemoteCursor />
 
             <GuideModal />
         </CanvasContainer>

@@ -3,13 +3,14 @@ import Colors from "@/components/canvas/floating-menu/Colors";
 import Properties from "@/components/canvas/floating-menu/Properties";
 import Text from "@/components/canvas/floating-menu/Text";
 import { NavigationMenu, NavigationMenuList } from "@/components/ui/navigation-menu";
+import { useCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import type { FloatingMenuProps } from "@/types";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-export default function FloatingMenu({ handleEdit, handleDuplicate, handleDelete }: FloatingMenuProps) {
+export default function FloatingMenu() {
     const { currentObject } = useCanvasStore();
     const [render, setRender] = useState(false);
+    const { handleEdit, handleDuplicate, handleDelete } = useCanvas();
 
     const menuElementRef = useRef<HTMLDivElement | null>(null);
     const menuMeasureRef = useRef({ width: 0, height: 0 });

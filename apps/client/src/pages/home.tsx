@@ -22,18 +22,7 @@ export default function HomePage() {
 
     const { setCurrentObject } = useCanvasStore();
     const { currUser, createCurrUser, deleteCurrUser, createUser, deleteUser, resetUser } = useUserStore();
-    const {
-        roomRef,
-        stageRef,
-        contentLayerRef,
-        trRef,
-        arRef,
-        handleEdit,
-        handleDuplicate,
-        handleDelete,
-        applyRecordAction,
-        startVideoChat,
-    } = useCanvas();
+    const { roomRef, contentLayerRef, trRef, arRef, startVideoChat } = useCanvas();
 
     useEffect(() => {
         if (room) {
@@ -44,10 +33,10 @@ export default function HomePage() {
                     delAllShapes();
                     Object.entries(response.data.users).forEach(([key, value]) => createUser(key, JSON.parse(value)));
                     Object.entries(response.data.shapes).forEach(([id, value]) => {
-                        let contentLayer = contentLayerRef.current;
-                        if (contentLayer) {
+                        let layer = contentLayerRef.current;
+                        if (layer) {
+                            createShape({ layer, shapeData: JSON.parse(value) });
                             setShape(id, value);
-                            createShape({ layer: contentLayer, shapeData: JSON.parse(value) });
                         }
                     });
                     roomRef.current = room;
@@ -58,9 +47,9 @@ export default function HomePage() {
 
                     getAllShapes().then((shapes) => {
                         shapes.forEach((shape) => {
-                            let contentLayer = contentLayerRef.current;
-                            if (contentLayer) {
-                                createShape({ layer: contentLayer, shapeData: JSON.parse(shape) });
+                            let layer = contentLayerRef.current;
+                            if (layer) {
+                                createShape({ layer, shapeData: JSON.parse(shape) });
                             }
                         });
                     });
@@ -71,9 +60,9 @@ export default function HomePage() {
 
             getAllShapes().then((shapes) => {
                 shapes.forEach((shape) => {
-                    let contentLayer = contentLayerRef.current;
-                    if (contentLayer) {
-                        createShape({ layer: contentLayer, shapeData: JSON.parse(shape) });
+                    let layer = contentLayerRef.current;
+                    if (layer) {
+                        createShape({ layer, shapeData: JSON.parse(shape) });
                     }
                 });
             });
@@ -83,11 +72,11 @@ export default function HomePage() {
         socket.on("delete:user", ({ key }: { key: string }) => deleteUser(key));
 
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
-            const contentLayer = contentLayerRef.current;
+            const layer = contentLayerRef.current;
             const tr = trRef.current;
             const ar = arRef.current;
 
-            if (!contentLayer || !tr || !ar) return;
+            if (!layer || !tr || !ar) return;
 
             const nodes: Konva.Node[] = [];
 
@@ -96,7 +85,7 @@ export default function HomePage() {
             } else {
                 setShape(event.shapeId, JSON.stringify(event.shapeData));
             }
-            renderShape({ layer: contentLayer, event, nodes });
+            renderShape({ layer, event, nodes });
 
             const fltNodes = getNodes(tr, ar).filter((node) => node.id() !== event.shapeId);
             setTransformer(tr, ar, fltNodes, setCurrentObject);
@@ -108,6 +97,7 @@ export default function HomePage() {
             socket.off("delete:user");
             socket.off("create:event");
             resetUser();
+            roomRef.current = null;
         };
     }, []);
 
@@ -118,7 +108,7 @@ export default function HomePage() {
                 <ShareModal {...{ roomRef, startVideoChat }} />
             </Dialog>
             <Dialog>
-                <Canvas {...{ roomRef, stageRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction }} />
+                <Canvas />
             </Dialog>
         </>
     );

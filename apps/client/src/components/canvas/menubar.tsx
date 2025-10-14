@@ -9,15 +9,13 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Logo } from "@/components/ui/logo";
+import { useCanvas } from "@/contexts/CanvasContext";
 import { downloadImage } from "@/utils/download";
 import { cn } from "@/utils/utils";
-import Konva from "konva";
 
-type MenubarProps = {
-    stageRef: React.RefObject<Konva.Stage | null>;
-};
+export default function MenubarCom() {
+    const { stageRef } = useCanvas();
 
-export default function MenubarCom({ stageRef }: MenubarProps) {
     return (
         <MenubarSheet>
             <DropdownMenu>

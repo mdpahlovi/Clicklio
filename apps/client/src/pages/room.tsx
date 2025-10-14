@@ -43,8 +43,7 @@ export default function RoomPage() {
 function Room({ room, name, currUser, users }: RoomProps) {
     const { setCurrentObject } = useCanvasStore();
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
-    const { roomRef, stageRef, contentLayerRef, trRef, arRef, isEditing, handleEdit, handleDuplicate, handleDelete, applyRecordAction } =
-        useCanvas();
+    const { roomRef, contentLayerRef, trRef, arRef, isEditing } = useCanvas();
 
     useEffect(() => {
         setInitialData({ currUser, users });
@@ -56,15 +55,15 @@ function Room({ room, name, currUser, users }: RoomProps) {
         socket.on("delete:user", ({ key }: { key: string }) => deleteUser(key));
 
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
-            const contentLayer = contentLayerRef.current;
+            const layer = contentLayerRef.current;
             const tr = trRef.current;
             const ar = arRef.current;
 
-            if (!contentLayer || !tr || !ar) return;
+            if (!layer || !tr || !ar) return;
 
             const nodes: Konva.Node[] = [];
 
-            renderShape({ layer: contentLayer, event, nodes });
+            renderShape({ layer, event, nodes });
 
             const fltNodes = getNodes(tr, ar).filter((node) => node.id() !== event.shapeId);
             setTransformer(tr, ar, fltNodes, setCurrentObject);
@@ -83,7 +82,7 @@ function Room({ room, name, currUser, users }: RoomProps) {
     return (
         <Dialog>
             <Navbar {...{ roomRef, isEditing, name }} />
-            <Canvas {...{ roomRef, stageRef, handleEdit, handleDuplicate, handleDelete, applyRecordAction }} />
+            <Canvas />
         </Dialog>
     );
 }

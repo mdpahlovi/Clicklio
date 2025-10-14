@@ -1,4 +1,5 @@
 import { CursorIcon } from "@/components/icons";
+import { useCanvas } from "@/contexts/CanvasContext";
 import { usePointerStore, type Pointer } from "@/stores/room/usePointerStore";
 import { useUserStore } from "@/stores/room/useUserStore";
 import { socket } from "@/utils/socket";
@@ -40,7 +41,8 @@ const getUserColor = (userKey: string): string => {
     return CURSOR_COLORS[index];
 };
 
-export default function RemoteCursor({ roomRef }: { roomRef: React.RefObject<string | null> }) {
+export default function RemoteCursor() {
+    const { roomRef } = useCanvas();
     const { roomUser } = useUserStore();
     const { pointers, setPointer, deletePointer } = usePointerStore();
 

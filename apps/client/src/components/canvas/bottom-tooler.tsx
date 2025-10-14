@@ -2,17 +2,17 @@ import { MinusIcon, PlusIcon, PreviewIcon, RedoIcon, ScreenRecordStartIcon, Scre
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip } from "@/components/ui/tooltip";
-import { cn } from "@/utils/utils";
+import { useCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import type { BottomToolerProps } from "@/types";
 import { downloadMedia } from "@/utils/download";
-import { setCanvasZoom } from "@/utils/utils";
+import { cn, setCanvasZoom } from "@/utils/utils";
 import { useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { ReactMediaRecorder } from "react-media-recorder";
 
-export default function BottomTooler({ stageRef, applyRecordAction }: BottomToolerProps) {
+export default function BottomTooler() {
     const { zoom } = useCanvasStore();
+    const { stageRef, applyRecordAction } = useCanvas();
 
     return (
         <>

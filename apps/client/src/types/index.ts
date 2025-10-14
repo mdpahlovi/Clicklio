@@ -36,23 +36,8 @@ export type Tool =
     | "webcam"
     | "eraser";
 
-export type CanvasProps = {
-    roomRef: React.RefObject<string | null>;
-    stageRef: React.RefObject<Konva.Stage | null>;
-    handleEdit: (props: EditProps) => void;
-    handleDuplicate: () => void;
-    handleDelete: () => void;
-    applyRecordAction: (action: "undo" | "redo") => void;
-};
-
 export type SidebarProps = {
     stage: Konva.Stage;
-};
-
-export type FloatingMenuProps = {
-    handleEdit: (props: EditProps) => void;
-    handleDuplicate: () => void;
-    handleDelete: () => void;
 };
 
 export type FloatingMenuItemProps = {
@@ -69,11 +54,6 @@ export type ActionsProps = {
     currentObject: CurrentObject;
     handleDuplicate: () => void;
     handleDelete: () => void;
-};
-
-export type BottomToolerProps = {
-    stageRef: React.RefObject<Konva.Stage | null>;
-    applyRecordAction: (action: "undo" | "redo") => void;
 };
 
 export type InitializeKonva = {
