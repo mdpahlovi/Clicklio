@@ -1,6 +1,6 @@
 import { DeleteIcon, DownloadIcon, HelpIcon, ImageDownloadIcon, UploadIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -12,59 +12,78 @@ import { Logo } from "@/components/ui/logo";
 import { useCanvas } from "@/contexts/CanvasContext";
 import { downloadImage } from "@/utils/download";
 import { cn } from "@/utils/utils";
+import { useRef } from "react";
+import GuideDialog from "./guide-dialog";
+import ResetDialog from "./reset-dialog";
 
 export default function MenubarCom() {
     const { stageRef } = useCanvas();
+    const guideTriggerRef = useRef<HTMLButtonElement>(null);
+    const resetTriggerRef = useRef<HTMLButtonElement>(null);
 
     return (
-        <MenubarSheet>
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button size="icon" variant="ghost">
-                        <Logo size={24} />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="ml-4">
-                    <DropdownMenuItem variant="default" disabled>
-                        <UploadIcon />
-                        Open
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="default" disabled>
-                        <DownloadIcon />
-                        Save as
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                        variant="default"
-                        onClick={() => {
-                            if (stageRef.current) {
-                                downloadImage(
-                                    stageRef.current.toDataURL({
-                                        pixelRatio: 2,
-                                    }),
-                                );
-                            }
-                        }}
-                    >
-                        <ImageDownloadIcon />
-                        Export image
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DialogTrigger asChild>
-                        <DropdownMenuItem variant="default">
+        <>
+            <MenubarSheet>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button size="icon" variant="ghost">
+                            <Logo size={24} />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="ml-4">
+                        <DropdownMenuItem variant="default" disabled>
+                            <UploadIcon />
+                            Open
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="default" disabled>
+                            <DownloadIcon />
+                            Save as
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                            variant="default"
+                            onClick={() => {
+                                if (stageRef.current) {
+                                    downloadImage(
+                                        stageRef.current.toDataURL({
+                                            pixelRatio: 2,
+                                        }),
+                                    );
+                                }
+                            }}
+                        >
+                            <ImageDownloadIcon />
+                            Export image
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="default" onClick={() => guideTriggerRef.current?.click()}>
                             <HelpIcon />
                             Shortcuts
                         </DropdownMenuItem>
-                    </DialogTrigger>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="destructive" disabled>
-                        <DeleteIcon />
-                        Reset canvas
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-        </MenubarSheet>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" onClick={() => resetTriggerRef.current?.click()}>
+                            <DeleteIcon />
+                            Reset canvas
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </MenubarSheet>
+
+            <Dialog>
+                <DialogTrigger asChild>
+                    <button ref={guideTriggerRef} className="hidden" />
+                </DialogTrigger>
+                <GuideDialog />
+            </Dialog>
+
+            <Dialog>
+                <DialogTrigger asChild>
+                    <button ref={resetTriggerRef} className="hidden" />
+                </DialogTrigger>
+                <ResetDialog />
+            </Dialog>
+        </>
     );
 }
 

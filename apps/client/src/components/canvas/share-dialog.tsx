@@ -2,6 +2,7 @@ import { PlayFillIcon, SquareFillIcon } from "@/components/icons";
 import { Button, CopyButton } from "@/components/ui/button";
 import { DialogClose, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+import { useCanvas } from "@/contexts/CanvasContext";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import { getAllShapesWithKey } from "@/utils/shapesDB";
 import { socket, socketResponse } from "@/utils/socket";
@@ -11,16 +12,13 @@ import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
 
-type ShareModalProps = {
-    roomRef: React.RefObject<string | null>;
-    startVideoChat: (room: string) => void;
-};
-
-export default function ShareModal({ roomRef, startVideoChat }: ShareModalProps) {
+export default function ShareDialog() {
     const currUser = useUserStore((state) => state.currUser);
     const createCurrUser = useUserStore((state) => state.createCurrUser);
     const updateCurrUser = useUserStore((state) => state.updateCurrUser);
     const deleteCurrUser = useUserStore((state) => state.deleteCurrUser);
+
+    const { roomRef, startVideoChat } = useCanvas();
 
     const [searchParam, setSearchParam] = useSearchParams();
     const room = searchParam.get("room");

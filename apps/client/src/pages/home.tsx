@@ -1,13 +1,13 @@
 import Canvas from "@/components/canvas";
-import ShareModal from "@/components/canvas/share-modal";
 import Navbar from "@/components/home/navbar";
-import { Dialog } from "@/components/ui/dialog";
 import { useCanvas } from "@/contexts/CanvasContext";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import type { ShapeEvent } from "@/types";
 import { createShape, renderShape } from "@/utils/canvas";
 import { delAllShapes, delShape, getAllShapes, setShape } from "@/utils/shapesDB";
 import { socket, type SocketResponse } from "@/utils/socket";
+import { getNodes } from "@/utils/utils";
 import Konva from "konva";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -24,6 +24,7 @@ export default function HomePage() {
     const createUser = useUserStore((state) => state.createUser);
     const deleteUser = useUserStore((state) => state.deleteUser);
     const resetUser = useUserStore((state) => state.resetUser);
+    const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
     const { roomRef, contentLayerRef, trRef, arRef, startVideoChat } = useCanvas();
 
     useEffect(() => {
@@ -89,8 +90,11 @@ export default function HomePage() {
             }
             renderShape({ layer, event, nodes });
 
-            if (tr.getNodes()) tr.forceUpdate();
-            if (ar.getLine()) ar.updateAnchor();
+            if (getNodes(tr, ar).includes(nodes[0])) {
+                tr.forceUpdate();
+                ar.forceUpdate();
+                setCurrentNode(null);
+            }
         });
 
         return () => {
@@ -105,13 +109,8 @@ export default function HomePage() {
 
     return (
         <>
-            <Dialog>
-                <Navbar {...{ room }} />
-                <ShareModal {...{ roomRef, startVideoChat }} />
-            </Dialog>
-            <Dialog>
-                <Canvas />
-            </Dialog>
+            <Navbar {...{ room }} />
+            <Canvas />
         </>
     );
 }

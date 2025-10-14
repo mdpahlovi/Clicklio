@@ -445,11 +445,11 @@ export const handleCanvasDragMove = ({ e, ar, selectedShapesRef, throttleSyncSha
 
     if (tNode.name().includes("Anchor_")) {
         tNode = ar.getLine()!;
-        ar.updatePoints(e.target as Konva.Circle);
+        ar.updatePoint(e.target as Konva.Circle);
     }
 
     if (ar.getLine()) {
-        ar.updateAnchor();
+        ar.forceUpdate();
     }
 
     if (tNode.id()) {

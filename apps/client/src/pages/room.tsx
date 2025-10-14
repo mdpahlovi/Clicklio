@@ -1,15 +1,16 @@
 import Canvas from "@/components/canvas";
 import Navbar from "@/components/rooms/room-navbar";
 import ApiError from "@/components/ui/api-error";
-import { Dialog } from "@/components/ui/dialog";
 import Loader from "@/components/ui/loader";
 import { useCanvas } from "@/contexts/CanvasContext";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import type { ShapeEvent } from "@/types";
 import type { ApiResponse, Room } from "@/types/room";
 import axios from "@/utils/axios";
 import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
+import { getNodes } from "@/utils/utils";
 import { useQuery } from "@tanstack/react-query";
 import Konva from "konva";
 import { useEffect } from "react";
@@ -43,6 +44,7 @@ function Room({ room, name, currUser, users }: RoomProps) {
     const createUser = useUserStore((state) => state.createUser);
     const deleteUser = useUserStore((state) => state.deleteUser);
     const resetUser = useUserStore((state) => state.resetUser);
+    const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
     const { roomRef, contentLayerRef, trRef, arRef, isEditing } = useCanvas();
 
     useEffect(() => {
@@ -65,8 +67,11 @@ function Room({ room, name, currUser, users }: RoomProps) {
 
             renderShape({ layer, event, nodes });
 
-            if (tr.getNodes()) tr.forceUpdate();
-            if (ar.getLine()) ar.updateAnchor();
+            if (getNodes(tr, ar).includes(nodes[0])) {
+                tr.forceUpdate();
+                ar.forceUpdate();
+                setCurrentNode(null);
+            }
         });
 
         return () => {
@@ -80,9 +85,9 @@ function Room({ room, name, currUser, users }: RoomProps) {
     }, []);
 
     return (
-        <Dialog>
+        <>
             <Navbar {...{ roomRef, isEditing, name }} />
             <Canvas />
-        </Dialog>
+        </>
     );
 }

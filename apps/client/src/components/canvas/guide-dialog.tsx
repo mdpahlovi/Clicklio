@@ -4,7 +4,7 @@ import { Separator } from "@/components/ui/separator";
 import { editors, tools } from "@/constants";
 import React from "react";
 
-export default function GuideModal() {
+export default function GuideDialog() {
     return (
         <DialogContent>
             <DialogHeader>

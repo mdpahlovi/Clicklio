@@ -1,28 +1,25 @@
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import BottomTooler from "./bottom-tooler";
 import FloatingMenu from "./floating-menu";
-import GuideModal from "./guide-modal";
 import Menubar from "./menubar";
 import RemoteCursor from "./remote-cursor";
 import Toolbar from "./toolbar";
 
 export default function Canvas() {
-    const zoom = useCanvasStore((state) => state.zoom);
-
     return (
-        <CanvasContainer zoom={zoom}>
+        <CanvasContainer>
             <Menubar />
             <FloatingMenu />
             <Toolbar />
             <BottomTooler />
             <RemoteCursor />
-
-            <GuideModal />
         </CanvasContainer>
     );
 }
 
-function CanvasContainer({ zoom, children }: { zoom: number } & React.PropsWithChildren) {
+function CanvasContainer({ children }: React.PropsWithChildren) {
+    const zoom = useCanvasStore((state) => state.zoom);
+
     const getGridSize = () => {
         const baseSize = 16;
         const scaledSize = baseSize * (zoom / 100);

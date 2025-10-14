@@ -94,7 +94,7 @@ export class Anchor extends Konva.Group {
         this.add(anchor);
     }
 
-    updatePoints(anchor: Konva.Circle) {
+    updatePoint(anchor: Konva.Circle) {
         const line = this._line;
         if (!line) return;
 
@@ -108,7 +108,7 @@ export class Anchor extends Konva.Group {
         line.points(points);
     }
 
-    updateAnchor() {
+    forceUpdate() {
         const line = this._line;
         if (!line) return;
 
