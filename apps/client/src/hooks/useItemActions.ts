@@ -18,7 +18,7 @@ type ItemActionsProps = {
 export type EditProps = { attr: keyof CurrentObject; value: string };
 
 export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShape, handleBuildRecord }: ItemActionsProps) {
-    const { setCurrentNode } = useCanvasStore();
+    const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
 
     const copiedObjectRef = React.useRef<Konva.Shape[] | null>(null);
     const prevRecordRef = useRef<ShapeEvent[]>([]);

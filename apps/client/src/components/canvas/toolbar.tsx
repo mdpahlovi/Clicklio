@@ -7,8 +7,11 @@ import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
 import { Fragment } from "react";
 
 export default function Toolbar() {
-    const { tool, setTool } = useCanvasStore();
-    const { loading, localStream, setLocalStream } = useVideoChatStore();
+    const tool = useCanvasStore((state) => state.tool);
+    const setTool = useCanvasStore((state) => state.setTool);
+    const loading = useVideoChatStore((state) => state.loading);
+    const localStream = useVideoChatStore((state) => state.localStream);
+    const setLocalStream = useVideoChatStore((state) => state.setLocalStream);
 
     return (
         <ToolbarSheet>

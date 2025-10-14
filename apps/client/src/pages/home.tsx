@@ -18,7 +18,12 @@ export default function HomePage() {
     const [searchParam, setSearchParam] = useSearchParams();
     const room = searchParam.get("room");
 
-    const { currUser, createCurrUser, deleteCurrUser, createUser, deleteUser, resetUser } = useUserStore();
+    const currUser = useUserStore((state) => state.currUser);
+    const createCurrUser = useUserStore((state) => state.createCurrUser);
+    const deleteCurrUser = useUserStore((state) => state.deleteCurrUser);
+    const createUser = useUserStore((state) => state.createUser);
+    const deleteUser = useUserStore((state) => state.deleteUser);
+    const resetUser = useUserStore((state) => state.resetUser);
     const { roomRef, contentLayerRef, trRef, arRef, startVideoChat } = useCanvas();
 
     useEffect(() => {

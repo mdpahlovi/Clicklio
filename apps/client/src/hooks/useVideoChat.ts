@@ -53,8 +53,10 @@ type RemoteClientData = {
 };
 
 export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef, trRef, arRef }: VideoChatProps) {
-    const { setCurrentNode } = useCanvasStore();
-    const { localStream, setInitialized, setLoading } = useVideoChatStore();
+    const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
+    const localStream = useVideoChatStore((state) => state.localStream);
+    const setInitialized = useVideoChatStore((state) => state.setInitialized);
+    const setLoading = useVideoChatStore((state) => state.setLoading);
 
     const deviceRef = useRef<Device | null>(null);
     const sendTransportRef = useRef<types.Transport | null>(null);

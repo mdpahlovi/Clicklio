@@ -5,7 +5,7 @@ import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
 import type { ActionsProps } from "@/types";
 
 export default function Actions({ currentObject, handleDuplicate, handleDelete }: ActionsProps) {
-    const { setLocalStream } = useVideoChatStore();
+    const setLocalStream = useVideoChatStore((state) => state.setLocalStream);
 
     if (currentObject.type === "Video") {
         return (

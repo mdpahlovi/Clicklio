@@ -8,7 +8,7 @@ import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 export default function FloatingMenu() {
-    const { currentObject } = useCanvasStore();
+    const currentObject = useCanvasStore((state) => state.currentObject);
     const [render, setRender] = useState(false);
     const { handleEdit, handleDuplicate, handleDelete } = useCanvas();
 

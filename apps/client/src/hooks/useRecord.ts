@@ -22,7 +22,7 @@ type ViewActionsProps = {
 };
 
 export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewActionsProps) {
-    const { setCurrentNode } = useCanvasStore();
+    const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
 
     const recordRef = useRef<RecordEntry[]>([]);
     const indexRef = useRef(-1);

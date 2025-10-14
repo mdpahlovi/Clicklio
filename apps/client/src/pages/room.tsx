@@ -39,7 +39,10 @@ export default function RoomPage() {
 }
 
 function Room({ room, name, currUser, users }: RoomProps) {
-    const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
+    const setInitialData = useUserStore((state) => state.setInitialData);
+    const createUser = useUserStore((state) => state.createUser);
+    const deleteUser = useUserStore((state) => state.deleteUser);
+    const resetUser = useUserStore((state) => state.resetUser);
     const { roomRef, contentLayerRef, trRef, arRef, isEditing } = useCanvas();
 
     useEffect(() => {

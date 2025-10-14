@@ -10,7 +10,7 @@ type NavbarProps = {
 };
 
 export default function Navbar({ room }: NavbarProps) {
-    const { user } = useAuthState();
+    const user = useAuthState((state) => state.user);
 
     return (
         <div className="bg-background border fixed top-4 right-4 z-10 p-1 rounded-full flex">

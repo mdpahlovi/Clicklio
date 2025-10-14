@@ -43,8 +43,10 @@ const getUserColor = (userKey: string): string => {
 
 export default function RemoteCursor() {
     const { roomRef } = useCanvas();
-    const { roomUser } = useUserStore();
-    const { pointers, setPointer, deletePointer } = usePointerStore();
+    const roomUser = useUserStore((state) => state.roomUser);
+    const pointers = usePointerStore((state) => state.pointers);
+    const setPointer = usePointerStore((state) => state.setPointer);
+    const deletePointer = usePointerStore((state) => state.deletePointer);
 
     const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 

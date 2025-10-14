@@ -13,7 +13,8 @@ import { useNavigate } from "react-router-dom";
 
 export default function AuthDropdown() {
     const navigate = useNavigate();
-    const { user, signOut } = useAuthState();
+    const user = useAuthState((state) => state.user);
+    const signOut = useAuthState((state) => state.signOut);
     if (!user || !user?.id) return null;
 
     return (

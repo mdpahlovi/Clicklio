@@ -11,7 +11,7 @@ import { ErrorBoundary } from "react-error-boundary";
 import { ReactMediaRecorder } from "react-media-recorder";
 
 export default function BottomTooler() {
-    const { zoom } = useCanvasStore();
+    const zoom = useCanvasStore((state) => state.zoom);
     const { stageRef, applyRecordAction } = useCanvas();
 
     return (

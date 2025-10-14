@@ -7,7 +7,7 @@ import RemoteCursor from "./remote-cursor";
 import Toolbar from "./toolbar";
 
 export default function Canvas() {
-    const { zoom } = useCanvasStore();
+    const zoom = useCanvasStore((state) => state.zoom);
 
     return (
         <CanvasContainer zoom={zoom}>

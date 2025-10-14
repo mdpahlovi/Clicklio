@@ -7,7 +7,8 @@ import { ChevronDown } from "lucide-react";
 const ArrowDownIcon = () => <ChevronDown className="h-4 w-4" />;
 
 export default function RoomUsers() {
-    const { currUser, roomUser } = useUserStore();
+    const currUser = useUserStore((state) => state.currUser);
+    const roomUser = useUserStore((state) => state.roomUser);
 
     if (currUser) {
         const users = Array.from(roomUser.entries());

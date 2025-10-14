@@ -17,7 +17,10 @@ type ShareModalProps = {
 };
 
 export default function ShareModal({ roomRef, startVideoChat }: ShareModalProps) {
-    const { currUser, createCurrUser, updateCurrUser, deleteCurrUser } = useUserStore();
+    const currUser = useUserStore((state) => state.currUser);
+    const createCurrUser = useUserStore((state) => state.createCurrUser);
+    const updateCurrUser = useUserStore((state) => state.updateCurrUser);
+    const deleteCurrUser = useUserStore((state) => state.deleteCurrUser);
 
     const [searchParam, setSearchParam] = useSearchParams();
     const room = searchParam.get("room");

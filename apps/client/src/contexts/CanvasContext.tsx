@@ -67,7 +67,9 @@ type CanvasContextType = {
 export const CanvasContext = createContext<CanvasContextType | null>(null);
 
 export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
-    const { setTool, setZoom, setCurrentNode } = useCanvasStore();
+    const setTool = useCanvasStore((state) => state.setTool);
+    const setZoom = useCanvasStore((state) => state.setZoom);
+    const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
 
     const roomRef = useRef<string | null>(null);
     const stageRef = useRef<Konva.Stage | null>(null);

@@ -31,7 +31,9 @@ export function useToolActions({
     throttleSyncShape,
     handleBuildRecord,
 }: ToolActionsProps) {
-    const { tool, setTool, setCurrentNode } = useCanvasStore();
+    const tool = useCanvasStore((state) => state.tool);
+    const setTool = useCanvasStore((state) => state.setTool);
+    const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
 
     const handleImageUpload = useCallback(() => {
         const stage = stageRef.current;
