@@ -3,13 +3,11 @@ import ShareModal from "@/components/canvas/share-modal";
 import Navbar from "@/components/home/navbar";
 import { Dialog } from "@/components/ui/dialog";
 import { useCanvas } from "@/contexts/CanvasContext";
-import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import type { ShapeEvent } from "@/types";
 import { createShape, renderShape } from "@/utils/canvas";
 import { delAllShapes, delShape, getAllShapes, setShape } from "@/utils/shapesDB";
 import { socket, type SocketResponse } from "@/utils/socket";
-import { getNodes, setTransformer } from "@/utils/utils";
 import Konva from "konva";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -20,7 +18,6 @@ export default function HomePage() {
     const [searchParam, setSearchParam] = useSearchParams();
     const room = searchParam.get("room");
 
-    const { setCurrentObject } = useCanvasStore();
     const { currUser, createCurrUser, deleteCurrUser, createUser, deleteUser, resetUser } = useUserStore();
     const { roomRef, contentLayerRef, trRef, arRef, startVideoChat } = useCanvas();
 
@@ -78,7 +75,7 @@ export default function HomePage() {
 
             if (!layer || !tr || !ar) return;
 
-            const nodes: Konva.Node[] = [];
+            const nodes: Konva.Shape[] = [];
 
             if (event.type === "DELETE") {
                 delShape(event.shapeId);
@@ -87,8 +84,8 @@ export default function HomePage() {
             }
             renderShape({ layer, event, nodes });
 
-            const fltNodes = getNodes(tr, ar).filter((node) => node.id() !== event.shapeId);
-            setTransformer(tr, ar, fltNodes, setCurrentObject);
+            if (tr.getNodes()) tr.forceUpdate();
+            if (ar.getLine()) ar.updateAnchor();
         });
 
         return () => {

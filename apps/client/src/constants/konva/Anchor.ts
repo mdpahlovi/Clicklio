@@ -3,7 +3,6 @@ import { _registerNode } from "konva/lib/Global";
 
 export class Anchor extends Konva.Group {
     _line?: Konva.Line;
-    _lineEventHandlers: { [key: string]: () => void } = {};
     _scale: number = 1;
 
     constructor(config?: Konva.GroupConfig) {
@@ -11,14 +10,9 @@ export class Anchor extends Konva.Group {
     }
 
     setLine(line: Konva.Line | null) {
-        if (this._line) {
-            this._remLineEventListeners();
-        }
-
         if (line) {
             this._line = line;
             this._createAnchors();
-            this._addLineEventListeners();
         } else {
             this._line = undefined;
             this.destroyChildren();
@@ -27,31 +21,6 @@ export class Anchor extends Konva.Group {
 
     getLine() {
         return this._line;
-    }
-
-    _addLineEventListeners() {
-        if (!this._line) return;
-
-        this._lineEventHandlers.dragmove = () => {
-            this._updateAnchor();
-        };
-
-        this._lineEventHandlers.dragend = () => {
-            this._updateAnchor();
-        };
-
-        this._line.on("dragmove", this._lineEventHandlers.dragmove);
-        this._line.on("dragend", this._lineEventHandlers.dragend);
-    }
-
-    _remLineEventListeners() {
-        if (!this._line) return;
-
-        Object.keys(this._lineEventHandlers).forEach((eventName) => {
-            this._line?.off(eventName, this._lineEventHandlers[eventName]);
-        });
-
-        this._lineEventHandlers = {};
     }
 
     _createAnchors() {
@@ -116,10 +85,6 @@ export class Anchor extends Konva.Group {
             anchor.strokeWidth(3 / this._scale);
         });
 
-        anchor.on("dragmove", () => {
-            this._updateLine(anchor);
-        });
-
         anchor.on("dragend", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "default");
             anchor.stroke("#6729FF");
@@ -129,7 +94,7 @@ export class Anchor extends Konva.Group {
         this.add(anchor);
     }
 
-    _updateLine(anchor: Konva.Circle) {
+    updatePoints(anchor: Konva.Circle) {
         const line = this._line;
         if (!line) return;
 
@@ -143,7 +108,7 @@ export class Anchor extends Konva.Group {
         line.points(points);
     }
 
-    _updateAnchor() {
+    updateAnchor() {
         const line = this._line;
         if (!line) return;
 
@@ -159,7 +124,7 @@ export class Anchor extends Konva.Group {
         });
     }
 
-    _updateStyle() {
+    updateStyle() {
         const line = this._line;
         if (!line) return;
 
@@ -171,11 +136,6 @@ export class Anchor extends Konva.Group {
                 anchor.strokeWidth(1 / this._scale);
             }
         });
-    }
-
-    destroy() {
-        this._remLineEventListeners();
-        return super.destroy();
     }
 }
 

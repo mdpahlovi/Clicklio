@@ -9,7 +9,7 @@ type CanvasStateStore = {
     currentObject: CurrentObject | null;
     setTool: (tool: Tool) => void;
     setZoom: (zoom: number) => void;
-    setCurrentObject: (object: Konva.Shape | null) => void;
+    setCurrentNode: (object: Konva.Shape | null) => void;
     updateCurrentObject: (attr: string, value: string) => void;
 };
 
@@ -19,7 +19,7 @@ export const useCanvasStore = create<CanvasStateStore>((set) => ({
     currentObject: null,
     setTool: (tool) => set({ tool }),
     setZoom: (zoom) => set({ zoom }),
-    setCurrentObject: (object) => {
+    setCurrentNode: (object) => {
         if (object) {
             const clientRect = object.getClientRect();
             const objectData = object.toObject();

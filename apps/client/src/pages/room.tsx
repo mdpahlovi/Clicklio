@@ -4,14 +4,12 @@ import ApiError from "@/components/ui/api-error";
 import { Dialog } from "@/components/ui/dialog";
 import Loader from "@/components/ui/loader";
 import { useCanvas } from "@/contexts/CanvasContext";
-import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
 import type { ShapeEvent } from "@/types";
 import type { ApiResponse, Room } from "@/types/room";
 import axios from "@/utils/axios";
 import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
-import { getNodes, setTransformer } from "@/utils/utils";
 import { useQuery } from "@tanstack/react-query";
 import Konva from "konva";
 import { useEffect } from "react";
@@ -41,7 +39,6 @@ export default function RoomPage() {
 }
 
 function Room({ room, name, currUser, users }: RoomProps) {
-    const { setCurrentObject } = useCanvasStore();
     const { setInitialData, createUser, deleteUser, resetUser } = useUserStore();
     const { roomRef, contentLayerRef, trRef, arRef, isEditing } = useCanvas();
 
@@ -61,12 +58,12 @@ function Room({ room, name, currUser, users }: RoomProps) {
 
             if (!layer || !tr || !ar) return;
 
-            const nodes: Konva.Node[] = [];
+            const nodes: Konva.Shape[] = [];
 
             renderShape({ layer, event, nodes });
 
-            const fltNodes = getNodes(tr, ar).filter((node) => node.id() !== event.shapeId);
-            setTransformer(tr, ar, fltNodes, setCurrentObject);
+            if (tr.getNodes()) tr.forceUpdate();
+            if (ar.getLine()) ar.updateAnchor();
         });
 
         return () => {

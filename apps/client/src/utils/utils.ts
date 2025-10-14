@@ -121,7 +121,7 @@ export const setTransformer = (
     tr: Konva.Transformer,
     ar: Anchor,
     nodes: Konva.Node[],
-    setCurrentObject: (object: Konva.Shape | null) => void,
+    setCurrentNode: (object: Konva.Shape | null) => void,
 ) => {
     if (nodes.length === 1) {
         const node = nodes[0];
@@ -134,12 +134,12 @@ export const setTransformer = (
             ar.setLine(null);
         }
 
-        setCurrentObject(node as Konva.Shape);
+        setCurrentNode(node as Konva.Shape);
     } else {
         tr.setNodes(nodes);
         ar.setLine(null);
 
-        setCurrentObject(null);
+        setCurrentNode(null);
     }
 };
 

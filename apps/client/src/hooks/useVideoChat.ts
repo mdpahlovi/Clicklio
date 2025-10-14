@@ -53,7 +53,7 @@ type RemoteClientData = {
 };
 
 export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef, trRef, arRef }: VideoChatProps) {
-    const { setCurrentObject } = useCanvasStore();
+    const { setCurrentNode } = useCanvasStore();
     const { localStream, setInitialized, setLoading } = useVideoChatStore();
 
     const deviceRef = useRef<Device | null>(null);
@@ -249,7 +249,7 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
 
                 remoteClientsRef.current.delete(clientId);
 
-                setTransformer(tr, ar, [], setCurrentObject);
+                setTransformer(tr, ar, [], setCurrentNode);
             }
         });
     }, []);
@@ -366,7 +366,7 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
         localData.shape.destroy();
         localDataRef.current = null;
 
-        setTransformer(tr, ar, [], setCurrentObject);
+        setTransformer(tr, ar, [], setCurrentNode);
 
         const producer: string[] = [];
         producersRef.current.forEach((p) => {

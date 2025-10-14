@@ -106,7 +106,7 @@ export type CanvasMouseUp = {
     throttleSyncShape: (event: ShapeEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
     setTool: (tool: Tool) => void;
-    setCurrentObject: (object: Konva.Shape | null) => void;
+    setCurrentNode: (object: Konva.Shape | null) => void;
 };
 
 export type CanvasClick = {
@@ -114,7 +114,7 @@ export type CanvasClick = {
     tr: Konva.Transformer;
     ar: Anchor;
     hasDraggedRef: React.RefObject<boolean>;
-    setCurrentObject: (object: Konva.Shape | null) => void;
+    setCurrentNode: (object: Konva.Shape | null) => void;
 };
 
 export type CanvasDoubleClick = {
@@ -123,17 +123,18 @@ export type CanvasDoubleClick = {
     tr: Konva.Transformer;
     ar: Anchor;
     isEditing: React.RefObject<boolean>;
-    setCurrentObject: (object: Konva.Shape | null) => void;
+    setCurrentNode: (object: Konva.Shape | null) => void;
     throttleSyncShape: (event: ShapeEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
 };
 
 export type CanvasDragStart = {
     e: Konva.KonvaEventObject<DragEvent>;
+    tr: Konva.Transformer;
     ar: Anchor;
     selectedShapesRef: React.RefObject<Konva.Shape[]>;
     prevRecordRef: React.RefObject<ShapeEvent[]>;
-    setCurrentObject: (object: Konva.Shape | null) => void;
+    setCurrentNode: (object: Konva.Shape | null) => void;
 };
 
 export type CanvasDragMove = {
@@ -148,7 +149,7 @@ export type CanvasDragEnd = {
     ar: Anchor;
     selectedShapesRef: React.RefObject<Konva.Shape[]>;
     prevRecordRef: React.RefObject<ShapeEvent[]>;
-    setCurrentObject: (object: Konva.Shape | null) => void;
+    setCurrentNode: (object: Konva.Shape | null) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
 };
 
@@ -156,7 +157,7 @@ export type CanvasTransformStart = {
     tr: Konva.Transformer;
     selectedShapesRef: React.RefObject<Konva.Shape[]>;
     prevRecordRef: React.RefObject<ShapeEvent[]>;
-    setCurrentObject: (object: Konva.Shape | null) => void;
+    setCurrentNode: (object: Konva.Shape | null) => void;
 };
 
 export type CanvasTransform = {

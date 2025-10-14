@@ -22,7 +22,7 @@ type ViewActionsProps = {
 };
 
 export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewActionsProps) {
-    const { setCurrentObject } = useCanvasStore();
+    const { setCurrentNode } = useCanvasStore();
 
     const recordRef = useRef<RecordEntry[]>([]);
     const indexRef = useRef(-1);
@@ -94,11 +94,11 @@ export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewAction
     }, []);
 
     const applyRecordAction = useCallback((action: "undo" | "redo") => {
-        const contentLayer = contentLayerRef.current;
+        const layer = contentLayerRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
 
-        if (!contentLayer || !tr || !ar) return;
+        if (!layer || !tr || !ar) return;
 
         const recordEvent = action === "undo" ? undo() : redo();
 
@@ -112,7 +112,7 @@ export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewAction
             } else {
                 setShape(event.shapeId, JSON.stringify(event.shapeData));
             }
-            renderShape({ layer: contentLayer, event, nodes });
+            renderShape({ layer, event, nodes });
 
             const room = roomRef.current;
             if (socket.connected && room) {
@@ -121,9 +121,9 @@ export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewAction
         }
 
         if (recordEvent[0].type === "DELETE") {
-            setTransformer(tr, ar, [], setCurrentObject);
+            setTransformer(tr, ar, [], setCurrentNode);
         } else {
-            setTransformer(tr, ar, nodes, setCurrentObject);
+            setTransformer(tr, ar, nodes, setCurrentNode);
         }
     }, []);
 

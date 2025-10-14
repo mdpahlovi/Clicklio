@@ -31,7 +31,7 @@ export function useToolActions({
     throttleSyncShape,
     handleBuildRecord,
 }: ToolActionsProps) {
-    const { tool, setTool, setCurrentObject } = useCanvasStore();
+    const { tool, setTool, setCurrentNode } = useCanvasStore();
 
     const handleImageUpload = useCallback(() => {
         const stage = stageRef.current;
@@ -103,7 +103,7 @@ export function useToolActions({
                         type: "CREATE",
                         shapes: [image],
                     });
-                    setTransformer(tr, ar, [image], setCurrentObject);
+                    setTransformer(tr, ar, [image], setCurrentNode);
                     cleanup();
                 });
             };
@@ -137,7 +137,7 @@ export function useToolActions({
                 controlLayer.listening(false);
                 contentLayer.listening(false);
                 sessionLayer.listening(false);
-                setTransformer(tr, ar, [], setCurrentObject);
+                setTransformer(tr, ar, [], setCurrentNode);
                 selectedToolRef.current = tool;
                 break;
             case "select":
@@ -155,7 +155,7 @@ export function useToolActions({
                 controlLayer.listening(false);
                 contentLayer.listening(true);
                 sessionLayer.listening(true);
-                setTransformer(tr, ar, [], setCurrentObject);
+                setTransformer(tr, ar, [], setCurrentNode);
                 selectedToolRef.current = tool;
                 break;
             default:
@@ -163,7 +163,7 @@ export function useToolActions({
                 controlLayer.listening(false);
                 contentLayer.listening(false);
                 sessionLayer.listening(false);
-                setTransformer(tr, ar, [], setCurrentObject);
+                setTransformer(tr, ar, [], setCurrentNode);
                 selectedToolRef.current = tool;
                 break;
         }

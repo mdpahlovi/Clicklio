@@ -18,7 +18,7 @@ type ItemActionsProps = {
 export type EditProps = { attr: keyof CurrentObject; value: string };
 
 export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShape, handleBuildRecord }: ItemActionsProps) {
-    const { setCurrentObject } = useCanvasStore();
+    const { setCurrentNode } = useCanvasStore();
 
     const copiedObjectRef = React.useRef<Konva.Shape[] | null>(null);
     const prevRecordRef = useRef<ShapeEvent[]>([]);
@@ -94,7 +94,7 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
             type: "CREATE",
             shapes: copiedObject,
         });
-        setTransformer(init.tr, init.ar, copiedObject, setCurrentObject);
+        setTransformer(init.tr, init.ar, copiedObject, setCurrentNode);
         return copiedObject;
     }, []);
 
@@ -118,7 +118,7 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
             type: "DELETE",
             shapes: shapes,
         });
-        setTransformer(init.tr, init.ar, [], setCurrentObject);
+        setTransformer(init.tr, init.ar, [], setCurrentNode);
     }, []);
 
     const handleEdit = useCallback(({ attr, value }: EditProps) => {
