@@ -17,7 +17,7 @@ const signupSchema = yup.object().shape({
 });
 
 export default function SignupPage() {
-    const { signup } = useAuthState();
+    const signup = useAuthState((state) => state.signup);
 
     const form = useAppForm({
         defaultValues: { name: "", email: "", password: "" },

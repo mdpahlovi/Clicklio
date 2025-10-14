@@ -19,7 +19,9 @@ const signinSchema = yup.object().shape({
 
 export default function JoySignInSideTemplate() {
     const navigate = useNavigate();
-    const { signin, oAuthSigninLoading, oAuthSignin } = useAuthState();
+    const signin = useAuthState((state) => state.signin);
+    const oAuthSigninLoading = useAuthState((state) => state.oAuthSigninLoading);
+    const oAuthSignin = useAuthState((state) => state.oAuthSignin);
 
     const googleSignin = useGoogleLogin({
         onSuccess: (response) => oAuthSignin({ accessToken: response.access_token }, navigate),

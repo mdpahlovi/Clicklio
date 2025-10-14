@@ -16,7 +16,8 @@ const updateProfileSchema = yup.object().shape({
 
 export default function MyProfile() {
     const [editProfile, setEditProfile] = useState(false);
-    const { user, updateProfile } = useAuthState();
+    const user = useAuthState((state) => state.user);
+    const updateProfile = useAuthState((state) => state.updateProfile);
 
     const form = useAppForm({
         defaultValues: {
