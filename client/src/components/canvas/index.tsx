@@ -39,5 +39,5 @@ function CanvasContainer() {
         containerRef.current.style.backgroundImage = `url("data:image/svg+xml,${encodeSvg}")`;
     }, [zoom]);
 
-    return <div ref={containerRef} />;
+    return <div ref={containerRef} className="flex-1" />;
 }

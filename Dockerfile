@@ -2,14 +2,14 @@ FROM node:lts-slim
 
 WORKDIR /app
 
-COPY apps/server/package*.json ./
+COPY server/package*.json ./
 
 RUN npm install
 
-COPY apps/server/src ./src
-COPY apps/server/eslint.config.mjs ./
-COPY apps/server/tsconfig*.json ./
-COPY .env ./
+COPY server/src ./src
+COPY server/eslint.config.mjs ./
+COPY server/tsconfig*.json ./
+COPY server/.env ./
 
 RUN npm run build 
 
