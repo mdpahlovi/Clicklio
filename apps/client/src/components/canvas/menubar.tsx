@@ -1,3 +1,6 @@
+import { useRef } from "react";
+import GuideDialog from "./guide-dialog";
+import ResetDialog from "./reset-dialog";
 import { DeleteIcon, DownloadIcon, HelpIcon, ImageDownloadIcon, UploadIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
@@ -12,9 +15,6 @@ import { Logo } from "@/components/ui/logo";
 import { useCanvas } from "@/contexts/CanvasContext";
 import { downloadImage } from "@/utils/download";
 import { cn } from "@/utils/utils";
-import { useRef } from "react";
-import GuideDialog from "./guide-dialog";
-import ResetDialog from "./reset-dialog";
 
 export default function MenubarCom() {
     const { stageRef } = useCanvas();
@@ -48,7 +48,7 @@ export default function MenubarCom() {
                                     downloadImage(
                                         stageRef.current.toDataURL({
                                             pixelRatio: 2,
-                                        }),
+                                        })
                                     );
                                 }
                             }}

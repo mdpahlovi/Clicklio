@@ -1,11 +1,11 @@
-import { TickFillIcon } from "@/components/icons";
 import { useEffect, useState } from "react";
 import { useThrottledCallback } from "use-debounce";
+import { TickFillIcon } from "@/components/icons";
 
 type ColorPickerProps = {
     defaultValue?: string;
     onChange: (color: string) => void;
-    presetColors?: string[];
+    presetColors?: Array<string>;
 };
 
 export default function ColorPicker({ defaultValue = "", onChange, presetColors = [] }: ColorPickerProps) {

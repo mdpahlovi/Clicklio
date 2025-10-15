@@ -1,11 +1,11 @@
-import { Anchor } from "@/constants/konva/Anchor";
-import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import type { BuildRecord, CurrentObject, ShapeEvent } from "@/types";
-import { getNodes, setTransformer } from "@/utils/utils";
-import Konva from "konva";
 import React, { useCallback, useRef } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
+import type Konva from "konva";
+import type { BuildRecord, CurrentObject, ShapeEvent } from "@/types";
+import type { Anchor } from "@/constants/konva/Anchor";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
+import { getNodes, setTransformer } from "@/utils/utils";
 
 type ItemActionsProps = {
     contentLayerRef: React.RefObject<Konva.Layer | null>;
@@ -20,13 +20,13 @@ export type EditProps = { attr: keyof CurrentObject; value: string };
 export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShape, handleBuildRecord }: ItemActionsProps) {
     const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
 
-    const copiedObjectRef = React.useRef<Konva.Shape[] | null>(null);
-    const prevRecordRef = useRef<ShapeEvent[]>([]);
+    const copiedObjectRef = React.useRef<Array<Konva.Shape> | null>(null);
+    const prevRecordRef = useRef<Array<ShapeEvent>>([]);
 
-    const debouncedBuildRecord = useDebouncedCallback((shapes: Konva.Shape[]) => {
+    const debouncedBuildRecord = useDebouncedCallback((shapes: Array<Konva.Shape>) => {
         if (!prevRecordRef.current.length) return;
 
-        const nextRecord: ShapeEvent[] = [];
+        const nextRecord: Array<ShapeEvent> = [];
         shapes.forEach((shape) => {
             if (shape.id()) {
                 nextRecord.push({
@@ -63,13 +63,13 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
         return getNodes(init.tr, init.ar).filter((node) => node.id());
     }, []);
 
-    const createShapes = useCallback((shapes: Konva.Shape[]) => {
+    const createShapes = useCallback((shapes: Array<Konva.Shape>) => {
         if (!shapes.length) return [];
 
         const init = checkInit();
         if (!init) return [];
 
-        const copiedObject: Konva.Shape[] = [];
+        const copiedObject: Array<Konva.Shape> = [];
         shapes.forEach((shape) => {
             const newShape = shape.clone();
 
@@ -98,7 +98,7 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
         return copiedObject;
     }, []);
 
-    const deleteShapes = useCallback((shapes: Konva.Shape[]) => {
+    const deleteShapes = useCallback((shapes: Array<Konva.Shape>) => {
         if (!shapes.length) return;
 
         const init = checkInit();
@@ -126,7 +126,7 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
         if (!init) return;
 
         const nodes = getNodes(init.tr, init.ar);
-        if (!nodes?.length) return;
+        if (!nodes.length) return;
 
         if (prevRecordRef.current.length === 0) {
             for (const node of nodes) {
@@ -194,7 +194,7 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
 
     const handleCut = useCallback(() => {
         const copiedObject = copyShape();
-        if (!copiedObject?.length) return;
+        if (!copiedObject.length) return;
 
         copiedObjectRef.current = copiedObject;
         deleteShapes(copiedObject);
@@ -210,7 +210,7 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
 
     const handleDuplicate = useCallback(() => {
         const copiedObject = copyShape();
-        if (!copiedObject?.length) return;
+        if (!copiedObject.length) return;
 
         const pastedObject = createShapes(copiedObject);
         copiedObjectRef.current = pastedObject;
@@ -218,7 +218,7 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
 
     const handleDelete = useCallback(() => {
         const copiedObject = copyShape();
-        if (!copiedObject?.length) return;
+        if (!copiedObject.length) return;
 
         deleteShapes(copiedObject);
     }, []);

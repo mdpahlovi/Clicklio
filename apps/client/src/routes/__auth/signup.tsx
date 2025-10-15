@@ -1,10 +1,9 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import * as yup from "yup";
 import { useAppForm } from "@/components/form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import AuthLayout from "@/layout/auth";
 import { useAuthState } from "@/stores/auth/useAuthStore";
-import { Link } from "react-router-dom";
-import * as yup from "yup";
 
 const signupSchema = yup.object().shape({
     name: yup.string().required("Please provide your name"),
@@ -16,7 +15,11 @@ const signupSchema = yup.object().shape({
         .max(40, "Password must not exceed 40 characters"),
 });
 
-export default function SignupPage() {
+export const Route = createFileRoute("/__auth/signup")({
+    component: SignUpPage,
+});
+
+function SignUpPage() {
     const signup = useAuthState((state) => state.signup);
 
     const form = useAppForm({
@@ -29,7 +32,7 @@ export default function SignupPage() {
     });
 
     return (
-        <AuthLayout>
+        <>
             <div className="flex-1 flex items-center justify-center">
                 <div className="w-full max-w-xs grid gap-6">
                     <div className="text-center grid gap-2">
@@ -59,6 +62,6 @@ export default function SignupPage() {
             <p className="text-center">
                 Already have an account? <Link to="/signin">Sign in</Link>
             </p>
-        </AuthLayout>
+        </>
     );
 }

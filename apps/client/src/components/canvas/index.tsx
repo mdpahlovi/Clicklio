@@ -1,9 +1,9 @@
-import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import BottomTooler from "./bottom-tooler";
 import FloatingMenu from "./floating-menu";
 import Menubar from "./menubar";
 import RemoteCursor from "./remote-cursor";
 import Toolbar from "./toolbar";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 
 export default function Canvas() {
     return (

@@ -1,7 +1,7 @@
+import { create } from "zustand";
+import type Konva from "konva";
 import type { CurrentObject, Tool } from "@/types";
 import { getMaxCornerRadius } from "@/utils/utils";
-import Konva from "konva";
-import { create } from "zustand";
 
 type CanvasStateStore = {
     tool: Tool;
@@ -10,10 +10,9 @@ type CanvasStateStore = {
     setTool: (tool: Tool) => void;
     setZoom: (zoom: number) => void;
     setCurrentNode: (object: Konva.Shape | null) => void;
-    updateCurrentObject: (attr: string, value: string) => void;
 };
 
-export const useCanvasStore = create<CanvasStateStore>((set) => ({
+export const useCanvasStore = create<CanvasStateStore>((set, get) => ({
     tool: "select",
     zoom: 100,
     currentObject: null,
@@ -31,32 +30,21 @@ export const useCanvasStore = create<CanvasStateStore>((set) => ({
                     y: String(clientRect.y),
                     width: String(clientRect.width),
                     height: String(clientRect.height),
-                    fontSize: objectData?.attrs?.fontSize ? String(objectData?.attrs?.fontSize) : "",
-                    fontFamily: objectData?.attrs?.fontFamily || "",
-                    fill: (objectData?.attrs?.fill as string) || "",
-                    stroke: (objectData?.attrs?.stroke as string) || "",
-                    strokeWidth: objectData?.attrs?.strokeWidth ? String(objectData?.attrs?.strokeWidth) : "",
-                    strokeStyle: objectData?.attrs?.dash?.length === 2 ? "dashed" : "solid",
-                    cornerRadius: objectData?.attrs?.cornerRadius ? String(objectData?.attrs?.cornerRadius) : "",
+                    fontSize: objectData.attrs.fontSize ? String(objectData.attrs.fontSize) : "",
+                    fontFamily: objectData.attrs.fontFamily || "",
+                    fill: (objectData.attrs.fill as string) || "",
+                    stroke: (objectData.attrs.stroke as string) || "",
+                    strokeWidth: objectData.attrs.strokeWidth ? String(objectData.attrs.strokeWidth) : "",
+                    strokeStyle: objectData.attrs.dash?.length === 2 ? "dashed" : "solid",
+                    cornerRadius: objectData.attrs.cornerRadius ? String(objectData.attrs.cornerRadius) : "",
                     maxCornerRadius: String(
-                        getMaxCornerRadius(objectData.className, objectData?.attrs?.width || 0, objectData?.attrs?.height || 0),
+                        getMaxCornerRadius(objectData.className, objectData.attrs.width || 0, objectData.attrs.height || 0)
                     ),
-                    opacity: String(objectData?.attrs?.opacity || 1),
+                    opacity: String(objectData.attrs.opacity ?? 1),
                 },
             });
-        } else {
+        } else if (get().currentObject) {
             set({ currentObject: null });
         }
     },
-    updateCurrentObject: (attr: string, value: string) =>
-        set((state) => {
-            if (!state.currentObject) return state;
-
-            return {
-                currentObject: {
-                    ...state.currentObject,
-                    [attr]: value,
-                },
-            };
-        }),
 }));

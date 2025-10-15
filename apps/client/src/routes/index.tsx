@@ -1,52 +1,125 @@
-import Loader from "@/components/ui/loader";
-import DashboardLayout from "@/layout/dashboard";
-import ProtectedRoute from "@/routes/protected-route";
-import { Suspense, lazy } from "react";
-import { createBrowserRouter } from "react-router-dom";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import type { RoomUser } from "@/stores/room/useUserStore";
+import type { ShapeEvent } from "@/types";
+import type { SocketResponse } from "@/utils/socket";
+import type Konva from "konva";
+import Canvas from "@/components/canvas";
+import Navbar from "@/components/home/navbar";
+import { useCanvas, withCanvas } from "@/contexts/CanvasContext";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
+import { useUserStore } from "@/stores/room/useUserStore";
+import { createShape, renderShape } from "@/utils/canvas";
+import { delAllShape, delShape, getAllShape, setShape } from "@/utils/shapesDB";
+import { socket } from "@/utils/socket";
+import { getNodes } from "@/utils/utils";
 
-import SigninPage from "@/pages/auth/signin";
-import SignupPage from "@/pages/auth/signup";
-import VerifyPage from "@/pages/auth/verify";
-import RoomsPage from "@/pages/rooms";
-import SettingPage from "@/pages/setting";
-
-const HomePage = lazy(() => import("@/pages/home"));
-const RoomPage = lazy(() => import("@/pages/room"));
-
-const router = createBrowserRouter([
-    {
-        path: "/",
-        element: (
-            <Suspense fallback={<Loader />}>
-                <HomePage />
-            </Suspense>
-        ),
+export const Route = createFileRoute("/")({
+    validateSearch: (search: Record<string, string | undefined>) => {
+        return search.room ? { room: search.room } : {};
     },
-    { path: "/signin", element: <SigninPage /> },
-    { path: "/signup", element: <SignupPage /> },
-    { path: "/verify/:token", element: <VerifyPage /> },
-    {
-        path: "/",
-        element: (
-            <ProtectedRoute>
-                <DashboardLayout />
-            </ProtectedRoute>
-        ),
-        children: [
-            { path: "/rooms", element: <RoomsPage /> },
-            { path: "/setting", element: <SettingPage /> },
-        ],
-    },
-    {
-        path: "/room/:id",
-        element: (
-            <ProtectedRoute>
-                <Suspense fallback={<Loader />}>
-                    <RoomPage />
-                </Suspense>
-            </ProtectedRoute>
-        ),
-    },
-]);
+    component: withCanvas(HomePage),
+});
 
-export default router;
+type JoinRoomResponse = { users: Record<string, string>; shapes: Record<string, string> };
+
+export default function HomePage() {
+    const navigate = useNavigate();
+    const { room } = Route.useSearch();
+
+    const currUser = useUserStore((state) => state.currUser);
+    const createCurrUser = useUserStore((state) => state.createCurrUser);
+    const deleteCurrUser = useUserStore((state) => state.deleteCurrUser);
+    const createUser = useUserStore((state) => state.createUser);
+    const deleteUser = useUserStore((state) => state.deleteUser);
+    const resetUser = useUserStore((state) => state.resetUser);
+    const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
+    const { roomRef, contentLayerRef, trRef, arRef, startVideoChat } = useCanvas();
+
+    useEffect(() => {
+        if (room) {
+            let user = currUser;
+            if (!user) user = createCurrUser(room, "USER");
+            socket.emit("join:room", { room, user }, (response: SocketResponse<JoinRoomResponse>) => {
+                if (response.success) {
+                    delAllShape();
+                    Object.entries(response.data.users).forEach(([key, value]) => createUser(key, JSON.parse(value)));
+                    Object.entries(response.data.shapes).forEach(([id, value]) => {
+                        const layer = contentLayerRef.current;
+                        if (layer) {
+                            createShape({ layer, shapeData: JSON.parse(value) });
+                            setShape(id, value);
+                        }
+                    });
+                    roomRef.current = room;
+                    startVideoChat(room);
+                } else {
+                    deleteCurrUser();
+                    navigate({ to: "/", search: {} });
+
+                    getAllShape().then((shapes) => {
+                        shapes.forEach((shape) => {
+                            const layer = contentLayerRef.current;
+                            if (layer) {
+                                createShape({ layer, shapeData: JSON.parse(shape) });
+                            }
+                        });
+                    });
+                }
+            });
+        } else {
+            deleteCurrUser();
+
+            getAllShape().then((shapes) => {
+                shapes.forEach((shape) => {
+                    const layer = contentLayerRef.current;
+                    if (layer) {
+                        createShape({ layer, shapeData: JSON.parse(shape) });
+                    }
+                });
+            });
+        }
+
+        socket.on("create:user", ({ key, value }: { key: string; value: RoomUser }) => createUser(key, value));
+        socket.on("delete:user", ({ key }: { key: string }) => deleteUser(key));
+
+        socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
+            const layer = contentLayerRef.current;
+            const tr = trRef.current;
+            const ar = arRef.current;
+
+            if (!layer || !tr || !ar) return;
+
+            const nodes: Array<Konva.Shape> = [];
+
+            if (event.type === "DELETE") {
+                delShape(event.shapeId);
+            } else {
+                setShape(event.shapeId, JSON.stringify(event.shapeData));
+            }
+            renderShape({ layer, event, nodes });
+
+            if (getNodes(tr, ar).includes(nodes[0])) {
+                tr.forceUpdate();
+                ar.forceUpdate();
+                setCurrentNode(null);
+            }
+        });
+
+        return () => {
+            socket.emit("leave:room");
+            socket.off("create:user");
+            socket.off("delete:user");
+            socket.off("create:event");
+            resetUser();
+            roomRef.current = null;
+        };
+    }, []);
+
+    return (
+        <>
+            <Navbar {...{ room }} />
+            <Canvas />
+        </>
+    );
+}

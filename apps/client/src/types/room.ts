@@ -11,7 +11,7 @@ export type Room = {
         email: string;
         photo: string | null;
     };
-    roomUsers: {
+    roomUsers: Array<{
         role: RoomUserRole;
         userInfo: {
             id: string;
@@ -19,7 +19,7 @@ export type Room = {
             email: string;
             photo: string | null;
         };
-    }[];
+    }>;
     createdAt: string;
 };
 

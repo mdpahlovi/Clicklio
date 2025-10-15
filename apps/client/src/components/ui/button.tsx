@@ -1,8 +1,9 @@
-import { Spinner } from "@/components/ui/spinner";
 import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import * as React from "react";
+import type { VariantProps } from "class-variance-authority";
+import { Spinner } from "@/components/ui/spinner";
 
 import { cn } from "@/utils/utils";
 
@@ -32,7 +33,7 @@ const buttonVariants = cva(
             variant: "default",
             size: "default",
         },
-    },
+    }
 );
 
 function Button({

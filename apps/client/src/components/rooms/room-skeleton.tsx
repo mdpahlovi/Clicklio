@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const RoomSkeleton = () => {
+export const RoomSkeletonCard = () => {
     return (
         <Card>
             <Skeleton className="w-full aspect-video" />
@@ -27,9 +27,9 @@ export const RoomSkeleton = () => {
     );
 };
 
-export default function RoomSkeletonGrid({ count = 6 }: { count?: number }) {
+export default function RoomSkeleton({ count = 6 }: { count?: number }) {
     return (
-        <>
+        <div className="flex-1">
             <div className="flex items-center justify-between p-4">
                 <h4>Total Room (6)</h4>
                 <Button>
@@ -39,9 +39,9 @@ export default function RoomSkeletonGrid({ count = 6 }: { count?: number }) {
             </div>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 px-4">
                 {[...Array(count)].map((_, index) => (
-                    <RoomSkeleton key={index} />
+                    <RoomSkeletonCard key={index} />
                 ))}
             </div>
-        </>
+        </div>
     );
 }

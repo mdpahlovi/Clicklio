@@ -1,14 +1,14 @@
+import { Link } from "@tanstack/react-router";
+import { useRef } from "react";
 import ShareDialog from "@/components/canvas/share-dialog";
 import { ShareIcon, SigninIcon } from "@/components/icons";
 import AuthDropdown from "@/components/ui/auth-dropdown";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { useAuthState } from "@/stores/auth/useAuthStore";
-import { useRef } from "react";
-import { Link } from "react-router-dom";
 
 type NavbarProps = {
-    room: string | null;
+    room: string | undefined;
 };
 
 export default function Navbar({ room }: NavbarProps) {
@@ -22,7 +22,7 @@ export default function Navbar({ room }: NavbarProps) {
                     <ShareIcon />
                     {room ? "Sharing" : "Share"}
                 </Button>
-                {user && user?.id ? (
+                {user && user.id ? (
                     <AuthDropdown />
                 ) : (
                     <Link to="/signin">

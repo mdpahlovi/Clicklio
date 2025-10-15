@@ -1,16 +1,16 @@
-import { Anchor } from "@/constants/konva/Anchor";
-import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
+import { useCallback, useRef } from "react";
 import type { BuildRecord, ShapeEvent } from "@/types";
+import type Konva from "konva";
+import type { Anchor } from "@/constants/konva/Anchor";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { renderShape } from "@/utils/canvas";
 import { delShape, setShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { getReverseType, setTransformer } from "@/utils/utils";
-import Konva from "konva";
-import { useCallback, useRef } from "react";
 
 export type RecordEntry = {
-    event: ShapeEvent[];
-    inverseEvent: ShapeEvent[];
+    event: Array<ShapeEvent>;
+    inverseEvent: Array<ShapeEvent>;
     timestamp: number;
 };
 
@@ -24,12 +24,12 @@ type ViewActionsProps = {
 export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewActionsProps) {
     const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
 
-    const recordRef = useRef<RecordEntry[]>([]);
+    const recordRef = useRef<Array<RecordEntry>>([]);
     const indexRef = useRef(-1);
 
     const handleBuildRecord = useCallback((prop: BuildRecord) => {
-        let event: ShapeEvent[] = [];
-        let inverseEvent: ShapeEvent[] = [];
+        let event: Array<ShapeEvent> = [];
+        let inverseEvent: Array<ShapeEvent> = [];
 
         if (prop.kind === "action") {
             for (const shape of prop.shapes) {
@@ -44,7 +44,7 @@ export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewAction
                     shapeData: getReverseType(prop.type) === "DELETE" ? null : shape.toObject(),
                 });
             }
-        } else if (prop.kind === "record") {
+        } else {
             event = prop.nextRecord;
             inverseEvent = prop.prevRecord;
         }
@@ -71,7 +71,7 @@ export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewAction
         }
     }, []);
 
-    const undo = useCallback((): ShapeEvent[] | null => {
+    const undo = useCallback((): Array<ShapeEvent> | null => {
         const record = recordRef.current;
         const index = indexRef.current;
 
@@ -82,7 +82,7 @@ export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewAction
         return entry.inverseEvent;
     }, []);
 
-    const redo = useCallback((): ShapeEvent[] | null => {
+    const redo = useCallback((): Array<ShapeEvent> | null => {
         const record = recordRef.current;
         const index = indexRef.current;
 
@@ -104,7 +104,7 @@ export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewAction
 
         if (!recordEvent || recordEvent.length === 0) return;
 
-        const nodes: Konva.Node[] = [];
+        const nodes: Array<Konva.Node> = [];
 
         for (const event of recordEvent) {
             if (event.type === "DELETE") {
@@ -127,10 +127,14 @@ export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewAction
         }
     }, []);
 
+    const resetRecord = useCallback(() => {
+        recordRef.current = [];
+        indexRef.current = -1;
+    }, []);
+
     return {
         handleBuildRecord,
-        undo,
-        redo,
         applyRecordAction,
+        resetRecord,
     };
 }

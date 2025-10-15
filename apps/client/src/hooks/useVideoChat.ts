@@ -1,12 +1,13 @@
+import Konva from "konva";
+import { Device } from "mediasoup-client";
+import { useCallback, useEffect, useRef } from "react";
+import { toast } from "react-toastify";
+import type { types } from "mediasoup-client";
 import type { Anchor } from "@/constants/konva/Anchor";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
 import { socket, socketResponse } from "@/utils/socket";
 import { getCanvasCenter, setTransformer } from "@/utils/utils";
-import Konva from "konva";
-import { Device, types } from "mediasoup-client";
-import { useCallback, useEffect, useRef } from "react";
-import { toast } from "react-toastify";
 
 type VideoChatProps = {
     roomRef: React.RefObject<string | null>;
@@ -22,7 +23,7 @@ type CreateRouterResponse = { rtpCapabilities: types.RtpCapabilities };
 type CreateTransportResponse = {
     id: string;
     iceParameters: types.IceParameters;
-    iceCandidates: types.IceCandidate[];
+    iceCandidates: Array<types.IceCandidate>;
     dtlsParameters: types.DtlsParameters;
     sctpParameters: types.SctpParameters;
 };
@@ -54,9 +55,9 @@ type RemoteClientData = {
 
 export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef, trRef, arRef }: VideoChatProps) {
     const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
-    const localStream = useVideoChatStore((state) => state.localStream);
     const setInitialized = useVideoChatStore((state) => state.setInitialized);
     const setLoading = useVideoChatStore((state) => state.setLoading);
+    const setLocalStream = useVideoChatStore((state) => state.setLocalStream);
 
     const deviceRef = useRef<Device | null>(null);
     const sendTransportRef = useRef<types.Transport | null>(null);
@@ -88,7 +89,7 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
 
             setInitialized(true);
         } catch (error) {
-            toast.error((error as Error)?.message || "Failed to create router");
+            toast.error((error as Error).message || "Failed to create router");
         } finally {
             setLoading(false);
         }
@@ -223,11 +224,11 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
                 clientData.consumers.set(producerId, consumer);
             }
         } catch (error) {
-            toast.error((error as Error)?.message || "Failed to create consumer");
+            toast.error((error as Error).message || "Failed to create consumer");
         }
     }, []);
 
-    const deleteProducer = useCallback((producer: string[]) => {
+    const deleteProducer = useCallback((producer: Array<string>) => {
         const layer = sessionLayerRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
@@ -235,7 +236,7 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
 
         remoteClientsRef.current.forEach((clientData, clientId) => {
             let consumersRemoved = false;
-            producer.forEach((producerId) => {
+            for (const producerId of producer) {
                 const consumer = clientData.consumers.get(producerId);
                 if (consumer) {
                     clientData.stream.removeTrack(consumer.track);
@@ -243,14 +244,12 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
                     consumer.close();
                     consumersRemoved = true;
                 }
-            });
+            }
 
             if (consumersRemoved && clientData.consumers.size === 0) {
                 clientData.video.remove();
                 clientData.shape.destroy();
-
                 remoteClientsRef.current.delete(clientId);
-
                 setTransformer(tr, ar, [], setCurrentNode);
             }
         });
@@ -310,27 +309,32 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
 
             const room = roomRef.current;
             const sendTransport = sendTransportRef.current;
-            if (!room || !sendTransport) return;
+            if (room && sendTransport) {
+                sendTransport.on("produce", async (parameters, callback, errBack) => {
+                    try {
+                        const producerResponse = await socketResponse<CreateProducerResponse>("create:producer", {
+                            room,
+                            transportId: sendTransport.id,
+                            kind: parameters.kind,
+                            rtpParameters: parameters.rtpParameters,
+                        });
+                        callback({ id: producerResponse.data.id });
+                    } catch (error) {
+                        errBack(error as Error);
+                    }
+                });
 
-            sendTransport.on("produce", async (parameters, callback, errBack) => {
-                try {
-                    const producerResponse = await socketResponse<CreateProducerResponse>("create:producer", {
-                        room,
-                        transportId: sendTransport.id,
-                        kind: parameters.kind,
-                        rtpParameters: parameters.rtpParameters,
-                    });
-                    callback({ id: producerResponse.data.id });
-                } catch (error) {
-                    errBack(error as Error);
-                }
-            });
+                const audioProducer = await sendTransport.produce({
+                    track: stream.getAudioTracks()[0],
+                });
+                const videoProducer = await sendTransport.produce({
+                    track: stream.getVideoTracks()[0],
+                    encodings: [{ maxBitrate: 500000 }],
+                });
 
-            const audioProducer = await sendTransport.produce({ track: stream.getAudioTracks()[0] });
-            const videoProducer = await sendTransport.produce({ track: stream.getVideoTracks()[0], encodings: [{ maxBitrate: 500000 }] });
-
-            producersRef.current.set("audio", audioProducer);
-            producersRef.current.set("video", videoProducer);
+                producersRef.current.set("audio", audioProducer);
+                producersRef.current.set("video", videoProducer);
+            }
         } catch (error: any) {
             let message = "Could not access camera";
 
@@ -347,16 +351,16 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
             toast.error(message);
         } finally {
             setLoading(false);
+            setLocalStream(true);
         }
     }, []);
 
     const stopCamera = useCallback(() => {
-        const room = roomRef.current;
         const layer = sessionLayerRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
         const localData = localDataRef.current;
-        if (!room || !layer || !tr || !ar || !localData) return;
+        if (!layer || !tr || !ar || !localData) return;
 
         setLoading(true);
 
@@ -370,30 +374,64 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
 
         setTransformer(tr, ar, [], setCurrentNode);
 
-        const producer: string[] = [];
-        producersRef.current.forEach((p) => {
-            producer.push(p.id);
-            p.close();
-        });
+        const room = roomRef.current;
+        const producers = producersRef.current;
+        if (room && producers.size) {
+            const producer: Array<string> = [];
+            producers.forEach((p) => {
+                producer.push(p.id);
+                p.close();
+            });
 
-        producersRef.current.clear();
+            producersRef.current.clear();
 
-        socket.emit("delete:producer", { room, producer });
-
-        setLoading(false);
-    }, []);
-
-    useEffect(() => {
-        if (localStream) {
-            openCamera();
-        } else {
-            stopCamera();
+            socket.emit("delete:producer", { room, producer });
         }
 
-        return () => {
-            stopCamera();
-        };
-    }, [localStream]);
+        setLoading(false);
+        setLocalStream(false);
+    }, []);
 
-    return startVideoChat;
+    const resetVideoChat = useCallback(() => {
+        setLoading(true);
+
+        if (localDataRef.current) {
+            localDataRef.current.stream.getTracks().forEach((track) => track.stop());
+            localDataRef.current.video.remove();
+            localDataRef.current.shape.destroy();
+            localDataRef.current = null;
+        }
+
+        remoteClientsRef.current.forEach((clientData) => {
+            clientData.consumers.forEach((consumer) => consumer.close());
+            clientData.stream.getTracks().forEach((track) => track.stop());
+            clientData.video.remove();
+            clientData.shape.destroy();
+        });
+        remoteClientsRef.current.clear();
+
+        const room = roomRef.current;
+        const producers = producersRef.current;
+        if (room && producers.size) {
+            const producer: Array<string> = [];
+            producers.forEach((p) => {
+                producer.push(p.id);
+                p.close();
+            });
+
+            producersRef.current.clear();
+
+            socket.emit("delete:producer", { room, producer });
+        }
+
+        setLoading(false);
+        setLocalStream(false);
+    }, []);
+
+    return {
+        startVideoChat,
+        openCamera,
+        stopCamera,
+        resetVideoChat,
+    };
 }

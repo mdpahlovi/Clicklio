@@ -1,6 +1,10 @@
-import { Anchor } from "@/constants/konva/Anchor";
-import type { Action } from "@/types";
 import Konva from "konva";
+
+import { clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+import type { ClassValue } from "clsx";
+import type { Action } from "@/types";
+import type { Anchor } from "@/constants/konva/Anchor";
 
 export const getRandomName = () => {
     const firstNames = [
@@ -111,17 +115,17 @@ export const getNodes = (tr: Konva.Transformer, ar: Anchor) => {
     const arLine = ar.getLine();
 
     if (arLine) {
-        return [arLine] as Konva.Shape[];
+        return [arLine] as Array<Konva.Shape>;
     } else {
-        return trNodes as Konva.Shape[];
+        return trNodes as Array<Konva.Shape>;
     }
 };
 
 export const setTransformer = (
     tr: Konva.Transformer,
     ar: Anchor,
-    nodes: Konva.Node[],
-    setCurrentNode: (object: Konva.Shape | null) => void,
+    nodes: Array<Konva.Node>,
+    setCurrentNode: (object: Konva.Shape | null) => void
 ) => {
     if (nodes.length === 1) {
         const node = nodes[0];
@@ -158,7 +162,7 @@ export const round = (number: number) => {
     return Math.round((number + Number.EPSILON) * 100) / 100;
 };
 
-export function debounce<T extends (...args: any[]) => any>(func: T, wait: number): (...args: Parameters<T>) => void {
+export function debounce<T extends (...args: Array<any>) => any>(func: T, wait: number): (...args: Parameters<T>) => void {
     let timeout: ReturnType<typeof setTimeout>;
 
     return function (this: any, ...args: Parameters<T>) {
@@ -168,7 +172,7 @@ export function debounce<T extends (...args: any[]) => any>(func: T, wait: numbe
     };
 }
 
-export function throttle<T extends (...args: any[]) => any>(func: T, wait: number): (...args: Parameters<T>) => void {
+export function throttle<T extends (...args: Array<any>) => any>(func: T, wait: number): (...args: Parameters<T>) => void {
     let lastTime = 0;
 
     return function (this: any, ...args: Parameters<T>) {
@@ -209,14 +213,9 @@ export function getMaxCornerRadius(type: string, width: number, height: number) 
     }
 }
 
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
-
-export function cn(...inputs: ClassValue[]) {
+export function cn(...inputs: Array<ClassValue>) {
     return twMerge(clsx(inputs));
 }
-
-// Snapping Functions
 
 type Guide = {
     lineGuide: number;
@@ -228,8 +227,8 @@ export function getNodesPoints(
     contentLayer: Konva.Layer,
     overlayLayer: Konva.Layer,
     stage: Konva.Stage,
-    tNode: Konva.Shape,
-): { vPoints: number[]; hPoints: number[] } {
+    tNode: Konva.Shape
+): { vPoints: Array<number>; hPoints: Array<number> } {
     const transform = stage.getAbsoluteTransform().copy().invert();
     const topLeft = transform.point({ x: 0, y: 0 });
     const bottomRight = transform.point({ x: stage.width(), y: stage.height() });
@@ -242,7 +241,7 @@ export function getNodesPoints(
     for (const node of allNode) {
         if (Object.is(node, tNode)) continue;
 
-        if ((node instanceof Konva.Line || node instanceof Konva.Arrow) && node.points().length === 4) {
+        if (node instanceof Konva.Line || node instanceof Konva.Arrow) {
             const points = node.points();
             const x = node.x();
             const y = node.y();
@@ -264,10 +263,10 @@ export function getNodesPoints(
 }
 
 export function getClosePoints(
-    nodePointsRef: React.RefObject<{ vPoints: number[]; hPoints: number[] }>,
+    nodePointsRef: React.RefObject<{ vPoints: Array<number>; hPoints: Array<number> }>,
     stage: Konva.Stage,
-    tNode: Konva.Shape,
-): Guide[] {
+    tNode: Konva.Shape
+): Array<Guide> {
     const tNodeVPoints: Array<{ guide: number; offset: number }> = [];
     const tNodeHPoints: Array<{ guide: number; offset: number }> = [];
 
@@ -279,7 +278,7 @@ export function getClosePoints(
 
         tNodeVPoints.push({ guide: x, offset: 0 });
         tNodeHPoints.push({ guide: y, offset: 0 });
-    } else if ((tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) && tNode.points().length === 4) {
+    } else if (tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) {
         const points = tNode.points();
         const x = tNode.x();
         const y = tNode.y();
@@ -287,12 +286,12 @@ export function getClosePoints(
         tNodeVPoints.push(
             { guide: points[0] + x, offset: -points[0] },
             { guide: (points[0] + points[2]) / 2 + x, offset: -((points[0] + points[2]) / 2) },
-            { guide: points[2] + x, offset: -points[2] },
+            { guide: points[2] + x, offset: -points[2] }
         );
         tNodeHPoints.push(
             { guide: points[1] + y, offset: -points[1] },
             { guide: (points[1] + points[3]) / 2 + y, offset: -((points[1] + points[3]) / 2) },
-            { guide: points[3] + y, offset: -points[3] },
+            { guide: points[3] + y, offset: -points[3] }
         );
     } else {
         const x = tNode.x();
@@ -304,7 +303,7 @@ export function getClosePoints(
         tNodeHPoints.push(
             { guide: y, offset: 0 },
             { guide: y + height / 2, offset: -(height / 2) },
-            { guide: y + height, offset: -height },
+            { guide: y + height, offset: -height }
         );
     }
 
@@ -336,10 +335,10 @@ export function getClosePoints(
         }
     }
 
-    return [bestVPoint, bestHPoint].filter(Boolean) as Guide[];
+    return [bestVPoint, bestHPoint].filter(Boolean) as Array<Guide>;
 }
 
-export function showGuideLines(guides: Guide[], stage: Konva.Stage, vL: Konva.Line, hL: Konva.Line) {
+export function showGuideLines(guides: Array<Guide>, stage: Konva.Stage, vL: Konva.Line, hL: Konva.Line) {
     const transform = stage.getAbsoluteTransform().copy().invert();
     const topLeft = transform.point({ x: 0, y: 0 });
     const bottomRight = transform.point({ x: stage.width(), y: stage.height() });
@@ -350,7 +349,7 @@ export function showGuideLines(guides: Guide[], stage: Konva.Stage, vL: Konva.Li
             hL.strokeWidth(1 / (stage.scaleX() || 1));
             hL.dash([4 / (stage.scaleX() || 1), 6 / (stage.scaleX() || 1)]);
             hL.visible(true);
-        } else if (g.orientation === "V") {
+        } else {
             vL.points([g.lineGuide, topLeft.y, g.lineGuide, bottomRight.y]);
             vL.strokeWidth(1 / (stage.scaleX() || 1));
             vL.dash([4 / (stage.scaleX() || 1), 6 / (stage.scaleX() || 1)]);

@@ -1,3 +1,5 @@
+import type { Tool } from "@/types";
+import type Konva from "konva";
 import {
     ArrowToolIcon,
     CircleIcon,
@@ -15,17 +17,15 @@ import {
     WebcamIcon,
 } from "@/components/icons";
 import { Separator } from "@/components/ui/separator";
-import type { Tool } from "@/types";
-import Konva from "konva";
 
-export const navElements: {
+export const navElements: Array<{
     value?: Tool;
     name?: string;
-    values?: Tool[];
+    values?: Array<Tool>;
     icon: React.ReactNode;
     type: "tool" | "divider" | "dropdown";
-    children?: { value: Tool; name: string; icon: React.ReactNode }[];
-}[] = [
+    children?: Array<{ value: Tool; name: string; icon: React.ReactNode }>;
+}> = [
     { icon: <HandIcon />, name: "Panning - H", value: "panning", type: "tool" },
     { icon: <CursorIcon />, name: "Select - V", value: "select", type: "tool" },
     { icon: <Separator orientation="horizontal" />, type: "divider" },

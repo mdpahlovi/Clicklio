@@ -1,6 +1,4 @@
-import { selectRectConfig, transformerConfig } from "@/constants";
-import { Anchor } from "@/constants/konva/Anchor";
-import { Freehand } from "@/constants/konva/Freehand";
+import Konva from "konva";
 import type {
     CanvasClick,
     CanvasDoubleClick,
@@ -17,9 +15,11 @@ import type {
     RenderShape,
     ShapeEvent,
 } from "@/types";
+import { selectRectConfig, transformerConfig } from "@/constants";
+import { Anchor } from "@/constants/konva/Anchor";
+import { Freehand } from "@/constants/konva/Freehand";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { getNodes, round, setTransformer } from "@/utils/utils";
-import Konva from "konva";
 
 export const initializeKonva = ({
     stageRef,
@@ -106,7 +106,7 @@ export const handleCanvasMouseDown = ({
         return;
     }
 
-    let shape = createSpecificShape(selectedToolRef.current, pointer, e.evt.pressure) || null;
+    const shape = createSpecificShape(selectedToolRef.current, pointer, e.evt.pressure) || null;
     if (shape) {
         layer.add(shape);
         throttleSyncShape({
@@ -168,8 +168,9 @@ export const handleCanvasMouseMove = ({
         return;
     }
 
-    let shape = selectedShapesRef.current[0];
-    if (shape) {
+    if (selectedShapesRef.current.length) {
+        const shape = selectedShapesRef.current[0];
+
         updateSpecificShape(selectedToolRef.current, startPointRef.current, pointer, e.evt.pressure, shape, e.evt.shiftKey);
         throttleSyncShape({
             type: "UPDATE",
@@ -240,8 +241,9 @@ export const handleCanvasMouseUp = ({
         });
     }
 
-    let shape = selectedShapesRef.current[0];
-    if (shape) {
+    if (selectedShapesRef.current.length) {
+        const shape = selectedShapesRef.current[0];
+
         const clRect = shape.getClientRect();
 
         if (clRect.width > 10 || clRect.height > 10) {
@@ -310,12 +312,12 @@ export const handleCanvasDoubleClick = ({
     throttleSyncShape,
     handleBuildRecord,
 }: CanvasDoubleClick) => {
-    let tNode = e.target;
+    const tNode = e.target;
     if (isEditing.current || !(tNode instanceof Konva.Text)) return;
 
     setTransformer(tr, ar, [], setCurrentNode);
 
-    let prevRecord: ShapeEvent[] = [];
+    let prevRecord: Array<ShapeEvent> = [];
     if (tNode.id()) {
         prevRecord = [
             {
@@ -378,12 +380,12 @@ export const handleCanvasDoubleClick = ({
         setTransformer(tr, ar, [tNode], setCurrentNode);
     }
 
-    textarea.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
+    textarea.addEventListener("keydown", function (ke) {
+        if (ke.key === "Enter" && !ke.shiftKey) {
+            ke.preventDefault();
             removeTextarea();
-        } else if (e.key === "Escape") {
-            e.preventDefault();
+        } else if (ke.key === "Escape") {
+            ke.preventDefault();
             removeTextarea();
         }
     });
@@ -465,7 +467,7 @@ export const handleCanvasDragEnd = ({ tr, ar, selectedShapesRef, prevRecordRef, 
     if (!selectedShapesRef.current.length) return;
 
     const currShapes = selectedShapesRef.current;
-    const nextRecord: ShapeEvent[] = [];
+    const nextRecord: Array<ShapeEvent> = [];
 
     for (const shape of currShapes) {
         if (shape.id()) {
@@ -520,7 +522,7 @@ export const handleTransform = ({ selectedShapesRef, throttleSyncShape }: Canvas
             const scaleX = shape.scaleX();
             const scaleY = shape.scaleY();
 
-            const updatedPoints: number[] = [];
+            const updatedPoints: Array<number> = [];
             for (let i = 0; i < points.length; i += 2) {
                 const pointX = points[i] * scaleX + x;
                 const pointY = points[i + 1] * scaleY + y;

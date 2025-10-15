@@ -1,17 +1,16 @@
-import { useAppForm } from "@/components/form";
-import { PlusIcon } from "@/components/icons";
-import RoomCard from "@/components/rooms/room-card";
-import RoomSkeletonGrid from "@/components/rooms/room-skeleton";
-import ApiError from "@/components/ui/api-error";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import NotFound from "@/components/ui/not-found";
-import type { ApiResponse, Room } from "@/types/room";
-import axios from "@/utils/axios";
-import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import type { Room } from "@/types/room";
+import { useAppForm } from "@/components/form";
+import { PlusIcon } from "@/components/icons";
+import NotFound from "@/components/rooms/not-found";
+import RoomCard from "@/components/rooms/room-card";
+import RoomSkeleton from "@/components/rooms/room-skeleton";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import axios from "@/utils/axios";
 
 const createRoomSchema = yup.object().shape({
     id: yup.string().default(""),
@@ -23,16 +22,26 @@ const createRoomSchema = yup.object().shape({
     description: yup.string().default(""),
 });
 
-type Response = ApiResponse<{ rooms: Room[]; total: number }>;
+type Response = {
+    rooms: Array<Room>;
+    total: number;
+};
 
-export default function RoomsPage() {
+export const Route = createFileRoute("/__dashboard/rooms")({
+    component: RoomsPage,
+    loader: async (): Promise<Response> => {
+        const response = await axios.get("/room");
+        return response.data;
+    },
+    pendingComponent: RoomSkeleton,
+});
+
+function RoomsPage() {
     const [isOpen, setIsOpen] = useState(false);
     const [deleteRoom, setDeleteRoom] = useState<Room | null>(null);
 
-    const { data, isLoading, error, refetch } = useQuery<Response>({
-        queryKey: ["rooms"],
-        queryFn: async () => await axios.get("/room"),
-    });
+    const data = Route.useLoaderData();
+    const router = useRouter();
 
     const form = useAppForm({
         defaultValues: { id: "", name: "", description: "" },
@@ -47,12 +56,12 @@ export default function RoomsPage() {
                 } else {
                     await axios.post("/room", value);
                 }
-                refetch();
+                router.invalidate();
                 setIsOpen(false);
                 form.reset();
                 toast.success(id ? "Room updated successfully" : "Room created successfully");
-            } catch (error: any) {
-                toast.error(error?.message || "Something went wrong");
+            } catch (updateError: any) {
+                toast.error(updateError?.message || "Something went wrong");
             }
         },
     });
@@ -60,32 +69,27 @@ export default function RoomsPage() {
     const handleDeleteRoom = async (room: Room) => {
         try {
             await axios.delete(`/room/${room.id}`);
-            refetch();
+            router.invalidate();
             setDeleteRoom(null);
             toast.success("Room deleted successfully");
-        } catch (error: any) {
-            toast.error(error?.message || "Failed to delete room");
+        } catch (deleteError: any) {
+            toast.error(deleteError?.message || "Failed to delete room");
         }
     };
 
-    if (isLoading) return <RoomSkeletonGrid />;
-    if (error) return <ApiError onRetry={() => refetch()} />;
-
-    const { rooms, total } = data?.data || {};
-
     return (
-        <>
-            {rooms?.length ? (
+        <div className="flex-1">
+            {data.rooms.length ? (
                 <>
                     <div className="flex items-center justify-between p-4">
-                        <h4>Total Room ({total})</h4>
+                        <h4>Total Room ({data.total})</h4>
                         <Button onClick={() => setIsOpen(true)}>
                             <PlusIcon />
                             Create Room
                         </Button>
                     </div>
                     <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 px-4 pb-0">
-                        {rooms?.map((room, index) => (
+                        {data.rooms.map((room, index) => (
                             <RoomCard
                                 key={index}
                                 room={room}
@@ -156,6 +160,6 @@ export default function RoomsPage() {
                     </div>
                 </DialogContent>
             </Dialog>
-        </>
+        </div>
     );
 }

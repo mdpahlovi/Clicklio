@@ -1,8 +1,8 @@
+import type { ActionsProps } from "@/types";
 import { CopyIcon, DeleteIcon } from "@/components/icons";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/utils/utils";
 import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
-import type { ActionsProps } from "@/types";
 
 export default function Actions({ currentObject, handleDuplicate, handleDelete }: ActionsProps) {
     const setLocalStream = useVideoChatStore((state) => state.setLocalStream);
@@ -45,7 +45,7 @@ function Button({
                 <span
                     className={cn(
                         "w-full h-full flex justify-center items-center",
-                        variant === "default" ? "bg-primary/25 text-primary" : "bg-destructive/25 text-destructive",
+                        variant === "default" ? "bg-primary/25 text-primary" : "bg-destructive/25 text-destructive"
                     )}
                 >
                     {children}

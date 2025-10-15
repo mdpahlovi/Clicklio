@@ -1,12 +1,11 @@
+import { useGoogleLogin } from "@react-oauth/google";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { toast } from "react-toastify";
+import * as yup from "yup";
 import { useAppForm } from "@/components/form";
 import { GoogleIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import AuthLayout from "@/layout/auth";
 import { useAuthState } from "@/stores/auth/useAuthStore";
-import { useGoogleLogin } from "@react-oauth/google";
-import { Link, useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
-import * as yup from "yup";
 
 const signinSchema = yup.object().shape({
     email: yup.string().required("Please provide your email.").email("Please provide a valid email."),
@@ -17,7 +16,11 @@ const signinSchema = yup.object().shape({
         .max(40, "Password must not exceed 40 characters."),
 });
 
-export default function JoySignInSideTemplate() {
+export const Route = createFileRoute("/__auth/signin")({
+    component: SignInPage,
+});
+
+function SignInPage() {
     const navigate = useNavigate();
     const signin = useAuthState((state) => state.signin);
     const oAuthSigninLoading = useAuthState((state) => state.oAuthSigninLoading);
@@ -38,7 +41,7 @@ export default function JoySignInSideTemplate() {
     });
 
     return (
-        <AuthLayout>
+        <>
             <div className="flex-1 flex items-center justify-center">
                 <div className="w-full max-w-xs grid gap-6">
                     <div className="text-center grid gap-2">
@@ -70,6 +73,6 @@ export default function JoySignInSideTemplate() {
             <p className="text-center">
                 Don&apos;t have an account? <Link to="/signup">Sign up</Link>
             </p>
-        </AuthLayout>
+        </>
     );
 }

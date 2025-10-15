@@ -5,6 +5,6 @@
 .env
 .gitignore
 
-**/.react-router
+**/.tanstack
 **/.turbo
 **/.vercel

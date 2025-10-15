@@ -3,7 +3,7 @@ import { _registerNode } from "konva/lib/Global";
 
 export class Anchor extends Konva.Group {
     _line?: Konva.Line;
-    _scale: number = 1;
+    _scale = 1;
 
     constructor(config?: Konva.GroupConfig) {
         super(config);

@@ -2,7 +2,7 @@ import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
 import { getStroke } from "perfect-freehand";
 
-function getSvgPathFromStroke(stroke: number[][]) {
+function getSvgPathFromStroke(stroke: Array<Array<number>>) {
     if (!stroke.length) return "";
 
     const d = stroke.reduce(
@@ -11,7 +11,7 @@ function getSvgPathFromStroke(stroke: number[][]) {
             acc.push(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2);
             return acc;
         },
-        ["M", ...stroke[0], "Q"],
+        ["M", ...stroke[0], "Q"]
     );
 
     d.push("Z");
@@ -37,13 +37,13 @@ const options = {
 };
 
 export class Freehand extends Konva.Path {
-    _points: number[][] = [];
+    _points: Array<Array<number>> = [];
 
     constructor(config: any) {
         super(config);
     }
 
-    setPoints(points: number[]) {
+    setPoints(points: Array<number>) {
         this._points.push(points);
 
         const stroke = getStroke(this._points, options);

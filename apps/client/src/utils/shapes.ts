@@ -1,10 +1,10 @@
+import Konva from "konva";
+import { v4 as uuid } from "uuid";
+import type { Tool } from "@/types";
+import type { Vector2d } from "konva/lib/types";
 import { getRandomColor } from "@/constants";
 import { Circle, Diamond, Triangle } from "@/constants/konva";
 import { Freehand } from "@/constants/konva/Freehand";
-import type { Tool } from "@/types";
-import Konva from "konva";
-import type { Vector2d } from "konva/lib/types";
-import { v4 as uuid } from "uuid";
 
 export const createRectangle = (pointer: Vector2d, fill: string, stroke: string) => {
     return new Konva.Rect({
@@ -159,7 +159,7 @@ export const updateSpecificShape = (
     pointer: Vector2d,
     pressure: number,
     object: Konva.Node,
-    shiftKey: boolean,
+    shiftKey: boolean
 ) => {
     const x = Math.min(startPoint.x, pointer.x);
     const y = Math.min(startPoint.y, pointer.y);

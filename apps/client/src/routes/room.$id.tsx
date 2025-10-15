@@ -1,45 +1,47 @@
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useEffect } from "react";
+import type { RoomUser } from "@/stores/room/useUserStore";
+import type { ShapeEvent } from "@/types";
+import type Konva from "konva";
 import Canvas from "@/components/canvas";
 import Navbar from "@/components/rooms/room-navbar";
-import ApiError from "@/components/ui/api-error";
 import Loader from "@/components/ui/loader";
-import { useCanvas } from "@/contexts/CanvasContext";
+import { useCanvas, withCanvas } from "@/contexts/CanvasContext";
+import { useAuthState } from "@/stores/auth/useAuthStore";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
-import type { ShapeEvent } from "@/types";
-import type { ApiResponse, Room } from "@/types/room";
+import { useUserStore } from "@/stores/room/useUserStore";
 import axios from "@/utils/axios";
 import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
 import { getNodes } from "@/utils/utils";
-import { useQuery } from "@tanstack/react-query";
-import Konva from "konva";
-import { useEffect } from "react";
-import { useParams } from "react-router-dom";
 
-type RoomProps = {
+type Response = {
     room: string;
     name: string;
     currUser: RoomUser;
     users: Record<string, string>;
     shapes: Record<string, string>;
 };
-type Response = ApiResponse<RoomProps>;
+
+export const Route = createFileRoute("/room/$id")({
+    beforeLoad: () => {
+        const user = useAuthState.getState().user;
+        if (!user) {
+            throw redirect({ to: "/signin" });
+        }
+    },
+    component: withCanvas(RoomPage),
+    loader: async ({ params }): Promise<Response> => {
+        const { id } = params;
+        const response = await axios.get(`/room/${id}`);
+        return response.data;
+    },
+    pendingComponent: Loader,
+});
 
 export default function RoomPage() {
-    const { id } = useParams();
+    const { room, name, currUser, users } = Route.useLoaderData();
 
-    const { data, isLoading, isError } = useQuery<Response>({
-        queryKey: ["room", id],
-        queryFn: async () => await axios.get(`/room/${id}`),
-    });
-
-    if (isLoading) return <Loader />;
-    if (isError) return <ApiError />;
-
-    if (data?.data) return <Room {...data.data} />;
-}
-
-function Room({ room, name, currUser, users }: RoomProps) {
     const setInitialData = useUserStore((state) => state.setInitialData);
     const createUser = useUserStore((state) => state.createUser);
     const deleteUser = useUserStore((state) => state.deleteUser);
@@ -63,7 +65,7 @@ function Room({ room, name, currUser, users }: RoomProps) {
 
             if (!layer || !tr || !ar) return;
 
-            const nodes: Konva.Shape[] = [];
+            const nodes: Array<Konva.Shape> = [];
 
             renderShape({ layer, event, nodes });
 

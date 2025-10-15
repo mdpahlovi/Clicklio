@@ -5,7 +5,7 @@
     "tsx": true,
     "tailwind": {
         "config": "",
-        "css": "src/styles/index.css",
+        "css": "src/styles.css",
         "baseColor": "neutral",
         "cssVariables": true,
         "prefix": ""
@@ -15,7 +15,7 @@
         "components": "@/components",
         "utils": "@/utils/utils",
         "ui": "@/components/ui",
-        "lib": "@/lib",
+        "lib": "@/utils",
         "hooks": "@/hooks"
     },
     "registries": {}

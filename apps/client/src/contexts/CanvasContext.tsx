@@ -1,11 +1,14 @@
-import { Anchor } from "@/constants/konva/Anchor";
+import { createContext, useCallback, useContext, useEffect, useRef } from "react";
+import { useThrottledCallback } from "use-debounce";
+import type { ShapeEvent, Tool } from "@/types";
+import type Konva from "konva";
+import type { Anchor } from "@/constants/konva/Anchor";
 import { ThrottleHelper } from "@/constants/throttle-helper";
 import { useItemActions } from "@/hooks/useItemActions";
 import { useRecord } from "@/hooks/useRecord";
 import { useToolActions } from "@/hooks/useToolActions";
 import { useVideoChat } from "@/hooks/useVideoChat";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import type { ShapeEvent, Tool } from "@/types";
 import {
     handleCanvasClick,
     handleCanvasDoubleClick,
@@ -24,9 +27,7 @@ import {
 import { handleKeyDown } from "@/utils/key-event";
 import { delShape, setShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import Konva from "konva";
-import { createContext, useCallback, useContext, useEffect, useRef } from "react";
-import { useThrottledCallback } from "use-debounce";
+import { setTransformer } from "@/utils/utils";
 
 type TCanvasMouseMove = {
     e: Konva.KonvaEventObject<PointerEvent>;
@@ -60,9 +61,10 @@ type CanvasContextType = {
     trRef: React.RefObject<Konva.Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
     isEditing: React.RefObject<boolean>;
-    startVideoChat: (room: string) => void;
+    resetCanvas: () => void;
 } & ReturnType<typeof useRecord> &
-    ReturnType<typeof useItemActions>;
+    ReturnType<typeof useItemActions> &
+    ReturnType<typeof useVideoChat>;
 
 export const CanvasContext = createContext<CanvasContextType | null>(null);
 
@@ -81,13 +83,13 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const arRef = useRef<Anchor | null>(null);
 
     const isEditing = useRef<boolean>(false);
-    const selectedShapesRef = useRef<Konva.Shape[]>([]);
+    const selectedShapesRef = useRef<Array<Konva.Shape>>([]);
 
     const hasDraggedRef = useRef<boolean>(false);
     const selectedToolRef = useRef<Tool>("select");
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
     const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
-    const prevRecordRef = useRef<ShapeEvent[]>([]);
+    const prevRecordRef = useRef<Array<ShapeEvent>>([]);
 
     const throttleHelperRef = useRef<ThrottleHelper | null>(null);
 
@@ -136,7 +138,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         handleBuildRecord: recordAction.handleBuildRecord,
     });
 
-    const startVideoChat = useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef, trRef, arRef });
+    const videoChatAction = useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef, trRef, arRef });
 
     const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
         handleCanvasMouseMove({
@@ -194,6 +196,25 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             applyRecordAction: recordAction.applyRecordAction,
         });
     }, 50);
+
+    const resetCanvas = useCallback(() => {
+        const contentLayer = contentLayerRef.current;
+        const sessionLayer = sessionLayerRef.current;
+        const animation = animationRef.current;
+        const tr = trRef.current;
+        const ar = arRef.current;
+
+        if (!contentLayer || !sessionLayer || !animation || !tr || !ar) return;
+
+        recordAction.resetRecord();
+        videoChatAction.resetVideoChat();
+
+        contentLayer.destroyChildren();
+        sessionLayer.destroyChildren();
+        animation.stop();
+
+        setTransformer(tr, ar, [], setCurrentNode);
+    }, []);
 
     useEffect(() => {
         const konva = initializeKonva({
@@ -350,6 +371,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             throttledZoom.cancel();
             throttledResize.cancel();
             throttledKeyDown.cancel();
+
+            resetCanvas();
         };
     }, []);
 
@@ -360,11 +383,17 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         trRef,
         arRef,
         isEditing,
+        resetCanvas,
         ...recordAction,
         ...itemActions,
-        startVideoChat,
+        ...videoChatAction,
     };
-    return <CanvasContext.Provider value={value}>{children}</CanvasContext.Provider>;
+    return (
+        <CanvasContext.Provider value={value}>
+            <div id="canvas" />
+            {children}
+        </CanvasContext.Provider>
+    );
 };
 
 export const useCanvas = () => {
@@ -373,4 +402,18 @@ export const useCanvas = () => {
         throw new Error("useCanvas must be used within a CanvasProvider");
     }
     return context;
+};
+
+export const withCanvas = <T extends object>(Component: React.ComponentType<T>): React.FC<T> => {
+    const WrappedComponent: React.FC<T> = (props) => {
+        return (
+            <CanvasProvider>
+                <Component {...props} />
+            </CanvasProvider>
+        );
+    };
+
+    WrappedComponent.displayName = `withCanvas(${Component.displayName || Component.name || "Component"})`;
+
+    return WrappedComponent;
 };

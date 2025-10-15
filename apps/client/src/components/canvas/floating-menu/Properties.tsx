@@ -1,18 +1,16 @@
+import { useEffect, useState } from "react";
+import type { FloatingMenuItemProps } from "@/types";
 import { NavigationMenuContent, NavigationMenuItem, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip } from "@/components/ui/tooltip";
-import type { FloatingMenuItemProps } from "@/types";
-import { useEffect, useState } from "react";
 
 export default function Properties({ currentObject, handleEdit }: FloatingMenuItemProps) {
     const [cornerRadius, setCornerRadius] = useState(0);
     const [opacity, setOpacity] = useState(0);
 
     useEffect(() => {
-        if (currentObject) {
-            setCornerRadius(Number(currentObject.cornerRadius) || 0);
-            setOpacity(Number(currentObject.opacity) || 0);
-        }
+        setCornerRadius(Number(currentObject.cornerRadius) || 0);
+        setOpacity(Number(currentObject.opacity) || 0);
     }, [currentObject]);
 
     return (
@@ -51,7 +49,7 @@ export default function Properties({ currentObject, handleEdit }: FloatingMenuIt
                             </div>
                             <Slider
                                 min={0}
-                                max={currentObject?.maxCornerRadius ? Number(currentObject?.maxCornerRadius) : 0}
+                                max={currentObject.maxCornerRadius ? Number(currentObject.maxCornerRadius) : 0}
                                 step={1}
                                 value={[cornerRadius]}
                                 onValueChange={([value]) => {

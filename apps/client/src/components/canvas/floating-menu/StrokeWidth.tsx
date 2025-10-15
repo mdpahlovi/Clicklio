@@ -1,15 +1,13 @@
+import { useEffect, useState } from "react";
+import type { FloatingMenuSubItemProps } from "@/types";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import type { FloatingMenuSubItemProps } from "@/types";
-import { useEffect, useState } from "react";
 
 export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuSubItemProps) {
-    const [value, setValue] = useState(0);
+    const [strokeWidth, setStrokeWidth] = useState(0);
 
     useEffect(() => {
-        if (currentObject) {
-            setValue(Number(currentObject.strokeWidth) || 0);
-        }
+        setStrokeWidth(Number(currentObject.strokeWidth) || 0);
     }, [currentObject]);
 
     return (
@@ -17,16 +15,16 @@ export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuS
             <div className="grid gap-1">
                 <div className="flex justify-between">
                     <label className="text-xs">Stroke Width</label>
-                    <label className="text-xs">{`${value}px`}</label>
+                    <label className="text-xs">{`${strokeWidth}px`}</label>
                 </div>
                 <Slider
                     min={0}
                     max={20}
                     step={1}
-                    value={[value]}
+                    value={[strokeWidth]}
                     onValueChange={([value]) => {
                         if (typeof value === "number") {
-                            setValue(value);
+                            setStrokeWidth(value);
                             handleEdit({ attr: "strokeWidth", value: String(value) });
                         }
                     }}
@@ -38,7 +36,7 @@ export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuS
                     type="single"
                     variant="outline"
                     size="sm"
-                    defaultValue={currentObject?.strokeStyle || ""}
+                    defaultValue={currentObject.strokeStyle || ""}
                     onValueChange={(value) => {
                         if (typeof value === "string") {
                             handleEdit({ attr: "strokeStyle", value });

@@ -1,8 +1,8 @@
+import { ChevronDown } from "lucide-react";
 import { AvatarFallback, AvatarRoot } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useUserStore } from "@/stores/room/useUserStore";
-import { ChevronDown } from "lucide-react";
 
 const ArrowDownIcon = () => <ChevronDown className="h-4 w-4" />;
 
@@ -21,7 +21,7 @@ export default function RoomUsers() {
                             <AvatarRoot className="w-10 h-10 border-2 border-background">
                                 <AvatarFallback>{currUser.name.charAt(0).toUpperCase()}</AvatarFallback>
                             </AvatarRoot>
-                            {users?.length ? (
+                            {users.length ? (
                                 <AvatarRoot className="w-10 h-10 border-2 border-background">
                                     <AvatarFallback>+{`${users.length}`.padStart(2, "0")}</AvatarFallback>
                                 </AvatarRoot>
@@ -36,7 +36,7 @@ export default function RoomUsers() {
                     <DropdownMenuItem>
                         <span className="text-sm">{currUser.name}</span>
                     </DropdownMenuItem>
-                    {users?.length
+                    {users.length
                         ? users.map(([key, value]) => (
                               <DropdownMenuItem key={key}>
                                   <span className="text-sm">{value.name}</span>

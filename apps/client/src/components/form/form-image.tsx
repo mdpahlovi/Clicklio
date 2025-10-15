@@ -1,7 +1,7 @@
+import { useFieldContext } from "./form-context";
 import { UserEditIcon } from "@/components/icons";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { useFieldContext } from "./form-context";
 
 export default function FormImage({ disabled }: { disabled?: boolean }) {
     const field = useFieldContext<string>();

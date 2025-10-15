@@ -1,9 +1,10 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import * as yup from "yup";
 import { useAppForm } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useAuthState } from "@/stores/auth/useAuthStore";
-import { useState } from "react";
-import * as yup from "yup";
 
 const updateProfileSchema = yup.object().shape({
     first_name: yup.string().required("Please provide your first name."),
@@ -14,19 +15,23 @@ const updateProfileSchema = yup.object().shape({
     address: yup.string().required("Please provide your address."),
 });
 
-export default function MyProfile() {
+export const Route = createFileRoute("/__dashboard/setting")({
+    component: RouteComponent,
+});
+
+function RouteComponent() {
     const [editProfile, setEditProfile] = useState(false);
     const user = useAuthState((state) => state.user);
     const updateProfile = useAuthState((state) => state.updateProfile);
 
     const form = useAppForm({
         defaultValues: {
-            first_name: user?.name?.split(" ")[0] ? user?.name?.split(" ")[0] : "",
-            last_name: user?.name?.split(" ")[1] ? user?.name?.split(" ")[1] : "",
-            email: user?.email ? user?.email : "",
-            phone: user?.phone ? user?.phone : "",
-            photo: user?.photo ? user?.photo : "",
-            address: user?.otherInfo?.address ? user?.otherInfo?.address : "",
+            first_name: user?.name.split(" ")[0] ? user.name.split(" ")[0] : "",
+            last_name: user?.name.split(" ")[1] ? user.name.split(" ")[1] : "",
+            email: user?.email ? user.email : "",
+            phone: user?.phone ? user.phone : "",
+            photo: user?.photo ? user.photo : "",
+            address: user?.otherInfo?.address ? user.otherInfo.address : "",
         },
         validators: {
             onChangeAsyncDebounceMs: 500,
@@ -37,7 +42,7 @@ export default function MyProfile() {
     });
 
     return (
-        <>
+        <div className="flex-1">
             <Header title="Personal info" body="Customize your profile information." onClick={() => setEditProfile(true)} />
             <div className="p-4 max-w-3xl mx-auto">
                 <form
@@ -79,7 +84,7 @@ export default function MyProfile() {
                     ) : null}
                 </form>
             </div>
-        </>
+        </div>
     );
 }
 

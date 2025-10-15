@@ -1,20 +1,37 @@
 import { openDB } from "idb";
+import type { IDBPDatabase } from "idb";
 
-const dbPromise = openDB("clicklio", 1, {
-    upgrade(db) {
-        db.createObjectStore("shapes");
-    },
-});
+let dbPromise: Promise<IDBPDatabase> | null = null;
 
-export async function getAllShapes() {
-    return (await dbPromise).getAll("shapes");
+function getDB() {
+    // Only initialize in browser environment
+    if (typeof window === "undefined") {
+        throw new Error("IndexedDB is only available in the browser");
+    }
+
+    if (!dbPromise) {
+        dbPromise = openDB("clicklio", 1, {
+            upgrade(db) {
+                db.createObjectStore("shapes");
+            },
+        });
+    }
+    return dbPromise;
 }
-export async function getAllShapesWithKey() {
-    const db = await dbPromise;
+
+export async function getAllShape() {
+    if (typeof window === "undefined") return [];
+    return (await getDB()).getAll("shapes");
+}
+
+export async function getAllShapeWithKey() {
+    if (typeof window === "undefined") return [];
+
+    const db = await getDB();
     const tx = db.transaction("shapes", "readonly");
     const store = tx.objectStore("shapes");
 
-    let result: { shapeId: IDBValidKey; shapeData: any }[] = [];
+    const result: Array<{ shapeId: IDBValidKey; shapeData: any }> = [];
     let cursor = await store.openCursor();
 
     while (cursor) {
@@ -25,15 +42,23 @@ export async function getAllShapesWithKey() {
     await tx.done;
     return result;
 }
+
 export async function getShape(key: string) {
-    return (await dbPromise).get("shapes", key);
+    if (typeof window === "undefined") return null;
+    return (await getDB()).get("shapes", key);
 }
+
 export async function setShape(key: string, val: string) {
-    return (await dbPromise).put("shapes", val, key);
+    if (typeof window === "undefined") return;
+    return (await getDB()).put("shapes", val, key);
 }
+
 export async function delShape(key: string) {
-    return (await dbPromise).delete("shapes", key);
+    if (typeof window === "undefined") return;
+    return (await getDB()).delete("shapes", key);
 }
-export async function delAllShapes() {
-    return (await dbPromise).clear("shapes");
+
+export async function delAllShape() {
+    if (typeof window === "undefined") return;
+    return (await getDB()).clear("shapes");
 }

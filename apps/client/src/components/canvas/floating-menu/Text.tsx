@@ -1,20 +1,20 @@
+import { CheckIcon } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useDebouncedCallback } from "use-debounce";
+import type { FloatingMenuItemProps } from "@/types";
 import { MinusIcon, PlusIcon, TypographyIcon } from "@/components/icons";
 import { NavigationMenuContent, NavigationMenuItem, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import { fontFamilyOptions } from "@/constants";
-import type { FloatingMenuItemProps } from "@/types";
 import { cn } from "@/utils/utils";
-import { CheckIcon } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useDebouncedCallback } from "use-debounce";
 
 export default function Text({ currentObject, handleEdit }: FloatingMenuItemProps) {
     const [fontFamily, setFontFamily] = useState("");
     const [fontSize, setFontSize] = useState(0);
 
     useEffect(() => {
-        setFontFamily(currentObject?.fontFamily ? currentObject?.fontFamily : "");
-        setFontSize(currentObject?.fontSize ? Number(currentObject?.fontSize) : 0);
+        setFontFamily(currentObject.fontFamily ? currentObject.fontFamily : "");
+        setFontSize(currentObject.fontSize ? Number(currentObject.fontSize) : 0);
     }, [currentObject]);
 
     const debouncedEdit = useDebouncedCallback((value: string) => {
@@ -42,7 +42,7 @@ export default function Text({ currentObject, handleEdit }: FloatingMenuItemProp
                                 }}
                                 className={cn(
                                     "px-2 py-1 w-32 rounded text-xs text-left flex items-center gap-2",
-                                    selected ? "bg-primary text-primary-foreground" : "hover:bg-border/50 dark:hover:bg-border/75",
+                                    selected ? "bg-primary text-primary-foreground" : "hover:bg-border/50 dark:hover:bg-border/75"
                                 )}
                             >
                                 {selected ? <CheckIcon className="size-3" /> : <div className="size-3" />}
@@ -83,7 +83,7 @@ function Input({ value, onValueChange }: InputProps) {
                     }
                 }}
                 className={cn(
-                    "w-14 pl-3 pr-7 py-2 focus:outline-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+                    "w-14 pl-3 pr-7 py-2 focus:outline-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 )}
             />
             <div className="absolute h-full right-0 top-0 grid grid-rows-2 border-l divide-y">

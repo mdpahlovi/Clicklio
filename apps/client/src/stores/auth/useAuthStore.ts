@@ -1,8 +1,9 @@
-import axios, { type AxiosResponse } from "@/utils/axios";
-import type { NavigateFunction } from "react-router-dom";
 import { toast } from "react-toastify";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import type { UseNavigateResult } from "@tanstack/react-router";
+import type { AxiosResponse } from "@/utils/axios";
+import axios from "@/utils/axios";
 
 export type User = {
     id: string;
@@ -23,9 +24,9 @@ type AuthStateStore = {
     refreshToken: string | null;
     oAuthSigninLoading: boolean;
     signoutLoading: boolean;
-    signin: (credentials: Credentials, navigate: NavigateFunction) => Promise<void>;
+    signin: (credentials: Credentials, navigate: UseNavigateResult<string>) => Promise<void>;
     signup: (credentials: { name: string } & Credentials) => Promise<void>;
-    oAuthSignin: (credentials: { accessToken: string }, navigate: NavigateFunction) => Promise<void>;
+    oAuthSignin: (credentials: { accessToken: string }, navigate: UseNavigateResult<string>) => Promise<void>;
     signOut: () => Promise<void>;
     updateProfile: (user: Partial<User>) => Promise<void>;
 };
@@ -41,14 +42,14 @@ export const useAuthState = create<AuthStateStore>()(
 
             signin: async ({ email, password }, navigate) => {
                 try {
-                    const response = (await axios.post("/auth/signin", { email, password })) as ApiResponse;
+                    const response: ApiResponse = await axios.post("/auth/signin", { email, password });
                     set({
                         user: response.data.user,
                         accessToken: response.data.accessToken,
                         refreshToken: response.data.refreshToken,
                     });
                     toast.success(response.message);
-                    navigate("/rooms");
+                    navigate({ to: "/rooms" });
                 } catch (error: any) {
                     toast.error(error?.message || "Something went wrong");
                 }
@@ -56,7 +57,7 @@ export const useAuthState = create<AuthStateStore>()(
 
             signup: async ({ name, email, password }) => {
                 try {
-                    const response = (await axios.post("/auth/signup", { name, email, password })) as AxiosResponse<undefined>;
+                    const response: AxiosResponse<undefined> = await axios.post("/auth/signup", { name, email, password });
                     toast.success(response.message);
                 } catch (error: any) {
                     toast.error(error?.message || "Something went wrong");
@@ -72,19 +73,19 @@ export const useAuthState = create<AuthStateStore>()(
 
                     const profileData = await profile.json();
 
-                    const response = (await axios.post("/auth/oauth-signin", {
+                    const response: ApiResponse = await axios.post("/auth/oauth-signin", {
                         name: profileData.name,
                         email: profileData.email,
                         photo: profileData.picture || null,
                         provider: "GOOGLE",
-                    })) as ApiResponse;
+                    });
                     set({
                         user: response.data.user,
                         accessToken: response.data.accessToken,
                         refreshToken: response.data.refreshToken,
                     });
                     toast.success(response.message);
-                    navigate("/rooms");
+                    navigate({ to: "/rooms" });
                 } catch (error: any) {
                     toast.error(error?.message || "Something went wrong");
                 } finally {
@@ -95,7 +96,7 @@ export const useAuthState = create<AuthStateStore>()(
             signOut: async () => {
                 set({ signoutLoading: true });
                 try {
-                    const response = (await axios.post("/auth/signout")) as AxiosResponse<undefined>;
+                    const response: AxiosResponse<undefined> = await axios.post("/auth/signout");
                     set({ user: null, accessToken: null, refreshToken: null });
 
                     toast.success(response.message);
@@ -108,7 +109,7 @@ export const useAuthState = create<AuthStateStore>()(
 
             updateProfile: async (user) => {
                 try {
-                    const response = (await axios.post("/auth/update-profile", user)) as AxiosResponse<User>;
+                    const response: AxiosResponse<User> = await axios.post("/auth/update-profile", user);
                     set({ user: response.data });
 
                     toast.success(response.message);
@@ -125,6 +126,6 @@ export const useAuthState = create<AuthStateStore>()(
                 accessToken: state.accessToken,
                 refreshToken: state.refreshToken,
             }),
-        },
-    ),
+        }
+    )
 );

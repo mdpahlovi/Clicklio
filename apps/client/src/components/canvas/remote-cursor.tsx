@@ -1,10 +1,11 @@
-import { CursorIcon } from "@/components/icons";
-import { useCanvas } from "@/contexts/CanvasContext";
-import { usePointerStore, type Pointer } from "@/stores/room/usePointerStore";
-import { useUserStore } from "@/stores/room/useUserStore";
-import { socket } from "@/utils/socket";
 import { useCallback, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
+import type { Pointer } from "@/stores/room/usePointerStore";
+import { CursorIcon } from "@/components/icons";
+import { useCanvas } from "@/contexts/CanvasContext";
+import { usePointerStore } from "@/stores/room/usePointerStore";
+import { useUserStore } from "@/stores/room/useUserStore";
+import { socket } from "@/utils/socket";
 
 const CURSOR_COLORS = [
     "#FF6B6B",
@@ -51,7 +52,7 @@ export default function RemoteCursor() {
     const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
     const throttledEmitCursor = useThrottledCallback((e: MouseEvent) => {
-        if (typeof e?.clientX !== "number" || typeof e?.clientY !== "number") return;
+        if (typeof e.clientX !== "number" || typeof e.clientY !== "number") return;
 
         const room = roomRef.current;
         if (socket.connected && room) {
@@ -60,7 +61,7 @@ export default function RemoteCursor() {
     }, 50);
 
     const handleCursorUpdate = useCallback(({ key, value }: { key: string; value: Pointer }) => {
-        if (!key || typeof value?.x !== "number" || typeof value?.y !== "number") return;
+        if (!key || typeof value.x !== "number" || typeof value.y !== "number") return;
 
         setPointer(key, value);
 
@@ -94,7 +95,6 @@ export default function RemoteCursor() {
     useEffect(() => {
         return () => {
             timersRef.current.forEach((timer) => clearTimeout(timer));
-            // eslint-disable-next-line react-hooks/exhaustive-deps
             timersRef.current.clear();
         };
     }, []);

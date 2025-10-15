@@ -6,7 +6,7 @@ export class ThrottleHelper {
 
     constructor(
         private callback: (event: ShapeEvent) => void,
-        private delay: number = 50,
+        private delay: number = 50
     ) {}
 
     execute(event: ShapeEvent) {
@@ -29,7 +29,7 @@ export class ThrottleHelper {
                     this.lastCall.set(key, Date.now());
                     this.timeouts.delete(key);
                 },
-                this.delay - (now - lastTime),
+                this.delay - (now - lastTime)
             );
 
             this.timeouts.set(key, timer);

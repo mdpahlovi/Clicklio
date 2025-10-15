@@ -1,8 +1,8 @@
+import React from "react";
 import { DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Separator } from "@/components/ui/separator";
 import { editors, tools } from "@/constants";
-import React from "react";
 
 export default function GuideDialog() {
     return (
@@ -18,7 +18,7 @@ export default function GuideDialog() {
     );
 }
 
-function KeyboardShortcuts({ title, shortcuts }: { title: string; shortcuts: { name: string; key: string }[] }) {
+function KeyboardShortcuts({ title, shortcuts }: { title: string; shortcuts: Array<{ name: string; key: string }> }) {
     return (
         <div>
             <h5 className="mb-2">{title}</h5>

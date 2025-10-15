@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useRef, useState } from "react";
 import Actions from "@/components/canvas/floating-menu/Actions";
 import Colors from "@/components/canvas/floating-menu/Colors";
 import Properties from "@/components/canvas/floating-menu/Properties";
@@ -5,7 +6,6 @@ import Text from "@/components/canvas/floating-menu/Text";
 import { NavigationMenu, NavigationMenuList } from "@/components/ui/navigation-menu";
 import { useCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { useEffect, useMemo, useRef, useState } from "react";
 
 export default function FloatingMenu() {
     const currentObject = useCanvasStore((state) => state.currentObject);

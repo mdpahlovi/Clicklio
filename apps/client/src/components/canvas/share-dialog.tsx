@@ -1,16 +1,17 @@
+import { useNavigate } from "@tanstack/react-router";
+import { toast } from "react-toastify";
+import { useDebouncedCallback } from "use-debounce";
+import { v4 as uuid } from "uuid";
+import type { RoomUser } from "@/stores/room/useUserStore";
 import { PlayFillIcon, SquareFillIcon } from "@/components/icons";
 import { Button, CopyButton } from "@/components/ui/button";
 import { DialogClose, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { useCanvas } from "@/contexts/CanvasContext";
-import { useUserStore, type RoomUser } from "@/stores/room/useUserStore";
-import { getAllShapesWithKey } from "@/utils/shapesDB";
+import { useUserStore } from "@/stores/room/useUserStore";
+import { getAllShapeWithKey } from "@/utils/shapesDB";
 import { socket, socketResponse } from "@/utils/socket";
 import { cn } from "@/utils/utils";
-import { useSearchParams } from "react-router-dom";
-import { toast } from "react-toastify";
-import { useDebouncedCallback } from "use-debounce";
-import { v4 as uuid } from "uuid";
 
 export default function ShareDialog() {
     const currUser = useUserStore((state) => state.currUser);
@@ -20,12 +21,15 @@ export default function ShareDialog() {
 
     const { roomRef, startVideoChat } = useCanvas();
 
-    const [searchParam, setSearchParam] = useSearchParams();
-    const room = searchParam.get("room");
+    const navigate = useNavigate();
 
     const debouncedUpdate = useDebouncedCallback((user: RoomUser) => {
         updateCurrUser(user);
-        socket.emit("create:user", { room, user });
+
+        const room = roomRef.current;
+        if (socket.connected && room) {
+            socket.emit("create:user", { room, user });
+        }
     }, 500);
 
     return (
@@ -33,11 +37,11 @@ export default function ShareDialog() {
             <DialogHeader>
                 <DialogTitle>Live collaboration</DialogTitle>
             </DialogHeader>
-            {room && currUser ? (
+            {currUser ? (
                 <>
                     <Input
                         placeholder="Type Your Name!..."
-                        defaultValue={currUser?.name}
+                        defaultValue={currUser.name}
                         onChange={(e) => debouncedUpdate({ ...currUser, name: e.target.value })}
                         onKeyDown={(e) => e.stopPropagation()}
                     />
@@ -59,7 +63,7 @@ export default function ShareDialog() {
                                         deleteCurrUser();
                                         await socketResponse("leave:room", {});
                                         roomRef.current = null;
-                                        setSearchParam({});
+                                        navigate({ to: "/", search: {} });
                                     } catch (error) {
                                         toast.error("Failed to leave room");
                                     }
@@ -87,10 +91,10 @@ export default function ShareDialog() {
                                     await socketResponse("create:room", {
                                         room,
                                         user,
-                                        shapes: await getAllShapesWithKey(),
+                                        shapes: await getAllShapeWithKey(),
                                     });
                                     roomRef.current = room;
-                                    setSearchParam({ room });
+                                    navigate({ to: "/", search: { room } });
                                     startVideoChat(room);
                                 } catch (error) {
                                     deleteCurrUser();

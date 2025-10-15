@@ -1,5 +1,5 @@
-import { useAuthState } from "@/stores/auth/useAuthStore";
 import axios from "axios";
+import { useAuthState } from "@/stores/auth/useAuthStore";
 
 const BASE_URL = import.meta.env.VITE_APP_SERVER;
 const baseAxios = axios.create({ baseURL: `${BASE_URL}/api/v1`, timeout: 60000 });
@@ -8,11 +8,12 @@ export type ErrorResponse = { status: number; message: string };
 export type AxiosResponse<T> = { status: number; message: string; data: T };
 
 baseAxios.interceptors.request.use(function (config) {
-    const authState = useAuthState.getState();
+    const accToken = useAuthState.getState().accessToken;
+    const refToken = useAuthState.getState().refreshToken;
 
-    if (authState?.accessToken && authState?.refreshToken) {
-        config.headers.authorization = `Bearer ${authState?.accessToken}`;
-        config.headers["x-refresh-token"] = authState?.refreshToken;
+    if (accToken && refToken) {
+        config.headers.authorization = `Bearer ${accToken}`;
+        config.headers["x-refresh-token"] = refToken;
     }
 
     return config;
@@ -34,7 +35,7 @@ baseAxios.interceptors.response.use(
         }
 
         return Promise.reject({ status, message });
-    },
+    }
 );
 
 export default baseAxios;

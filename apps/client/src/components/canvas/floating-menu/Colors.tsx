@@ -1,10 +1,10 @@
+import type { FloatingMenuItemProps } from "@/types";
 import StrokeWidth from "@/components/canvas/floating-menu/StrokeWidth";
 import { ColorIcon, SquareIcon } from "@/components/icons";
 import ColorPicker from "@/components/ui/color-picker";
 import { NavigationMenuContent, NavigationMenuItem, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import { defaultColors } from "@/constants";
-import type { FloatingMenuItemProps } from "@/types";
 
 type ColorProps = { name: "fill" | "stroke" } & FloatingMenuItemProps;
 

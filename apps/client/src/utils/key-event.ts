@@ -1,5 +1,5 @@
-import type { WindowKeyDown } from "@/types";
 import { setCanvasZoom } from "./utils";
+import type { WindowKeyDown } from "@/types";
 
 export const handleKeyDown = ({
     e,

@@ -1,10 +1,10 @@
+import { useNavigate } from "@tanstack/react-router";
+import type { Room } from "@/types/room";
 import { DeleteIcon, MenuDotIcon, RenameIcon } from "@/components/icons";
 import { AvatarFallback, AvatarImage, AvatarRoot } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import type { Room } from "@/types/room";
-import { useNavigate } from "react-router-dom";
 
 type RoomCardProps = {
     room: Room;
@@ -25,11 +25,11 @@ export default function RoomCard({ room, handleRename, handleDelete }: RoomCardP
 
     return (
         <Card
-            onClick={() => navigate(`/room/${room.id}`)}
+            onClick={() => navigate({ to: `/room/${room.id}` })}
             className="relative overflow-hidden cursor-pointer transition-all duration-300 ease-in-out hover:border-primary hover:-translate-y-1 hover:shadow-xl group"
         >
             <div className="aspect-video bg-muted bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2032%2032%27%20width=%278%27%20height=%278%27%20fill=%27none%27%3E%3Ccircle%20fill=%27rgb(0%200%200%20/%200.25)%27%20cx=%2710%27%20cy=%2710%27%20r=%271.6257413380501518%27%3E%3C/circle%3E%3C/svg%3E')] dark:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2032%2032%27%20width=%278%27%20height=%278%27%20fill=%27none%27%3E%3Ccircle%20fill=%27rgb(255%20255%20255%20/%200.25)%27%20cx=%2710%27%20cy=%2710%27%20r=%271.6257413380501518%27%3E%3C/circle%3E%3C/svg%3E')]">
-                {room?.photo ? <img src={room.photo} alt={room.name} className="w-full h-full object-cover object-center" /> : null}
+                {room.photo ? <img src={room.photo} alt={room.name} className="w-full h-full object-cover object-center" /> : null}
             </div>
 
             <CardContent className="p-3">
@@ -101,7 +101,7 @@ export default function RoomCard({ room, handleRename, handleDelete }: RoomCardP
                     className="h-8 w-8 p-0"
                     onClick={(e) => {
                         e.stopPropagation();
-                        navigate(`/room/${room.id}`);
+                        navigate({ to: `/room/${room.id}` });
                     }}
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" color="currentColor" fill="none">

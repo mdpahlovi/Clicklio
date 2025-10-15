@@ -1,7 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useCanvas } from "@/contexts/CanvasContext";
+import { delAllShape } from "@/utils/shapesDB";
 
 export default function ResetDialog() {
+    const { resetCanvas } = useCanvas();
+
     return (
         <DialogContent>
             <DialogHeader>
@@ -17,7 +21,15 @@ export default function ResetDialog() {
                     <Button variant="outline">Cancel</Button>
                 </DialogClose>
                 <DialogClose asChild>
-                    <Button variant="destructive">Reset Canvas</Button>
+                    <Button
+                        variant="destructive"
+                        onClick={() => {
+                            delAllShape();
+                            resetCanvas();
+                        }}
+                    >
+                        Reset Canvas
+                    </Button>
                 </DialogClose>
             </div>
         </DialogContent>

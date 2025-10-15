@@ -1,7 +1,7 @@
-import { useAuthState } from "@/stores/auth/useAuthStore";
-import { getRandomName } from "@/utils/utils";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { useAuthState } from "@/stores/auth/useAuthStore";
+import { getRandomName } from "@/utils/utils";
 
 export type RoomUserRole = "ADMIN" | "MODERATOR" | "USER";
 export type RoomUser = { name: string; role: RoomUserRole; roomId: string; joinAt: string };
@@ -68,6 +68,6 @@ export const useUserStore = create<UserState>()(
             name: "clicklio-room",
             storage: createJSONStorage(() => sessionStorage),
             partialize: (state) => ({ currUser: state.currUser }),
-        },
-    ),
+        }
+    )
 );

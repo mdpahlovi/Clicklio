@@ -1,6 +1,6 @@
-import { getMaxCornerRadius } from "@/utils/utils";
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
+import { getMaxCornerRadius } from "@/utils/utils";
 
 export interface DiamondConfig extends Konva.ShapeConfig {
     cornerRadius?: number;
