@@ -100,6 +100,20 @@ export const setCanvasZoom = (stage: Konva.Stage, type: "zoomIn" | "zoomOut" | "
     }
 };
 
+export function setCanvasGrid(zoom: number) {
+    const baseSize = 16;
+    const gridSize = Math.max(4, Math.min(zoom * baseSize, 64));
+
+    let gridOpacity = 0.25;
+    if (zoom < 25) gridOpacity = 0.1;
+    else if (zoom < 50) gridOpacity = 0.15;
+
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='${gridSize}' height='${gridSize}' fill='none'><circle fill='rgb(0 0 0 / ${gridOpacity})' cx='16' cy='16' r='1.6'></circle></svg>`;
+    const encodeSvg = encodeURIComponent(svg);
+
+    return `url("data:image/svg+xml,${encodeSvg}")`;
+}
+
 export const getCanvasCenter = (stage: Konva.Stage) => {
     const stageCenterScreen = {
         x: stage.width() / 2,

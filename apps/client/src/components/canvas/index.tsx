@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import BottomTooler from "./bottom-tooler";
 import FloatingMenu from "./floating-menu";
 import Menubar from "./menubar";
@@ -7,41 +8,36 @@ import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 
 export default function Canvas() {
     return (
-        <CanvasContainer>
+        <>
+            <CanvasContainer />
             <Menubar />
             <FloatingMenu />
             <Toolbar />
             <BottomTooler />
             <RemoteCursor />
-        </CanvasContainer>
+        </>
     );
 }
 
-function CanvasContainer({ children }: React.PropsWithChildren) {
+function CanvasContainer() {
+    const containerRef = useRef<HTMLDivElement>(null);
     const zoom = useCanvasStore((state) => state.zoom);
 
-    const getGridSize = () => {
+    useLayoutEffect(() => {
+        if (!containerRef.current) return;
+
         const baseSize = 16;
-        const scaledSize = baseSize * (zoom / 100);
-        return Math.max(4, Math.min(scaledSize, 64));
-    };
+        const gridSize = Math.max(4, Math.min(baseSize * (zoom / 100), 64));
 
-    const getGridOpacity = () => {
-        if (zoom < 25) return 0.1;
-        if (zoom < 50) return 0.15;
-        return 0.25;
-    };
+        let gridOpacity = 0.25;
+        if (zoom < 25) gridOpacity = 0.1;
+        else if (zoom < 50) gridOpacity = 0.15;
 
-    return (
-        <div
-            style={{
-                width: "100%",
-                height: "100dvh",
-                backgroundColor: "var(--background)",
-                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='${getGridSize()}' height='${getGridSize()}' fill='none'%3E%3Ccircle fill='${`rgb(0 0 0 / ${getGridOpacity()})`}' cx='16' cy='16' r='1.6'%3E%3C/circle%3E%3C/svg%3E")`,
-            }}
-        >
-            {children}
-        </div>
-    );
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='${gridSize}' height='${gridSize}' fill='none'><circle fill='rgb(0 0 0 / ${gridOpacity})' cx='16' cy='16' r='1.6'></circle></svg>`;
+        const encodeSvg = encodeURIComponent(svg);
+
+        containerRef.current.style.backgroundImage = `url("data:image/svg+xml,${encodeSvg}")`;
+    }, [zoom]);
+
+    return <div ref={containerRef} />;
 }

@@ -5,6 +5,8 @@
 .env
 .gitignore
 
+**/.nitro
+**/.output
 **/.tanstack
 **/.turbo
 **/.vercel

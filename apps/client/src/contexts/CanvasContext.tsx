@@ -390,7 +390,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     };
     return (
         <CanvasContext.Provider value={value}>
-            <div id="canvas" />
+            <div id="canvas" className="absolute inset-0" />
             {children}
         </CanvasContext.Provider>
     );
