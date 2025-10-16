@@ -1,5 +1,5 @@
 import { useDebouncedCallback } from "use-debounce";
-import RoomUsers from "@/components/home/room-users";
+import RoomUsers from "@/components/canvas/room-users";
 import AuthDropdown from "@/components/ui/auth-dropdown";
 import axios from "@/utils/axios";
 import { cn } from "@/utils/utils";

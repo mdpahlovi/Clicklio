@@ -450,10 +450,8 @@ export const handleCanvasDragStart = ({
         }
     }
 
-    if (!nodePointsRef.current) {
+    if (nodePointsRef.current === null) {
         nodePointsRef.current = getNodesPoints(contentLayer, sessionLayer, stage, tNode);
-
-        console.log(nodePointsRef.current);
     }
 
     if (!getNodes(tr, ar).includes(tNode)) {

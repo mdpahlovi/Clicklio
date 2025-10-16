@@ -1,6 +1,5 @@
 import { ChevronDown } from "lucide-react";
 import { AvatarFallback, AvatarRoot } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useUserStore } from "@/stores/room/useUserStore";
 
@@ -16,21 +15,19 @@ export default function RoomUsers() {
         return (
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="p-0 h-auto border-none hover:bg-transparent">
-                        <div className="flex -space-x-2 items-center">
-                            <AvatarRoot className="w-10 h-10 border-2 border-background">
-                                <AvatarFallback>{currUser.name.charAt(0).toUpperCase()}</AvatarFallback>
+                    <button className="flex items-center -space-x-3">
+                        <AvatarRoot className="size-9">
+                            <AvatarFallback>{currUser.name.charAt(0).toUpperCase()}</AvatarFallback>
+                        </AvatarRoot>
+                        {users.length ? (
+                            <AvatarRoot className="size-9">
+                                <AvatarFallback>+{`${users.length}`.padStart(2, "0")}</AvatarFallback>
                             </AvatarRoot>
-                            {users.length ? (
-                                <AvatarRoot className="w-10 h-10 border-2 border-background">
-                                    <AvatarFallback>+{`${users.length}`.padStart(2, "0")}</AvatarFallback>
-                                </AvatarRoot>
-                            ) : null}
-                            <div className="ml-1">
-                                <ArrowDownIcon />
-                            </div>
+                        ) : null}
+                        <div className="pl-4">
+                            <ArrowDownIcon />
                         </div>
-                    </Button>
+                    </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-64">
                     <DropdownMenuItem>

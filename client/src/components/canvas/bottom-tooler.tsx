@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { MinusIcon, PlusIcon, RedoIcon, UndoIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useCanvas } from "@/contexts/CanvasContext";
@@ -30,12 +31,13 @@ export default function BottomTooler() {
                     <ScreenRecordLoader />
                 )}
             </BottomToolbarSheet>
-            <BottomToolbarSheet className="right-[178px]">
+            <BottomToolbarSheet className="right-[180px]">
                 <Tooltip content="Undo" side="top">
                     <Button variant="ghost" size="icon" onClick={() => applyRecordAction("undo")}>
                         <UndoIcon />
                     </Button>
                 </Tooltip>
+                <ButtonGroupSeparator />
                 <Tooltip content="Redo" side="top">
                     <Button variant="ghost" size="icon" onClick={() => applyRecordAction("redo")}>
                         <RedoIcon />
@@ -57,9 +59,11 @@ export default function BottomTooler() {
                         <PlusIcon />
                     </Button>
                 </Tooltip>
+                <ButtonGroupSeparator />
                 <Tooltip content="Reset Zoom" side="top">
                     <Button
                         variant="ghost"
+                        className="w-16"
                         onClick={() => {
                             if (stageRef.current) {
                                 setCanvasZoom(stageRef.current, "resetZoom");
@@ -69,6 +73,7 @@ export default function BottomTooler() {
                         {zoom}%
                     </Button>
                 </Tooltip>
+                <ButtonGroupSeparator />
                 <Tooltip content="Zoom Out" side="top">
                     <Button
                         variant="ghost"
@@ -88,8 +93,8 @@ export default function BottomTooler() {
     );
 }
 
-function BottomToolbarSheet({ className, ...props }: React.ComponentProps<"div">) {
-    return <div className={cn("bg-background border fixed bottom-4 z-10 p-1 flex rounded-full", className)} {...props} />;
+function BottomToolbarSheet({ className, ...props }: React.ComponentProps<typeof ButtonGroup>) {
+    return <ButtonGroup className={cn("bg-background border fixed bottom-4 z-10 p-1 flex rounded-full", className)} {...props} />;
 }
 
 function ScreenRecordLoader() {
