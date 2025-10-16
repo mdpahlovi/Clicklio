@@ -260,8 +260,8 @@ export function getNodesPoints(
             const x = node.x();
             const y = node.y();
 
-            vPoints.push(points[0] + x, (points[0] + points[2]) / 2 + x, points[2] + x);
-            hPoints.push(points[1] + y, (points[1] + points[3]) / 2 + y, points[3] + y);
+            vPoints.push(points[0] + x, points[2] + x);
+            hPoints.push(points[1] + y, points[3] + y);
         } else {
             const x = node.x();
             const y = node.y();
@@ -277,14 +277,14 @@ export function getNodesPoints(
 }
 
 export function getClosePoints(
-    nodePointsRef: React.RefObject<{ vPoints: Array<number>; hPoints: Array<number> }>,
+    nodePoints: { vPoints: Array<number>; hPoints: Array<number> },
     stage: Konva.Stage,
     tNode: Konva.Shape
 ): Array<Guide> {
     const tNodeVPoints: Array<{ guide: number; offset: number }> = [];
     const tNodeHPoints: Array<{ guide: number; offset: number }> = [];
 
-    const sTolerance = 10 / stage.scaleX();
+    const sTolerance = 8 / stage.scaleX();
 
     if (tNode.name().includes("Anchor_")) {
         const x = tNode.x();
@@ -297,16 +297,8 @@ export function getClosePoints(
         const x = tNode.x();
         const y = tNode.y();
 
-        tNodeVPoints.push(
-            { guide: points[0] + x, offset: -points[0] },
-            { guide: (points[0] + points[2]) / 2 + x, offset: -((points[0] + points[2]) / 2) },
-            { guide: points[2] + x, offset: -points[2] }
-        );
-        tNodeHPoints.push(
-            { guide: points[1] + y, offset: -points[1] },
-            { guide: (points[1] + points[3]) / 2 + y, offset: -((points[1] + points[3]) / 2) },
-            { guide: points[3] + y, offset: -points[3] }
-        );
+        tNodeVPoints.push({ guide: points[0] + x, offset: -points[0] }, { guide: points[2] + x, offset: -points[2] });
+        tNodeHPoints.push({ guide: points[1] + y, offset: -points[1] }, { guide: points[3] + y, offset: -points[3] });
     } else {
         const x = tNode.x();
         const y = tNode.y();
@@ -324,7 +316,7 @@ export function getClosePoints(
     let bestVPoint: Guide | null = null;
     let bestVDefer = Infinity;
 
-    vSearch: for (const g of nodePointsRef.current.vPoints) {
+    vSearch: for (const g of nodePoints.vPoints) {
         for (const anchor of tNodeVPoints) {
             const diff = Math.abs(g - anchor.guide);
             if (diff < bestVDefer && diff < sTolerance) {
@@ -338,7 +330,7 @@ export function getClosePoints(
     let bestHPoint: Guide | null = null;
     let bestHDefer = Infinity;
 
-    hSearch: for (const g of nodePointsRef.current.hPoints) {
+    hSearch: for (const g of nodePoints.hPoints) {
         for (const anchor of tNodeHPoints) {
             const diff = Math.abs(g - anchor.guide);
             if (diff < bestHDefer && diff < sTolerance) {

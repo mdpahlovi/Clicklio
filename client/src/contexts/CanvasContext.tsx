@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
-import type { ShapeEvent, Tool } from "@/types";
+import type { NodePoints, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
 import type { Anchor } from "@/constants/konva/Anchor";
 import { ThrottleHelper } from "@/constants/throttle-helper";
@@ -37,7 +37,10 @@ type TCanvasMouseMove = {
 
 type TCanvasDragMove = {
     e: Konva.KonvaEventObject<any>;
+    stage: Konva.Stage;
     ar: Anchor;
+    vL: Konva.Line;
+    hL: Konva.Line;
 };
 
 type TCanvasTransform = {
@@ -90,6 +93,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
     const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
     const prevRecordRef = useRef<Array<ShapeEvent>>([]);
+    const nodePointsRef = useRef<NodePoints | null>(null);
 
     const throttleHelperRef = useRef<ThrottleHelper | null>(null);
 
@@ -154,10 +158,14 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         });
     }, 16);
 
-    const throttledDragMove = useThrottledCallback(({ e, ar }: TCanvasDragMove) => {
+    const throttledDragMove = useThrottledCallback(({ e, stage, ar, vL, hL }: TCanvasDragMove) => {
         handleCanvasDragMove({
             e,
+            stage,
             ar,
+            vL,
+            hL,
+            nodePointsRef,
             selectedShapesRef,
             throttleSyncShape,
         });
@@ -296,8 +304,12 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.stage.on("dragstart", (e) => {
             handleCanvasDragStart({
                 e,
+                stage: konva.stage,
+                contentLayer: konva.contentLayer,
+                sessionLayer: konva.sessionLayer,
                 tr: konva.tr,
                 ar: konva.ar,
+                nodePointsRef,
                 selectedShapesRef,
                 prevRecordRef,
                 setCurrentNode,
@@ -307,7 +319,10 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.stage.on("dragmove", (e) => {
             throttledDragMove({
                 e,
+                stage: konva.stage,
                 ar: konva.ar,
+                vL: konva.vL,
+                hL: konva.hL,
             });
         });
 
@@ -315,6 +330,9 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             handleCanvasDragEnd({
                 tr: konva.tr,
                 ar: konva.ar,
+                vL: konva.vL,
+                hL: konva.hL,
+                nodePointsRef,
                 selectedShapesRef,
                 prevRecordRef,
                 setCurrentNode,
@@ -337,6 +355,9 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             handleCanvasDragEnd({
                 tr: konva.tr,
                 ar: konva.ar,
+                vL: konva.vL,
+                hL: konva.hL,
+                nodePointsRef,
                 selectedShapesRef,
                 prevRecordRef,
                 setCurrentNode,

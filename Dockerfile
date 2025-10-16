@@ -9,7 +9,7 @@ RUN npm install
 COPY server/src ./src
 COPY server/eslint.config.mjs ./
 COPY server/tsconfig*.json ./
-COPY server/.env ./
+COPY .env ./
 
 RUN npm run build 
 

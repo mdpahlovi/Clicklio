@@ -1,6 +1,4 @@
-import { TanStackDevtools } from "@tanstack/react-devtools";
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { ToastContainer } from "react-toastify";
 
 import appCss from "../styles.css?url";
@@ -40,17 +38,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <body>
                 {children}
                 <ToastContainer />
-                <TanStackDevtools
-                    config={{
-                        position: "bottom-right",
-                    }}
-                    plugins={[
-                        {
-                            name: "Tanstack Router",
-                            render: <TanStackRouterDevtoolsPanel />,
-                        },
-                    ]}
-                />
                 <Scripts />
             </body>
         </html>

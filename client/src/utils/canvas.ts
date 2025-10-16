@@ -15,11 +15,11 @@ import type {
     RenderShape,
     ShapeEvent,
 } from "@/types";
-import { selectRectConfig, transformerConfig } from "@/constants";
+import { guideLineConfig, selectRectConfig, transformerConfig } from "@/constants";
 import { Anchor } from "@/constants/konva/Anchor";
 import { Freehand } from "@/constants/konva/Freehand";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
-import { getNodes, round, setTransformer } from "@/utils/utils";
+import { getClosePoints, getNodes, getNodesPoints, hideGuideLines, round, setTransformer, showGuideLines } from "@/utils/utils";
 
 export const initializeKonva = ({
     stageRef,
@@ -44,6 +44,8 @@ export const initializeKonva = ({
     const sr = new Konva.Rect(selectRectConfig);
     const tr = new Konva.Transformer(transformerConfig);
     const ar = new Anchor();
+    const vL = new Konva.Line(guideLineConfig);
+    const hL = new Konva.Line(guideLineConfig);
 
     stageRef.current = stage;
     controlLayerRef.current = controlLayer;
@@ -56,9 +58,11 @@ export const initializeKonva = ({
     stage.add(contentLayer, sessionLayer, controlLayer);
     controlLayer.add(tr);
     controlLayer.add(ar);
+    controlLayer.add(vL);
+    controlLayer.add(hL);
     controlLayer.add(sr);
 
-    return { stage, controlLayer, contentLayer, sessionLayer, sr, tr, ar };
+    return { stage, controlLayer, contentLayer, sessionLayer, sr, tr, ar, vL, hL };
 };
 
 export const handleCanvasMouseDown = ({
@@ -414,7 +418,20 @@ export const handleCanvasDoubleClick = ({
     });
 };
 
-export const handleCanvasDragStart = ({ e, tr, ar, selectedShapesRef, prevRecordRef, setCurrentNode }: CanvasDragStart) => {
+export const handleCanvasDragStart = ({
+    e,
+    stage,
+    contentLayer,
+    sessionLayer,
+    tr,
+    ar,
+    nodePointsRef,
+    selectedShapesRef,
+    prevRecordRef,
+    setCurrentNode,
+}: CanvasDragStart) => {
+    if (e.target instanceof Konva.Stage) return;
+
     let tNode = e.target;
 
     if (tNode.name().includes("Anchor_")) {
@@ -433,17 +450,53 @@ export const handleCanvasDragStart = ({ e, tr, ar, selectedShapesRef, prevRecord
         }
     }
 
-    if (getNodes(tr, ar).length === 1) {
+    if (!nodePointsRef.current) {
+        nodePointsRef.current = getNodesPoints(contentLayer, sessionLayer, stage, tNode);
+
+        console.log(nodePointsRef.current);
+    }
+
+    if (!getNodes(tr, ar).includes(tNode)) {
         setTransformer(tr, ar, [tNode], setCurrentNode);
     }
 
     setCurrentNode(null);
 };
 
-export const handleCanvasDragMove = ({ e, ar, selectedShapesRef, throttleSyncShape }: CanvasDragMove) => {
+export const handleCanvasDragMove = ({ e, stage, ar, vL, hL, nodePointsRef, selectedShapesRef, throttleSyncShape }: CanvasDragMove) => {
+    if (e.target instanceof Konva.Stage) return;
     if (!selectedShapesRef.current.length) return;
 
+    hideGuideLines(vL, hL);
+
+    const shapes = selectedShapesRef.current;
+    const points = nodePointsRef.current;
     let tNode = e.target;
+
+    if (shapes.length === 1 && points) {
+        const closePoints = getClosePoints(points, stage, tNode);
+
+        if (closePoints.length) {
+            showGuideLines(closePoints, stage, vL, hL);
+
+            const currPos = tNode.position();
+
+            closePoints.forEach((cp) => {
+                switch (cp.orientation) {
+                    case "V": {
+                        currPos.x = cp.lineGuide + cp.offset;
+                        break;
+                    }
+                    case "H": {
+                        currPos.y = cp.lineGuide + cp.offset;
+                        break;
+                    }
+                }
+            });
+
+            tNode.position(currPos);
+        }
+    }
 
     if (tNode.name().includes("Anchor_")) {
         tNode = ar.getLine()!;
@@ -463,8 +516,20 @@ export const handleCanvasDragMove = ({ e, ar, selectedShapesRef, throttleSyncSha
     }
 };
 
-export const handleCanvasDragEnd = ({ tr, ar, selectedShapesRef, prevRecordRef, setCurrentNode, handleBuildRecord }: CanvasDragEnd) => {
+export const handleCanvasDragEnd = ({
+    tr,
+    ar,
+    vL,
+    hL,
+    nodePointsRef,
+    selectedShapesRef,
+    prevRecordRef,
+    setCurrentNode,
+    handleBuildRecord,
+}: CanvasDragEnd) => {
     if (!selectedShapesRef.current.length) return;
+
+    hideGuideLines(vL, hL);
 
     const currShapes = selectedShapesRef.current;
     const nextRecord: Array<ShapeEvent> = [];
@@ -489,6 +554,7 @@ export const handleCanvasDragEnd = ({ tr, ar, selectedShapesRef, prevRecordRef, 
 
     selectedShapesRef.current = [];
     prevRecordRef.current = [];
+    nodePointsRef.current = null;
 
     if (currShapes.length === 1) setTransformer(tr, ar, currShapes, setCurrentNode);
 };
