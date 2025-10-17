@@ -14,14 +14,14 @@ export type RecordEntry = {
     timestamp: number;
 };
 
-type ViewActionsProps = {
+type RecordActionsProps = {
     roomRef: React.RefObject<string | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     trRef: React.RefObject<Konva.Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
 };
 
-export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewActionsProps) {
+export function useRecordActions({ roomRef, contentLayerRef, trRef, arRef }: RecordActionsProps) {
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
     const recordRef = useRef<Array<RecordEntry>>([]);

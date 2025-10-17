@@ -4,9 +4,8 @@ import type { NodePoints, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
 import type { Anchor } from "@/constants/konva/Anchor";
 import { ThrottleHelper } from "@/constants/throttle-helper";
-import { useItemActions } from "@/hooks/useItemActions";
-import { useRecord } from "@/hooks/useRecord";
-import { useToolActions } from "@/hooks/useToolActions";
+import { useRecordActions } from "@/hooks/useRecordActions";
+import { useShapesActions } from "@/hooks/useShapesActions";
 import { useVideoChat } from "@/hooks/useVideoChat";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import {
@@ -60,13 +59,16 @@ type TWindowKeyDown = {
 type CanvasContextType = {
     roomRef: React.RefObject<string | null>;
     stageRef: React.RefObject<Konva.Stage | null>;
+    controlLayerRef: React.RefObject<Konva.Layer | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
+    sessionLayerRef: React.RefObject<Konva.Layer | null>;
     trRef: React.RefObject<Konva.Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
     isEditing: React.RefObject<boolean>;
+    selectedToolRef: React.RefObject<Tool>;
     resetCanvas: () => void;
-} & ReturnType<typeof useRecord> &
-    ReturnType<typeof useItemActions> &
+} & ReturnType<typeof useRecordActions> &
+    ReturnType<typeof useShapesActions> &
     ReturnType<typeof useVideoChat>;
 
 export const CanvasContext = createContext<CanvasContextType | null>(null);
@@ -120,26 +122,15 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         throttleHelperRef.current?.execute(event);
     }, []);
 
-    const recordAction = useRecord({ roomRef, contentLayerRef, trRef, arRef });
+    const recordActions = useRecordActions({ roomRef, contentLayerRef, trRef, arRef });
 
-    useToolActions({
+    const shapesActions = useShapesActions({
         stageRef,
-        controlLayerRef,
-        contentLayerRef,
-        sessionLayerRef,
-        trRef,
-        arRef,
-        selectedToolRef,
-        throttleSyncShape,
-        handleBuildRecord: recordAction.handleBuildRecord,
-    });
-
-    const itemActions = useItemActions({
         contentLayerRef,
         trRef,
         arRef,
         throttleSyncShape,
-        handleBuildRecord: recordAction.handleBuildRecord,
+        handleBuildRecord: recordActions.handleBuildRecord,
     });
 
     const videoChatAction = useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef, trRef, arRef });
@@ -200,8 +191,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             stage,
             isEditing,
             setTool,
-            ...itemActions,
-            applyRecordAction: recordAction.applyRecordAction,
+            ...shapesActions,
+            applyRecordAction: recordActions.applyRecordAction,
         });
     }, 50);
 
@@ -214,7 +205,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
         if (!contentLayer || !sessionLayer || !animation || !tr || !ar) return;
 
-        recordAction.resetRecord();
+        recordActions.resetRecord();
         videoChatAction.resetVideoChat();
 
         contentLayer.destroyChildren();
@@ -274,7 +265,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 setTool,
                 setSelectedNode,
                 throttleSyncShape,
-                handleBuildRecord: recordAction.handleBuildRecord,
+                handleBuildRecord: recordActions.handleBuildRecord,
             });
         });
 
@@ -297,7 +288,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 isEditing,
                 setSelectedNode,
                 throttleSyncShape,
-                handleBuildRecord: recordAction.handleBuildRecord,
+                handleBuildRecord: recordActions.handleBuildRecord,
             });
         });
 
@@ -336,7 +327,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 selectedShapesRef,
                 prevRecordRef,
                 setSelectedNode,
-                handleBuildRecord: recordAction.handleBuildRecord,
+                handleBuildRecord: recordActions.handleBuildRecord,
             });
         });
 
@@ -361,7 +352,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 selectedShapesRef,
                 prevRecordRef,
                 setSelectedNode,
-                handleBuildRecord: recordAction.handleBuildRecord,
+                handleBuildRecord: recordActions.handleBuildRecord,
             });
         });
 
@@ -400,13 +391,16 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const value = {
         roomRef,
         stageRef,
+        controlLayerRef,
         contentLayerRef,
+        sessionLayerRef,
         trRef,
         arRef,
         isEditing,
+        selectedToolRef,
         resetCanvas,
-        ...recordAction,
-        ...itemActions,
+        ...recordActions,
+        ...shapesActions,
         ...videoChatAction,
     };
     return (

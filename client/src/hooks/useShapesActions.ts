@@ -1,13 +1,15 @@
+import Konva from "konva";
 import React, { useCallback, useRef } from "react";
+import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
-import type Konva from "konva";
 import type { BuildRecord, CurrentObject, ShapeEvent } from "@/types";
 import type { Anchor } from "@/constants/konva/Anchor";
+import { getCanvasCenter, getNodes, setTransformer } from "@/utils/utils";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { getNodes, setTransformer } from "@/utils/utils";
 
-type ItemActionsProps = {
+type ShapesActionsProps = {
+    stageRef: React.RefObject<Konva.Stage | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     trRef: React.RefObject<Konva.Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
@@ -17,7 +19,8 @@ type ItemActionsProps = {
 
 export type EditProps = { attr: keyof CurrentObject; value: string };
 
-export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShape, handleBuildRecord }: ItemActionsProps) {
+export function useShapesActions({ stageRef, contentLayerRef, trRef, arRef, throttleSyncShape, handleBuildRecord }: ShapesActionsProps) {
+    const setTool = useCanvasStore((state) => state.setTool);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
     const copiedObjectRef = React.useRef<Array<Konva.Shape> | null>(null);
@@ -223,6 +226,92 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
         deleteShapes(copiedObject);
     }, []);
 
+    const handleImageUpload = useCallback(() => {
+        const stage = stageRef.current;
+        const layer = contentLayerRef.current;
+        const tr = trRef.current;
+        const ar = arRef.current;
+        if (!stage || !layer || !tr || !ar) return;
+
+        const fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.accept = "image/*";
+        fileInput.style.display = "none";
+
+        const cleanup = () => {
+            if (document.body.contains(fileInput)) {
+                document.body.removeChild(fileInput);
+            }
+            setTool("select");
+        };
+
+        fileInput.onchange = (event) => {
+            const file = (event.target as HTMLInputElement).files?.[0];
+            if (!file) {
+                cleanup();
+                return;
+            }
+
+            if (!file.type.startsWith("image/")) {
+                toast.error("Please select a valid image file");
+                cleanup();
+                return;
+            }
+
+            if (file.size > 500 * 1024) {
+                toast.error("Please select a image under 500KB");
+                cleanup();
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                Konva.Image.fromURL(reader.result as string, (image) => {
+                    const canvasCenter = getCanvasCenter(stage);
+                    const height = 256 * (image.height() / image.width());
+
+                    image.setAttrs({
+                        x: canvasCenter.x - 256 / 2,
+                        y: canvasCenter.y - height / 2,
+                        imageSrc: reader.result as string,
+                        width: 256,
+                        height,
+                        id: uuid(),
+                        draggable: true,
+                        perfectDrawEnabled: false,
+                    });
+
+                    layer.add(image);
+
+                    throttleSyncShape({
+                        type: "CREATE",
+                        shapeId: image.id(),
+                        shapeData: image.toObject(),
+                    });
+                    handleBuildRecord({
+                        kind: "action",
+                        type: "CREATE",
+                        shapes: [image],
+                    });
+                    setTransformer(tr, ar, [image], setSelectedNode);
+                    cleanup();
+                });
+            };
+
+            reader.onerror = () => {
+                toast.error("Failed to read file. Please try again.");
+                cleanup();
+            };
+
+            reader.readAsDataURL(file);
+        };
+
+        fileInput.oncancel = () => cleanup();
+
+        document.body.appendChild(fileInput);
+        fileInput.click();
+    }, []);
+
     return {
         handleEdit,
         handleCopy,
@@ -230,5 +319,6 @@ export function useItemActions({ contentLayerRef, trRef, arRef, throttleSyncShap
         handlePaste,
         handleDuplicate,
         handleDelete,
+        handleImageUpload,
     };
 }

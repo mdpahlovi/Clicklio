@@ -1,4 +1,4 @@
-import type { EditProps } from "@/hooks/useItemActions";
+import type { EditProps } from "@/hooks/useShapesActions";
 import type Konva from "konva";
 import type { Anchor } from "@/constants/konva/Anchor";
 

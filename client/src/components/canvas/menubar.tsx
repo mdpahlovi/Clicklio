@@ -88,5 +88,5 @@ export default function MenubarCom() {
 }
 
 function MenubarSheet({ className, ...props }: React.ComponentProps<"div">) {
-    return <div className={cn("bg-background border fixed top-4 left-4 z-10 rounded-full p-1", className)} {...props}></div>;
+    return <div className={cn("bg-background border shadow fixed top-4 left-4 z-10 rounded-full p-1", className)} {...props}></div>;
 }

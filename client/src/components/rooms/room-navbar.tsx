@@ -36,7 +36,7 @@ export default function Navbar({ roomRef, isEditing, name }: NavbarProps) {
 }
 
 function NavbarSheet({ className, ...props }: React.ComponentProps<"div">) {
-    return <div className={cn("bg-background border fixed top-4 z-10 p-1 rounded-full flex gap-1", className)} {...props} />;
+    return <div className={cn("bg-background border shadow fixed top-4 z-10 p-1 rounded-full flex gap-1", className)} {...props} />;
 }
 
 function Input({ className, ...props }: React.ComponentProps<"input">) {
