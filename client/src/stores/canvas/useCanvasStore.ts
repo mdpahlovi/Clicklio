@@ -9,7 +9,7 @@ type CanvasStateStore = {
     currentObject: CurrentObject | null;
     setTool: (tool: Tool) => void;
     setZoom: (zoom: number) => void;
-    setCurrentNode: (object: Konva.Shape | null) => void;
+    setSelectedNode: (node: Konva.Shape | null) => void;
 };
 
 export const useCanvasStore = create<CanvasStateStore>((set, get) => ({
@@ -18,29 +18,27 @@ export const useCanvasStore = create<CanvasStateStore>((set, get) => ({
     currentObject: null,
     setTool: (tool) => set({ tool }),
     setZoom: (zoom) => set({ zoom }),
-    setCurrentNode: (object) => {
-        if (object) {
-            const clientRect = object.getClientRect();
-            const objectData = object.toObject();
+    setSelectedNode: (node) => {
+        if (node) {
+            const nodeRect = node.getClientRect();
+            const nodeData = node.toObject();
 
             set({
                 currentObject: {
-                    type: object.name().includes("Video_") ? "Video" : object.className,
-                    x: String(clientRect.x),
-                    y: String(clientRect.y),
-                    width: String(clientRect.width),
-                    height: String(clientRect.height),
-                    fontSize: objectData.attrs.fontSize ? String(objectData.attrs.fontSize) : "",
-                    fontFamily: objectData.attrs.fontFamily || "",
-                    fill: (objectData.attrs.fill as string) || "",
-                    stroke: (objectData.attrs.stroke as string) || "",
-                    strokeWidth: objectData.attrs.strokeWidth ? String(objectData.attrs.strokeWidth) : "",
-                    strokeStyle: objectData.attrs.dash?.length === 2 ? "dashed" : "solid",
-                    cornerRadius: objectData.attrs.cornerRadius ? String(objectData.attrs.cornerRadius) : "",
-                    maxCornerRadius: String(
-                        getMaxCornerRadius(objectData.className, objectData.attrs.width || 0, objectData.attrs.height || 0)
-                    ),
-                    opacity: String(objectData.attrs.opacity ?? 1),
+                    type: node.name().includes("Video_") ? "Video" : node.className,
+                    x: String(nodeRect.x),
+                    y: String(nodeRect.y),
+                    width: String(nodeRect.width),
+                    height: String(nodeRect.height),
+                    fontSize: nodeData.attrs.fontSize ? String(nodeData.attrs.fontSize) : "",
+                    fontFamily: nodeData.attrs.fontFamily || "",
+                    fill: (nodeData.attrs.fill as string) || "",
+                    stroke: (nodeData.attrs.stroke as string) || "",
+                    strokeWidth: nodeData.attrs.strokeWidth ? String(nodeData.attrs.strokeWidth) : "",
+                    strokeStyle: nodeData.attrs.dash?.length === 2 ? "dashed" : "solid",
+                    cornerRadius: nodeData.attrs.cornerRadius ? String(nodeData.attrs.cornerRadius) : "",
+                    maxCornerRadius: String(getMaxCornerRadius(nodeData.className, nodeData.attrs.width || 0, nodeData.attrs.height || 0)),
+                    opacity: String(nodeData.attrs.opacity ?? 1),
                 },
             });
         } else if (get().currentObject) {

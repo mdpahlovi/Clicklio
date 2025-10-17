@@ -46,7 +46,7 @@ export default function RoomPage() {
     const createUser = useUserStore((state) => state.createUser);
     const deleteUser = useUserStore((state) => state.deleteUser);
     const resetUser = useUserStore((state) => state.resetUser);
-    const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
+    const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
     const { roomRef, contentLayerRef, trRef, arRef, isEditing } = useCanvas();
 
     useEffect(() => {
@@ -72,7 +72,7 @@ export default function RoomPage() {
             if (getNodes(tr, ar).includes(nodes[0])) {
                 tr.forceUpdate();
                 ar.forceUpdate();
-                setCurrentNode(null);
+                setSelectedNode(null);
             }
         });
 

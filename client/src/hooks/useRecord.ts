@@ -22,7 +22,7 @@ type ViewActionsProps = {
 };
 
 export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewActionsProps) {
-    const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
+    const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
     const recordRef = useRef<Array<RecordEntry>>([]);
     const indexRef = useRef(-1);
@@ -121,9 +121,9 @@ export function useRecord({ roomRef, contentLayerRef, trRef, arRef }: ViewAction
         }
 
         if (recordEvent[0].type === "DELETE") {
-            setTransformer(tr, ar, [], setCurrentNode);
+            setTransformer(tr, ar, [], setSelectedNode);
         } else {
-            setTransformer(tr, ar, nodes, setCurrentNode);
+            setTransformer(tr, ar, nodes, setSelectedNode);
         }
     }, []);
 

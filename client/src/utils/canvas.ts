@@ -74,7 +74,7 @@ export const handleCanvasMouseDown = ({
     startPointRef,
     selectedToolRef,
     selectedShapesRef,
-    deleteObjectRef,
+    erasableShapesRef,
     throttleSyncShape,
 }: CanvasMouseDown) => {
     const pointer = stage.getRelativePointerPosition();
@@ -105,8 +105,8 @@ export const handleCanvasMouseDown = ({
         return;
     }
 
-    if (selectedToolRef.current === "eraser" && deleteObjectRef.current === null) {
-        deleteObjectRef.current = new Map<string, Konva.Shape>();
+    if (selectedToolRef.current === "eraser" && erasableShapesRef.current === null) {
+        erasableShapesRef.current = new Map<string, Konva.Shape>();
         return;
     }
 
@@ -131,7 +131,7 @@ export const handleCanvasMouseMove = ({
     startPointRef,
     selectedToolRef,
     selectedShapesRef,
-    deleteObjectRef,
+    erasableShapesRef,
     throttleSyncShape,
 }: CanvasMouseMove) => {
     const pointer = stage.getRelativePointerPosition();
@@ -159,10 +159,10 @@ export const handleCanvasMouseMove = ({
         return;
     }
 
-    if (selectedToolRef.current === "eraser" && deleteObjectRef.current !== null) {
+    if (selectedToolRef.current === "eraser" && erasableShapesRef.current !== null) {
         if (e.target.id()) {
             e.target.opacity(0.5);
-            deleteObjectRef.current.set(e.target.id(), e.target as Konva.Shape);
+            erasableShapesRef.current.set(e.target.id(), e.target as Konva.Shape);
             throttleSyncShape({
                 type: "UPDATE",
                 shapeId: e.target.id(),
@@ -194,11 +194,11 @@ export const handleCanvasMouseUp = ({
     startPointRef,
     selectedToolRef,
     selectedShapesRef,
-    deleteObjectRef,
+    erasableShapesRef,
     throttleSyncShape,
     handleBuildRecord,
     setTool,
-    setCurrentNode,
+    setSelectedNode,
 }: CanvasMouseUp) => {
     if (selectedToolRef.current === "panning") {
         stage.draggable(false);
@@ -218,17 +218,17 @@ export const handleCanvasMouseUp = ({
                 return Konva.Util.haveIntersection(cr, shape.getClientRect());
             });
 
-            setTransformer(tr, ar, fltShapes, setCurrentNode);
+            setTransformer(tr, ar, fltShapes, setSelectedNode);
         }
 
         sr.visible(false);
     }
 
-    const deletedObject = deleteObjectRef.current;
-    if (selectedToolRef.current === "eraser" && deletedObject !== null) {
-        if (deletedObject.size === 0) return;
+    const erasableShapes = erasableShapesRef.current;
+    if (selectedToolRef.current === "eraser" && erasableShapes !== null) {
+        if (erasableShapes.size === 0) return;
 
-        deletedObject.forEach((object) => {
+        erasableShapes.forEach((object) => {
             object.destroy();
             object.opacity(1);
             throttleSyncShape({
@@ -241,7 +241,7 @@ export const handleCanvasMouseUp = ({
         handleBuildRecord({
             kind: "action",
             type: "DELETE",
-            shapes: Array.from(deletedObject.values()),
+            shapes: Array.from(erasableShapes.values()),
         });
     }
 
@@ -256,7 +256,7 @@ export const handleCanvasMouseUp = ({
                 type: "CREATE",
                 shapes: [shape],
             });
-            setTransformer(tr, ar, [shape], setCurrentNode);
+            setTransformer(tr, ar, [shape], setSelectedNode);
         } else {
             shape.destroy();
             throttleSyncShape({
@@ -270,18 +270,18 @@ export const handleCanvasMouseUp = ({
     startPointRef.current = null;
     selectedToolRef.current = "select";
     selectedShapesRef.current = [];
-    deleteObjectRef.current = null;
+    erasableShapesRef.current = null;
     setTool("select");
 };
 
-export const handleCanvasClick = ({ e, tr, ar, hasDraggedRef, setCurrentNode }: CanvasClick) => {
+export const handleCanvasClick = ({ e, tr, ar, hasDraggedRef, setSelectedNode }: CanvasClick) => {
     if (hasDraggedRef.current) {
         hasDraggedRef.current = false;
         return;
     }
 
     if (e.target instanceof Konva.Stage) {
-        setTransformer(tr, ar, [], setCurrentNode);
+        setTransformer(tr, ar, [], setSelectedNode);
         return;
     }
 
@@ -302,7 +302,7 @@ export const handleCanvasClick = ({ e, tr, ar, hasDraggedRef, setCurrentNode }: 
             }
         }
 
-        setTransformer(tr, ar, nodes, setCurrentNode);
+        setTransformer(tr, ar, nodes, setSelectedNode);
     }
 };
 
@@ -312,14 +312,14 @@ export const handleCanvasDoubleClick = ({
     tr,
     ar,
     isEditing,
-    setCurrentNode,
+    setSelectedNode,
     throttleSyncShape,
     handleBuildRecord,
 }: CanvasDoubleClick) => {
     const tNode = e.target;
     if (isEditing.current || !(tNode instanceof Konva.Text)) return;
 
-    setTransformer(tr, ar, [], setCurrentNode);
+    setTransformer(tr, ar, [], setSelectedNode);
 
     let prevRecord: Array<ShapeEvent> = [];
     if (tNode.id()) {
@@ -381,7 +381,7 @@ export const handleCanvasDoubleClick = ({
                 ],
             });
         }
-        setTransformer(tr, ar, [tNode], setCurrentNode);
+        setTransformer(tr, ar, [tNode], setSelectedNode);
     }
 
     textarea.addEventListener("keydown", function (ke) {
@@ -428,7 +428,7 @@ export const handleCanvasDragStart = ({
     nodePointsRef,
     selectedShapesRef,
     prevRecordRef,
-    setCurrentNode,
+    setSelectedNode,
 }: CanvasDragStart) => {
     if (e.target instanceof Konva.Stage) return;
 
@@ -455,10 +455,10 @@ export const handleCanvasDragStart = ({
     }
 
     if (!getNodes(tr, ar).includes(tNode)) {
-        setTransformer(tr, ar, [tNode], setCurrentNode);
+        setTransformer(tr, ar, [tNode], setSelectedNode);
     }
 
-    setCurrentNode(null);
+    setSelectedNode(null);
 };
 
 export const handleCanvasDragMove = ({ e, stage, ar, vL, hL, nodePointsRef, selectedShapesRef, throttleSyncShape }: CanvasDragMove) => {
@@ -522,7 +522,7 @@ export const handleCanvasDragEnd = ({
     nodePointsRef,
     selectedShapesRef,
     prevRecordRef,
-    setCurrentNode,
+    setSelectedNode,
     handleBuildRecord,
 }: CanvasDragEnd) => {
     if (!selectedShapesRef.current.length) return;
@@ -554,10 +554,10 @@ export const handleCanvasDragEnd = ({
     prevRecordRef.current = [];
     nodePointsRef.current = null;
 
-    if (currShapes.length === 1) setTransformer(tr, ar, currShapes, setCurrentNode);
+    if (currShapes.length === 1) setTransformer(tr, ar, currShapes, setSelectedNode);
 };
 
-export const handleCanvasTransformStart = ({ tr, selectedShapesRef, prevRecordRef, setCurrentNode }: CanvasTransformStart) => {
+export const handleCanvasTransformStart = ({ tr, selectedShapesRef, prevRecordRef, setSelectedNode }: CanvasTransformStart) => {
     const nodes = tr.getNodes();
 
     nodes.forEach((node) => {
@@ -572,7 +572,7 @@ export const handleCanvasTransformStart = ({ tr, selectedShapesRef, prevRecordRe
         }
     });
 
-    setCurrentNode(null);
+    setSelectedNode(null);
 };
 
 export const handleTransform = ({ selectedShapesRef, throttleSyncShape }: CanvasTransform) => {

@@ -33,7 +33,7 @@ export function useToolActions({
 }: ToolActionsProps) {
     const tool = useCanvasStore((state) => state.tool);
     const setTool = useCanvasStore((state) => state.setTool);
-    const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
+    const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
     const handleImageUpload = useCallback(() => {
         const stage = stageRef.current;
@@ -105,7 +105,7 @@ export function useToolActions({
                         type: "CREATE",
                         shapes: [image],
                     });
-                    setTransformer(tr, ar, [image], setCurrentNode);
+                    setTransformer(tr, ar, [image], setSelectedNode);
                     cleanup();
                 });
             };
@@ -139,7 +139,7 @@ export function useToolActions({
                 controlLayer.listening(false);
                 contentLayer.listening(false);
                 sessionLayer.listening(false);
-                setTransformer(tr, ar, [], setCurrentNode);
+                setTransformer(tr, ar, [], setSelectedNode);
                 selectedToolRef.current = tool;
                 break;
             case "select":
@@ -157,7 +157,7 @@ export function useToolActions({
                 controlLayer.listening(false);
                 contentLayer.listening(true);
                 sessionLayer.listening(true);
-                setTransformer(tr, ar, [], setCurrentNode);
+                setTransformer(tr, ar, [], setSelectedNode);
                 selectedToolRef.current = tool;
                 break;
             default:
@@ -165,7 +165,7 @@ export function useToolActions({
                 controlLayer.listening(false);
                 contentLayer.listening(false);
                 sessionLayer.listening(false);
-                setTransformer(tr, ar, [], setCurrentNode);
+                setTransformer(tr, ar, [], setSelectedNode);
                 selectedToolRef.current = tool;
                 break;
         }

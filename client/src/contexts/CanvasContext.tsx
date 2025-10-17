@@ -74,7 +74,7 @@ export const CanvasContext = createContext<CanvasContextType | null>(null);
 export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const setTool = useCanvasStore((state) => state.setTool);
     const setZoom = useCanvasStore((state) => state.setZoom);
-    const setCurrentNode = useCanvasStore((state) => state.setCurrentNode);
+    const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
     const roomRef = useRef<string | null>(null);
     const stageRef = useRef<Konva.Stage | null>(null);
@@ -91,7 +91,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const hasDraggedRef = useRef<boolean>(false);
     const selectedToolRef = useRef<Tool>("select");
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
-    const deleteObjectRef = useRef<Map<string, Konva.Shape> | null>(null);
+    const erasableShapesRef = useRef<Map<string, Konva.Shape> | null>(null);
     const prevRecordRef = useRef<Array<ShapeEvent>>([]);
     const nodePointsRef = useRef<NodePoints | null>(null);
 
@@ -153,7 +153,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             startPointRef,
             selectedToolRef,
             selectedShapesRef,
-            deleteObjectRef,
+            erasableShapesRef,
             throttleSyncShape,
         });
     }, 16);
@@ -221,7 +221,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         sessionLayer.destroyChildren();
         animation.stop();
 
-        setTransformer(tr, ar, [], setCurrentNode);
+        setTransformer(tr, ar, [], setSelectedNode);
     }, []);
 
     useEffect(() => {
@@ -245,7 +245,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 startPointRef,
                 selectedToolRef,
                 selectedShapesRef,
-                deleteObjectRef,
+                erasableShapesRef,
                 throttleSyncShape,
             });
         });
@@ -270,9 +270,9 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 startPointRef,
                 selectedToolRef,
                 selectedShapesRef,
-                deleteObjectRef,
+                erasableShapesRef,
                 setTool,
-                setCurrentNode,
+                setSelectedNode,
                 throttleSyncShape,
                 handleBuildRecord: recordAction.handleBuildRecord,
             });
@@ -284,7 +284,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 tr: konva.tr,
                 ar: konva.ar,
                 hasDraggedRef,
-                setCurrentNode,
+                setSelectedNode,
             });
         });
 
@@ -295,7 +295,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 tr: konva.tr,
                 ar: konva.ar,
                 isEditing,
-                setCurrentNode,
+                setSelectedNode,
                 throttleSyncShape,
                 handleBuildRecord: recordAction.handleBuildRecord,
             });
@@ -312,7 +312,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 nodePointsRef,
                 selectedShapesRef,
                 prevRecordRef,
-                setCurrentNode,
+                setSelectedNode,
             });
         });
 
@@ -335,7 +335,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 nodePointsRef,
                 selectedShapesRef,
                 prevRecordRef,
-                setCurrentNode,
+                setSelectedNode,
                 handleBuildRecord: recordAction.handleBuildRecord,
             });
         });
@@ -345,7 +345,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 tr: konva.tr,
                 selectedShapesRef,
                 prevRecordRef,
-                setCurrentNode,
+                setSelectedNode,
             });
         });
 
@@ -360,7 +360,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 nodePointsRef,
                 selectedShapesRef,
                 prevRecordRef,
-                setCurrentNode,
+                setSelectedNode,
                 handleBuildRecord: recordAction.handleBuildRecord,
             });
         });
@@ -371,7 +371,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         });
 
         konva.stage.on("scaleXChange", (e: any) => {
-            setCurrentNode(null);
+            setSelectedNode(null);
             konva.ar.updateStyle();
             setZoom(Math.round(e.newVal * 100));
         });
