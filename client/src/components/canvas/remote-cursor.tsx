@@ -8,29 +8,17 @@ import { useUserStore } from "@/stores/room/useUserStore";
 import { socket } from "@/utils/socket";
 
 const CURSOR_COLORS = [
-    "#FF6B6B",
-    "#4ECDC4",
-    "#45B7D1",
-    "#96CEB4",
-    "#FFEAA7",
-    "#DDA0DD",
-    "#98D8C8",
-    "#F7DC6F",
-    "#BB8FCE",
-    "#85C1E9",
-    "#82E0AA",
-    "#F8C471",
-    "#EC7063",
-    "#5DADE2",
-    "#58D68D",
-    "#F06292",
-    "#26C6DA",
-    "#AB47BC",
-    "#66BB6A",
-    "#FFA726",
+    { primary: "#FF5E5B", contrast: "#FFFFFF" },
+    { primary: "#FFDC5E", contrast: "#000000" },
+    { primary: "#06FFA5", contrast: "#000000" },
+    { primary: "#5E72EB", contrast: "#FFFFFF" },
+    { primary: "#FF8CC8", contrast: "#000000" },
+    { primary: "#00D4FF", contrast: "#000000" },
+    { primary: "#FFB347", contrast: "#000000" },
+    { primary: "#B47BFF", contrast: "#FFFFFF" },
 ];
 
-const getUserColor = (userKey: string): string => {
+const getUserColor = (userKey: string) => {
     let hash = 0;
     for (let i = 0; i < userKey.length; i++) {
         const char = userKey.charCodeAt(i);
@@ -115,14 +103,15 @@ export default function RemoteCursor() {
                     transition: "all 0.1s ease-out",
                 }}
             >
-                <CursorIcon color={color} />
+                <CursorIcon color={color.primary} />
                 {user?.name ? (
                     <div
                         style={{
                             borderRadius: 99,
                             margin: "-10px 10px",
                             padding: "1px 8px 0",
-                            backgroundColor: color,
+                            backgroundColor: color.primary,
+                            color: color.contrast,
                             border: "none",
                         }}
                     >

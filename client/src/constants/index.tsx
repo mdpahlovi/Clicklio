@@ -93,12 +93,12 @@ export const editors = [
 ];
 
 export const defaultColors = {
-    fill: ["#FFF6B6", "#F8D3AF", "#FFC6C6", "#ADF0C7", "#C6DCFF", "#DEDAFF"],
-    stroke: ["#FFDC4A", "#FE9F4D", "#FF6464", "#2DC75C", "#659DF2", "#8F7FEE"],
+    fill: ["#FFF6B6", "#F8D3AF", "#FFC6C6", "#ADF0C7", "#C6DCFF", "#DEDAFF", "#FFE0D6", "#D4D4D4"],
+    stroke: ["#FFDC4A", "#FE9F4D", "#FF6464", "#2DC75C", "#659DF2", "#8F7FEE", "#FF9B85", "#737373"],
 };
 
 export const getRandomColor = () => {
-    const index = (Math.random() * 6) | 0;
+    const index = (Math.random() * 8) | 0;
 
     return {
         fill: defaultColors.fill[index],

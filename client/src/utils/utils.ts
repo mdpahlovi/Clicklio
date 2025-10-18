@@ -3,7 +3,7 @@ import Konva from "konva";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type { ClassValue } from "clsx";
-import type { Action } from "@/types";
+import type { Action, NodePoints } from "@/types";
 import type { Anchor } from "@/constants/konva/Anchor";
 
 export const getRandomName = () => {
@@ -237,50 +237,49 @@ type Guide = {
     orientation: "H" | "V";
 };
 
-export function getNodesPoints(
-    contentLayer: Konva.Layer,
-    overlayLayer: Konva.Layer,
-    stage: Konva.Stage,
-    tNode: Konva.Shape
-): { vPoints: Array<number>; hPoints: Array<number> } {
+export function getNodesPoints(contentLayer: Konva.Layer, overlayLayer: Konva.Layer, stage: Konva.Stage, tNode: Konva.Shape): NodePoints {
     const transform = stage.getAbsoluteTransform().copy().invert();
     const topLeft = transform.point({ x: 0, y: 0 });
     const bottomRight = transform.point({ x: stage.width(), y: stage.height() });
 
-    const vPoints = [topLeft.x, (topLeft.x + bottomRight.x) / 2, bottomRight.x];
-    const hPoints = [topLeft.y, (topLeft.y + bottomRight.y) / 2, bottomRight.y];
+    const vPoints = new Set([topLeft.x, (topLeft.x + bottomRight.x) / 2, bottomRight.x]);
+    const hPoints = new Set([topLeft.y, (topLeft.y + bottomRight.y) / 2, bottomRight.y]);
 
     const allNode = [...contentLayer.getChildren(), ...overlayLayer.getChildren()];
 
     for (const node of allNode) {
-        if (Object.is(node, tNode)) continue;
+        if (Object.is(node, tNode) && tNode.className === "Freehand") continue;
 
         if (node instanceof Konva.Line || node instanceof Konva.Arrow) {
             const points = node.points();
             const x = node.x();
             const y = node.y();
 
-            vPoints.push(points[0] + x, points[2] + x);
-            hPoints.push(points[1] + y, points[3] + y);
+            vPoints.add(points[0] + x);
+            vPoints.add(points[2] + x);
+            hPoints.add(points[1] + y);
+            hPoints.add(points[3] + y);
         } else {
             const x = node.x();
             const y = node.y();
             const width = node.width();
             const height = node.height();
 
-            vPoints.push(x, x + width / 2, x + width);
-            hPoints.push(y, y + height / 2, y + height);
+            vPoints.add(x);
+            vPoints.add(x + width / 2);
+            vPoints.add(x + width);
+            hPoints.add(y);
+            hPoints.add(y + height / 2);
+            hPoints.add(y + height);
         }
     }
 
     return { vPoints, hPoints };
 }
 
-export function getClosePoints(
-    nodePoints: { vPoints: Array<number>; hPoints: Array<number> },
-    stage: Konva.Stage,
-    tNode: Konva.Shape
-): Array<Guide> {
+export function getClosePoints(nodePoints: NodePoints, stage: Konva.Stage, tNode: Konva.Shape): Array<Guide> {
+    if (tNode.className === "Freehand") return [];
+
     const tNodeVPoints: Array<{ guide: number; offset: number }> = [];
     const tNodeHPoints: Array<{ guide: number; offset: number }> = [];
 

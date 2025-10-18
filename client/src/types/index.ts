@@ -59,8 +59,8 @@ export type ActionsProps = {
 };
 
 export type NodePoints = {
-    vPoints: Array<number>;
-    hPoints: Array<number>;
+    vPoints: Set<number>;
+    hPoints: Set<number>;
 };
 
 export type InitializeKonva = {
