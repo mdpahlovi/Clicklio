@@ -6,15 +6,16 @@ import { MinusIcon, PlusIcon, TypographyIcon } from "@/components/icons";
 import { NavigationMenuContent, NavigationMenuItem, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import { fontFamilyOptions } from "@/constants";
+import { useCanvas } from "@/contexts/CanvasContext";
 import { cn } from "@/utils/utils";
 
 export default function Text({ currentObject, handleEdit }: FloatingMenuItemProps) {
     const [fontFamily, setFontFamily] = useState("");
-    const [fontSize, setFontSize] = useState(0);
+    const [fontSize, setFontSize] = useState("");
 
     useEffect(() => {
         setFontFamily(currentObject.fontFamily ? currentObject.fontFamily : "");
-        setFontSize(currentObject.fontSize ? Number(currentObject.fontSize) : 0);
+        setFontSize(currentObject.fontSize ? currentObject.fontSize : "");
     }, [currentObject]);
 
     const debouncedEdit = useDebouncedCallback((value: string) => {
@@ -41,7 +42,7 @@ export default function Text({ currentObject, handleEdit }: FloatingMenuItemProp
                                     handleEdit({ attr: "fontFamily", value: option.value });
                                 }}
                                 className={cn(
-                                    "px-2 py-1 w-32 rounded text-xs text-left flex items-center gap-2",
+                                    "px-2 py-1 w-32 rounded text-xs text-left flex items-center gap-2 cursor-pointer",
                                     selected ? "bg-primary text-primary-foreground" : "hover:bg-border/50 dark:hover:bg-border/75"
                                 )}
                             >
@@ -57,7 +58,9 @@ export default function Text({ currentObject, handleEdit }: FloatingMenuItemProp
                     value={fontSize}
                     onValueChange={(value) => {
                         setFontSize(value);
-                        debouncedEdit(value.toString());
+                        if (Number.isInteger(Number(value))) {
+                            debouncedEdit(value.toString());
+                        }
                     }}
                 />
             </Tooltip>
@@ -66,31 +69,44 @@ export default function Text({ currentObject, handleEdit }: FloatingMenuItemProp
 }
 
 type InputProps = {
-    value: number;
-    onValueChange: (value: number) => void;
+    value: string;
+    onValueChange: (value: string) => void;
 };
 
 function Input({ value, onValueChange }: InputProps) {
+    const { isEditing } = useCanvas();
+
     return (
         <div className="relative bg-background text-foreground">
             <input
                 type="number"
                 value={value}
-                onChange={(e) => {
-                    const numValue = Number(e.target.value);
-                    if (!isNaN(numValue)) {
-                        onValueChange(numValue);
-                    }
-                }}
+                onChange={(e) => onValueChange(e.target.value)}
+                onFocus={() => (isEditing.current = true)}
+                onBlur={() => (isEditing.current = false)}
                 className={cn(
                     "w-14 pl-3 pr-7 py-2 focus:outline-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 )}
             />
             <div className="absolute h-full right-0 top-0 grid grid-rows-2 border-l divide-y">
-                <button className="px-0.5" onClick={() => onValueChange(Number(value) + 1)}>
+                <button
+                    className="px-0.5 cursor-pointer"
+                    onClick={() => {
+                        if (Number.isInteger(Number(value))) {
+                            onValueChange((Number(value) + 1).toString());
+                        }
+                    }}
+                >
                     <PlusIcon size={12} />
                 </button>
-                <button className="px-0.5" onClick={() => onValueChange(Math.max(Number(value) - 1, 1))}>
+                <button
+                    className="px-0.5 cursor-pointer"
+                    onClick={() => {
+                        if (Number.isInteger(Number(value))) {
+                            onValueChange((Number(value) - 1).toString());
+                        }
+                    }}
+                >
                     <MinusIcon size={12} />
                 </button>
             </div>

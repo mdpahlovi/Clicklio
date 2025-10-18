@@ -336,38 +336,49 @@ export const handleCanvasDoubleClick = ({
     isEditing.current = true;
     tNode.hide();
 
-    const textRect = tNode.getClientRect();
+    const absPos = tNode.getAbsolutePosition();
 
-    const textarea = document.createElement("textarea");
-    document.body.appendChild(textarea);
+    const editableDiv = document.createElement("div");
+    document.body.appendChild(editableDiv);
 
-    textarea.value = tNode.text();
-    textarea.style.position = "absolute";
-    textarea.style.top = textRect.y + "px";
-    textarea.style.left = textRect.x + "px";
-    textarea.style.width = textRect.width + "px";
-    textarea.style.height = textRect.height + "px";
-    textarea.style.fontSize = tNode.fontSize() * stage.scaleX() + "px";
-    textarea.style.border = "1px dashed #6729FF";
-    textarea.style.padding = "0px";
-    textarea.style.margin = "0px";
-    textarea.style.overflow = "hidden";
-    textarea.style.background = "none";
-    textarea.style.outline = "none";
-    textarea.style.resize = "none";
-    textarea.style.lineHeight = tNode.lineHeight().toString();
-    textarea.style.fontFamily = tNode.fontFamily();
-    textarea.style.transformOrigin = "left top";
-    textarea.style.textAlign = tNode.align();
-    textarea.style.color = tNode.fill().toString();
+    editableDiv.contentEditable = "true";
+    editableDiv.innerText = tNode.text();
+    editableDiv.style.position = "absolute";
+    editableDiv.style.top = absPos.y + "px";
+    editableDiv.style.left = absPos.x + "px";
+    if (tNode.width() < 256) {
+        editableDiv.style.minWidth = tNode.width() + "px";
+        editableDiv.style.maxWidth = "256px";
+    } else {
+        editableDiv.style.width = tNode.width() + "px";
+    }
+    editableDiv.style.minHeight = tNode.height() + "px";
+    editableDiv.style.transform = "scale(" + stage.scaleX() + ")";
+    editableDiv.style.fontSize = tNode.fontSize() + "px";
+    editableDiv.style.border = "none";
+    editableDiv.style.padding = "0px";
+    editableDiv.style.margin = "0px";
+    editableDiv.style.background = "none";
+    editableDiv.style.outline = "none";
+    editableDiv.style.lineHeight = tNode.lineHeight().toString();
+    editableDiv.style.fontFamily = tNode.fontFamily();
+    editableDiv.style.transformOrigin = "left top";
+    editableDiv.style.textAlign = tNode.align();
+    editableDiv.style.color = tNode.fill().toString();
 
-    textarea.focus();
+    editableDiv.focus();
 
-    function removeTextarea() {
+    const range = document.createRange();
+    range.selectNodeContents(editableDiv);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+
+    function removeEditableDiv() {
         isEditing.current = false;
         tNode.show();
-        textarea.parentNode?.removeChild(textarea);
-        window.removeEventListener("click", removeTextarea);
+        editableDiv.parentNode?.removeChild(editableDiv);
+        window.removeEventListener("click", removeEditableDiv);
 
         if (tNode.id()) {
             handleBuildRecord({
@@ -385,22 +396,28 @@ export const handleCanvasDoubleClick = ({
         setTransformer(tr, ar, [tNode], setSelectedNode);
     }
 
-    textarea.addEventListener("keydown", function (ke) {
+    editableDiv.addEventListener("keydown", function (ke) {
+        if (ke.ctrlKey || ke.metaKey) {
+            if (["b", "i", "u"].includes(ke.key.toLowerCase())) {
+                ke.preventDefault();
+            }
+        }
+
         if (ke.key === "Enter" && !ke.shiftKey) {
             ke.preventDefault();
-            removeTextarea();
+            removeEditableDiv();
         } else if (ke.key === "Escape") {
             ke.preventDefault();
-            removeTextarea();
+            removeEditableDiv();
         }
     });
 
-    textarea.addEventListener("input", function () {
-        textarea.style.height = "auto";
-        textarea.style.height = textarea.scrollHeight + "px";
+    editableDiv.addEventListener("input", function () {
+        const text = editableDiv.innerText;
 
-        tNode.setText(textarea.value);
-        tNode.height(Math.round(textarea.scrollHeight / stage.scaleX()));
+        tNode.setText(text);
+        tNode.width(this.clientWidth);
+        tNode.height(this.clientHeight);
 
         if (tNode.id()) {
             const shapeId = tNode.id();
@@ -414,8 +431,16 @@ export const handleCanvasDoubleClick = ({
         }
     });
 
+    editableDiv.addEventListener("paste", function (ce) {
+        ce.preventDefault();
+        const text = ce.clipboardData?.getData("text/plain");
+        if (text) {
+            document.execCommand("insertText", false, text);
+        }
+    });
+
     setTimeout(() => {
-        window.addEventListener("click", removeTextarea);
+        window.addEventListener("click", removeEditableDiv);
     });
 };
 
