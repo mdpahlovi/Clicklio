@@ -44,5 +44,5 @@ export default function Navbar({ room }: NavbarProps) {
 }
 
 function NavbarSheet({ className, ...props }: React.ComponentProps<"div">) {
-    return <div className={cn("bg-background border shadow fixed top-4 z-10 p-1 rounded-full flex", className)} {...props} />;
+    return <div className={cn("bg-background border fixed top-4 z-10 p-1 rounded-full flex", className)} {...props} />;
 }

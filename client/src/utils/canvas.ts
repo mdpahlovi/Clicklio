@@ -18,11 +18,13 @@ import type {
 import { guideLineConfig, selectRectConfig, transformerConfig } from "@/constants";
 import { Anchor } from "@/constants/konva/Anchor";
 import { Freehand } from "@/constants/konva/Freehand";
+import { GridLayer } from "@/constants/konva/GridLayer";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { getClosePoints, getNodes, getNodesPoints, hideGuideLines, round, setTransformer, showGuideLines } from "@/utils/utils";
 
 export const initializeKonva = ({
     stageRef,
+    gridLayerRef,
     controlLayerRef,
     contentLayerRef,
     sessionLayerRef,
@@ -36,6 +38,7 @@ export const initializeKonva = ({
         height: window.innerHeight,
     });
 
+    const gridLayer = new GridLayer();
     const controlLayer = new Konva.Layer();
     const contentLayer = new Konva.Layer();
     const sessionLayer = new Konva.Layer();
@@ -48,6 +51,7 @@ export const initializeKonva = ({
     const hL = new Konva.Line(guideLineConfig);
 
     stageRef.current = stage;
+    gridLayerRef.current = gridLayer;
     controlLayerRef.current = controlLayer;
     contentLayerRef.current = contentLayer;
     sessionLayerRef.current = sessionLayer;
@@ -55,7 +59,7 @@ export const initializeKonva = ({
     trRef.current = tr;
     arRef.current = ar;
 
-    stage.add(contentLayer, sessionLayer, controlLayer);
+    stage.add(gridLayer, contentLayer, sessionLayer, controlLayer);
     controlLayer.add(tr);
     controlLayer.add(ar);
     controlLayer.add(vL);
@@ -197,7 +201,6 @@ export const handleCanvasMouseUp = ({
     erasableShapesRef,
     throttleSyncShape,
     handleBuildRecord,
-    setTool,
     setSelectedNode,
 }: CanvasMouseUp) => {
     if (selectedToolRef.current === "panning") {
@@ -248,15 +251,14 @@ export const handleCanvasMouseUp = ({
     if (selectedShapesRef.current.length) {
         const shape = selectedShapesRef.current[0];
 
-        const clRect = shape.getClientRect();
+        const boundingRect = shape.getClientRect();
 
-        if (clRect.width > 10 || clRect.height > 10) {
+        if (boundingRect.width > 10 || boundingRect.height > 10) {
             handleBuildRecord({
                 kind: "action",
                 type: "CREATE",
                 shapes: [shape],
             });
-            setTransformer(tr, ar, [shape], setSelectedNode);
         } else {
             shape.destroy();
             throttleSyncShape({
@@ -268,10 +270,8 @@ export const handleCanvasMouseUp = ({
     }
 
     startPointRef.current = null;
-    selectedToolRef.current = "select";
     selectedShapesRef.current = [];
     erasableShapesRef.current = null;
-    setTool("select");
 };
 
 export const handleCanvasClick = ({ e, tr, ar, hasDraggedRef, setSelectedNode }: CanvasClick) => {

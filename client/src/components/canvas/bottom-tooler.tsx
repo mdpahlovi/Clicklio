@@ -94,7 +94,7 @@ export default function BottomTooler() {
 }
 
 function BottomToolbarSheet({ className, ...props }: React.ComponentProps<typeof ButtonGroup>) {
-    return <ButtonGroup className={cn("bg-background border shadow fixed bottom-4 z-10 p-1 flex rounded-full", className)} {...props} />;
+    return <ButtonGroup className={cn("bg-background border fixed bottom-4 z-10 p-1 flex rounded-full", className)} {...props} />;
 }
 
 function ScreenRecordLoader() {

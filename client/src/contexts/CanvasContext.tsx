@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
+import type { Anchor } from "@/constants/konva/Anchor";
+import type { GridLayer } from "@/constants/konva/GridLayer";
 import type { NodePoints, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
-import type { Anchor } from "@/constants/konva/Anchor";
 import { ThrottleHelper } from "@/constants/throttle-helper";
 import { useRecordActions } from "@/hooks/useRecordActions";
 import { useShapesActions } from "@/hooks/useShapesActions";
@@ -80,6 +81,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
     const roomRef = useRef<string | null>(null);
     const stageRef = useRef<Konva.Stage | null>(null);
+    const gridLayerRef = useRef<GridLayer | null>(null);
     const controlLayerRef = useRef<Konva.Layer | null>(null);
     const contentLayerRef = useRef<Konva.Layer | null>(null);
     const sessionLayerRef = useRef<Konva.Layer | null>(null);
@@ -218,6 +220,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     useEffect(() => {
         const konva = initializeKonva({
             stageRef,
+            gridLayerRef,
             controlLayerRef,
             contentLayerRef,
             sessionLayerRef,
@@ -262,7 +265,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 selectedToolRef,
                 selectedShapesRef,
                 erasableShapesRef,
-                setTool,
                 setSelectedNode,
                 throttleSyncShape,
                 handleBuildRecord: recordActions.handleBuildRecord,
@@ -405,7 +407,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     };
     return (
         <CanvasContext.Provider value={value}>
-            <div id="canvas" className="absolute inset-0" />
+            <div id="canvas" />
             {children}
         </CanvasContext.Provider>
     );

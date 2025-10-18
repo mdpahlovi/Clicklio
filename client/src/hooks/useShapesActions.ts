@@ -23,7 +23,7 @@ export function useShapesActions({ stageRef, contentLayerRef, trRef, arRef, thro
     const setTool = useCanvasStore((state) => state.setTool);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
-    const copiedObjectRef = React.useRef<Array<Konva.Shape> | null>(null);
+    const copiedShapesRef = React.useRef<Array<Konva.Shape> | null>(null);
     const prevRecordRef = useRef<Array<ShapeEvent>>([]);
 
     const debouncedBuildRecord = useDebouncedCallback((shapes: Array<Konva.Shape>) => {
@@ -49,86 +49,12 @@ export function useShapesActions({ stageRef, contentLayerRef, trRef, arRef, thro
         prevRecordRef.current = [];
     }, 500);
 
-    const checkInit = useCallback(() => {
-        const layer = contentLayerRef.current;
+    const handleEdit = useCallback(({ attr, value }: EditProps) => {
         const tr = trRef.current;
         const ar = arRef.current;
+        if (!tr || !ar) return;
 
-        if (!layer || !tr || !ar) return null;
-
-        return { layer, tr, ar };
-    }, []);
-
-    const copyShape = useCallback(() => {
-        const init = checkInit();
-        if (!init) return [];
-
-        return getNodes(init.tr, init.ar).filter((node) => node.id());
-    }, []);
-
-    const createShapes = useCallback((shapes: Array<Konva.Shape>) => {
-        if (!shapes.length) return [];
-
-        const init = checkInit();
-        if (!init) return [];
-
-        const copiedObject: Array<Konva.Shape> = [];
-        shapes.forEach((shape) => {
-            const newShape = shape.clone();
-
-            newShape.setAttrs({
-                x: shape.x() + 20,
-                y: shape.y() + 20,
-                id: uuid(),
-            });
-
-            throttleSyncShape({
-                type: "CREATE",
-                shapeId: newShape.id(),
-                shapeData: newShape.toObject(),
-            });
-
-            init.layer.add(newShape);
-            copiedObject.push(newShape);
-        });
-
-        handleBuildRecord({
-            kind: "action",
-            type: "CREATE",
-            shapes: copiedObject,
-        });
-        setTransformer(init.tr, init.ar, copiedObject, setSelectedNode);
-        return copiedObject;
-    }, []);
-
-    const deleteShapes = useCallback((shapes: Array<Konva.Shape>) => {
-        if (!shapes.length) return;
-
-        const init = checkInit();
-        if (!init) return;
-
-        shapes.forEach((shape) => {
-            shape.destroy();
-            throttleSyncShape({
-                type: "DELETE",
-                shapeId: shape.id(),
-                shapeData: null,
-            });
-        });
-
-        handleBuildRecord({
-            kind: "action",
-            type: "DELETE",
-            shapes: shapes,
-        });
-        setTransformer(init.tr, init.ar, [], setSelectedNode);
-    }, []);
-
-    const handleEdit = useCallback(({ attr, value }: EditProps) => {
-        const init = checkInit();
-        if (!init) return;
-
-        const nodes = getNodes(init.tr, init.ar);
+        const nodes = getNodes(tr, ar);
         if (!nodes.length) return;
 
         if (prevRecordRef.current.length === 0) {
@@ -191,39 +117,107 @@ export function useShapesActions({ stageRef, contentLayerRef, trRef, arRef, thro
         debouncedBuildRecord(nodes);
     }, []);
 
+    const getSelectedShapes = useCallback(() => {
+        const tr = trRef.current;
+        const ar = arRef.current;
+        if (!tr || !ar) return [];
+
+        return getNodes(tr, ar).filter((node) => node.id());
+    }, []);
+
+    const createShapes = useCallback((shapes: Array<Konva.Shape>) => {
+        const layer = contentLayerRef.current;
+        const tr = trRef.current;
+        const ar = arRef.current;
+        if (!layer || !tr || !ar || !shapes.length) return [];
+
+        const newShapes: Array<Konva.Shape> = [];
+        shapes.forEach((shape) => {
+            const newShape = shape.clone();
+
+            newShape.setAttrs({
+                x: shape.x() + 20,
+                y: shape.y() + 20,
+                id: uuid(),
+            });
+
+            throttleSyncShape({
+                type: "CREATE",
+                shapeId: newShape.id(),
+                shapeData: newShape.toObject(),
+            });
+
+            layer.add(newShape);
+            newShapes.push(newShape);
+        });
+
+        handleBuildRecord({
+            kind: "action",
+            type: "CREATE",
+            shapes: newShapes,
+        });
+
+        setTransformer(tr, ar, newShapes, setSelectedNode);
+        return newShapes;
+    }, []);
+
+    const deleteShapes = useCallback((shapes: Array<Konva.Shape>) => {
+        const layer = contentLayerRef.current;
+        const tr = trRef.current;
+        const ar = arRef.current;
+        if (!layer || !tr || !ar || !shapes.length) return;
+
+        shapes.forEach((shape) => {
+            shape.destroy();
+            throttleSyncShape({
+                type: "DELETE",
+                shapeId: shape.id(),
+                shapeData: null,
+            });
+        });
+
+        handleBuildRecord({
+            kind: "action",
+            type: "DELETE",
+            shapes: shapes,
+        });
+
+        setTransformer(tr, ar, [], setSelectedNode);
+    }, []);
+
     const handleCopy = useCallback(() => {
-        copiedObjectRef.current = copyShape();
+        copiedShapesRef.current = getSelectedShapes();
     }, []);
 
     const handleCut = useCallback(() => {
-        const copiedObject = copyShape();
-        if (!copiedObject.length) return;
+        const selectedShapes = getSelectedShapes();
+        if (!selectedShapes.length) return;
 
-        copiedObjectRef.current = copiedObject;
-        deleteShapes(copiedObject);
+        copiedShapesRef.current = selectedShapes;
+        deleteShapes(selectedShapes);
     }, []);
 
     const handlePaste = useCallback(() => {
-        const copiedObject = copiedObjectRef.current;
-        if (!copiedObject?.length) return;
+        const copiedShapes = copiedShapesRef.current;
+        if (!copiedShapes?.length) return;
 
-        const pastedObject = createShapes(copiedObject);
-        copiedObjectRef.current = pastedObject;
+        const pastedShapes = createShapes(copiedShapes);
+        copiedShapesRef.current = pastedShapes;
     }, []);
 
     const handleDuplicate = useCallback(() => {
-        const copiedObject = copyShape();
-        if (!copiedObject.length) return;
+        const selectedShapes = getSelectedShapes();
+        if (!selectedShapes.length) return;
 
-        const pastedObject = createShapes(copiedObject);
-        copiedObjectRef.current = pastedObject;
+        const duplicatedShapes = createShapes(selectedShapes);
+        copiedShapesRef.current = duplicatedShapes;
     }, []);
 
     const handleDelete = useCallback(() => {
-        const copiedObject = copyShape();
-        if (!copiedObject.length) return;
+        const selectedShapes = getSelectedShapes();
+        if (!selectedShapes.length) return;
 
-        deleteShapes(copiedObject);
+        deleteShapes(selectedShapes);
     }, []);
 
     const handleImageUpload = useCallback(() => {

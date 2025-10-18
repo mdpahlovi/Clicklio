@@ -144,7 +144,7 @@ export default function Toolbar() {
 
 function ToolbarSheet({ children }: React.PropsWithChildren) {
     return (
-        <Menubar className="bg-background border shadow fixed top-1/2 left-4 z-10 grid gap-1 p-1 transform -translate-y-1/2 rounded-full">
+        <Menubar className="bg-background border fixed top-1/2 left-4 z-10 grid gap-1 p-1 transform -translate-y-1/2 rounded-full">
             {children}
         </Menubar>
     );

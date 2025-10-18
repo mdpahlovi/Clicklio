@@ -1,6 +1,7 @@
+import type { Anchor } from "@/constants/konva/Anchor";
+import type { GridLayer } from "@/constants/konva/GridLayer";
 import type { EditProps } from "@/hooks/useShapesActions";
 import type Konva from "konva";
-import type { Anchor } from "@/constants/konva/Anchor";
 
 export type Action = "CREATE" | "UPDATE" | "DELETE";
 
@@ -63,6 +64,7 @@ export type NodePoints = {
 
 export type InitializeKonva = {
     stageRef: React.RefObject<Konva.Stage | null>;
+    gridLayerRef: React.RefObject<GridLayer | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     controlLayerRef: React.RefObject<Konva.Layer | null>;
     sessionLayerRef: React.RefObject<Konva.Layer | null>;
@@ -110,7 +112,6 @@ export type CanvasMouseUp = {
     erasableShapesRef: React.RefObject<Map<string, Konva.Shape> | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
-    setTool: (tool: Tool) => void;
     setSelectedNode: (node: Konva.Shape | null) => void;
 };
 
