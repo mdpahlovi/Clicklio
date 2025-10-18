@@ -1,5 +1,6 @@
 import type { Anchor } from "@/constants/konva/Anchor";
 import type { GridLayer } from "@/constants/konva/GridLayer";
+import type { SpeedTracker } from "@/constants/speed-tracker";
 import type { EditProps } from "@/hooks/useShapesActions";
 import type Konva from "konva";
 
@@ -154,6 +155,7 @@ export type CanvasDragMove = {
     vL: Konva.Line;
     hL: Konva.Line;
     nodePointsRef: React.RefObject<NodePoints | null>;
+    speedTrackerRef: React.RefObject<SpeedTracker>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     throttleSyncShape: (event: ShapeEvent) => void;
 };
@@ -164,6 +166,7 @@ export type CanvasDragEnd = {
     vL: Konva.Line;
     hL: Konva.Line;
     nodePointsRef: React.RefObject<NodePoints | null>;
+    speedTrackerRef: React.RefObject<SpeedTracker>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
     setSelectedNode: (node: Konva.Shape | null) => void;

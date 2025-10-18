@@ -461,7 +461,17 @@ export const handleCanvasDragStart = ({
     setSelectedNode(null);
 };
 
-export const handleCanvasDragMove = ({ e, stage, ar, vL, hL, nodePointsRef, selectedShapesRef, throttleSyncShape }: CanvasDragMove) => {
+export const handleCanvasDragMove = ({
+    e,
+    stage,
+    ar,
+    vL,
+    hL,
+    nodePointsRef,
+    speedTrackerRef,
+    selectedShapesRef,
+    throttleSyncShape,
+}: CanvasDragMove) => {
     if (e.target instanceof Konva.Stage) return;
     if (!selectedShapesRef.current.length) return;
 
@@ -472,27 +482,31 @@ export const handleCanvasDragMove = ({ e, stage, ar, vL, hL, nodePointsRef, sele
     let tNode = e.target;
 
     if (shapes.length === 1 && points) {
-        const closePoints = getClosePoints(points, stage, tNode);
+        speedTrackerRef.current.update(tNode.x(), tNode.y());
 
-        if (closePoints.length) {
-            showGuideLines(closePoints, stage, vL, hL);
+        if (speedTrackerRef.current.getSpeed() < 150) {
+            const closePoints = getClosePoints(points, stage, tNode);
 
-            const currPos = tNode.position();
+            if (closePoints.length) {
+                showGuideLines(closePoints, stage, vL, hL);
 
-            closePoints.forEach((cp) => {
-                switch (cp.orientation) {
-                    case "V": {
-                        currPos.x = cp.lineGuide + cp.offset;
-                        break;
+                const currPos = tNode.position();
+
+                closePoints.forEach((cp) => {
+                    switch (cp.orientation) {
+                        case "V": {
+                            currPos.x = cp.lineGuide + cp.offset;
+                            break;
+                        }
+                        case "H": {
+                            currPos.y = cp.lineGuide + cp.offset;
+                            break;
+                        }
                     }
-                    case "H": {
-                        currPos.y = cp.lineGuide + cp.offset;
-                        break;
-                    }
-                }
-            });
+                });
 
-            tNode.position(currPos);
+                tNode.position(currPos);
+            }
         }
     }
 
@@ -520,6 +534,7 @@ export const handleCanvasDragEnd = ({
     vL,
     hL,
     nodePointsRef,
+    speedTrackerRef,
     selectedShapesRef,
     prevRecordRef,
     setSelectedNode,
@@ -553,6 +568,7 @@ export const handleCanvasDragEnd = ({
     selectedShapesRef.current = [];
     prevRecordRef.current = [];
     nodePointsRef.current = null;
+    speedTrackerRef.current.reset();
 
     if (currShapes.length === 1) setTransformer(tr, ar, currShapes, setSelectedNode);
 };

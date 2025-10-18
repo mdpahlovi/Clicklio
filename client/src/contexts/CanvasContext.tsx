@@ -5,6 +5,7 @@ import type { GridLayer } from "@/constants/konva/GridLayer";
 import type { NodePoints, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
 import { ThrottleHelper } from "@/constants/throttle-helper";
+import { SpeedTracker } from "@/constants/speed-tracker";
 import { useRecordActions } from "@/hooks/useRecordActions";
 import { useShapesActions } from "@/hooks/useShapesActions";
 import { useVideoChat } from "@/hooks/useVideoChat";
@@ -98,6 +99,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const erasableShapesRef = useRef<Map<string, Konva.Shape> | null>(null);
     const prevRecordRef = useRef<Array<ShapeEvent>>([]);
     const nodePointsRef = useRef<NodePoints | null>(null);
+    const speedTrackerRef = useRef<SpeedTracker>(new SpeedTracker());
 
     const throttleHelperRef = useRef<ThrottleHelper | null>(null);
 
@@ -159,6 +161,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             vL,
             hL,
             nodePointsRef,
+            speedTrackerRef,
             selectedShapesRef,
             throttleSyncShape,
         });
@@ -326,6 +329,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 vL: konva.vL,
                 hL: konva.hL,
                 nodePointsRef,
+                speedTrackerRef,
                 selectedShapesRef,
                 prevRecordRef,
                 setSelectedNode,
@@ -351,6 +355,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 vL: konva.vL,
                 hL: konva.hL,
                 nodePointsRef,
+                speedTrackerRef,
                 selectedShapesRef,
                 prevRecordRef,
                 setSelectedNode,

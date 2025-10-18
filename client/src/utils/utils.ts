@@ -284,7 +284,7 @@ export function getClosePoints(
     const tNodeVPoints: Array<{ guide: number; offset: number }> = [];
     const tNodeHPoints: Array<{ guide: number; offset: number }> = [];
 
-    const sTolerance = 8 / stage.scaleX();
+    const sTolerance = 10 / stage.scaleX();
 
     if (tNode.name().includes("Anchor_")) {
         const x = tNode.x();
