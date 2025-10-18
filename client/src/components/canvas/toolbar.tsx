@@ -119,7 +119,7 @@ export default function Toolbar() {
                                         </Button>
                                     </MenubarTrigger>
                                 </Tooltip>
-                                <MenubarContent className="rounded-full flex gap-1" side="right">
+                                <MenubarContent align="center" className="rounded-full flex gap-1" side="right">
                                     {children?.map((child, childIndex) => (
                                         <Tooltip key={childIndex} content={child.name} side="top">
                                             <Button

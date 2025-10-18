@@ -248,7 +248,7 @@ export function getNodesPoints(contentLayer: Konva.Layer, overlayLayer: Konva.La
     const allNode = [...contentLayer.getChildren(), ...overlayLayer.getChildren()];
 
     for (const node of allNode) {
-        if (Object.is(node, tNode) && tNode.className === "Freehand") continue;
+        if (Object.is(node, tNode) || tNode.className === "Freehand") continue;
 
         if (node instanceof Konva.Line || node instanceof Konva.Arrow) {
             const points = node.points();

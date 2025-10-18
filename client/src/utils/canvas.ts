@@ -254,6 +254,7 @@ export const handleCanvasMouseUp = ({
         const boundingRect = shape.getClientRect();
 
         if (boundingRect.width > 10 || boundingRect.height > 10) {
+            if (shape instanceof Freehand) shape.deletePoints();
             handleBuildRecord({
                 kind: "action",
                 type: "CREATE",

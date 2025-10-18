@@ -49,6 +49,10 @@ export class Freehand extends Konva.Path {
         const stroke = getStroke(this._points, options);
         this.data(getSvgPathFromStroke(stroke));
     }
+
+    deletePoints() {
+        this._points = [];
+    }
 }
 
 Freehand.prototype.className = "Freehand";
