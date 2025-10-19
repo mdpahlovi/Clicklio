@@ -665,6 +665,13 @@ export const handleTransform = ({ selectedShapesRef, throttleSyncShape }: Canvas
 };
 
 export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: RenderShape) => {
+    let layer: Konva.Layer;
+    if (event.shapeId.includes("Session_")) {
+        layer = sessionLayer;
+    } else {
+        layer = contentLayer;
+    }
+
     if (event.type === "CREATE" && event.shapeData) {
         const shape = Konva.Node.create(event.shapeData, undefined);
         if (shape) {
@@ -679,11 +686,11 @@ export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: Render
                 };
             }
 
-            contentLayer.add(shape);
+            layer.add(shape);
             nodes.push(shape);
         }
     } else if (event.type === "UPDATE" && event.shapeData) {
-        const shape = contentLayer.findOne(`#${event.shapeId}`);
+        const shape = layer.findOne(`#${event.shapeId}`);
         if (shape) {
             const defaults = {
                 x: 0,
@@ -705,7 +712,7 @@ export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: Render
             nodes.push(shape);
         }
     } else if (event.type === "DELETE") {
-        const shape = contentLayer.findOne(`#${event.shapeId}`);
+        const shape = layer.findOne(`#${event.shapeId}`);
         if (shape) {
             shape.destroy();
         }

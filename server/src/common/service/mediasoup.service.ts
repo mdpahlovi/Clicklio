@@ -302,7 +302,7 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
         room: string,
         transportId: string,
         kind: mediasoup.types.MediaKind,
-        rtpParameters: mediasoup.types.RtpParameters,
+        rtpParameters: mediasoup.types.RtpParameters
     ) {
         const routerData = this.routers.get(room);
         if (!routerData) return { success: false, message: "Router not found" };
@@ -324,7 +324,11 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
             // Notify existing clients about the new producer
             client.to(room).emit("create:producer", { id: producer.id });
 
-            return { success: true, message: "Producer created successfully", data: { id: producer.id } };
+            return {
+                success: true,
+                message: "Producer created successfully",
+                data: { id: producer.id },
+            };
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {
             return { success: false, message: "Failed to create producer" };
@@ -398,7 +402,7 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
         room: string,
         transportId: string,
         producerId: string,
-        rtpCapabilities: mediasoup.types.RtpCapabilities,
+        rtpCapabilities: mediasoup.types.RtpCapabilities
     ) {
         const routerData = this.routers.get(room);
         if (!routerData) return { success: false, message: "Router not found" };
@@ -407,6 +411,9 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
 
         const transport = routerData.transports.get(transportId)?.transport;
         if (!transport) return { success: false, message: "Transport not found" };
+
+        const producer = routerData.producers.get(producerId)?.producer;
+        if (!producer) return { success: false, message: "Producer not found" };
 
         if (!routerData.router.canConsume({ producerId, rtpCapabilities })) {
             return { success: false, message: "Cannot consume this producer" };
@@ -429,7 +436,7 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
                 message: "Consumer created successfully",
                 data: {
                     id: consumer.id,
-                    clientId: client.id,
+                    clientId: producer.appData.clientId,
                     producerId,
                     kind: consumer.kind,
                     rtpParameters: consumer.rtpParameters,

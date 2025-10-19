@@ -256,8 +256,6 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
     }, []);
 
     useEffect(() => {
-        if (!roomRef.current) return;
-
         socket.on("create:producer", async ({ id }) => await createConsumer(id));
         socket.on("delete:producer", ({ producer }) => deleteProducer(producer));
 
