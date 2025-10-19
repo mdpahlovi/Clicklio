@@ -1,12 +1,11 @@
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useTransition } from "react";
+import { toast } from "react-toastify";
+import * as yup from "yup";
 import { useAppForm } from "@/components/form";
 import { GoogleIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { useAuthState } from "@/stores/auth/useAuthStore";
 import { authClient } from "@/utils/auth";
-import { useGoogleLogin } from "@react-oauth/google";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { toast } from "react-toastify";
-import * as yup from "yup";
 
 const signinSchema = yup.object().shape({
     email: yup.string().required("Please provide your email.").email("Please provide a valid email."),
@@ -23,14 +22,7 @@ export const Route = createFileRoute("/__auth/signin")({
 
 function SignInPage() {
     const navigate = useNavigate();
-
-    const oAuthSigninLoading = useAuthState((state) => state.oAuthSigninLoading);
-    const oAuthSignin = useAuthState((state) => state.oAuthSignin);
-
-    const googleSignin = useGoogleLogin({
-        onSuccess: (response) => oAuthSignin({ accessToken: response.access_token }, navigate),
-        onError: () => toast.error("Google signin failed"),
-    });
+    const [loading, startTransition] = useTransition();
 
     const form = useAppForm({
         defaultValues: { email: "", password: "" },
@@ -53,13 +45,13 @@ function SignInPage() {
     return (
         <>
             <div className="flex-1 flex items-center justify-center">
-                <div className="w-full max-w-xs grid gap-6">
+                <div className="w-full max-w-xs grid gap-4">
                     <div className="text-center grid gap-2">
                         <h2>Welcome back</h2>
                         <p>Please enter your details to sign in</p>
                     </div>
                     <form
-                        className="grid gap-4"
+                        className="mt-2 grid gap-4"
                         onSubmit={(e) => {
                             e.preventDefault();
                             form.handleSubmit();
@@ -73,11 +65,32 @@ function SignInPage() {
                         <form.AppForm>
                             <form.FormSubmit label="Sign in" />
                         </form.AppForm>
-                        <Button variant="outline" loading={oAuthSigninLoading} onClick={() => googleSignin()}>
-                            <GoogleIcon />
-                            Continue with Google
-                        </Button>
                     </form>
+                    <Button
+                        variant="outline"
+                        loading={loading}
+                        onClick={() => {
+                            startTransition(async () => {
+                                await authClient.signIn.social(
+                                    {
+                                        provider: "google",
+                                        callbackURL: import.meta.env.VITE_APP_CLIENT + "/signin",
+                                    },
+                                    {
+                                        onSuccess: () => {
+                                            navigate({ to: "/rooms" });
+                                        },
+                                        onError: ({ error }) => {
+                                            toast.error(error.message);
+                                        },
+                                    }
+                                );
+                            });
+                        }}
+                    >
+                        <GoogleIcon />
+                        Continue with Google
+                    </Button>
                 </div>
             </div>
             <p className="text-center">

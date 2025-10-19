@@ -1,10 +1,10 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { toast } from "react-toastify";
+import * as yup from "yup";
 import { useAppForm } from "@/components/form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/utils/auth";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { toast } from "react-toastify";
-import * as yup from "yup";
 
 const signupSchema = yup.object().shape({
     name: yup.string().required("Please provide your name"),

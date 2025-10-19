@@ -6,7 +6,7 @@ import { NotFoundComp } from "./components/ui/not-found-comp";
 import { ErrorComp } from "./components/ui/error-comp";
 
 // Create a new router instance
-export const getRouter = async () => {
+export const getRouter = () => {
     return createRouter({
         routeTree,
         scrollRestoration: true,

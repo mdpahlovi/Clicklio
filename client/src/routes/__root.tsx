@@ -2,8 +2,18 @@ import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
 import { ToastContainer } from "react-toastify";
 
 import appCss from "../styles.css?url";
+import { authClient } from "@/utils/auth";
 
 export const Route = createRootRoute({
+    beforeLoad: async () => {
+        const { data } = await authClient.getSession();
+
+        if (!data?.user) {
+            return { user: null, session: null };
+        } else {
+            return { user: data.user, session: data };
+        }
+    },
     head: () => ({
         meta: [
             {

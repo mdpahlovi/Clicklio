@@ -53,7 +53,7 @@ export const roomShape = pgTable(
 );
 
 export const roomRelations = relations(room, ({ one, many }) => ({
-    owner: one(user, {
+    ownerInfo: one(user, {
         fields: [room.ownerId],
         references: [user.id],
     }),
@@ -62,18 +62,18 @@ export const roomRelations = relations(room, ({ one, many }) => ({
 }));
 
 export const roomUserRelations = relations(roomUser, ({ one }) => ({
-    room: one(room, {
+    roomInfo: one(room, {
         fields: [roomUser.roomId],
         references: [room.id],
     }),
-    user: one(user, {
+    userInfo: one(user, {
         fields: [roomUser.userId],
         references: [user.id],
     }),
 }));
 
 export const roomShapeRelations = relations(roomShape, ({ one }) => ({
-    room: one(room, {
+    roomInfo: one(room, {
         fields: [roomShape.roomId],
         references: [room.id],
     }),

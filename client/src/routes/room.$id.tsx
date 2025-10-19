@@ -9,7 +9,6 @@ import Loader from "@/components/ui/loader";
 import { useCanvas, withCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore } from "@/stores/room/useUserStore";
-import { authClient } from "@/utils/auth";
 import axios from "@/utils/axios";
 import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
@@ -24,9 +23,8 @@ type Response = {
 };
 
 export const Route = createFileRoute("/room/$id")({
-    beforeLoad: async () => {
-        const { data } = await authClient.getSession();
-        if (!data?.user) {
+    beforeLoad: ({ context }) => {
+        if (!context.user) {
             throw redirect({ to: "/signin" });
         }
     },
@@ -41,6 +39,7 @@ export const Route = createFileRoute("/room/$id")({
 
 export default function RoomPage() {
     const { room, name, currUser, users } = Route.useLoaderData();
+    const { user } = Route.useRouteContext();
 
     const setInitialData = useUserStore((state) => state.setInitialData);
     const createUser = useUserStore((state) => state.createUser);
@@ -89,7 +88,7 @@ export default function RoomPage() {
 
     return (
         <>
-            <Navbar {...{ roomRef, isEditing, name }} />
+            <Navbar {...{ roomRef, isEditing, name, user }} />
             <Canvas />
         </>
     );

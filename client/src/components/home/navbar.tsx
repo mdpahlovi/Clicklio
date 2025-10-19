@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import type { User } from "@/utils/auth";
 import RoomUsers from "@/components/canvas/room-users";
 import ShareDialog from "@/components/canvas/share-dialog";
 import { ShareIcon, SigninIcon } from "@/components/icons";
@@ -5,16 +7,13 @@ import AuthDropdown from "@/components/ui/auth-dropdown";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/utils/utils";
-import { Link } from "@tanstack/react-router";
-import { authClient } from "../../utils/auth";
 
 type NavbarProps = {
+    user: User | null;
     room: string | undefined;
 };
 
-export default function Navbar({ room }: NavbarProps) {
-    const { data } = authClient.useSession();
-
+export default function Navbar({ user, room }: NavbarProps) {
     return (
         <Dialog>
             <NavbarSheet className="right-[180px]">
@@ -27,8 +26,8 @@ export default function Navbar({ room }: NavbarProps) {
                         {room ? "Sharing" : "Share"}
                     </Button>
                 </DialogTrigger>
-                {data?.user && data.user.id ? (
-                    <AuthDropdown />
+                {user && user.id ? (
+                    <AuthDropdown user={user} />
                 ) : (
                     <Link to="/signin">
                         <Button variant="ghost" size="icon">

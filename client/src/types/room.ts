@@ -5,14 +5,15 @@ export type Room = {
     name: string;
     photo: string | null;
     description: string | null;
-    ownerInfo: {
+    owner: {
         id: string;
         name: string;
         email: string;
-        photo: string | null;
+        image: string | null;
     };
     roomUsers: Array<{
         role: RoomUserRole;
+        joinedAt: string;
         userInfo: {
             id: string;
             name: string;

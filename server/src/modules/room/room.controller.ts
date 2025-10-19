@@ -23,12 +23,12 @@ export class RoomController {
     }
 
     @Patch(":id")
-    async updateRoom(@Param("id") id: string, @Body() updateRoomDto: UpdateRoomDto) {
-        return await this.roomService.updateRoom(id, updateRoomDto);
+    async updateRoom(@Param("id") id: string, @Body() updateRoomDto: UpdateRoomDto, @Session() session: UserSession) {
+        return await this.roomService.updateRoom(id, updateRoomDto, session.user);
     }
 
     @Delete(":id")
-    async deleteRoom(@Param("id") id: string) {
-        return await this.roomService.deleteRoom(id);
+    async deleteRoom(@Param("id") id: string, @Session() session: UserSession) {
+        return await this.roomService.deleteRoom(id, session.user);
     }
 }

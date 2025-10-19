@@ -26,6 +26,7 @@ type JoinRoomResponse = { users: Record<string, string>; shapes: Record<string, 
 export default function HomePage() {
     const navigate = useNavigate();
     const { room } = Route.useSearch();
+    const { user } = Route.useRouteContext();
 
     const currUser = useUserStore((state) => state.currUser);
     const createCurrUser = useUserStore((state) => state.createCurrUser);
@@ -38,9 +39,9 @@ export default function HomePage() {
 
     useEffect(() => {
         if (room) {
-            let user = currUser;
-            if (!user) user = createCurrUser(room, "VIEWER");
-            socket.emit("join:room", { room, user }, (response: SocketResponse<JoinRoomResponse>) => {
+            let roomUser = currUser;
+            if (!roomUser) roomUser = createCurrUser(room, "VIEWER");
+            socket.emit("join:room", { room, user: roomUser }, (response: SocketResponse<JoinRoomResponse>) => {
                 if (response.success) {
                     delAllShape();
                     Object.entries(response.data.users).forEach(([key, value]) => createUser(key, JSON.parse(value)));
@@ -119,7 +120,7 @@ export default function HomePage() {
 
     return (
         <>
-            <Navbar {...{ room }} />
+            <Navbar {...{ user, room }} />
             <Canvas />
         </>
     );

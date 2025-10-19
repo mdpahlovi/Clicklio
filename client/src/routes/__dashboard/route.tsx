@@ -4,13 +4,11 @@ import AuthDropdown from "@/components/ui/auth-dropdown";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { authClient } from "@/utils/auth";
 import { cn } from "@/utils/utils";
 
 export const Route = createFileRoute("/__dashboard")({
-    beforeLoad: async () => {
-        const { data } = await authClient.getSession();
-        if (!data?.user) {
+    beforeLoad: ({ context }) => {
+        if (!context.user) {
             throw redirect({ to: "/signin" });
         }
     },
@@ -18,6 +16,8 @@ export const Route = createFileRoute("/__dashboard")({
 });
 
 export default function DashboardLayout() {
+    const { user } = Route.useRouteContext();
+
     return (
         <Sheet>
             <Header>
@@ -29,7 +29,7 @@ export default function DashboardLayout() {
                     </Button>
                 </SheetTrigger>
 
-                <AuthDropdown />
+                {user ? <AuthDropdown user={user} /> : null}
             </Header>
             <Root>
                 <SideNav>
