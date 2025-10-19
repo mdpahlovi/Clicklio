@@ -49,7 +49,7 @@ export async function getShape(key: string) {
 }
 
 export async function setShape(key: string, val: string) {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || key.includes("Session_")) return;
     return (await getDB()).put("shapes", val, key);
 }
 

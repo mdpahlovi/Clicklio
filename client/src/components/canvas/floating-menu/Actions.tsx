@@ -5,16 +5,19 @@ import { cn } from "@/utils/utils";
 import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
 
 export default function Actions({ currentObject, handleDuplicate, handleDelete }: ActionsProps) {
+    const localStream = useVideoChatStore((state) => state.localStream);
     const setLocalStream = useVideoChatStore((state) => state.setLocalStream);
 
-    if (currentObject.type === "Video") {
-        return (
-            <Tooltip content="Delete">
-                <Button variant="destructive" onClick={() => setLocalStream(false)}>
-                    <DeleteIcon />
-                </Button>
-            </Tooltip>
-        );
+    if (currentObject.type === "Session") {
+        if (localStream) {
+            return (
+                <Tooltip content="Delete">
+                    <Button variant="destructive" onClick={() => setLocalStream(false)}>
+                        <DeleteIcon />
+                    </Button>
+                </Tooltip>
+            );
+        }
     } else {
         return (
             <>

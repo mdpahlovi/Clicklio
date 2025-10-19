@@ -122,7 +122,7 @@ export function useShapesActions({ stageRef, contentLayerRef, trRef, arRef, thro
         const ar = arRef.current;
         if (!tr || !ar) return [];
 
-        return getNodes(tr, ar).filter((node) => node.id());
+        return getNodes(tr, ar).filter((node) => node.id() && !node.id().includes("Session_"));
     }, []);
 
     const createShapes = useCallback((shapes: Array<Konva.Shape>) => {

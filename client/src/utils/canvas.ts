@@ -224,12 +224,12 @@ export const handleCanvasMouseUp = ({
     if (selectedToolRef.current === "eraser" && erasableShapes !== null) {
         if (erasableShapes.size === 0) return;
 
-        erasableShapes.forEach((object) => {
-            object.destroy();
-            object.opacity(1);
+        erasableShapes.forEach((shape) => {
+            shape.destroy();
+            shape.opacity(1);
             throttleSyncShape({
                 type: "DELETE",
-                shapeId: object.id(),
+                shapeId: shape.id(),
                 shapeData: null,
             });
         });

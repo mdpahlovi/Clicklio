@@ -13,7 +13,7 @@ export class RoomService {
 
     constructor(
         private readonly redisService: RedisService,
-        private readonly mediasoupService: MediasoupService,
+        private readonly mediasoupService: MediasoupService
     ) {}
 
     private getRoomUsersKey(room: string): string {
@@ -143,7 +143,11 @@ export class RoomService {
         try {
             const userInRoom = await this.redisService.client.hexists(this.getRoomUsersKey(room), client.id);
 
-            if (!userInRoom) return { success: false, message: "User not in room or room not found" };
+            if (!userInRoom)
+                return {
+                    success: false,
+                    message: "User not in room or room not found",
+                };
 
             await this.redisService.client.hset(this.getRoomUsersKey(room), client.id, JSON.stringify(user));
 
@@ -160,10 +164,12 @@ export class RoomService {
         try {
             if (!(await this.roomExists(room))) return { success: false, message: "Room not found" };
 
-            if (event.type === "DELETE") {
-                await this.redisService.client.hdel(this.getRoomShapesKey(room), event.shapeId);
-            } else {
-                await this.redisService.client.hset(this.getRoomShapesKey(room), event.shapeId, JSON.stringify(event.shapeData));
+            if (!event.shapeId.includes("Session_")) {
+                if (event.type === "DELETE") {
+                    await this.redisService.client.hdel(this.getRoomShapesKey(room), event.shapeId);
+                } else {
+                    await this.redisService.client.hset(this.getRoomShapesKey(room), event.shapeId, JSON.stringify(event.shapeData));
+                }
             }
 
             client.to(room).emit("create:event", { event });
