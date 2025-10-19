@@ -18,7 +18,7 @@ export class EmailService {
     }
 
     async verifyEmail({ email, verifyToken }: { email: string; verifyToken: string }) {
-        const verifyUrl = `${this.config.get("origin")}/verify/${verifyToken}`;
+        const verifyUrl = `${this.config.get("client")}/verify/${verifyToken}`;
 
         return await this.transporter.sendMail({
             from: "Clicklio <mdpahlovi.se@gmail.com>",

@@ -46,7 +46,7 @@ import { RoomService } from "./service/room.service";
                             clientSecret: configService.get<string>("google.clientSecret")!,
                         },
                     },
-                    trustedOrigins: [configService.get<string>("origin")!],
+                    trustedOrigins: [configService.get<string>("client")!],
                 }),
             }),
         }),
