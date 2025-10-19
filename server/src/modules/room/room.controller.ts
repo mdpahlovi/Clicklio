@@ -1,6 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from "@nestjs/common";
-import { CurrentUser } from "src/decorators/current-user.decorator";
-import { User } from "src/models/user.entity";
+import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { CreateRoomDto, UpdateRoomDto } from "src/modules/room/room.dto";
 import { RoomService } from "src/modules/room/room.service";
 
@@ -9,18 +8,18 @@ export class RoomController {
     constructor(private readonly roomService: RoomService) {}
 
     @Post()
-    async createRoom(@Body() createRoomDto: CreateRoomDto, @CurrentUser() user: User) {
-        return await this.roomService.createRoom(createRoomDto, user);
+    async createRoom(@Body() createRoomDto: CreateRoomDto, @Session() session: UserSession) {
+        return await this.roomService.createRoom(createRoomDto, session.user);
     }
 
     @Get()
-    async getRooms(@Query() query: Record<string, string>, @CurrentUser() user: User) {
-        return await this.roomService.getRooms(query, user);
+    async getRooms(@Query() query: Record<string, string>, @Session() session: UserSession) {
+        return await this.roomService.getRooms(query, session.user);
     }
 
     @Get(":id")
-    async getOneRoom(@Param("id") id: string, @CurrentUser() user: User) {
-        return await this.roomService.getOneRoom(id, user.id);
+    async getOneRoom(@Param("id") id: string, @Session() session: UserSession) {
+        return await this.roomService.getOneRoom(id, session.user);
     }
 
     @Patch(":id")

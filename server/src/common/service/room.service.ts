@@ -13,7 +13,7 @@ export class RoomService {
 
     constructor(
         private readonly redisService: RedisService,
-        private readonly mediasoupService: MediasoupService
+        private readonly mediasoupService: MediasoupService,
     ) {}
 
     private getRoomUsersKey(room: string): string {

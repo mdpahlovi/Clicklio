@@ -39,7 +39,7 @@ export default function HomePage() {
     useEffect(() => {
         if (room) {
             let user = currUser;
-            if (!user) user = createCurrUser(room, "USER");
+            if (!user) user = createCurrUser(room, "VIEWER");
             socket.emit("join:room", { room, user }, (response: SocketResponse<JoinRoomResponse>) => {
                 if (response.success) {
                     delAllShape();

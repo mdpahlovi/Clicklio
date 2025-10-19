@@ -3,7 +3,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { useAuthState } from "@/stores/auth/useAuthStore";
 import { getRandomName } from "@/utils/utils";
 
-export type RoomUserRole = "ADMIN" | "MODERATOR" | "USER";
+export type RoomUserRole = "ADMIN" | "EDITOR" | "VIEWER";
 export type RoomUser = { name: string; role: RoomUserRole; roomId: string; joinAt: string };
 
 type UserState = {

@@ -1,41 +1,40 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
+import type { UserSession } from "@thallesp/nestjs-better-auth";
+import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { RedisService } from "src/common/service/redis.service";
-import { RoomShape } from "src/models/room-shape.entity";
-import { RoomUser } from "src/models/room-user.entity";
-import { Room, RoomUserRole } from "src/models/room.entity";
-import { User } from "src/models/user.entity";
+import { DatabaseService } from "src/database/database.service";
+import * as roomSchema from "src/database/schema/room.schema";
+import * as authSchema from "src/database/schema/auth.schema";
 import { CreateRoomDto, UpdateRoomDto } from "src/modules/room/room.dto";
-import { DeepPartial, FindOptionsWhere, In, Repository } from "typeorm";
 
 @Injectable()
 export class RoomService {
     constructor(
-        @InjectRepository(Room)
-        private readonly roomRepository: Repository<Room>,
-        @InjectRepository(RoomUser)
-        private readonly roomUserRepository: Repository<RoomUser>,
-        @InjectRepository(RoomShape)
-        private readonly roomShapeRepository: Repository<RoomShape>,
+        private readonly databaseService: DatabaseService,
         private readonly redisService: RedisService,
     ) {}
 
-    async createRoom(createRoomDto: CreateRoomDto, user: User) {
-        const createRoomPayload: DeepPartial<Room> = {
-            name: createRoomDto.name,
-            description: createRoomDto.description,
-            ownerId: user.id,
-        };
+    async createRoom(createRoomDto: CreateRoomDto, user: UserSession["user"]) {
+        const db = this.databaseService.database;
 
-        const createRoom = await this.roomRepository.save(createRoomPayload);
+        const createRoom = await db.transaction(async (tx) => {
+            const room = await tx
+                .insert(roomSchema.room)
+                .values({
+                    name: createRoomDto.name,
+                    description: createRoomDto.description,
+                    ownerId: user.id,
+                })
+                .returning();
 
-        const roomUserPayload: DeepPartial<RoomUser> = {
-            userId: user.id,
-            roomId: createRoom.id,
-            role: RoomUserRole.ADMIN,
-        };
+            await tx.insert(roomSchema.roomUser).values({
+                userId: user.id,
+                roomId: room[0].id,
+                role: "ADMIN",
+            });
 
-        await this.roomUserRepository.save(roomUserPayload);
+            return room[0];
+        });
 
         return {
             status: 201,
@@ -44,72 +43,68 @@ export class RoomService {
         };
     }
 
-    async getRooms(query: Record<string, string>, user: User) {
-        const roomWhere: FindOptionsWhere<Room> = {
-            roomUsers: { userId: In([user.id]) },
-        };
+    async getRooms(query: Record<string, string>, user: UserSession["user"]) {
+        const db = this.databaseService.database;
 
-        const total = await this.roomRepository.countBy(roomWhere);
+        const userRooms = await db
+            .select({ roomId: roomSchema.roomUser.roomId })
+            .from(roomSchema.roomUser)
+            .where(eq(roomSchema.roomUser.userId, user.id))
+            .then((res) => res.map((r) => r.roomId));
 
-        const rooms = await this.roomRepository.find({
-            where: roomWhere,
-            order: { createdAt: "DESC" },
-            relations: ["ownerInfo", "roomUsers", "roomUsers.userInfo"],
-            select: {
-                id: true,
-                name: true,
-                photo: true,
-                description: true,
-                ownerInfo: {
-                    id: true,
-                    name: true,
-                    email: true,
-                    photo: true,
-                },
-                roomUsers: {
-                    role: true,
-                    userInfo: {
-                        id: true,
-                        name: true,
-                        email: true,
-                        photo: true,
-                    },
-                },
-                createdAt: true,
-            },
-        });
+        const roomWhere = [eq(roomSchema.room.isActive, true)];
+
+        if (userRooms.length > 0) {
+            roomWhere.push(inArray(roomSchema.room.id, userRooms));
+        }
+
+        const total = await db
+            .select({ count: count() })
+            .from(roomSchema.room)
+            .where(and(...roomWhere));
+
+        const rooms = await db
+            .select()
+            .from(roomSchema.room)
+            .where(and(...roomWhere))
+            .leftJoin(roomSchema.roomUser, eq(roomSchema.room.id, roomSchema.roomUser.roomId))
+            .leftJoin(authSchema.user, eq(roomSchema.roomUser.userId, authSchema.user.id))
+            .orderBy(desc(roomSchema.room.createdAt));
 
         return {
             status: 200,
             message: "Rooms fetched successfully",
-            data: { total, rooms },
+            data: {
+                total: total[0]?.count || 0,
+                rooms,
+            },
         };
     }
 
-    async getOneRoom(id: string, userId: string) {
-        const [room, user] = await Promise.all([
-            this.roomRepository.findOne({
-                where: { id },
-            }),
-            this.roomUserRepository.findOne({
-                where: { roomId: id, userId },
-                relations: { userInfo: true },
-            }),
+    async getOneRoom(id: string, user: UserSession["user"]) {
+        const db = this.databaseService.database;
+
+        const [room, roomUser] = await Promise.all([
+            db.select().from(roomSchema.room).where(eq(roomSchema.room.id, id)),
+            db
+                .select()
+                .from(roomSchema.roomUser)
+                .where(and(eq(roomSchema.roomUser.roomId, id), eq(roomSchema.roomUser.userId, user.id))),
         ]);
 
-        if (!room) {
+        if (!room?.length) {
             throw new NotFoundException(`Room ${id} not found`);
         }
 
-        if (!user) {
+        if (!roomUser?.length) {
             throw new NotFoundException(`User not found in room ${id}`);
         }
 
         const currUser = {
-            name: user.userInfo.name,
-            role: user.role,
+            name: user.name,
+            role: roomUser[0].role,
             roomId: id,
-            joinAt: user.joinAt,
+            joinAt: roomUser[0].joinedAt,
         };
 
         const [users, cachedShapes] = await Promise.all([
@@ -119,9 +114,7 @@ export class RoomService {
 
         let shapes = cachedShapes;
         if (Object.keys(cachedShapes).length === 0) {
-            const dbShapes = await this.roomShapeRepository.find({
-                where: { roomId: id },
-            });
+            const dbShapes = await db.select().from(roomSchema.roomShape).where(eq(roomSchema.roomShape.roomId, id));
 
             if (dbShapes.length > 0) {
                 shapes = dbShapes.reduce(
@@ -139,21 +132,22 @@ export class RoomService {
         return {
             status: 200,
             message: "Room fetched successfully",
-            data: { room: id, name: room.name, currUser, users, shapes },
+            data: { room: id, name: room[0].name, currUser, users, shapes },
         };
     }
 
     async updateRoom(id: string, updateRoomDto: UpdateRoomDto) {
-        const room = await this.roomRepository.findOne({ where: { id } });
+        const db = this.databaseService.database;
+        const room = await db.select().from(roomSchema.room).where(eq(roomSchema.room.id, id));
 
-        if (!room) {
+        if (!room?.length) {
             throw new NotFoundException("Room not found");
         }
 
-        room.name = updateRoomDto.name;
-        room.description = updateRoomDto.description;
-
-        await this.roomRepository.save(room);
+        await db
+            .update(roomSchema.room)
+            .set({ name: updateRoomDto.name, description: updateRoomDto.description })
+            .where(eq(roomSchema.room.id, id));
 
         return {
             status: 200,
@@ -162,13 +156,14 @@ export class RoomService {
     }
 
     async deleteRoom(id: string) {
-        const room = await this.roomRepository.findOne({ where: { id } });
+        const db = this.databaseService.database;
+        const room = await db.select().from(roomSchema.room).where(eq(roomSchema.room.id, id));
 
-        if (!room) {
+        if (!room?.length) {
             throw new NotFoundException("Room not found");
         }
 
-        await this.roomRepository.remove(room);
+        await db.delete(roomSchema.room).where(eq(roomSchema.room.id, id));
 
         return {
             status: 200,

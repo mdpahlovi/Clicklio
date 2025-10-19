@@ -1,9 +1,10 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
-import * as yup from "yup";
 import { useAppForm } from "@/components/form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { useAuthState } from "@/stores/auth/useAuthStore";
+import { authClient } from "@/utils/auth";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { toast } from "react-toastify";
+import * as yup from "yup";
 
 const signupSchema = yup.object().shape({
     name: yup.string().required("Please provide your name"),
@@ -20,15 +21,20 @@ export const Route = createFileRoute("/__auth/signup")({
 });
 
 function SignUpPage() {
-    const signup = useAuthState((state) => state.signup);
-
     const form = useAppForm({
         defaultValues: { name: "", email: "", password: "" },
         validators: {
             onChangeAsyncDebounceMs: 500,
             onChangeAsync: signupSchema,
         },
-        onSubmit: ({ value }) => signup(value),
+        onSubmit: async ({ value }) => {
+            await authClient.signUp.email(value, {
+                onSuccess: () => {},
+                onError: ({ error }) => {
+                    toast.error(error.message);
+                },
+            });
+        },
     });
 
     return (

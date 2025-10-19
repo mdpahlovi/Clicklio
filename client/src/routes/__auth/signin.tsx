@@ -1,11 +1,12 @@
-import { useGoogleLogin } from "@react-oauth/google";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { toast } from "react-toastify";
-import * as yup from "yup";
 import { useAppForm } from "@/components/form";
 import { GoogleIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useAuthState } from "@/stores/auth/useAuthStore";
+import { authClient } from "@/utils/auth";
+import { useGoogleLogin } from "@react-oauth/google";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { toast } from "react-toastify";
+import * as yup from "yup";
 
 const signinSchema = yup.object().shape({
     email: yup.string().required("Please provide your email.").email("Please provide a valid email."),
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/__auth/signin")({
 
 function SignInPage() {
     const navigate = useNavigate();
-    const signin = useAuthState((state) => state.signin);
+
     const oAuthSigninLoading = useAuthState((state) => state.oAuthSigninLoading);
     const oAuthSignin = useAuthState((state) => state.oAuthSignin);
 
@@ -37,7 +38,16 @@ function SignInPage() {
             onChangeAsyncDebounceMs: 500,
             onChangeAsync: signinSchema,
         },
-        onSubmit: ({ value }) => signin(value, navigate),
+        onSubmit: async ({ value }) => {
+            await authClient.signIn.email(value, {
+                onSuccess: () => {
+                    navigate({ to: "/rooms" });
+                },
+                onError: ({ error }) => {
+                    toast.error(error.message);
+                },
+            });
+        },
     });
 
     return (

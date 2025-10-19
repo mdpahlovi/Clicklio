@@ -4,13 +4,13 @@ import AuthDropdown from "@/components/ui/auth-dropdown";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { useAuthState } from "@/stores/auth/useAuthStore";
+import { authClient } from "@/utils/auth";
 import { cn } from "@/utils/utils";
 
 export const Route = createFileRoute("/__dashboard")({
-    beforeLoad: () => {
-        const user = useAuthState.getState().user;
-        if (!user) {
+    beforeLoad: async () => {
+        const { data } = await authClient.getSession();
+        if (!data?.user) {
             throw redirect({ to: "/signin" });
         }
     },

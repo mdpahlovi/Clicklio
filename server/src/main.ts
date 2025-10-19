@@ -19,9 +19,9 @@ async function bootstrap() {
 
     // CORS
     app.enableCors({
-        origin: configService.get<string>("origin")?.split(","),
+        origin: configService.get<string>("origin"),
         methods: ["GET", "POST", "PATCH", "DELETE"],
-        allowedHeaders: "*",
+        allowedHeaders: ["Content-Type", "Authorization", "Accept", "Origin", "X-Requested-With"],
         credentials: true,
     });
 
