@@ -130,7 +130,7 @@ export const transformerConfig: Konva.TransformerConfig = {
         }
     },
     boundBoxFunc(oldBox, newBox) {
-        if (newBox.width < 10 || newBox.height < 10) {
+        if (newBox.width <= 10 || newBox.height <= 10) {
             return oldBox;
         }
         return newBox;

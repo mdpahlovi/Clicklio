@@ -74,7 +74,6 @@ export const handleCanvasMouseDown = ({
     stage,
     layer,
     sr,
-    hasDraggedRef,
     startPointRef,
     selectedToolRef,
     selectedShapesRef,
@@ -86,7 +85,6 @@ export const handleCanvasMouseDown = ({
     pointer.x = Math.round(pointer.x);
     pointer.y = Math.round(pointer.y);
 
-    hasDraggedRef.current = false;
     startPointRef.current = { x: pointer.x, y: pointer.y };
 
     if (selectedToolRef.current === "panning") {
@@ -131,7 +129,6 @@ export const handleCanvasMouseMove = ({
     e,
     stage,
     sr,
-    hasDraggedRef,
     startPointRef,
     selectedToolRef,
     selectedShapesRef,
@@ -142,9 +139,6 @@ export const handleCanvasMouseMove = ({
     if (!pointer || !startPointRef.current) return;
     pointer.x = Math.round(pointer.x);
     pointer.y = Math.round(pointer.y);
-
-    const distance = Math.sqrt(Math.pow(pointer.x - startPointRef.current.x, 2) + Math.pow(pointer.y - startPointRef.current.y, 2));
-    if (distance > 10) hasDraggedRef.current = true;
 
     if (selectedToolRef.current === "panning") {
         return;
@@ -195,7 +189,6 @@ export const handleCanvasMouseUp = ({
     sr,
     tr,
     ar,
-    startPointRef,
     selectedToolRef,
     selectedShapesRef,
     erasableShapesRef,
@@ -270,16 +263,19 @@ export const handleCanvasMouseUp = ({
         }
     }
 
-    startPointRef.current = null;
     selectedShapesRef.current = [];
     erasableShapesRef.current = null;
 };
 
-export const handleCanvasClick = ({ e, tr, ar, hasDraggedRef, setSelectedNode }: CanvasClick) => {
-    if (hasDraggedRef.current) {
-        hasDraggedRef.current = false;
-        return;
-    }
+export const handleCanvasClick = ({ e, stage, tr, ar, startPointRef, setSelectedNode }: CanvasClick) => {
+    const pointer = stage.getRelativePointerPosition();
+    if (!pointer || !startPointRef.current) return;
+
+    const distance = Math.hypot(pointer.x - startPointRef.current.x, pointer.y - startPointRef.current.y);
+
+    startPointRef.current = null;
+
+    if (distance > 10) return;
 
     if (e.target instanceof Konva.Stage) {
         setTransformer(tr, ar, [], setSelectedNode);
@@ -346,13 +342,9 @@ export const handleCanvasDoubleClick = ({
     editableDiv.style.position = "absolute";
     editableDiv.style.top = absPos.y + "px";
     editableDiv.style.left = absPos.x + "px";
-    if (tNode.width() < 256) {
-        editableDiv.style.minWidth = tNode.width() + "px";
-        editableDiv.style.maxWidth = "256px";
-    } else {
-        editableDiv.style.width = tNode.width() + "px";
-    }
-    editableDiv.style.minHeight = tNode.height() + "px";
+    editableDiv.style.width = "auto";
+    editableDiv.style.height = "auto";
+    editableDiv.style.maxWidth = Math.max(tNode.width(), 256) + "px";
     editableDiv.style.transform = "scale(" + stage.scaleX() + ")";
     editableDiv.style.fontSize = tNode.fontSize() + "px";
     editableDiv.style.border = "none";
@@ -416,8 +408,8 @@ export const handleCanvasDoubleClick = ({
         const text = editableDiv.innerText;
 
         tNode.setText(text);
-        tNode.width(this.clientWidth);
-        tNode.height(this.clientHeight);
+        tNode.width(this.clientWidth + 2);
+        tNode.height(this.clientHeight + 2);
 
         if (tNode.id()) {
             const shapeId = tNode.id();
@@ -672,7 +664,7 @@ export const handleTransform = ({ selectedShapesRef, throttleSyncShape }: Canvas
     });
 };
 
-export const renderShape = ({ layer, event, nodes }: RenderShape) => {
+export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: RenderShape) => {
     if (event.type === "CREATE" && event.shapeData) {
         const shape = Konva.Node.create(event.shapeData, undefined);
         if (shape) {
@@ -687,11 +679,11 @@ export const renderShape = ({ layer, event, nodes }: RenderShape) => {
                 };
             }
 
-            layer.add(shape);
+            contentLayer.add(shape);
             nodes.push(shape);
         }
     } else if (event.type === "UPDATE" && event.shapeData) {
-        const shape = layer.findOne(`#${event.shapeId}`);
+        const shape = contentLayer.findOne(`#${event.shapeId}`);
         if (shape) {
             const defaults = {
                 x: 0,
@@ -713,7 +705,7 @@ export const renderShape = ({ layer, event, nodes }: RenderShape) => {
             nodes.push(shape);
         }
     } else if (event.type === "DELETE") {
-        const shape = layer.findOne(`#${event.shapeId}`);
+        const shape = contentLayer.findOne(`#${event.shapeId}`);
         if (shape) {
             shape.destroy();
         }

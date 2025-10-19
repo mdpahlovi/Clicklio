@@ -42,8 +42,8 @@ export default function Text({ currentObject, handleEdit }: FloatingMenuItemProp
                                     handleEdit({ attr: "fontFamily", value: option.value });
                                 }}
                                 className={cn(
-                                    "px-2 py-1 w-32 rounded text-xs text-left flex items-center gap-2 cursor-pointer",
-                                    selected ? "bg-primary text-primary-foreground" : "hover:bg-border/50 dark:hover:bg-border/75"
+                                    "px-2 py-1 w-32 rounded text-xs text-left text-foreground flex items-center gap-2 cursor-pointer",
+                                    selected ? "bg-primary" : "hover:bg-border/50 dark:hover:bg-border/75"
                                 )}
                             >
                                 {selected ? <CheckIcon className="size-3" /> : <div className="size-3" />}

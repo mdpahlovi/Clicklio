@@ -93,7 +93,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const isEditing = useRef<boolean>(false);
     const selectedShapesRef = useRef<Array<Konva.Shape>>([]);
 
-    const hasDraggedRef = useRef<boolean>(false);
     const selectedToolRef = useRef<Tool>("select");
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
     const erasableShapesRef = useRef<Map<string, Konva.Shape> | null>(null);
@@ -126,7 +125,13 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         throttleHelperRef.current?.execute(event);
     }, []);
 
-    const recordActions = useRecordActions({ roomRef, contentLayerRef, trRef, arRef });
+    const recordActions = useRecordActions({
+        roomRef,
+        contentLayerRef,
+        sessionLayerRef,
+        trRef,
+        arRef,
+    });
 
     const shapesActions = useShapesActions({
         stageRef,
@@ -144,7 +149,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             e,
             stage,
             sr,
-            hasDraggedRef,
             startPointRef,
             selectedToolRef,
             selectedShapesRef,
@@ -238,7 +242,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 stage: konva.stage,
                 layer: konva.contentLayer,
                 sr: konva.sr,
-                hasDraggedRef,
                 startPointRef,
                 selectedToolRef,
                 selectedShapesRef,
@@ -264,7 +267,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 sr: konva.sr,
                 tr: konva.tr,
                 ar: konva.ar,
-                startPointRef,
                 selectedToolRef,
                 selectedShapesRef,
                 erasableShapesRef,
@@ -277,9 +279,10 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.stage.on("click tap", (e) => {
             handleCanvasClick({
                 e,
+                stage: konva.stage,
                 tr: konva.tr,
                 ar: konva.ar,
-                hasDraggedRef,
+                startPointRef,
                 setSelectedNode,
             });
         });

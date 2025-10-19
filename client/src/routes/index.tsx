@@ -34,7 +34,7 @@ export default function HomePage() {
     const deleteUser = useUserStore((state) => state.deleteUser);
     const resetUser = useUserStore((state) => state.resetUser);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
-    const { roomRef, contentLayerRef, trRef, arRef, startVideoChat } = useCanvas();
+    const { roomRef, contentLayerRef, sessionLayerRef, trRef, arRef, startVideoChat } = useCanvas();
 
     useEffect(() => {
         if (room) {
@@ -84,11 +84,12 @@ export default function HomePage() {
         socket.on("delete:user", ({ key }: { key: string }) => deleteUser(key));
 
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
-            const layer = contentLayerRef.current;
+            const contentLayer = contentLayerRef.current;
+            const sessionLayer = sessionLayerRef.current;
             const tr = trRef.current;
             const ar = arRef.current;
 
-            if (!layer || !tr || !ar) return;
+            if (!contentLayer || !sessionLayer || !tr || !ar) return;
 
             const nodes: Array<Konva.Shape> = [];
 
@@ -97,7 +98,7 @@ export default function HomePage() {
             } else {
                 setShape(event.shapeId, JSON.stringify(event.shapeData));
             }
-            renderShape({ layer, event, nodes });
+            renderShape({ contentLayer, sessionLayer, event, nodes });
 
             if (getNodes(tr, ar).includes(nodes[0])) {
                 tr.forceUpdate();

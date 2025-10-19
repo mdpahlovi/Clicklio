@@ -47,7 +47,7 @@ export default function RoomPage() {
     const deleteUser = useUserStore((state) => state.deleteUser);
     const resetUser = useUserStore((state) => state.resetUser);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
-    const { roomRef, contentLayerRef, trRef, arRef, isEditing } = useCanvas();
+    const { roomRef, contentLayerRef, sessionLayerRef, trRef, arRef, isEditing } = useCanvas();
 
     useEffect(() => {
         setInitialData({ currUser, users });
@@ -59,15 +59,16 @@ export default function RoomPage() {
         socket.on("delete:user", ({ key }: { key: string }) => deleteUser(key));
 
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
-            const layer = contentLayerRef.current;
+            const contentLayer = contentLayerRef.current;
+            const sessionLayer = sessionLayerRef.current;
             const tr = trRef.current;
             const ar = arRef.current;
 
-            if (!layer || !tr || !ar) return;
+            if (!contentLayer || !sessionLayer || !tr || !ar) return;
 
             const nodes: Array<Konva.Shape> = [];
 
-            renderShape({ layer, event, nodes });
+            renderShape({ contentLayer, sessionLayer, event, nodes });
 
             if (getNodes(tr, ar).includes(nodes[0])) {
                 tr.forceUpdate();
