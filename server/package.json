@@ -8,8 +8,9 @@
     "scripts": {
         "dev": "nest start --watch",
         "build": "nest build",
+        "format": "prettier --write \"src/**/*.ts\"",
         "start": "node dist/main",
-        "lint": "eslint \"src/**/*.ts\" --fix"
+        "lint": "eslint \"{src,apps,libs}/**/*.ts\" --fix"
     },
     "dependencies": {
         "@nestjs/common": "^11.1.6",
@@ -27,7 +28,7 @@
         "dotenv": "^17.2.3",
         "helmet": "^8.1.0",
         "ioredis": "^5.8.1",
-        "mediasoup": "^3.19.3",
+        "mediasoup": "^3.19.4",
         "nodemailer": "^7.0.9",
         "pg": "^8.16.3",
         "reflect-metadata": "^0.2.2",
@@ -37,23 +38,24 @@
     },
     "devDependencies": {
         "@eslint/eslintrc": "^3.3.1",
-        "@eslint/js": "^9.37.0",
+        "@eslint/js": "^9.38.0",
         "@nestjs/cli": "^11.0.10",
         "@nestjs/schematics": "^11.0.9",
         "@swc/cli": "^0.7.8",
         "@swc/core": "^1.13.20",
         "@types/express": "^5.0.3",
-        "@types/node": "^24.7.1",
+        "@types/node": "^24.8.1",
         "@types/nodemailer": "^7.0.2",
-        "eslint": "^9.37.0",
+        "eslint": "^9.38.0",
         "eslint-config-prettier": "^10.1.8",
         "eslint-plugin-prettier": "^5.5.4",
         "globals": "^16.4.0",
+        "prettier": "^3.6.2",
         "source-map-support": "^0.5.21",
         "ts-loader": "^9.5.4",
         "ts-node": "^10.9.2",
         "tsconfig-paths": "^4.2.0",
         "typescript": "^5.9.3",
-        "typescript-eslint": "^8.46.0"
+        "typescript-eslint": "^8.46.1"
     }
 }

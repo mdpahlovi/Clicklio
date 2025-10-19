@@ -302,7 +302,7 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
         room: string,
         transportId: string,
         kind: mediasoup.types.MediaKind,
-        rtpParameters: mediasoup.types.RtpParameters
+        rtpParameters: mediasoup.types.RtpParameters,
     ) {
         const routerData = this.routers.get(room);
         if (!routerData) return { success: false, message: "Router not found" };
@@ -402,7 +402,7 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
         room: string,
         transportId: string,
         producerId: string,
-        rtpCapabilities: mediasoup.types.RtpCapabilities
+        rtpCapabilities: mediasoup.types.RtpCapabilities,
     ) {
         const routerData = this.routers.get(room);
         if (!routerData) return { success: false, message: "Router not found" };
