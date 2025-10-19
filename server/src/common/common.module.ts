@@ -16,6 +16,9 @@ import { RoomService } from "./service/room.service";
             inject: [ConfigService, DatabaseService, RedisService],
             useFactory: (configService: ConfigService, databaseService: DatabaseService, redisService: RedisService) => ({
                 auth: betterAuth({
+                    appName: configService.get<string>("appName")!,
+                    baseURL: configService.get<string>("betterAuth.url")!,
+                    secret: configService.get<string>("betterAuth.secret")!,
                     database: drizzleAdapter(databaseService.database, {
                         provider: "pg",
                     }),

@@ -1,10 +1,16 @@
 export const config = () => ({
     nodeEnv: process.env.NODE_ENV,
     port: process.env.PORT || 4000,
+    appName: process.env.APP_NAME,
     apiPrefix: process.env.API_PREFIX,
     appVersion: process.env.APP_VERSION,
     origin: process.env.ORIGIN,
     serverIp: process.env.SERVER_IP,
+
+    betterAuth: {
+        url: process.env.BETTER_AUTH_URL,
+        secret: process.env.BETTER_AUTH_SECRET,
+    },
 
     databaseUrl: process.env.DATABASE_URL,
 
