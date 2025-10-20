@@ -3,6 +3,7 @@ import { ToastContainer } from "react-toastify";
 
 import appCss from "../styles.css?url";
 import { authClient } from "@/utils/auth";
+import { seo } from "@/utils/seo";
 
 export const Route = createRootRoute({
     beforeLoad: async () => {
@@ -23,10 +24,10 @@ export const Route = createRootRoute({
                 name: "viewport",
                 content: "width=device-width, initial-scale=1",
             },
-            {
+            ...seo({
                 title: "Clicklio | Whiteboard",
-                description: "Clicklio: a virtual collaborative whiteboard tool for real-time teamwork and creativity.",
-            },
+                description: "Clicklio: A virtual whiteboard for teams to brainstorm, plan, and collaborate in real time.",
+            }),
         ],
         links: [
             {
