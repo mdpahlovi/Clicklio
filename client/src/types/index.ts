@@ -1,5 +1,4 @@
-import type { Anchor } from "@/constants/konva/Anchor";
-import type { GridLayer } from "@/constants/konva/GridLayer";
+import type { Anchor, GridLayer } from "@/constants/konva";
 import type { SpeedTracker } from "@/constants/speed-tracker";
 import type { EditProps } from "@/hooks/useShapesActions";
 import type Konva from "konva";
@@ -34,6 +33,7 @@ export type Tool =
     | "arrow"
     | "path"
     | "text"
+    | "note"
     | "image"
     | "webcam"
     | "eraser";
@@ -54,8 +54,6 @@ export type FloatingMenuSubItemProps = {
 
 export type ActionsProps = {
     currentObject: CurrentObject;
-    handleDuplicate: () => void;
-    handleDelete: () => void;
 };
 
 export type NodePoints = {

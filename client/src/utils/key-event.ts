@@ -15,11 +15,12 @@ export const handleKeyDown = ({
 }: WindowKeyDown) => {
     if (!stage || isEditing.current) return;
 
+    e.preventDefault();
+
     const key = e.key.toLowerCase();
+    const ctrlKey = e.ctrlKey || e.metaKey;
 
-    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
-        e.preventDefault();
-
+    if (ctrlKey && !e.shiftKey && !e.altKey) {
         switch (key) {
             case "+":
                 setCanvasZoom(stage, "zoomIn");
@@ -49,14 +50,15 @@ export const handleKeyDown = ({
                 applyRecordAction("undo");
                 break;
         }
-    } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        return;
+    }
+
+    if (!ctrlKey && !e.altKey && !e.shiftKey) {
         switch (key) {
             case "delete":
-                e.preventDefault();
                 handleDelete();
                 break;
             case " ":
-                e.preventDefault();
                 setTool("panning");
                 break;
             case "h":
@@ -71,27 +73,32 @@ export const handleKeyDown = ({
             case "d":
                 setTool("diamond");
                 break;
-            case "t":
+            case "y":
                 setTool("triangle");
                 break;
-            case "c":
+            case "o":
                 setTool("circle");
                 break;
             case "l":
-                if (e.shiftKey) {
-                    setTool("arrow");
-                } else {
-                    setTool("line");
-                }
+                setTool("line");
+                break;
+            case "a":
+                setTool("arrow");
                 break;
             case "p":
                 setTool("path");
                 break;
-            case "a":
+            case "t":
                 setTool("text");
+                break;
+            case "n":
+                setTool("note");
                 break;
             case "i":
                 setTool("image");
+                break;
+            case "w":
+                setTool("webcam");
                 break;
             case "e":
                 setTool("eraser");

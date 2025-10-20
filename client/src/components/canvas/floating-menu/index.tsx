@@ -10,7 +10,7 @@ import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 export default function FloatingMenu() {
     const currentObject = useCanvasStore((state) => state.currentObject);
     const [render, setRender] = useState(false);
-    const { handleEdit, handleDuplicate, handleDelete } = useCanvas();
+    const { handleEdit } = useCanvas();
 
     const menuElementRef = useRef<HTMLDivElement | null>(null);
     const menuMeasureRef = useRef({ width: 0, height: 0 });
@@ -60,7 +60,7 @@ export default function FloatingMenu() {
                     <Colors name="stroke" currentObject={currentObject} handleEdit={handleEdit} />
                 )}
                 <Properties currentObject={currentObject} handleEdit={handleEdit} />
-                <Actions currentObject={currentObject} handleDuplicate={handleDuplicate} handleDelete={handleDelete} />
+                <Actions currentObject={currentObject} />
             </NavigationMenuList>
         </NavigationMenu>
     );

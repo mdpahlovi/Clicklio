@@ -3,16 +3,17 @@ import { CopyIcon, DeleteIcon } from "@/components/icons";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/utils/utils";
 import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
+import { useCanvas } from "@/contexts/CanvasContext";
 
-export default function Actions({ currentObject, handleDuplicate, handleDelete }: ActionsProps) {
+export default function Actions({ currentObject }: ActionsProps) {
     const localStream = useVideoChatStore((state) => state.localStream);
-    const setLocalStream = useVideoChatStore((state) => state.setLocalStream);
+    const { handleDuplicate, handleDelete, stopCamera } = useCanvas();
 
     if (currentObject.type === "Session") {
         if (localStream) {
             return (
                 <Tooltip content="Delete">
-                    <Button variant="destructive" onClick={() => setLocalStream(false)}>
+                    <Button variant="destructive" onClick={stopCamera}>
                         <DeleteIcon />
                     </Button>
                 </Tooltip>
@@ -22,12 +23,12 @@ export default function Actions({ currentObject, handleDuplicate, handleDelete }
         return (
             <>
                 <Tooltip content="Duplicate">
-                    <Button onClick={() => handleDuplicate()}>
+                    <Button onClick={handleDuplicate}>
                         <CopyIcon />
                     </Button>
                 </Tooltip>
                 <Tooltip content="Delete">
-                    <Button variant="destructive" onClick={() => handleDelete()}>
+                    <Button variant="destructive" onClick={handleDelete}>
                         <DeleteIcon />
                     </Button>
                 </Tooltip>

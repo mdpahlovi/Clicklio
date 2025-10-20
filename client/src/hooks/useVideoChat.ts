@@ -70,6 +70,7 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
 
     const startVideoChat = useCallback(async (room: string) => {
         try {
+            stopCamera();
             setLoading(true);
             const response = await socketResponse<CreateRouterResponse>("create:router", { room });
 

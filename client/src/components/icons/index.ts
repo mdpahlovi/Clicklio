@@ -26,6 +26,7 @@ export { default as MenuIcon } from "@/components/icons/MenuIcon";
 export { default as MicIcon } from "@/components/icons/MicIcon";
 export { default as MicOffIcon } from "@/components/icons/MicOffIcon";
 export { default as MinusIcon } from "@/components/icons/MinusIcon";
+export { default as NoteIcon } from "@/components/icons/NoteIcon";
 export { default as OpacityIcon } from "@/components/icons/OpacityIcon";
 export { default as PenIcon } from "@/components/icons/PenIcon";
 export { default as PlayFillIcon } from "@/components/icons/PlayFillIcon";

@@ -3,8 +3,7 @@ import { v4 as uuid } from "uuid";
 import type { Tool } from "@/types";
 import type { Vector2d } from "konva/lib/types";
 import { getRandomColor } from "@/constants";
-import { Circle, Diamond, Triangle } from "@/constants/konva";
-import { Freehand } from "@/constants/konva/Freehand";
+import { Circle, Diamond, Freehand, Note, Triangle } from "@/constants/konva";
 
 export const createRectangle = (pointer: Vector2d, fill: string, stroke: string) => {
     return new Konva.Rect({
@@ -123,6 +122,16 @@ export const createText = (pointer: Vector2d, stroke: string) => {
     });
 };
 
+export const createNote = (pointer: Vector2d) => {
+    return new Note({
+        x: pointer.x,
+        y: pointer.y,
+        id: uuid(),
+        draggable: true,
+        perfectDrawEnabled: false,
+    });
+};
+
 export const createSpecificShape = (shape: Tool, pointer: Vector2d, pressure: number = 0.5) => {
     const { fill, stroke } = getRandomColor();
 
@@ -150,6 +159,9 @@ export const createSpecificShape = (shape: Tool, pointer: Vector2d, pressure: nu
 
         case "text":
             return createText(pointer, stroke);
+
+        case "note":
+            return createNote(pointer);
     }
 };
 

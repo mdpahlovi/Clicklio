@@ -16,9 +16,7 @@ import type {
     ShapeEvent,
 } from "@/types";
 import { guideLineConfig, selectRectConfig, transformerConfig } from "@/constants";
-import { Anchor } from "@/constants/konva/Anchor";
-import { Freehand } from "@/constants/konva/Freehand";
-import { GridLayer } from "@/constants/konva/GridLayer";
+import { Anchor, Freehand, GridLayer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { getClosePoints, getNodes, getNodesPoints, hideGuideLines, round, setTransformer, showGuideLines } from "@/utils/utils";
 
@@ -158,7 +156,7 @@ export const handleCanvasMouseMove = ({
     }
 
     if (selectedToolRef.current === "eraser" && erasableShapesRef.current !== null) {
-        if (e.target.id()) {
+        if (e.target.id() && !e.target.id().includes("Session_")) {
             e.target.opacity(0.5);
             erasableShapesRef.current.set(e.target.id(), e.target as Konva.Shape);
             throttleSyncShape({

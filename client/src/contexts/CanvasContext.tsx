@@ -1,11 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
-import type { Anchor } from "@/constants/konva/Anchor";
-import type { GridLayer } from "@/constants/konva/GridLayer";
+import type { Anchor, GridLayer } from "@/constants/konva";
 import type { NodePoints, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
-import { ThrottleHelper } from "@/constants/throttle-helper";
 import { SpeedTracker } from "@/constants/speed-tracker";
+import { ThrottleHelper } from "@/constants/throttle-helper";
 import { useRecordActions } from "@/hooks/useRecordActions";
 import { useShapesActions } from "@/hooks/useShapesActions";
 import { useVideoChat } from "@/hooks/useVideoChat";
