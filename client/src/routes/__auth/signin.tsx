@@ -1,4 +1,4 @@
-import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useTransition } from "react";
 import { toast } from "react-toastify";
 import * as yup from "yup";
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/__auth/signin")({
 });
 
 function SignInPage() {
-    const router = useRouter();
+    const navigate = useNavigate();
     const [loading, startTransition] = useTransition();
 
     const form = useAppForm({
@@ -33,8 +33,7 @@ function SignInPage() {
         onSubmit: async ({ value }) => {
             await authClient.signIn.email(value, {
                 onSuccess: () => {
-                    router.invalidate();
-                    router.navigate({ to: "/rooms" });
+                    navigate({ to: "/rooms" });
                 },
                 onError: ({ error }) => {
                     toast.error(error.message);
@@ -79,8 +78,7 @@ function SignInPage() {
                                     },
                                     {
                                         onSuccess: () => {
-                                            router.invalidate();
-                                            router.navigate({ to: "/rooms" });
+                                            navigate({ to: "/rooms" });
                                         },
                                         onError: ({ error }) => {
                                             toast.error(error.message);

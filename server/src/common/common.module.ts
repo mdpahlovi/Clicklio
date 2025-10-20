@@ -68,6 +68,12 @@ import { RoomService } from "./service/room.service";
                         },
                     },
                     trustedOrigins: [configService.get<string>("client")!],
+                    advanced: {
+                        crossSubDomainCookies: {
+                            enabled: true,
+                            domain: new URL(configService.get<string>("client")!).hostname,
+                        },
+                    },
                 }),
             }),
         }),

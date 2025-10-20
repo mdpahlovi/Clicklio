@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { User } from "@/utils/auth";
+import type { Session } from "@/utils/auth";
 import RoomUsers from "@/components/canvas/room-users";
 import ShareDialog from "@/components/canvas/share-dialog";
 import { ShareIcon, SigninIcon } from "@/components/icons";
@@ -9,7 +9,7 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/utils/utils";
 
 type NavbarProps = {
-    user: User | null;
+    user: Session["user"] | null;
     room: string | undefined;
 };
 

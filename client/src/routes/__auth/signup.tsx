@@ -1,4 +1,4 @@
-import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import { useAppForm } from "@/components/form";
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/__auth/signup")({
 });
 
 function SignUpPage() {
-    const router = useRouter();
+    const navigate = useNavigate();
 
     const form = useAppForm({
         defaultValues: { name: "", email: "", password: "" },
@@ -38,7 +38,7 @@ function SignUpPage() {
                 {
                     onSuccess: () => {
                         toast.success("Verification link sent to your email!");
-                        router.navigate({ to: "/verify-email", search: { user: value.email, type: "signup" } });
+                        navigate({ to: "/verify-email", search: { user: value.email, type: "signup" } });
                     },
                     onError: ({ error }) => {
                         toast.error(error.message);

@@ -1,13 +1,13 @@
 import { useDebouncedCallback } from "use-debounce";
-import type { User } from "@/utils/auth";
-import { useCanvas } from "@/contexts/CanvasContext";
+import type { Session } from "@/utils/auth";
 import RoomUsers from "@/components/canvas/room-users";
 import AuthDropdown from "@/components/ui/auth-dropdown";
+import { useCanvas } from "@/contexts/CanvasContext";
 import axios from "@/utils/axios";
 import { cn } from "@/utils/utils";
 
 type NavbarProps = {
-    user: User;
+    user: Session["user"];
     name: string;
 };
 
