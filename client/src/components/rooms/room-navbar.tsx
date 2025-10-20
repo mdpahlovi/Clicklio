@@ -1,18 +1,19 @@
 import { useDebouncedCallback } from "use-debounce";
 import type { User } from "@/utils/auth";
+import { useCanvas } from "@/contexts/CanvasContext";
 import RoomUsers from "@/components/canvas/room-users";
 import AuthDropdown from "@/components/ui/auth-dropdown";
 import axios from "@/utils/axios";
 import { cn } from "@/utils/utils";
 
 type NavbarProps = {
-    roomRef: React.RefObject<string | null>;
-    isEditing: React.RefObject<boolean>;
+    user: User;
     name: string;
-    user: User | null;
 };
 
-export default function Navbar({ roomRef, isEditing, name, user }: NavbarProps) {
+export default function Navbar({ user, name }: NavbarProps) {
+    const { roomRef, isEditing } = useCanvas();
+
     const debouncedUpdate = useDebouncedCallback(async (value: string) => {
         await axios.patch(`/room/${roomRef.current}`, { name: value });
     }, 500);
@@ -30,7 +31,9 @@ export default function Navbar({ roomRef, isEditing, name, user }: NavbarProps) 
             <NavbarSheet className="right-[78px]">
                 <RoomUsers />
             </NavbarSheet>
-            <NavbarSheet className="right-4">{user ? <AuthDropdown user={user} /> : null}</NavbarSheet>
+            <NavbarSheet className="right-4">
+                <AuthDropdown user={user} />
+            </NavbarSheet>
         </>
     );
 }

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 export function ErrorComp(props: ErrorComponentProps) {
     return (
         <div className="flex-1 flex items-center justify-center">
-            <div className="flex flex-col items-center gap-4">
+            <div className="flex flex-col items-center gap-6">
                 <div className="flex items-center justify-center w-20 h-20 rounded-full bg-destructive/5 text-destructive">
                     <ErrorIcon size={48} />
                 </div>

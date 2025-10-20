@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as RoomIdRouteImport } from './routes/room.$id'
 import { Route as _dashboardSettingRouteImport } from './routes/__dashboard/setting'
 import { Route as _dashboardRoomsRouteImport } from './routes/__dashboard/rooms'
+import { Route as _authVerifyEmailRouteImport } from './routes/__auth/verify-email'
 import { Route as _authSignupRouteImport } from './routes/__auth/signup'
 import { Route as _authSigninRouteImport } from './routes/__auth/signin'
 import { Route as _authForgotPasswordRouteImport } from './routes/__auth/forgot-password'
@@ -47,6 +48,11 @@ const _dashboardRoomsRoute = _dashboardRoomsRouteImport.update({
   path: '/rooms',
   getParentRoute: () => _dashboardRouteRoute,
 } as any)
+const _authVerifyEmailRoute = _authVerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => _authRouteRoute,
+} as any)
 const _authSignupRoute = _authSignupRouteImport.update({
   id: '/signup',
   path: '/signup',
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof _authForgotPasswordRoute
   '/signin': typeof _authSigninRoute
   '/signup': typeof _authSignupRoute
+  '/verify-email': typeof _authVerifyEmailRoute
   '/rooms': typeof _dashboardRoomsRoute
   '/setting': typeof _dashboardSettingRoute
   '/room/$id': typeof RoomIdRoute
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof _authForgotPasswordRoute
   '/signin': typeof _authSigninRoute
   '/signup': typeof _authSignupRoute
+  '/verify-email': typeof _authVerifyEmailRoute
   '/rooms': typeof _dashboardRoomsRoute
   '/setting': typeof _dashboardSettingRoute
   '/room/$id': typeof RoomIdRoute
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/__auth/forgot-password': typeof _authForgotPasswordRoute
   '/__auth/signin': typeof _authSigninRoute
   '/__auth/signup': typeof _authSignupRoute
+  '/__auth/verify-email': typeof _authVerifyEmailRoute
   '/__dashboard/rooms': typeof _dashboardRoomsRoute
   '/__dashboard/setting': typeof _dashboardSettingRoute
   '/room/$id': typeof RoomIdRoute
@@ -100,6 +109,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/signin'
     | '/signup'
+    | '/verify-email'
     | '/rooms'
     | '/setting'
     | '/room/$id'
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/signin'
     | '/signup'
+    | '/verify-email'
     | '/rooms'
     | '/setting'
     | '/room/$id'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/__auth/forgot-password'
     | '/__auth/signin'
     | '/__auth/signup'
+    | '/__auth/verify-email'
     | '/__dashboard/rooms'
     | '/__dashboard/setting'
     | '/room/$id'
@@ -176,6 +188,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof _dashboardRoomsRouteImport
       parentRoute: typeof _dashboardRouteRoute
     }
+    '/__auth/verify-email': {
+      id: '/__auth/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof _authVerifyEmailRouteImport
+      parentRoute: typeof _authRouteRoute
+    }
     '/__auth/signup': {
       id: '/__auth/signup'
       path: '/signup'
@@ -204,12 +223,14 @@ interface _authRouteRouteChildren {
   _authForgotPasswordRoute: typeof _authForgotPasswordRoute
   _authSigninRoute: typeof _authSigninRoute
   _authSignupRoute: typeof _authSignupRoute
+  _authVerifyEmailRoute: typeof _authVerifyEmailRoute
 }
 
 const _authRouteRouteChildren: _authRouteRouteChildren = {
   _authForgotPasswordRoute: _authForgotPasswordRoute,
   _authSigninRoute: _authSigninRoute,
   _authSignupRoute: _authSignupRoute,
+  _authVerifyEmailRoute: _authVerifyEmailRoute,
 }
 
 const _authRouteRouteWithChildren = _authRouteRoute._addFileChildren(

@@ -1,4 +1,4 @@
-import { Outlet, createFileRoute, redirect, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute, redirect, useLocation } from "@tanstack/react-router";
 import { CanvasFillIcon, FolderFillIcon, MenuIcon, SettingFillIcon } from "@/components/icons";
 import AuthDropdown from "@/components/ui/auth-dropdown";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,8 @@ export const Route = createFileRoute("/__dashboard")({
     beforeLoad: ({ context }) => {
         if (!context.user) {
             throw redirect({ to: "/signin" });
+        } else {
+            return context;
         }
     },
     component: DashboardLayout,
@@ -29,7 +31,7 @@ export default function DashboardLayout() {
                     </Button>
                 </SheetTrigger>
 
-                {user ? <AuthDropdown user={user} /> : null}
+                <AuthDropdown user={user} />
             </Header>
             <Root>
                 <SideNav>
@@ -80,7 +82,6 @@ const navItems = [
 ];
 
 function Navigation() {
-    const navigate = useNavigate();
     const { pathname } = useLocation();
 
     return (
@@ -90,10 +91,12 @@ function Navigation() {
                     <h6 className="pl-3 text-xs text-muted-foreground uppercase">{type}</h6>
                     <div className="grid gap-2">
                         {children.map(({ href, icon, label }, index) => (
-                            <NavLink key={index} onClick={() => navigate({ to: href })} selected={href === pathname}>
-                                {icon}
-                                {label}
-                            </NavLink>
+                            <Link key={index} to={href} className="text-foreground no-underline">
+                                <NavLink selected={href === pathname}>
+                                    {icon}
+                                    {label}
+                                </NavLink>
+                            </Link>
                         ))}
                     </div>
                 </div>
@@ -106,7 +109,7 @@ function NavLink({ selected, className, ...props }: { selected: boolean } & Reac
     return (
         <button
             className={cn(
-                "inline-flex items-center gap-2 whitespace-nowrap py-2 text-sm font-medium rounded transition-colors",
+                "w-full flex items-center gap-2 whitespace-nowrap py-2 text-sm text-foreground no-underline font-medium rounded transition-colors",
                 selected ? "border-l-4 border-primary bg-primary/10 px-2" : "px-3 hover:bg-primary/10",
                 className
             )}

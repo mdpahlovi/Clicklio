@@ -1,4 +1,4 @@
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { useTransition } from "react";
 import { toast } from "react-toastify";
 import * as yup from "yup";
@@ -12,7 +12,7 @@ const signinSchema = yup.object().shape({
     password: yup
         .string()
         .required("Please provide your password.")
-        .min(6, "Password must be at least 6 characters.")
+        .min(8, "Password must be at least 8 characters.")
         .max(40, "Password must not exceed 40 characters."),
 });
 
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/__auth/signin")({
 });
 
 function SignInPage() {
-    const navigate = useNavigate();
+    const router = useRouter();
     const [loading, startTransition] = useTransition();
 
     const form = useAppForm({
@@ -33,7 +33,8 @@ function SignInPage() {
         onSubmit: async ({ value }) => {
             await authClient.signIn.email(value, {
                 onSuccess: () => {
-                    navigate({ to: "/rooms" });
+                    router.invalidate();
+                    router.navigate({ to: "/rooms" });
                 },
                 onError: ({ error }) => {
                     toast.error(error.message);
@@ -78,7 +79,8 @@ function SignInPage() {
                                     },
                                     {
                                         onSuccess: () => {
-                                            navigate({ to: "/rooms" });
+                                            router.invalidate();
+                                            router.navigate({ to: "/rooms" });
                                         },
                                         onError: ({ error }) => {
                                             toast.error(error.message);

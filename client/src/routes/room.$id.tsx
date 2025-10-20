@@ -26,6 +26,8 @@ export const Route = createFileRoute("/room/$id")({
     beforeLoad: ({ context }) => {
         if (!context.user) {
             throw redirect({ to: "/signin" });
+        } else {
+            return context;
         }
     },
     component: withCanvas(RoomPage),
@@ -46,7 +48,7 @@ export default function RoomPage() {
     const deleteUser = useUserStore((state) => state.deleteUser);
     const resetUser = useUserStore((state) => state.resetUser);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
-    const { roomRef, contentLayerRef, sessionLayerRef, trRef, arRef, isEditing } = useCanvas();
+    const { roomRef, contentLayerRef, sessionLayerRef, trRef, arRef } = useCanvas();
 
     useEffect(() => {
         setInitialData({ currUser, users });
@@ -88,7 +90,7 @@ export default function RoomPage() {
 
     return (
         <>
-            <Navbar {...{ roomRef, isEditing, name, user }} />
+            <Navbar {...{ user, name }} />
             <Canvas />
         </>
     );

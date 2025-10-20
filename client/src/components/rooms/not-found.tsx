@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 export default function NotFound({ onClick }: { onClick?: () => void }) {
     return (
         <div className="w-full h-full flex items-center justify-center">
-            <div className="flex flex-col items-center gap-4">
+            <div className="flex flex-col items-center gap-6">
                 <div className="flex items-center justify-center w-20 h-20 rounded-full bg-muted text-muted-foreground">
                     <SearchOffIcon size={48} />
                 </div>

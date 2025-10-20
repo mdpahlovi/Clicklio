@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import type { User } from "@/utils/auth";
 import { FolderIcon, SignoutIcon } from "@/components/icons";
 import { Avatar } from "@/components/ui/avatar";
@@ -13,7 +13,7 @@ import {
 import { authClient } from "@/utils/auth";
 
 export default function AuthDropdown({ user }: { user: User }) {
-    const navigate = useNavigate();
+    const router = useRouter();
 
     return (
         <DropdownMenu>
@@ -31,16 +31,23 @@ export default function AuthDropdown({ user }: { user: User }) {
                     </div>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate({ to: "/rooms" })}>
+                <DropdownMenuItem onClick={() => router.navigate({ to: "/rooms" })}>
                     <FolderIcon />
                     Dashboard
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                     variant="destructive"
-                    onClick={() => {
-                        authClient.signOut();
-                        navigate({ to: "/" });
+                    onClick={async () => {
+                        await authClient.signOut(
+                            {},
+                            {
+                                onSuccess: () => {
+                                    router.invalidate();
+                                    router.navigate({ to: "/" });
+                                },
+                            }
+                        );
                     }}
                 >
                     <SignoutIcon />
