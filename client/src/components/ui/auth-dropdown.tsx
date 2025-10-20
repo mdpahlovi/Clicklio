@@ -43,7 +43,6 @@ export default function AuthDropdown({ user }: { user: User }) {
                             {},
                             {
                                 onSuccess: () => {
-                                    router.invalidate();
                                     router.navigate({ to: "/" });
                                 },
                             }

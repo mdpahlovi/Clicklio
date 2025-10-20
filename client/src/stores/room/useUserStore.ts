@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { useAuthState } from "@/stores/auth/useAuthStore";
 import { getRandomName } from "@/utils/utils";
 
 export type RoomUserRole = "ADMIN" | "EDITOR" | "VIEWER";
@@ -29,7 +28,7 @@ export const useUserStore = create<UserState>()(
 
             createCurrUser: (room: string, role: RoomUserRole) => {
                 const currUser: RoomUser = {
-                    name: useAuthState.getState().user?.name || getRandomName(),
+                    name: getRandomName(),
                     role,
                     roomId: room,
                     joinAt: new Date().toISOString(),

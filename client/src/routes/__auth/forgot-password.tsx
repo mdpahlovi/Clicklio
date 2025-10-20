@@ -23,7 +23,10 @@ function ForgotPasswordPage() {
         },
         onSubmit: async ({ value }) => {
             await authClient.forgetPassword(
-                { email: value.email },
+                {
+                    email: value.email,
+                    redirectTo: `${import.meta.env.VITE_APP_CLIENT}/reset-password`,
+                },
                 {
                     onSuccess: () => {
                         toast.success("Password reset link sent to your email!");

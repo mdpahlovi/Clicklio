@@ -1,17 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { toast } from "react-toastify";
 import * as yup from "yup";
 import { useAppForm } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { useAuthState } from "@/stores/auth/useAuthStore";
+import { authClient } from "@/utils/auth";
 
 const updateProfileSchema = yup.object().shape({
     first_name: yup.string().required("Please provide your first name."),
     last_name: yup.string().required("Please provide your last name."),
     email: yup.string().email("Please provide a valid email address.").required("Please provide your email address."),
     phone: yup.string().required("Please provide your phone number."),
-    photo: yup.string().required("Please provide your photo."),
+    image: yup.string().required("Please provide your photo."),
     address: yup.string().required("Please provide your address."),
 });
 
@@ -20,25 +21,39 @@ export const Route = createFileRoute("/__dashboard/setting")({
 });
 
 function RouteComponent() {
+    const { user } = Route.useRouteContext();
     const [editProfile, setEditProfile] = useState(false);
-    const user = useAuthState((state) => state.user);
-    const updateProfile = useAuthState((state) => state.updateProfile);
 
     const form = useAppForm({
         defaultValues: {
-            first_name: user?.name.split(" ")[0] ? user.name.split(" ")[0] : "",
-            last_name: user?.name.split(" ")[1] ? user.name.split(" ")[1] : "",
-            email: user?.email ? user.email : "",
-            phone: user?.phone ? user.phone : "",
-            photo: user?.photo ? user.photo : "",
-            address: user?.otherInfo?.address ? user.otherInfo.address : "",
+            first_name: user.name.split(" ")[0] ? user.name.split(" ")[0] : "",
+            last_name: user.name.split(" ")[1] ? user.name.split(" ")[1] : "",
+            email: user.email ? user.email : "",
+            phone: "",
+            image: user.image ? user.image : "",
+            address: "",
         },
         validators: {
             onChangeAsyncDebounceMs: 500,
             onChangeAsync: updateProfileSchema,
         },
-        onSubmit: ({ value: { first_name, last_name, email, phone, photo, address } }) =>
-            updateProfile({ name: `${first_name} ${last_name}`, email, phone, photo, otherInfo: { address } }),
+        onSubmit: async ({ value: { first_name, last_name, image } }) => {
+            await authClient.updateUser(
+                {
+                    name: `${first_name} ${last_name}`,
+                    image,
+                },
+                {
+                    onSuccess: () => {
+                        toast.success("Profile updated successfully!");
+                        setEditProfile(false);
+                    },
+                    onError: ({ error }) => {
+                        toast.error(error.message);
+                    },
+                }
+            );
+        },
     });
 
     return (
@@ -52,7 +67,7 @@ function RouteComponent() {
                         form.handleSubmit();
                     }}
                 >
-                    <form.AppField name="photo" children={(field) => <field.FormImage disabled={!editProfile} />} />
+                    <form.AppField name="image" children={(field) => <field.FormImage disabled={!editProfile} />} />
                     <div className="grid grid-cols-2 gap-4">
                         <form.AppField
                             name="first_name"

@@ -13,10 +13,15 @@ import { RoomService } from "./service/room.service";
 @Module({
     imports: [
         AuthModule.forRootAsync({
-            inject: [ConfigService, DatabaseService, RedisService],
-            useFactory: (configService: ConfigService, databaseService: DatabaseService, redisService: RedisService) => ({
+            inject: [ConfigService, DatabaseService, RedisService, EmailService],
+            useFactory: (
+                configService: ConfigService,
+                databaseService: DatabaseService,
+                redisService: RedisService,
+                emailService: EmailService,
+            ) => ({
                 auth: betterAuth({
-                    appName: configService.get<string>("appName")!,
+                    appName: "Clicklio",
                     baseURL: configService.get<string>("betterAuth.url")!,
                     secret: configService.get<string>("betterAuth.secret")!,
                     database: drizzleAdapter(databaseService.database, {
@@ -37,8 +42,24 @@ import { RoomService } from "./service/room.service";
                             await redisService.client.del(key);
                         },
                     },
+                    emailVerification: {
+                        sendOnSignUp: true,
+                        sendVerificationEmail: async (data) => {
+                            await emailService.verifyEmail({
+                                email: data.user.email,
+                                url: data.url,
+                            });
+                        },
+                    },
                     emailAndPassword: {
                         enabled: true,
+                        requireVerification: true,
+                        sendResetPassword: async (data) => {
+                            await emailService.resetPassword({
+                                email: data.user.email,
+                                url: data.url,
+                            });
+                        },
                     },
                     socialProviders: {
                         google: {

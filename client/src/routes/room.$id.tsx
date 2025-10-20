@@ -26,6 +26,8 @@ export const Route = createFileRoute("/room/$id")({
     beforeLoad: ({ context }) => {
         if (!context.user) {
             throw redirect({ to: "/signin" });
+        } else if (!context.user.emailVerified) {
+            throw redirect({ to: "/verify-email", search: { user: context.user.email, type: "signup" } });
         } else {
             return context;
         }

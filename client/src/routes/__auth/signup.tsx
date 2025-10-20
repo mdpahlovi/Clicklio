@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import { useAppForm } from "@/components/form";
@@ -12,7 +12,7 @@ const signupSchema = yup.object().shape({
     password: yup
         .string()
         .required("Please provide your password")
-        .min(6, "Password must be at least 6 characters")
+        .min(8, "Password must be at least 8 characters")
         .max(40, "Password must not exceed 40 characters"),
 });
 
@@ -21,6 +21,8 @@ export const Route = createFileRoute("/__auth/signup")({
 });
 
 function SignUpPage() {
+    const router = useRouter();
+
     const form = useAppForm({
         defaultValues: { name: "", email: "", password: "" },
         validators: {
@@ -28,12 +30,21 @@ function SignUpPage() {
             onChangeAsync: signupSchema,
         },
         onSubmit: async ({ value }) => {
-            await authClient.signUp.email(value, {
-                onSuccess: () => {},
-                onError: ({ error }) => {
-                    toast.error(error.message);
+            await authClient.signUp.email(
+                {
+                    ...value,
+                    callbackURL: `${import.meta.env.VITE_APP_CLIENT}/rooms`,
                 },
-            });
+                {
+                    onSuccess: () => {
+                        toast.success("Verification link sent to your email!");
+                        router.navigate({ to: "/verify-email", search: { user: value.email, type: "signup" } });
+                    },
+                    onError: ({ error }) => {
+                        toast.error(error.message);
+                    },
+                }
+            );
         },
     });
 

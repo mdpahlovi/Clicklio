@@ -46,11 +46,12 @@ function VerifyEmailPage() {
                 if (type === "reset") {
                     await authClient.forgetPassword({
                         email: user,
-                        redirectTo: "/reset-password",
+                        redirectTo: `${import.meta.env.VITE_APP_CLIENT}/reset-password`,
                     });
                 } else {
                     await authClient.sendVerificationEmail({
                         email: user,
+                        callbackURL: `${import.meta.env.VITE_APP_CLIENT}/rooms`,
                     });
                 }
                 toast.success("Verification email sent successfully!");
