@@ -15,8 +15,8 @@ import type {
     RenderShape,
     ShapeEvent,
 } from "@/types";
-import { guideLineConfig, selectRectConfig, transformerConfig } from "@/constants";
-import { Anchor, Freehand, GridLayer } from "@/constants/konva";
+import { guideLineConfig, selectRectConfig } from "@/constants";
+import { Anchor, Freehand, GridLayer, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { getClosePoints, getNodes, getNodesPoints, hideGuideLines, round, setTransformer, showGuideLines } from "@/utils/utils";
 
@@ -43,7 +43,36 @@ export const initializeKonva = ({
     const animation = new Konva.Animation(() => {}, sessionLayer);
 
     const sr = new Konva.Rect(selectRectConfig);
-    const tr = new Konva.Transformer(transformerConfig);
+    const tr = new Transformer({
+        nodes: [],
+        anchorSize: 12,
+        anchorStroke: "#6729FF",
+        anchorStrokeWidth: 1,
+        anchorCornerRadius: 6,
+        borderStroke: "#6729FF",
+        borderStrokeWidth: 1,
+        rotateEnabled: false,
+        anchorStyleFunc(anchor) {
+            if (anchor.name().includes("middle-")) {
+                anchor.x(anchor.x() + 3);
+                anchor.y(anchor.y() - 3);
+                anchor.width(6);
+                anchor.height(18);
+            }
+            if (anchor.name().includes("-center")) {
+                anchor.x(anchor.x() - 3);
+                anchor.y(anchor.y() + 3);
+                anchor.width(18);
+                anchor.height(6);
+            }
+        },
+        boundBoxFunc(oldBox, newBox) {
+            if (newBox.width <= 10 || newBox.height <= 10) {
+                return oldBox;
+            }
+            return newBox;
+        },
+    });
     const ar = new Anchor();
     const vL = new Konva.Line(guideLineConfig);
     const hL = new Konva.Line(guideLineConfig);

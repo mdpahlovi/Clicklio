@@ -1,10 +1,9 @@
-import Konva from "konva";
-
 import { clsx } from "clsx";
+import Konva from "konva";
 import { twMerge } from "tailwind-merge";
-import type { ClassValue } from "clsx";
+import type { Anchor, Transformer } from "@/constants/konva";
 import type { Action, NodePoints } from "@/types";
-import type { Anchor } from "@/constants/konva/Anchor";
+import type { ClassValue } from "clsx";
 
 export const getRandomName = () => {
     const firstNames = [
@@ -124,7 +123,7 @@ export const getCanvasCenter = (stage: Konva.Stage) => {
     return stageTransform.point(stageCenterScreen);
 };
 
-export const getNodes = (tr: Konva.Transformer, ar: Anchor) => {
+export const getNodes = (tr: Transformer, ar: Anchor) => {
     const trNodes = tr.getNodes();
     const arLine = ar.getLine();
 
@@ -136,7 +135,7 @@ export const getNodes = (tr: Konva.Transformer, ar: Anchor) => {
 };
 
 export const setTransformer = (
-    tr: Konva.Transformer,
+    tr: Transformer,
     ar: Anchor,
     nodes: Array<Konva.Node>,
     setSelectedNode: (object: Konva.Shape | null) => void

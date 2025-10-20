@@ -4,14 +4,14 @@ import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
 import type { BuildRecord, CurrentObject, ShapeEvent } from "@/types";
-import type { Anchor } from "@/constants/konva/Anchor";
+import type { Anchor, Transformer } from "@/constants/konva";
 import { getCanvasCenter, getNodes, setTransformer } from "@/utils/utils";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 
 type ShapesActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
-    trRef: React.RefObject<Konva.Transformer | null>;
+    trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;

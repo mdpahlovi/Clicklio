@@ -1,7 +1,7 @@
 import { useCallback, useRef } from "react";
+import type { Anchor, Transformer } from "@/constants/konva";
 import type { BuildRecord, ShapeEvent } from "@/types";
 import type Konva from "konva";
-import type { Anchor } from "@/constants/konva/Anchor";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { renderShape } from "@/utils/canvas";
 import { delShape, setShape } from "@/utils/shapesDB";
@@ -18,7 +18,7 @@ type RecordActionsProps = {
     roomRef: React.RefObject<string | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     sessionLayerRef: React.RefObject<Konva.Layer | null>;
-    trRef: React.RefObject<Konva.Transformer | null>;
+    trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
 };
 

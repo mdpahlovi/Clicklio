@@ -2,8 +2,8 @@ import Konva from "konva";
 import { Device } from "mediasoup-client";
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
+import type { Anchor, Transformer } from "@/constants/konva";
 import type { types } from "mediasoup-client";
-import type { Anchor } from "@/constants/konva/Anchor";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
 import { socket, socketResponse } from "@/utils/socket";
@@ -14,7 +14,7 @@ type VideoChatProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
     sessionLayerRef: React.RefObject<Konva.Layer | null>;
     animationRef: React.RefObject<Konva.Animation | null>;
-    trRef: React.RefObject<Konva.Transformer | null>;
+    trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
 };
 

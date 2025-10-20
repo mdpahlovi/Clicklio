@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
-import type { Anchor, GridLayer } from "@/constants/konva";
+import type { Anchor, GridLayer, Transformer } from "@/constants/konva";
 import type { NodePoints, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
 import { SpeedTracker } from "@/constants/speed-tracker";
@@ -63,7 +63,7 @@ type CanvasContextType = {
     controlLayerRef: React.RefObject<Konva.Layer | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     sessionLayerRef: React.RefObject<Konva.Layer | null>;
-    trRef: React.RefObject<Konva.Transformer | null>;
+    trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
     isEditing: React.RefObject<boolean>;
     selectedToolRef: React.RefObject<Tool>;
@@ -86,7 +86,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const contentLayerRef = useRef<Konva.Layer | null>(null);
     const sessionLayerRef = useRef<Konva.Layer | null>(null);
     const animationRef = useRef<Konva.Animation | null>(null);
-    const trRef = useRef<Konva.Transformer | null>(null);
+    const trRef = useRef<Transformer | null>(null);
     const arRef = useRef<Anchor | null>(null);
 
     const isEditing = useRef<boolean>(false);
