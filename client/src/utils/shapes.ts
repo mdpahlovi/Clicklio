@@ -122,10 +122,13 @@ export const createText = (pointer: Vector2d, stroke: string) => {
     });
 };
 
-export const createNote = (pointer: Vector2d) => {
+export const createNote = (pointer: Vector2d, fill: string) => {
     return new Note({
         x: pointer.x,
         y: pointer.y,
+        width: 256,
+        height: 256,
+        fill,
         id: uuid(),
         draggable: true,
         perfectDrawEnabled: false,
@@ -161,7 +164,7 @@ export const createSpecificShape = (shape: Tool, pointer: Vector2d, pressure: nu
             return createText(pointer, stroke);
 
         case "note":
-            return createNote(pointer);
+            return createNote(pointer, fill);
     }
 };
 

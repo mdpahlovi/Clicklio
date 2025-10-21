@@ -2,6 +2,8 @@ import Konva from "konva";
 import type {
     CanvasClick,
     CanvasDoubleClick,
+    CanvasDoubleClickNote,
+    CanvasDoubleClickText,
     CanvasDragEnd,
     CanvasDragMove,
     CanvasDragStart,
@@ -314,8 +316,43 @@ export const handleCanvasDoubleClick = ({
     handleBuildRecord,
 }: CanvasDoubleClick) => {
     const tNode = e.target;
-    if (isEditing.current || !(tNode instanceof Text)) return;
+    if (isEditing.current) return;
 
+    if (tNode instanceof Text) {
+        handleCanvasDoubleClickText({
+            tNode,
+            stage,
+            tr,
+            ar,
+            isEditing,
+            setSelectedNode,
+            throttleSyncShape,
+            handleBuildRecord,
+        });
+    } else if (tNode instanceof Note) {
+        handleCanvasDoubleClickNote({
+            tNode,
+            stage,
+            tr,
+            ar,
+            isEditing,
+            setSelectedNode,
+            throttleSyncShape,
+            handleBuildRecord,
+        });
+    }
+};
+
+export const handleCanvasDoubleClickText = ({
+    tNode,
+    stage,
+    tr,
+    ar,
+    isEditing,
+    setSelectedNode,
+    throttleSyncShape,
+    handleBuildRecord,
+}: CanvasDoubleClickText) => {
     setTransformer(tr, ar, [], setSelectedNode);
 
     let prevRecord: Array<ShapeEvent> = [];
@@ -434,6 +471,43 @@ export const handleCanvasDoubleClick = ({
 
     setTimeout(() => {
         window.addEventListener("click", removeEditableDiv);
+    });
+};
+
+export const handleCanvasDoubleClickNote = ({
+    tNode,
+    stage,
+    tr,
+    ar,
+    isEditing,
+    setSelectedNode,
+    throttleSyncShape,
+    handleBuildRecord,
+}: CanvasDoubleClickNote) => {
+    setTransformer(tr, ar, [], setSelectedNode);
+
+    let prevRecord: Array<ShapeEvent> = [];
+    if (tNode.id()) {
+        prevRecord = [
+            {
+                type: "UPDATE",
+                shapeId: tNode.id(),
+                shapeData: tNode.toObject(),
+            },
+        ];
+    }
+
+    isEditing.current = true;
+    tNode._showNote();
+
+    const removeNote = (ce: PointerEvent) => {
+        isEditing.current = false;
+        tNode._hideNote();
+        window.removeEventListener("click", removeNote);
+    };
+
+    setTimeout(() => {
+        window.addEventListener("click", removeNote);
     });
 };
 

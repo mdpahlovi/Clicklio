@@ -1,4 +1,4 @@
-import type { Anchor, GridLayer, Transformer } from "@/constants/konva";
+import type { Anchor, GridLayer, Note, Transformer } from "@/constants/konva";
 import type { SpeedTracker } from "@/constants/speed-tracker";
 import type { EditProps } from "@/hooks/useShapesActions";
 import type Konva from "konva";
@@ -123,6 +123,28 @@ export type CanvasClick = {
 
 export type CanvasDoubleClick = {
     e: Konva.KonvaEventObject<any>;
+    stage: Konva.Stage;
+    tr: Transformer;
+    ar: Anchor;
+    isEditing: React.RefObject<boolean>;
+    setSelectedNode: (node: Konva.Shape | null) => void;
+    throttleSyncShape: (event: ShapeEvent) => void;
+    handleBuildRecord: (prop: BuildRecord) => void;
+};
+
+export type CanvasDoubleClickText = {
+    tNode: Konva.Text;
+    stage: Konva.Stage;
+    tr: Transformer;
+    ar: Anchor;
+    isEditing: React.RefObject<boolean>;
+    setSelectedNode: (node: Konva.Shape | null) => void;
+    throttleSyncShape: (event: ShapeEvent) => void;
+    handleBuildRecord: (prop: BuildRecord) => void;
+};
+
+export type CanvasDoubleClickNote = {
+    tNode: Note;
     stage: Konva.Stage;
     tr: Transformer;
     ar: Anchor;
