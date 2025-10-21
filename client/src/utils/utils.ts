@@ -134,6 +134,17 @@ export const getNodes = (tr: Transformer, ar: Anchor) => {
     }
 };
 
+const ANCHORS_NAMES = [
+    "top-left",
+    "top-center",
+    "top-right",
+    "middle-right",
+    "middle-left",
+    "bottom-left",
+    "bottom-center",
+    "bottom-right",
+];
+
 export const setTransformer = (
     tr: Transformer,
     ar: Anchor,
@@ -146,13 +157,19 @@ export const setTransformer = (
         if (node instanceof Konva.Line || node instanceof Konva.Arrow) {
             tr.setNodes([]);
             ar.setLine(node);
+        } else if (node instanceof Konva.Text) {
+            tr.enabledAnchors(ANCHORS_NAMES.filter((a) => !a.includes("-center")));
+            tr.setNodes(nodes);
+            ar.setLine(null);
         } else {
+            tr.enabledAnchors(ANCHORS_NAMES);
             tr.setNodes(nodes);
             ar.setLine(null);
         }
 
         setSelectedNode(node as Konva.Shape);
     } else {
+        tr.enabledAnchors(ANCHORS_NAMES);
         tr.setNodes(nodes);
         ar.setLine(null);
 

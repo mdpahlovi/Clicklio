@@ -179,6 +179,7 @@ export type CanvasTransformStart = {
 
 export type CanvasTransform = {
     e: Konva.KonvaEventObject<any>;
+    tr: Transformer;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     throttleSyncShape: (event: ShapeEvent) => void;
 };

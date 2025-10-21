@@ -337,14 +337,17 @@ export const handleCanvasDoubleClick = ({
     const editableDiv = document.createElement("div");
     document.body.appendChild(editableDiv);
 
+    const initialText = tNode.textArr.map((line) => line.text).join("\n");
+    const maxWidth = tNode.getAttrs().width || 0;
+
     editableDiv.contentEditable = "true";
-    editableDiv.innerText = tNode.text();
+    editableDiv.innerText = initialText;
     editableDiv.style.position = "absolute";
     editableDiv.style.top = absPos.y + "px";
     editableDiv.style.left = absPos.x + "px";
     editableDiv.style.width = "auto";
     editableDiv.style.height = "auto";
-    editableDiv.style.maxWidth = Math.max(tNode.width(), 256) + "px";
+    if (maxWidth) editableDiv.style.maxWidth = maxWidth + "px";
     editableDiv.style.transform = "scale(" + stage.scaleX() + ")";
     editableDiv.style.fontSize = tNode.fontSize() + "px";
     editableDiv.style.border = "none";
@@ -560,10 +563,10 @@ export const handleCanvasDragEnd = ({
 
     hideGuideLines(vL, hL);
 
-    const currShapes = selectedShapesRef.current;
+    const shapes = selectedShapesRef.current;
     const nextRecord: Array<ShapeEvent> = [];
 
-    for (const shape of currShapes) {
+    for (const shape of shapes) {
         if (shape.id()) {
             nextRecord.push({
                 type: "UPDATE",
@@ -586,7 +589,7 @@ export const handleCanvasDragEnd = ({
     nodePointsRef.current = null;
     speedTrackerRef.current.reset();
 
-    if (currShapes.length === 1) setTransformer(tr, ar, currShapes, setSelectedNode);
+    if (shapes.length === 1) setTransformer(tr, ar, shapes, setSelectedNode);
 };
 
 export const handleCanvasTransformStart = ({ tr, selectedShapesRef, prevRecordRef, setSelectedNode }: CanvasTransformStart) => {
@@ -607,10 +610,13 @@ export const handleCanvasTransformStart = ({ tr, selectedShapesRef, prevRecordRe
     setSelectedNode(null);
 };
 
-export const handleTransform = ({ selectedShapesRef, throttleSyncShape }: CanvasTransform) => {
+export const handleTransform = ({ tr, selectedShapesRef, throttleSyncShape }: CanvasTransform) => {
     if (!selectedShapesRef.current.length) return;
 
-    selectedShapesRef.current.forEach((shape) => {
+    const shapes = selectedShapesRef.current;
+    const activeAnchor = tr.getActiveAnchor();
+
+    shapes.forEach((shape) => {
         if (shape instanceof Konva.Line || shape instanceof Konva.Arrow) {
             const points = shape.points();
             const x = shape.x();
@@ -633,6 +639,41 @@ export const handleTransform = ({ selectedShapesRef, throttleSyncShape }: Canvas
                 x: 0,
                 y: 0,
             });
+        } else if (shape instanceof Text) {
+            if (shapes.length === 1 && activeAnchor?.includes("-center")) {
+                shape.setAttrs({
+                    scaleX: 1,
+                    scaleY: 1,
+                    x: Math.round(shape.x()),
+                    y: Math.round(shape.y()),
+                });
+            } else if (shapes.length === 1 && activeAnchor?.includes("middle-")) {
+                const newWidth = shape.width() * shape.scaleX();
+
+                shape.setAttrs({
+                    width: newWidth,
+                    scaleX: 1,
+                    scaleY: 1,
+                    x: Math.round(shape.x()),
+                    y: Math.round(shape.y()),
+                });
+            } else {
+                const newScale = (shape.scaleX() + shape.scaleY()) / 2;
+
+                let newWidth = undefined;
+                if (shape.getAttrs().width) {
+                    newWidth = shape.width() * shape.scaleX();
+                }
+
+                shape.setAttrs({
+                    fontSize: shape.fontSize() * newScale,
+                    width: newWidth,
+                    scaleX: 1,
+                    scaleY: 1,
+                    x: Math.round(shape.x()),
+                    y: Math.round(shape.y()),
+                });
+            }
         } else if (shape instanceof Freehand) {
             shape.setAttrs({
                 x: Math.round(shape.x()),

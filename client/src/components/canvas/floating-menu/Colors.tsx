@@ -22,7 +22,7 @@ export default function Colors({ name, currentObject, handleEdit }: ColorProps) 
                         <ColorPicker
                             defaultValue={currentObject[name]}
                             onChange={(color) => handleEdit({ attr: name, value: color })}
-                            presetColors={["Freehand", "Text"].includes(currentObject.type) ? defaultColors.stroke : defaultColors[name]}
+                            presetColors={["Freehand", "CText"].includes(currentObject.type) ? defaultColors.stroke : defaultColors[name]}
                         />
                     </div>
                 </div>

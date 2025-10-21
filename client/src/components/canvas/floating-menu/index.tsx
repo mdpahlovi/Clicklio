@@ -52,11 +52,11 @@ export default function FloatingMenu() {
     return (
         <NavigationMenu ref={menuElementRef} style={menuPosition} className="dark fixed z-20 -translate-x-1/2 transition-opacity">
             <NavigationMenuList>
-                {currentObject.type === "Text" && <Text currentObject={currentObject} handleEdit={handleEdit} />}
+                {currentObject.type === "CText" && <Text currentObject={currentObject} handleEdit={handleEdit} />}
                 {!["Line", "Arrow", "Image", "Session"].includes(currentObject.type) && (
                     <Colors name="fill" currentObject={currentObject} handleEdit={handleEdit} />
                 )}
-                {!["Freehand", "Text"].includes(currentObject.type) && (
+                {!["Freehand", "CText"].includes(currentObject.type) && (
                     <Colors name="stroke" currentObject={currentObject} handleEdit={handleEdit} />
                 )}
                 <Properties currentObject={currentObject} handleEdit={handleEdit} />

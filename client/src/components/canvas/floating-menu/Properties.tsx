@@ -41,7 +41,7 @@ export default function Properties({ currentObject, handleEdit }: FloatingMenuIt
             </Tooltip>
             <NavigationMenuContent>
                 <div className="w-48 grid gap-2">
-                    {!["CCircle", "Line", "Arrow", "Freehand", "Text"].includes(currentObject.type) ? (
+                    {!["CCircle", "Line", "Arrow", "Freehand", "CText"].includes(currentObject.type) ? (
                         <div className="grid gap-1">
                             <div className="flex justify-between items-center">
                                 <label className="text-xs">Corner Radius</label>
