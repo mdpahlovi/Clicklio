@@ -39,7 +39,7 @@ const options = {
 export class Freehand extends Konva.Path {
     _points: Array<Array<number>> = [];
 
-    constructor(config: any) {
+    constructor(config: Konva.PathConfig) {
         super(config);
     }
 

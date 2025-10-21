@@ -269,6 +269,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 selectedToolRef,
                 selectedShapesRef,
                 erasableShapesRef,
+                setTool,
                 setSelectedNode,
                 throttleSyncShape,
                 handleBuildRecord: recordActions.handleBuildRecord,

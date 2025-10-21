@@ -3,7 +3,7 @@ import { v4 as uuid } from "uuid";
 import type { Tool } from "@/types";
 import type { Vector2d } from "konva/lib/types";
 import { getRandomColor } from "@/constants";
-import { Circle, Diamond, Freehand, Note, Triangle } from "@/constants/konva";
+import { Circle, Diamond, Freehand, Note, Text, Triangle } from "@/constants/konva";
 
 export const createRectangle = (pointer: Vector2d, fill: string, stroke: string) => {
     return new Konva.Rect({
@@ -108,7 +108,7 @@ export const createPath = (pointer: Vector2d, stroke: string, pressure: number) 
 };
 
 export const createText = (pointer: Vector2d, stroke: string) => {
-    return new Konva.Text({
+    return new Text({
         x: pointer.x,
         y: pointer.y,
         text: "Tap To Type",

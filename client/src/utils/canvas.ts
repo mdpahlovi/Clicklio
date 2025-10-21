@@ -16,7 +16,7 @@ import type {
     ShapeEvent,
 } from "@/types";
 import { guideLineConfig, selectRectConfig } from "@/constants";
-import { Anchor, Freehand, GridLayer, Transformer } from "@/constants/konva";
+import { Anchor, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { getClosePoints, getNodes, getNodesPoints, hideGuideLines, round, setTransformer, showGuideLines } from "@/utils/utils";
 
@@ -43,36 +43,7 @@ export const initializeKonva = ({
     const animation = new Konva.Animation(() => {}, sessionLayer);
 
     const sr = new Konva.Rect(selectRectConfig);
-    const tr = new Transformer({
-        nodes: [],
-        anchorSize: 12,
-        anchorStroke: "#6729FF",
-        anchorStrokeWidth: 1,
-        anchorCornerRadius: 6,
-        borderStroke: "#6729FF",
-        borderStrokeWidth: 1,
-        rotateEnabled: false,
-        anchorStyleFunc(anchor) {
-            if (anchor.name().includes("middle-")) {
-                anchor.x(anchor.x() + 3);
-                anchor.y(anchor.y() - 3);
-                anchor.width(6);
-                anchor.height(18);
-            }
-            if (anchor.name().includes("-center")) {
-                anchor.x(anchor.x() - 3);
-                anchor.y(anchor.y() + 3);
-                anchor.width(18);
-                anchor.height(6);
-            }
-        },
-        boundBoxFunc(oldBox, newBox) {
-            if (newBox.width <= 10 || newBox.height <= 10) {
-                return oldBox;
-            }
-            return newBox;
-        },
-    });
+    const tr = new Transformer();
     const ar = new Anchor();
     const vL = new Konva.Line(guideLineConfig);
     const hL = new Konva.Line(guideLineConfig);
@@ -219,6 +190,7 @@ export const handleCanvasMouseUp = ({
     selectedToolRef,
     selectedShapesRef,
     erasableShapesRef,
+    setTool,
     throttleSyncShape,
     handleBuildRecord,
     setSelectedNode,
@@ -275,6 +247,7 @@ export const handleCanvasMouseUp = ({
 
         if (boundingRect.width > 10 || boundingRect.height > 10) {
             if (shape instanceof Freehand) shape.deletePoints();
+            if (shape instanceof Text || shape instanceof Note) setTool("select");
             handleBuildRecord({
                 kind: "action",
                 type: "CREATE",
@@ -341,7 +314,7 @@ export const handleCanvasDoubleClick = ({
     handleBuildRecord,
 }: CanvasDoubleClick) => {
     const tNode = e.target;
-    if (isEditing.current || !(tNode instanceof Konva.Text)) return;
+    if (isEditing.current || !(tNode instanceof Text)) return;
 
     setTransformer(tr, ar, [], setSelectedNode);
 
@@ -435,8 +408,6 @@ export const handleCanvasDoubleClick = ({
         const text = editableDiv.innerText;
 
         tNode.setText(text);
-        tNode.width(this.clientWidth + 2);
-        tNode.height(this.clientHeight + 2);
 
         if (tNode.id()) {
             const shapeId = tNode.id();
@@ -722,8 +693,7 @@ export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: Render
             const defaults = {
                 x: 0,
                 y: 0,
-                width: 0,
-                height: 0,
+                ...(!["Line", "Arrow", "Path", "CText"].includes(shape.className) ? { width: 0, height: 0 } : {}),
                 fill: undefined,
                 stroke: undefined,
                 strokeWidth: undefined,

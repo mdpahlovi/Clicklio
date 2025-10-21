@@ -106,6 +106,7 @@ export type CanvasMouseUp = {
     selectedToolRef: React.RefObject<Tool>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     erasableShapesRef: React.RefObject<Map<string, Konva.Shape> | null>;
+    setTool: (tool: Tool) => void;
     throttleSyncShape: (event: ShapeEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
     setSelectedNode: (node: Konva.Shape | null) => void;

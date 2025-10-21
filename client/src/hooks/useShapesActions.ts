@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
 import type { BuildRecord, CurrentObject, ShapeEvent } from "@/types";
-import type { Anchor, Transformer } from "@/constants/konva";
+import type { Anchor, Text, Transformer } from "@/constants/konva";
 import { getCanvasCenter, getNodes, setTransformer } from "@/utils/utils";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 
@@ -72,34 +72,34 @@ export function useShapesActions({ stageRef, contentLayerRef, trRef, arRef, thro
         for (const node of nodes) {
             switch (attr) {
                 case "fontSize":
-                    (node as Konva.Text).fontSize(Number(value));
+                    (node as Text).fontSize(Number(value));
                     break;
                 case "fontFamily":
-                    (node as Konva.Text).fontFamily(value);
+                    (node as Text).fontFamily(value);
                     break;
                 case "fill":
-                    (node as any).fill(value);
+                    node.fill(value);
                     break;
                 case "stroke":
-                    (node as any).stroke(value);
+                    node.stroke(value);
                     break;
                 case "strokeWidth":
-                    (node as any).strokeWidth(Number(value));
+                    node.strokeWidth(Number(value));
                     break;
                 case "strokeStyle":
                     if (value === "solid") {
-                        (node as any).dash([]);
+                        node.dash([]);
                     } else if (value === "dashed") {
-                        (node as any).dash([8, 4]);
+                        node.dash([8, 4]);
                     } else if (value === "dotted") {
-                        (node as any).dash([2, 2]);
+                        node.dash([2, 2]);
                     }
                     break;
                 case "cornerRadius":
-                    (node as Konva.Rect).setAttr("cornerRadius", Number(value));
+                    node.setAttr("cornerRadius", Number(value));
                     break;
                 case "opacity":
-                    (node as any).opacity(Number(value));
+                    node.opacity(Number(value));
                     break;
                 default:
                     continue;

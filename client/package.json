@@ -43,6 +43,7 @@
         "lucide-react": "^0.546.0",
         "mediasoup-client": "^3.16.7",
         "perfect-freehand": "^1.2.2",
+        "quill": "^2.0.3",
         "react": "^19.2.0",
         "react-dom": "^19.2.0",
         "react-media-recorder": "^1.7.2",
