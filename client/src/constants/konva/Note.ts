@@ -38,7 +38,7 @@ export class Note extends Konva.Shape<NoteConfig> {
         this._nodeContainer.style.cssText = `
             position: absolute;
             display: none;
-            z-index: 9999;
+            transform-origin: left top;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
@@ -60,16 +60,16 @@ export class Note extends Konva.Shape<NoteConfig> {
         this._quillInstance = new Quill(this._nodeElement, {
             theme: "snow",
             modules: {
-                toolbar: {
-                    container: [
-                        ["bold", "italic", "underline", "strike"],
-                        [{ list: "ordered" }, { list: "bullet" }],
-                        [{ align: [] }],
-                        [{ header: [1, 2, 3, false] }],
-                        [{ color: [] }, { background: [] }],
-                        ["clean"],
-                    ],
-                },
+                toolbar: [
+                    ["bold", "italic", "underline", "strike"],
+                    [{ header: [1, 2, 3, false] }],
+                    [{ list: "ordered" }, { list: "bullet" }],
+                    [{ align: [] }],
+                    ["blockquote", "code-block"],
+                    [{ color: [] }, { background: [] }],
+                    ["link", "formula"],
+                    ["clean"],
+                ],
             },
             placeholder: "Type your note here...",
         });
@@ -118,7 +118,7 @@ export class Note extends Konva.Shape<NoteConfig> {
 
         this._nodeContainer.style.display = "flex";
         this._nodeContainer.style.left = `${absPos.x - this.strokeWidth() / 2}px`;
-        this._nodeContainer.style.top = `${absPos.y - this.strokeWidth() / 2 - 52}px`;
+        this._nodeContainer.style.top = `${absPos.y - this.strokeWidth() / 2 - 52 * stage.scaleX()}px`;
         this._nodeContainer.style.width = `${this.width() + this.strokeWidth()}px`;
         this._nodeContainer.style.height = `${this.height() + this.strokeWidth() + 52}px`;
         this._nodeContainer.style.transform = `scale(${stage.scaleX()}, ${stage.scaleY()})`;

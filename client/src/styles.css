@@ -193,8 +193,7 @@
     }
     .ql-snow .ql-editor blockquote {
         border-left: 4px solid #ccc;
-        margin-bottom: 5px;
-        margin-top: 5px;
+        margin-block: 4px;
         padding-left: 16px;
     }
     .ql-snow .ql-editor code,
@@ -203,9 +202,8 @@
         border-radius: 3px;
     }
     .ql-snow .ql-editor .ql-code-block-container {
-        margin-bottom: 5px;
-        margin-top: 5px;
-        padding: 5px 10px;
+        margin-block: 4px;
+        padding: 4px;
     }
     .ql-snow .ql-editor code {
         font-size: 85%;
@@ -215,6 +213,7 @@
         background-color: #23241f;
         color: #f8f8f2;
         overflow: visible;
+        font-size: 12px;
     }
     .ql-snow .ql-editor img {
         max-width: 100%;
@@ -608,9 +607,6 @@
 }
 .ql-editor table td {
     outline: none;
-}
-.ql-editor .ql-code-block-container {
-    font-family: monospace;
 }
 .ql-editor .ql-video {
     display: block;

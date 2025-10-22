@@ -103,6 +103,7 @@ export type CanvasMouseUp = {
     sr: Konva.Rect;
     tr: Transformer;
     ar: Anchor;
+    startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     erasableShapesRef: React.RefObject<Map<string, Konva.Shape> | null>;

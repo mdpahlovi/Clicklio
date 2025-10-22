@@ -270,6 +270,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 sr: konva.sr,
                 tr: konva.tr,
                 ar: konva.ar,
+                startPointRef,
                 selectedToolRef,
                 selectedShapesRef,
                 erasableShapesRef,

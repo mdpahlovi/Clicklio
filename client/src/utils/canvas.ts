@@ -189,6 +189,7 @@ export const handleCanvasMouseUp = ({
     sr,
     tr,
     ar,
+    startPointRef,
     selectedToolRef,
     selectedShapesRef,
     erasableShapesRef,
@@ -249,12 +250,17 @@ export const handleCanvasMouseUp = ({
 
         if (boundingRect.width > 10 || boundingRect.height > 10) {
             if (shape instanceof Freehand) shape.deletePoints();
-            if (shape instanceof Text || shape instanceof Note) setTool("select");
             handleBuildRecord({
                 kind: "action",
                 type: "CREATE",
                 shapes: [shape],
             });
+
+            if (shape instanceof Text || shape instanceof Note) {
+                setTool("select");
+                setTransformer(tr, ar, [shape], setSelectedNode);
+                startPointRef.current = null;
+            }
         } else {
             shape.destroy();
             throttleSyncShape({
