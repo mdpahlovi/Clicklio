@@ -331,7 +331,7 @@ export const handleCanvasEditorInput = ({ e, isEditing, throttleSyncShape }: Can
     if (!isEditing.current) return;
     if (!(tNode instanceof Text || tNode instanceof Note)) return;
 
-    if (tNode instanceof Text && tNode.id()) {
+    if (tNode.id()) {
         const shapeId = tNode.id();
         const shapeData = tNode.toObject();
         shapeData.attrs.visible = undefined;

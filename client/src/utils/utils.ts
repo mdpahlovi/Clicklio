@@ -235,6 +235,9 @@ export function getMaxCornerRadius(type: string, width: number, height: number) 
             const area = (minSize * minSize) / 2;
             return Math.floor(area / semi);
         }
+        case "Note": {
+            return 16;
+        }
         case "Image": {
             return Math.floor(minSize / 2);
         }

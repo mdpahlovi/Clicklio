@@ -10,6 +10,8 @@ export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuS
         setStrokeWidth(Number(currentObject.strokeWidth) || 0);
     }, [currentObject]);
 
+    const isNote = currentObject.type === "Note";
+
     return (
         <>
             <div className="grid gap-1">
@@ -19,7 +21,7 @@ export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuS
                 </div>
                 <Slider
                     min={0}
-                    max={20}
+                    max={isNote ? 4 : 20}
                     step={1}
                     value={[strokeWidth]}
                     onValueChange={([value]) => {
@@ -30,7 +32,7 @@ export default function StrokeWidth({ currentObject, handleEdit }: FloatingMenuS
                     }}
                 />
             </div>
-            <div className="grid gap-1">
+            <div className={`${isNote ? "hidden" : "grid gap-1"}`}>
                 <label className="text-xs">Stroke Style</label>
                 <ToggleGroup
                     type="single"

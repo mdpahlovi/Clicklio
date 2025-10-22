@@ -1,8 +1,11 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
 import type Quill from "quill";
+import type { Op } from "quill";
 
-export interface NoteConfig extends Konva.ShapeConfig {}
+export interface NoteConfig extends Konva.ShapeConfig {
+    events?: Array<Op>;
+}
 
 export class Note extends Konva.Shape<NoteConfig> {
     _nodeContainer: HTMLDivElement | null = null;
@@ -10,6 +13,7 @@ export class Note extends Konva.Shape<NoteConfig> {
     _quillInstance: Quill | null = null;
     _boundHandleClick: ((e: MouseEvent) => void) | null = null;
     _boundHandleEscape: ((e: KeyboardEvent) => void) | null = null;
+    _boundHandleInput: (() => void) | null = null;
 
     constructor(config?: NoteConfig) {
         super(config);
@@ -18,8 +22,10 @@ export class Note extends Konva.Shape<NoteConfig> {
     }
 
     _sceneFunc(ctx: Konva.Context) {
+        const cornerRadius = this.getAttr("cornerRadius") || 0;
+
         ctx.beginPath();
-        ctx.rect(0, 0, this.width(), this.height());
+        ctx.roundRect(0, 0, this.width(), this.height(), cornerRadius);
         ctx.fillStrokeShape(this);
     }
 
@@ -27,7 +33,6 @@ export class Note extends Konva.Shape<NoteConfig> {
         if (this._nodeContainer) return;
 
         const { default: Quill } = await import("quill");
-        await import("quill/dist/quill.snow.css");
 
         this._nodeContainer = document.createElement("div");
         this._nodeContainer.style.cssText = `
@@ -47,8 +52,6 @@ export class Note extends Konva.Shape<NoteConfig> {
             width: 100%;
             height: 100%;
             overflow: auto;
-            font-family: "Poppins", sans-serif;
-            font-size: 14px;
         `;
 
         this._nodeContainer.appendChild(this._nodeElement);
@@ -88,6 +91,16 @@ export class Note extends Konva.Shape<NoteConfig> {
         }
     };
 
+    _handleInput() {
+        if (!this._nodeContainer) return;
+
+        this.setAttrs({
+            events: this._quillInstance?.getContents().ops || [],
+        });
+
+        this.getStage()?._fire("editor:input", { target: this });
+    }
+
     _showEditor() {
         if (!this._nodeContainer || !this._nodeElement || !this._quillInstance) return;
 
@@ -98,11 +111,16 @@ export class Note extends Konva.Shape<NoteConfig> {
 
         const absPos = this.getAbsolutePosition();
 
+        const events = this.getAttr("events");
+        if (events) {
+            this._quillInstance.setContents(events);
+        }
+
         this._nodeContainer.style.display = "flex";
-        this._nodeContainer.style.left = `${absPos.x}px`;
-        this._nodeContainer.style.top = `${absPos.y - 52}px`;
-        this._nodeContainer.style.width = `${this.width()}px`;
-        this._nodeContainer.style.height = `${this.height() + 52}px`;
+        this._nodeContainer.style.left = `${absPos.x - this.strokeWidth() / 2}px`;
+        this._nodeContainer.style.top = `${absPos.y - this.strokeWidth() / 2 - 52}px`;
+        this._nodeContainer.style.width = `${this.width() + this.strokeWidth()}px`;
+        this._nodeContainer.style.height = `${this.height() + this.strokeWidth() + 52}px`;
         this._nodeContainer.style.transform = `scale(${stage.scaleX()}, ${stage.scaleY()})`;
 
         this._nodeElement.style.backgroundColor = `${this.fill()}`;
@@ -131,11 +149,14 @@ export class Note extends Konva.Shape<NoteConfig> {
 
         this._boundHandleClick = this._handleClick.bind(this);
         this._boundHandleEscape = this._handleEscape.bind(this);
+        this._boundHandleInput = this._handleInput.bind(this);
 
         setTimeout(() => {
             document.addEventListener("mousedown", this._boundHandleClick!);
             document.addEventListener("keydown", this._boundHandleEscape!);
         }, 100);
+
+        this._quillInstance?.on("text-change", this._boundHandleInput);
     }
 
     _removeEventListeners() {
@@ -147,6 +168,12 @@ export class Note extends Konva.Shape<NoteConfig> {
         if (this._boundHandleEscape) {
             document.removeEventListener("keydown", this._boundHandleEscape);
             this._boundHandleEscape = null;
+        }
+
+        if (this._boundHandleInput) {
+            this._quillInstance?.off("text-change", this._boundHandleInput);
+            this._boundHandleInput = null;
+            this._quillInstance?.setContents([]);
         }
     }
 
