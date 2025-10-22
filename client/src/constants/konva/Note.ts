@@ -8,6 +8,8 @@ export class Note extends Konva.Shape<NoteConfig> {
     _nodeContainer: HTMLDivElement | null = null;
     _nodeElement: HTMLDivElement | null = null;
     _quillInstance: Quill | null = null;
+    _boundHandleClick: ((e: MouseEvent) => void) | null = null;
+    _boundHandleEscape: ((e: KeyboardEvent) => void) | null = null;
 
     constructor(config?: NoteConfig) {
         super(config);
@@ -44,6 +46,7 @@ export class Note extends Konva.Shape<NoteConfig> {
             flex: 1;
             width: 100%;
             height: 100%;
+            overflow: auto;
             font-family: "Poppins", sans-serif;
             font-size: 14px;
         `;
@@ -69,7 +72,23 @@ export class Note extends Konva.Shape<NoteConfig> {
         });
     }
 
-    _showNote() {
+    _handleClick = (e: MouseEvent) => {
+        if (!this._nodeContainer) return;
+
+        const target = e.target as Node;
+
+        if (!this._nodeContainer.contains(target)) {
+            this._hideEditor("click");
+        }
+    };
+
+    _handleEscape = (e: KeyboardEvent) => {
+        if (e.key === "Escape" || e.key === "Esc") {
+            this._hideEditor("esc");
+        }
+    };
+
+    _showEditor() {
         if (!this._nodeContainer || !this._nodeElement || !this._quillInstance) return;
 
         const stage = this.getStage();
@@ -77,11 +96,11 @@ export class Note extends Konva.Shape<NoteConfig> {
 
         this.hide();
 
-        const pos = this.getAbsolutePosition();
+        const absPos = this.getAbsolutePosition();
 
         this._nodeContainer.style.display = "flex";
-        this._nodeContainer.style.left = `${pos.x}px`;
-        this._nodeContainer.style.top = `${pos.y - 52}px`;
+        this._nodeContainer.style.left = `${absPos.x}px`;
+        this._nodeContainer.style.top = `${absPos.y - 52}px`;
         this._nodeContainer.style.width = `${this.width()}px`;
         this._nodeContainer.style.height = `${this.height() + 52}px`;
         this._nodeContainer.style.transform = `scale(${stage.scaleX()}, ${stage.scaleY()})`;
@@ -92,24 +111,55 @@ export class Note extends Konva.Shape<NoteConfig> {
         this._nodeElement.style.opacity = `${this.opacity()}`;
 
         this._quillInstance.focus();
+
+        this._addEventListeners();
     }
 
-    _hideNote() {
+    _hideEditor(key: "click" | "esc") {
         if (!this._nodeContainer) return;
 
         this.show();
-
         this._nodeContainer.style.display = "none";
+
+        this._removeEventListeners();
+
+        this.getStage()?._fire("editor:close", { key, target: this });
+    }
+
+    _addEventListeners() {
+        this._removeEventListeners();
+
+        this._boundHandleClick = this._handleClick.bind(this);
+        this._boundHandleEscape = this._handleEscape.bind(this);
+
+        setTimeout(() => {
+            document.addEventListener("mousedown", this._boundHandleClick!);
+            document.addEventListener("keydown", this._boundHandleEscape!);
+        }, 100);
+    }
+
+    _removeEventListeners() {
+        if (this._boundHandleClick) {
+            document.removeEventListener("mousedown", this._boundHandleClick);
+            this._boundHandleClick = null;
+        }
+
+        if (this._boundHandleEscape) {
+            document.removeEventListener("keydown", this._boundHandleEscape);
+            this._boundHandleEscape = null;
+        }
     }
 
     destroy() {
+        this._removeEventListeners();
+
         if (this._nodeContainer) {
             this._nodeContainer.remove();
-        }
 
-        this._nodeContainer = null;
-        this._nodeElement = null;
-        this._quillInstance = null;
+            this._nodeContainer = null;
+            this._nodeElement = null;
+            this._quillInstance = null;
+        }
 
         return super.destroy();
     }

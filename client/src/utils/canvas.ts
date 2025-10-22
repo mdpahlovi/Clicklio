@@ -2,11 +2,11 @@ import Konva from "konva";
 import type {
     CanvasClick,
     CanvasDoubleClick,
-    CanvasDoubleClickNote,
-    CanvasDoubleClickText,
     CanvasDragEnd,
     CanvasDragMove,
     CanvasDragStart,
+    CanvasEditorClose,
+    CanvasEditorInput,
     CanvasMouseDown,
     CanvasMouseMove,
     CanvasMouseUp,
@@ -305,59 +305,15 @@ export const handleCanvasClick = ({ e, stage, tr, ar, startPointRef, setSelected
     }
 };
 
-export const handleCanvasDoubleClick = ({
-    e,
-    stage,
-    tr,
-    ar,
-    isEditing,
-    setSelectedNode,
-    throttleSyncShape,
-    handleBuildRecord,
-}: CanvasDoubleClick) => {
+export const handleCanvasDoubleClick = ({ e, tr, ar, isEditing, prevRecordRef, setSelectedNode }: CanvasDoubleClick) => {
     const tNode = e.target;
     if (isEditing.current) return;
+    if (!(tNode instanceof Text || tNode instanceof Note)) return;
 
-    if (tNode instanceof Text) {
-        handleCanvasDoubleClickText({
-            tNode,
-            stage,
-            tr,
-            ar,
-            isEditing,
-            setSelectedNode,
-            throttleSyncShape,
-            handleBuildRecord,
-        });
-    } else if (tNode instanceof Note) {
-        handleCanvasDoubleClickNote({
-            tNode,
-            stage,
-            tr,
-            ar,
-            isEditing,
-            setSelectedNode,
-            throttleSyncShape,
-            handleBuildRecord,
-        });
-    }
-};
-
-export const handleCanvasDoubleClickText = ({
-    tNode,
-    stage,
-    tr,
-    ar,
-    isEditing,
-    setSelectedNode,
-    throttleSyncShape,
-    handleBuildRecord,
-}: CanvasDoubleClickText) => {
     setTransformer(tr, ar, [], setSelectedNode);
 
-    let prevRecord: Array<ShapeEvent> = [];
     if (tNode.id()) {
-        prevRecord = [
+        prevRecordRef.current = [
             {
                 type: "UPDATE",
                 shapeId: tNode.id(),
@@ -367,148 +323,75 @@ export const handleCanvasDoubleClickText = ({
     }
 
     isEditing.current = true;
-    tNode.hide();
+    tNode._showEditor();
+};
 
-    const absPos = tNode.getAbsolutePosition();
+export const handleCanvasEditorInput = ({ e, isEditing, throttleSyncShape }: CanvasEditorInput) => {
+    const tNode = e.target;
+    if (!isEditing.current) return;
+    if (!(tNode instanceof Text || tNode instanceof Note)) return;
 
-    const editableDiv = document.createElement("div");
-    document.body.appendChild(editableDiv);
-
-    const initialText = tNode.textArr.map((line) => line.text).join("\n");
-    const maxWidth = tNode.getAttrs().width || 0;
-
-    editableDiv.contentEditable = "true";
-    editableDiv.innerText = initialText;
-    editableDiv.style.position = "absolute";
-    editableDiv.style.top = absPos.y + "px";
-    editableDiv.style.left = absPos.x + "px";
-    editableDiv.style.width = "auto";
-    editableDiv.style.height = "auto";
-    if (maxWidth) editableDiv.style.maxWidth = maxWidth + "px";
-    editableDiv.style.transform = "scale(" + stage.scaleX() + ")";
-    editableDiv.style.fontSize = tNode.fontSize() + "px";
-    editableDiv.style.border = "none";
-    editableDiv.style.padding = "0px";
-    editableDiv.style.margin = "0px";
-    editableDiv.style.background = "none";
-    editableDiv.style.outline = "none";
-    editableDiv.style.lineHeight = tNode.lineHeight().toString();
-    editableDiv.style.fontFamily = tNode.fontFamily();
-    editableDiv.style.transformOrigin = "left top";
-    editableDiv.style.textAlign = tNode.align();
-    editableDiv.style.color = tNode.fill().toString();
-
-    editableDiv.focus();
-
-    const range = document.createRange();
-    range.selectNodeContents(editableDiv);
-    const selection = window.getSelection();
-    selection?.removeAllRanges();
-    selection?.addRange(range);
-
-    function removeEditableDiv() {
-        isEditing.current = false;
-        tNode.show();
-        editableDiv.parentNode?.removeChild(editableDiv);
-        window.removeEventListener("click", removeEditableDiv);
-
-        if (tNode.id()) {
-            handleBuildRecord({
-                kind: "record",
-                prevRecord,
-                nextRecord: [
-                    {
-                        type: "UPDATE",
-                        shapeId: tNode.id(),
-                        shapeData: tNode.toObject(),
-                    },
-                ],
-            });
-        }
-        setTransformer(tr, ar, [tNode], setSelectedNode);
+    if (tNode instanceof Text && tNode.id()) {
+        const shapeId = tNode.id();
+        const shapeData = tNode.toObject();
+        shapeData.attrs.visible = undefined;
+        throttleSyncShape({
+            type: "UPDATE",
+            shapeId,
+            shapeData,
+        });
     }
+};
 
-    editableDiv.addEventListener("keydown", function (ke) {
-        if (ke.ctrlKey || ke.metaKey) {
-            if (["b", "i", "u"].includes(ke.key.toLowerCase())) {
-                ke.preventDefault();
-            }
-        }
+export const handleCanvasEditorClose = ({
+    e,
+    tr,
+    ar,
+    isEditing,
+    prevRecordRef,
+    setSelectedNode,
+    throttleSyncShape,
+    handleBuildRecord,
+}: CanvasEditorClose) => {
+    const tNode = e.target;
+    if (!isEditing.current) return;
+    if (!(tNode instanceof Text || tNode instanceof Note)) return;
 
-        if (ke.key === "Enter" && !ke.shiftKey) {
-            ke.preventDefault();
-            removeEditableDiv();
-        } else if (ke.key === "Escape") {
-            ke.preventDefault();
-            removeEditableDiv();
-        }
-    });
+    setTransformer(tr, ar, [tNode], setSelectedNode);
 
-    editableDiv.addEventListener("input", function () {
-        const text = editableDiv.innerText;
+    const prevRecord = prevRecordRef.current;
+    const nextRecord: Array<ShapeEvent> = [];
 
-        tNode.setText(text);
+    if (e.key === "esc") {
+        if (tNode instanceof Text) tNode.text((prevRecord[0].shapeData as any)?.attrs?.text || "");
 
         if (tNode.id()) {
-            const shapeId = tNode.id();
-            const shapeData = tNode.toObject();
-            shapeData.attrs.visible = undefined;
             throttleSyncShape({
                 type: "UPDATE",
-                shapeId,
-                shapeData,
+                shapeId: tNode.id(),
+                shapeData: tNode.toObject(),
             });
         }
-    });
-
-    editableDiv.addEventListener("paste", function (ce) {
-        ce.preventDefault();
-        const text = ce.clipboardData?.getData("text/plain");
-        if (text) {
-            document.execCommand("insertText", false, text);
-        }
-    });
-
-    setTimeout(() => {
-        window.addEventListener("click", removeEditableDiv);
-    });
-};
-
-export const handleCanvasDoubleClickNote = ({
-    tNode,
-    stage,
-    tr,
-    ar,
-    isEditing,
-    setSelectedNode,
-    throttleSyncShape,
-    handleBuildRecord,
-}: CanvasDoubleClickNote) => {
-    setTransformer(tr, ar, [], setSelectedNode);
-
-    let prevRecord: Array<ShapeEvent> = [];
-    if (tNode.id()) {
-        prevRecord = [
-            {
+    } else {
+        if (tNode.id()) {
+            nextRecord.push({
                 type: "UPDATE",
                 shapeId: tNode.id(),
                 shapeData: tNode.toObject(),
-            },
-        ];
+            });
+        }
+
+        if (prevRecord.length && nextRecord.length) {
+            handleBuildRecord({
+                kind: "record",
+                prevRecord: prevRecord,
+                nextRecord: nextRecord,
+            });
+        }
     }
 
-    isEditing.current = true;
-    tNode._showNote();
-
-    const removeNote = (ce: PointerEvent) => {
-        isEditing.current = false;
-        tNode._hideNote();
-        window.removeEventListener("click", removeNote);
-    };
-
-    setTimeout(() => {
-        window.addEventListener("click", removeNote);
-    });
+    isEditing.current = false;
+    prevRecordRef.current = [];
 };
 
 export const handleCanvasDragStart = ({
@@ -638,6 +521,7 @@ export const handleCanvasDragEnd = ({
     hideGuideLines(vL, hL);
 
     const shapes = selectedShapesRef.current;
+    const prevRecord = prevRecordRef.current;
     const nextRecord: Array<ShapeEvent> = [];
 
     for (const shape of shapes) {
@@ -650,10 +534,10 @@ export const handleCanvasDragEnd = ({
         }
     }
 
-    if (prevRecordRef.current.length && nextRecord.length) {
+    if (prevRecord.length && nextRecord.length) {
         handleBuildRecord({
             kind: "record",
-            prevRecord: prevRecordRef.current,
+            prevRecord,
             nextRecord,
         });
     }
@@ -808,7 +692,8 @@ export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: Render
             const defaults = {
                 x: 0,
                 y: 0,
-                ...(!["Line", "Arrow", "Path", "CText"].includes(shape.className) ? { width: 0, height: 0 } : {}),
+                width: undefined,
+                height: undefined,
                 fill: undefined,
                 stroke: undefined,
                 strokeWidth: undefined,

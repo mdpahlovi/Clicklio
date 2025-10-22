@@ -15,6 +15,8 @@ import {
     handleCanvasDragEnd,
     handleCanvasDragMove,
     handleCanvasDragStart,
+    handleCanvasEditorClose,
+    handleCanvasEditorInput,
     handleCanvasMouseDown,
     handleCanvasMouseMove,
     handleCanvasMouseUp,
@@ -292,10 +294,29 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.stage.on("dblclick dbltap", (e) => {
             handleCanvasDoubleClick({
                 e,
-                stage: konva.stage,
                 tr: konva.tr,
                 ar: konva.ar,
                 isEditing,
+                prevRecordRef,
+                setSelectedNode,
+            });
+        });
+
+        konva.stage.on("editor:input", (e) => {
+            handleCanvasEditorInput({
+                e,
+                isEditing,
+                throttleSyncShape,
+            });
+        });
+
+        konva.stage.on("editor:close", (e) => {
+            handleCanvasEditorClose({
+                e,
+                tr: konva.tr,
+                ar: konva.ar,
+                isEditing,
+                prevRecordRef,
                 setSelectedNode,
                 throttleSyncShape,
                 handleBuildRecord: recordActions.handleBuildRecord,

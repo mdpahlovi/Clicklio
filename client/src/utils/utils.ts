@@ -1,9 +1,10 @@
 import { clsx } from "clsx";
 import Konva from "konva";
 import { twMerge } from "tailwind-merge";
-import type { Anchor, Transformer } from "@/constants/konva";
-import type { Action, NodePoints } from "@/types";
 import type { ClassValue } from "clsx";
+import type { Action, NodePoints } from "@/types";
+import type { Anchor, Transformer } from "@/constants/konva";
+import { Text } from "@/constants/konva";
 
 export const getRandomName = () => {
     const firstNames = [
@@ -157,7 +158,7 @@ export const setTransformer = (
         if (node instanceof Konva.Line || node instanceof Konva.Arrow) {
             tr.setNodes([]);
             ar.setLine(node);
-        } else if (node instanceof Konva.Text) {
+        } else if (node instanceof Text) {
             tr.enabledAnchors(ANCHORS_NAMES.filter((a) => !a.includes("-center")));
             tr.setNodes(nodes);
             ar.setLine(null);
