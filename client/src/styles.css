@@ -47,73 +47,73 @@
 
 :root {
     --radius: 0.625rem;
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(54.29% 0.251 283.03);
-    --primary-foreground: oklch(1 0 0);
-    --secondary: oklch(91.85% 0.193 99.57);
-    --secondary-foreground: oklch(0.145 0 0);
-    --muted: oklch(97.85% 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(74.88% 0.166 56.09);
-    --accent-foreground: oklch(1 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --success: oklch(0.62 0.21 142.495);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(54.29% 0.251 283.03);
-    --sidebar-primary-foreground: oklch(1 0 0);
-    --sidebar-accent: oklch(74.88% 0.166 56.09);
-    --sidebar-accent-foreground: oklch(1 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --background: rgb(255, 255, 255);
+    --foreground: rgb(9, 9, 9);
+    --card: rgb(255, 255, 255);
+    --card-foreground: rgb(9, 9, 9);
+    --popover: rgb(255, 255, 255);
+    --popover-foreground: rgb(9, 9, 9);
+    --primary: rgb(79, 70, 229);
+    --primary-foreground: rgb(255, 255, 255);
+    --secondary: rgb(254, 240, 138);
+    --secondary-foreground: rgb(9, 9, 9);
+    --muted: rgb(245, 245, 245);
+    --muted-foreground: rgb(115, 115, 115);
+    --accent: rgb(240, 171, 0);
+    --accent-foreground: rgb(255, 255, 255);
+    --destructive: rgb(239, 68, 68);
+    --success: rgb(34, 197, 94);
+    --border: rgb(229, 229, 229);
+    --input: rgb(229, 229, 229);
+    --ring: rgb(163, 163, 163);
+    --chart-1: rgb(251, 146, 60);
+    --chart-2: rgb(6, 182, 212);
+    --chart-3: rgb(59, 130, 246);
+    --chart-4: rgb(250, 204, 21);
+    --chart-5: rgb(251, 191, 36);
+    --sidebar: rgb(248, 248, 248);
+    --sidebar-foreground: rgb(9, 9, 9);
+    --sidebar-primary: rgb(79, 70, 229);
+    --sidebar-primary-foreground: rgb(255, 255, 255);
+    --sidebar-accent: rgb(240, 171, 0);
+    --sidebar-accent-foreground: rgb(255, 255, 255);
+    --sidebar-border: rgb(229, 229, 229);
+    --sidebar-ring: rgb(163, 163, 163);
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(62.29% 0.251 283.03);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(81.85% 0.193 99.57);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(72.88% 0.166 56.09);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --success: oklch(0.72 0.19 142.495);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(62.29% 0.251 283.03);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(72.88% 0.166 56.09);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --background: rgb(9, 9, 9);
+    --foreground: rgb(248, 248, 248);
+    --card: rgb(23, 23, 23);
+    --card-foreground: rgb(248, 248, 248);
+    --popover: rgb(23, 23, 23);
+    --popover-foreground: rgb(248, 248, 248);
+    --primary: rgb(124, 117, 255);
+    --primary-foreground: rgb(23, 23, 23);
+    --secondary: rgb(253, 224, 71);
+    --secondary-foreground: rgb(248, 248, 248);
+    --muted: rgb(39, 39, 42);
+    --muted-foreground: rgb(163, 163, 163);
+    --accent: rgb(234, 179, 8);
+    --accent-foreground: rgb(248, 248, 248);
+    --destructive: rgb(248, 113, 113);
+    --success: rgb(74, 222, 128);
+    --border: rgba(255, 255, 255, 0.1);
+    --input: rgba(255, 255, 255, 0.15);
+    --ring: rgb(115, 115, 115);
+    --chart-1: rgb(99, 102, 241);
+    --chart-2: rgb(34, 211, 238);
+    --chart-3: rgb(251, 191, 36);
+    --chart-4: rgb(168, 85, 247);
+    --chart-5: rgb(249, 115, 22);
+    --sidebar: rgb(23, 23, 23);
+    --sidebar-foreground: rgb(248, 248, 248);
+    --sidebar-primary: rgb(124, 117, 255);
+    --sidebar-primary-foreground: rgb(248, 248, 248);
+    --sidebar-accent: rgb(234, 179, 8);
+    --sidebar-accent-foreground: rgb(248, 248, 248);
+    --sidebar-border: rgba(255, 255, 255, 0.1);
+    --sidebar-ring: rgb(115, 115, 115);
 }
 
 .Toastify__toast {
@@ -750,8 +750,8 @@
 .ql-snow .ql-toolbar .ql-picker-item:hover,
 .ql-snow.ql-toolbar .ql-picker-item.ql-selected,
 .ql-snow .ql-toolbar .ql-picker-item.ql-selected {
-    background-color: oklch(62.29% 0.251 283.03 / 0.25);
-    color: oklch(62.29% 0.251 283.03);
+    background-color: rgba(124, 117, 255, 0.25);
+    color: rgb(124, 117, 255);
 }
 .ql-snow.ql-toolbar button:hover .ql-fill,
 .ql-snow .ql-toolbar button:hover .ql-fill,
@@ -781,7 +781,7 @@
 .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke.ql-fill,
 .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke.ql-fill,
 .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke.ql-fill {
-    fill: oklch(62.29% 0.251 283.03);
+    fill: rgb(124, 117, 255);
 }
 .ql-snow.ql-toolbar button:hover .ql-stroke,
 .ql-snow .ql-toolbar button:hover .ql-stroke,
@@ -811,7 +811,7 @@
 .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke-miter,
 .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke-miter,
 .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke-miter {
-    stroke: oklch(62.29% 0.251 283.03);
+    stroke: rgb(124, 117, 255);
 }
 @media (pointer: coarse) {
     .ql-snow.ql-toolbar button:hover:not(.ql-active),
@@ -862,20 +862,20 @@
 }
 .ql-snow .ql-stroke {
     fill: none;
-    stroke: oklch(0.985 0 0);
+    stroke: rgb(248, 248, 248);
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.5;
 }
 .ql-snow .ql-stroke-miter {
     fill: none;
-    stroke: oklch(0.985 0 0);
+    stroke: rgb(248, 248, 248);
     stroke-miterlimit: 10;
     stroke-width: 1.5;
 }
 .ql-snow .ql-fill,
 .ql-snow .ql-stroke.ql-fill {
-    fill: oklch(0.985 0 0);
+    fill: rgb(248, 248, 248);
 }
 .ql-snow .ql-empty {
     fill: none;
@@ -903,7 +903,7 @@
 /* Content Style Goes Her. Defined in toolbar.tsx */
 
 .ql-snow .ql-picker {
-    color: oklch(0.985 0 0);
+    color: rgb(248, 248, 248);
     display: inline-block;
     float: left;
     font-size: 14px;
@@ -943,15 +943,15 @@
     border-radius: 0 0 8px 8px;
 }
 .ql-snow .ql-picker.ql-expanded .ql-picker-label {
-    background-color: oklch(62.29% 0.251 283.03 / 0.25);
-    color: oklch(62.29% 0.251 283.03);
+    background-color: rgba(124, 117, 255, 0.25);
+    color: rgb(124, 117, 255);
     z-index: 2;
 }
 .ql-snow .ql-picker.ql-expanded .ql-picker-label .ql-fill {
-    fill: oklch(62.29% 0.251 283.03);
+    fill: rgb(124, 117, 255);
 }
 .ql-snow .ql-picker.ql-expanded .ql-picker-label .ql-stroke {
-    stroke: oklch(62.29% 0.251 283.03);
+    stroke: rgb(124, 117, 255);
 }
 .ql-snow .ql-picker.ql-expanded .ql-picker-options {
     display: block;
@@ -1129,7 +1129,7 @@
 .ql-toolbar.ql-snow {
     box-sizing: border-box;
     font-family: Poppins, sans-serif;
-    background-color: oklch(0.145 0 0);
+    background-color: rgb(9, 9, 9);
     display: flex;
     align-items: center;
     border-radius: 8px;
@@ -1147,7 +1147,7 @@
 .ql-toolbar.ql-snow .ql-picker-label {
 }
 .ql-toolbar.ql-snow .ql-picker-options {
-    background-color: oklch(0.145 0 0);
+    background-color: rgb(9, 9, 9);
     box-shadow: rgba(0, 0, 0, 0.2) 0 2px 8px;
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;

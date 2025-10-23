@@ -285,12 +285,14 @@ export function getNodesPoints(contentLayer: Konva.Layer, overlayLayer: Konva.La
             const width = node.width();
             const height = node.height();
 
-            vPoints.add(x);
+            const halfStroke = ((node as any)?.strokeWidth() || 0) / 2;
+
+            vPoints.add(x - halfStroke);
             vPoints.add(x + width / 2);
-            vPoints.add(x + width);
-            hPoints.add(y);
+            vPoints.add(x + width + halfStroke);
+            hPoints.add(y - halfStroke);
             hPoints.add(y + height / 2);
-            hPoints.add(y + height);
+            hPoints.add(y + height + halfStroke);
         }
     }
 
@@ -303,7 +305,7 @@ export function getClosePoints(nodePoints: NodePoints, stage: Konva.Stage, tNode
     const tNodeVPoints: Array<{ guide: number; offset: number }> = [];
     const tNodeHPoints: Array<{ guide: number; offset: number }> = [];
 
-    const sTolerance = 10 / stage.scaleX();
+    const sTolerance = 4 / stage.scaleX();
 
     if (tNode.name().includes("Anchor_")) {
         const x = tNode.x();
@@ -324,11 +326,17 @@ export function getClosePoints(nodePoints: NodePoints, stage: Konva.Stage, tNode
         const width = tNode.width();
         const height = tNode.height();
 
-        tNodeVPoints.push({ guide: x, offset: 0 }, { guide: x + width / 2, offset: -(width / 2) }, { guide: x + width, offset: -width });
+        const halfStroke = ((tNode as any)?.strokeWidth() || 0) / 2;
+
+        tNodeVPoints.push(
+            { guide: x - halfStroke, offset: halfStroke },
+            { guide: x + width / 2, offset: -(width / 2) },
+            { guide: x + width + halfStroke, offset: -(width + halfStroke) }
+        );
         tNodeHPoints.push(
-            { guide: y, offset: 0 },
+            { guide: y - halfStroke, offset: halfStroke },
             { guide: y + height / 2, offset: -(height / 2) },
-            { guide: y + height, offset: -height }
+            { guide: y + height + halfStroke, offset: -(height + halfStroke) }
         );
     }
 
