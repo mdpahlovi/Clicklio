@@ -1,17 +1,17 @@
-import Konva from "konva";
 import { Device } from "mediasoup-client";
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
 import type { Anchor, Transformer } from "@/constants/konva";
+import type Konva from "konva";
 import type { types } from "mediasoup-client";
+import { Session } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
 import { socket, socketResponse } from "@/utils/socket";
-import { getCanvasCenter, setTransformer } from "@/utils/utils";
+import { setTransformer } from "@/utils/utils";
 
 type VideoChatProps = {
     roomRef: React.RefObject<string | null>;
-    stageRef: React.RefObject<Konva.Stage | null>;
     sessionLayerRef: React.RefObject<Konva.Layer | null>;
     animationRef: React.RefObject<Konva.Animation | null>;
     trRef: React.RefObject<Transformer | null>;
@@ -43,17 +43,17 @@ type CreateConsumerResponse = {
 type LocalData = {
     stream: MediaStream;
     video: HTMLVideoElement;
-    shape: Konva.Image;
+    shape: Session;
 };
 
 type RemoteClientData = {
     stream: MediaStream;
     video: HTMLVideoElement;
-    shape: Konva.Image;
+    shape: Session;
     consumers: Map<string, types.Consumer>;
 };
 
-export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef, trRef, arRef }: VideoChatProps) {
+export function useVideoChat({ roomRef, sessionLayerRef, animationRef, trRef, arRef }: VideoChatProps) {
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
     const setInitialized = useVideoChatStore((state) => state.setInitialized);
     const setLoading = useVideoChatStore((state) => state.setLoading);
@@ -160,12 +160,11 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
 
     const createConsumer = useCallback(async (producerId: string) => {
         const room = roomRef.current;
-        const stage = stageRef.current;
         const layer = sessionLayerRef.current;
         const animation = animationRef.current;
         const device = deviceRef.current;
         const recvTransport = recvTransportRef.current;
-        if (!room || !stage || !layer || !animation || !device || !recvTransport) return;
+        if (!room || !layer || !animation || !device || !recvTransport) return;
 
         try {
             const response = await socketResponse<CreateConsumerResponse>("create:consumer", {
@@ -196,20 +195,16 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
 
                 await video.play();
 
-                const canvasCenter = getCanvasCenter(stage);
-
-                const shape = new Konva.Image({
+                const shape = new Session({
                     image: video,
-                    x: canvasCenter.x - 256 / 2,
-                    y: canvasCenter.y - 256 / 2,
-                    width: 256,
-                    height: 256,
-                    id: `Session_${response.data.clientId}`,
+                    id: response.data.clientId,
                     draggable: true,
                     perfectDrawEnabled: false,
                 });
 
                 layer.add(shape);
+                shape.setDefaultAttrs();
+
                 if (!animation.isRunning()) animation.start();
 
                 clientData = {
@@ -267,10 +262,9 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
     }, []);
 
     const openCamera = useCallback(async () => {
-        const stage = stageRef.current;
         const layer = sessionLayerRef.current;
         const animation = animationRef.current;
-        if (!stage || !layer || !animation) return;
+        if (!layer || !animation) return;
 
         setLoading(true);
 
@@ -288,20 +282,16 @@ export function useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef,
 
             await video.play();
 
-            const canvasCenter = getCanvasCenter(stage);
-
-            const shape = new Konva.Image({
+            const shape = new Session({
                 image: video,
-                x: canvasCenter.x - 256 / 2,
-                y: canvasCenter.y - 256 / 2,
-                width: 256,
-                height: 256,
-                id: `Session_${socket.id}`,
+                id: socket.id,
                 draggable: true,
                 perfectDrawEnabled: false,
             });
 
             layer.add(shape);
+            shape.setDefaultAttrs();
+
             if (!animation.isRunning()) animation.start();
 
             localDataRef.current = { stream, video, shape };

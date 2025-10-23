@@ -122,7 +122,7 @@ export function useShapesActions({ contentLayerRef, trRef, arRef, throttleSyncSh
         const ar = arRef.current;
         if (!tr || !ar) return [];
 
-        return getNodes(tr, ar).filter((node) => node.id() && !node.id().includes("Session_"));
+        return getNodes(tr, ar).filter((node) => node.className !== "Session" && node.id());
     }, []);
 
     const createShapes = useCallback((shapes: Array<Konva.Shape>) => {

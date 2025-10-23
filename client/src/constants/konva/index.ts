@@ -5,6 +5,7 @@ export { Freehand } from "@/constants/konva/Freehand";
 export { GridLayer } from "@/constants/konva/GridLayer";
 export { CImage } from "@/constants/konva/Image";
 export { Note } from "@/constants/konva/Note";
+export { Session } from "@/constants/konva/Session";
 export { Text } from "@/constants/konva/Text";
 export { Transformer } from "@/constants/konva/Transformer";
 export { Triangle } from "@/constants/konva/Triangle";

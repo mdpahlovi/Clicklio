@@ -19,7 +19,7 @@ export default function ShareDialog() {
     const updateCurrUser = useUserStore((state) => state.updateCurrUser);
     const deleteCurrUser = useUserStore((state) => state.deleteCurrUser);
 
-    const { roomRef, startVideoChat } = useCanvas();
+    const { roomRef, startVideoChat, resetVideoChat } = useCanvas();
 
     const navigate = useNavigate();
 
@@ -64,6 +64,7 @@ export default function ShareDialog() {
                                         await socketResponse("leave:room", {});
                                         roomRef.current = null;
                                         navigate({ to: "/", search: {} });
+                                        resetVideoChat();
                                     } catch (error) {
                                         toast.error("Failed to leave room");
                                     }

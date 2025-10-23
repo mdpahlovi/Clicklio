@@ -109,7 +109,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             if (event.type === "DELETE") {
                 delShape(event.shapeId);
             } else {
-                setShape(event.shapeId, JSON.stringify(event.shapeData));
+                setShape(event.shapeId, event.shapeData);
             }
 
             const room = roomRef.current;
@@ -143,7 +143,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         handleBuildRecord: recordActions.handleBuildRecord,
     });
 
-    const videoChatAction = useVideoChat({ roomRef, stageRef, sessionLayerRef, animationRef, trRef, arRef });
+    const videoChatAction = useVideoChat({ roomRef, sessionLayerRef, animationRef, trRef, arRef });
 
     const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
         handleCanvasMouseMove({

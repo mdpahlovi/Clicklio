@@ -47,9 +47,10 @@ export default function HomePage() {
                     Object.entries(response.data.users).forEach(([key, value]) => createUser(key, JSON.parse(value)));
                     Object.entries(response.data.shapes).forEach(([id, value]) => {
                         const layer = contentLayerRef.current;
+                        const shapeData = JSON.parse(value);
                         if (layer) {
-                            createShape({ layer, shapeData: JSON.parse(value) });
-                            setShape(id, value);
+                            createShape({ layer, shapeData });
+                            setShape(id, shapeData);
                         }
                     });
                     roomRef.current = room;
@@ -59,10 +60,10 @@ export default function HomePage() {
                     navigate({ to: "/", search: {} });
 
                     getAllShape().then((shapes) => {
-                        shapes.forEach((shape) => {
+                        shapes.forEach((shapeData) => {
                             const layer = contentLayerRef.current;
                             if (layer) {
-                                createShape({ layer, shapeData: JSON.parse(shape) });
+                                createShape({ layer, shapeData });
                             }
                         });
                     });
@@ -72,10 +73,10 @@ export default function HomePage() {
             deleteCurrUser();
 
             getAllShape().then((shapes) => {
-                shapes.forEach((shape) => {
+                shapes.forEach((shapeData) => {
                     const layer = contentLayerRef.current;
                     if (layer) {
-                        createShape({ layer, shapeData: JSON.parse(shape) });
+                        createShape({ layer, shapeData });
                     }
                 });
             });
@@ -97,7 +98,7 @@ export default function HomePage() {
             if (event.type === "DELETE") {
                 delShape(event.shapeId);
             } else {
-                setShape(event.shapeId, JSON.stringify(event.shapeData));
+                setShape(event.shapeId, event.shapeData);
             }
             renderShape({ contentLayer, sessionLayer, event, nodes });
 

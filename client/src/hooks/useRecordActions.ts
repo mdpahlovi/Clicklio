@@ -112,7 +112,7 @@ export function useRecordActions({ roomRef, contentLayerRef, sessionLayerRef, tr
             if (event.type === "DELETE") {
                 delShape(event.shapeId);
             } else {
-                setShape(event.shapeId, JSON.stringify(event.shapeData));
+                setShape(event.shapeId, event.shapeData);
             }
             renderShape({ contentLayer, sessionLayer, event, nodes });
 

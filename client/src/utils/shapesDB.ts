@@ -48,8 +48,8 @@ export async function getShape(key: string) {
     return (await getDB()).get("shapes", key);
 }
 
-export async function setShape(key: string, val: string) {
-    if (typeof window === "undefined" || key.includes("Session_")) return;
+export async function setShape(key: string, val: any) {
+    if (typeof window === "undefined" || val.className === "Session") return;
     return (await getDB()).put("shapes", val, key);
 }
 

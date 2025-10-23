@@ -25,7 +25,7 @@ export const useCanvasStore = create<CanvasStateStore>((set, get) => ({
 
             set({
                 currentObject: {
-                    type: node.id().includes("Session_") ? "Session" : node.className,
+                    type: node.className,
                     x: String(nodeRect.x),
                     y: String(nodeRect.y),
                     width: String(nodeRect.width),

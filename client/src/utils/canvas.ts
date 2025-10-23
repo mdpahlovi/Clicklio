@@ -158,7 +158,7 @@ export const handleCanvasMouseMove = ({
     }
 
     if (selectedToolRef.current === "eraser" && erasableShapesRef.current !== null) {
-        if (e.target.id() && !e.target.id().includes("Session_")) {
+        if (e.target.className !== "Session" && e.target.id()) {
             e.target.opacity(0.5);
             erasableShapesRef.current.set(e.target.id(), e.target as Konva.Shape);
             throttleSyncShape({
@@ -669,7 +669,7 @@ export const handleTransform = ({ tr, selectedShapesRef, throttleSyncShape }: Ca
 
 export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: RenderShape) => {
     let layer: Konva.Layer;
-    if (event.shapeId.includes("Session_")) {
+    if (event.shapeData?.className === "Session") {
         layer = sessionLayer;
     } else {
         layer = contentLayer;

@@ -49,7 +49,7 @@ export class RoomService {
             pipeline.set(this.getClientRoomKey(client.id), room);
 
             for (const { shapeId, shapeData } of shapes) {
-                pipeline.hset(this.getRoomShapesKey(room), shapeId, shapeData);
+                pipeline.hset(this.getRoomShapesKey(room), shapeId, JSON.stringify(shapeData));
             }
 
             await pipeline.exec();
@@ -164,12 +164,10 @@ export class RoomService {
         try {
             if (!(await this.roomExists(room))) return { success: false, message: "Room not found" };
 
-            if (!event.shapeId.includes("Session_")) {
-                if (event.type === "DELETE") {
-                    await this.redisService.client.hdel(this.getRoomShapesKey(room), event.shapeId);
-                } else {
-                    await this.redisService.client.hset(this.getRoomShapesKey(room), event.shapeId, JSON.stringify(event.shapeData));
-                }
+            if (event.type === "DELETE") {
+                await this.redisService.client.hdel(this.getRoomShapesKey(room), event.shapeId);
+            } else if (event.shapeData?.className !== "Session") {
+                await this.redisService.client.hset(this.getRoomShapesKey(room), event.shapeId, JSON.stringify(event.shapeData));
             }
 
             client.to(room).emit("create:event", { event });
