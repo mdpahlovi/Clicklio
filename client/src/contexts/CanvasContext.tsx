@@ -136,7 +136,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     });
 
     const shapesActions = useShapesActions({
-        stageRef,
         contentLayerRef,
         trRef,
         arRef,

@@ -3,6 +3,7 @@ export { Circle } from "@/constants/konva/Circle";
 export { Diamond } from "@/constants/konva/Diamond";
 export { Freehand } from "@/constants/konva/Freehand";
 export { GridLayer } from "@/constants/konva/GridLayer";
+export { CImage } from "@/constants/konva/Image";
 export { Note } from "@/constants/konva/Note";
 export { Text } from "@/constants/konva/Text";
 export { Transformer } from "@/constants/konva/Transformer";

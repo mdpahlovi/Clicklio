@@ -12,7 +12,7 @@ import { useUserStore } from "@/stores/room/useUserStore";
 import { createShape, renderShape } from "@/utils/canvas";
 import { delAllShape, delShape, getAllShape, setShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import { getNodes } from "@/utils/utils";
+import { getNodes, setTransformer } from "@/utils/utils";
 
 export const Route = createFileRoute("/")({
     validateSearch: (search: Record<string, string | undefined>) => {
@@ -101,10 +101,18 @@ export default function HomePage() {
             }
             renderShape({ contentLayer, sessionLayer, event, nodes });
 
-            if (getNodes(tr, ar).includes(nodes[0])) {
-                tr.forceUpdate();
-                ar.forceUpdate();
-                setSelectedNode(null);
+            let shouldUpdateTr = false;
+            const filterNodes: Array<Konva.Shape> = [];
+            for (const node of getNodes(tr, ar)) {
+                if (Object.is(node, nodes[0])) {
+                    shouldUpdateTr = true;
+                    continue;
+                }
+                filterNodes.push(node);
+            }
+
+            if (shouldUpdateTr) {
+                setTransformer(tr, ar, filterNodes, setSelectedNode);
             }
         });
 

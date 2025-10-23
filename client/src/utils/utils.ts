@@ -238,7 +238,7 @@ export function getMaxCornerRadius(type: string, width: number, height: number) 
         case "Note": {
             return 16;
         }
-        case "Image": {
+        case "CImage": {
             return Math.floor(minSize / 2);
         }
         default: {
@@ -285,7 +285,7 @@ export function getNodesPoints(contentLayer: Konva.Layer, overlayLayer: Konva.La
             const width = node.width();
             const height = node.height();
 
-            const halfStroke = ((node as any)?.strokeWidth() || 0) / 2;
+            const halfStroke = (node.getAttr("strokeWidth") || 0) / 2;
 
             vPoints.add(x - halfStroke);
             vPoints.add(x + width / 2);
@@ -326,7 +326,7 @@ export function getClosePoints(nodePoints: NodePoints, stage: Konva.Stage, tNode
         const width = tNode.width();
         const height = tNode.height();
 
-        const halfStroke = ((tNode as any)?.strokeWidth() || 0) / 2;
+        const halfStroke = (tNode.getAttr("strokeWidth") || 0) / 2;
 
         tNodeVPoints.push(
             { guide: x - halfStroke, offset: halfStroke },

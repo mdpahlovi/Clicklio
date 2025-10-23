@@ -678,17 +678,6 @@ export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: Render
     if (event.type === "CREATE" && event.shapeData) {
         const shape = Konva.Node.create(event.shapeData, undefined);
         if (shape) {
-            if (shape.className === "Image" && shape.getAttr("imageSrc")) {
-                const image = new Image();
-                image.src = shape.getAttr("imageSrc");
-                image.onload = () => {
-                    shape.image(image);
-                };
-                image.onerror = () => {
-                    return;
-                };
-            }
-
             layer.add(shape);
             nodes.push(shape);
         }
@@ -704,7 +693,7 @@ export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: Render
                 stroke: undefined,
                 strokeWidth: undefined,
                 dash: undefined,
-                ...(["Rect", "Diamond", "Triangle", "Image"].includes(shape.className) ? { cornerRadius: 0 } : {}),
+                ...(["Rect", "Diamond", "Triangle", "Note", "CImage"].includes(shape.className) ? { cornerRadius: 0 } : {}),
                 opacity: 1,
                 rotation: 0,
                 scaleX: 1,
@@ -718,6 +707,7 @@ export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: Render
         const shape = layer.findOne(`#${event.shapeId}`);
         if (shape) {
             shape.destroy();
+            nodes.push(shape);
         }
     }
 };
@@ -725,17 +715,6 @@ export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: Render
 export const createShape = ({ layer, shapeData }: { layer: Konva.Layer; shapeData: any }) => {
     const shape = Konva.Node.create(shapeData, undefined);
     if (shape) {
-        if (shape.className === "Image" && shape.getAttr("imageSrc")) {
-            const image = new Image();
-            image.src = shape.getAttr("imageSrc");
-            image.onload = () => {
-                shape.image(image);
-            };
-            image.onerror = () => {
-                return;
-            };
-        }
-
         layer.add(shape);
     }
 };

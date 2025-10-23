@@ -1,15 +1,15 @@
-import Konva from "konva";
 import React, { useCallback, useRef } from "react";
 import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
-import type { BuildRecord, CurrentObject, ShapeEvent } from "@/types";
 import type { Anchor, Text, Transformer } from "@/constants/konva";
-import { getCanvasCenter, getNodes, setTransformer } from "@/utils/utils";
+import type { BuildRecord, CurrentObject, ShapeEvent } from "@/types";
+import type Konva from "konva";
+import { CImage } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
+import { getNodes, setTransformer } from "@/utils/utils";
 
 type ShapesActionsProps = {
-    stageRef: React.RefObject<Konva.Stage | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
@@ -19,7 +19,7 @@ type ShapesActionsProps = {
 
 export type EditProps = { attr: keyof CurrentObject; value: string };
 
-export function useShapesActions({ stageRef, contentLayerRef, trRef, arRef, throttleSyncShape, handleBuildRecord }: ShapesActionsProps) {
+export function useShapesActions({ contentLayerRef, trRef, arRef, throttleSyncShape, handleBuildRecord }: ShapesActionsProps) {
     const setTool = useCanvasStore((state) => state.setTool);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
@@ -221,11 +221,10 @@ export function useShapesActions({ stageRef, contentLayerRef, trRef, arRef, thro
     }, []);
 
     const handleImageUpload = useCallback(() => {
-        const stage = stageRef.current;
         const layer = contentLayerRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
-        if (!stage || !layer || !tr || !ar) return;
+        if (!layer || !tr || !ar) return;
 
         const fileInput = document.createElement("input");
         fileInput.type = "file";
@@ -260,34 +259,27 @@ export function useShapesActions({ stageRef, contentLayerRef, trRef, arRef, thro
 
             const reader = new FileReader();
             reader.onload = () => {
-                Konva.Image.fromURL(reader.result as string, (image) => {
-                    const canvasCenter = getCanvasCenter(stage);
-                    const height = 256 * (image.height() / image.width());
-
-                    image.setAttrs({
-                        x: canvasCenter.x - 256 / 2,
-                        y: canvasCenter.y - height / 2,
-                        imageSrc: reader.result as string,
-                        width: 256,
-                        height,
+                CImage.createFromURL(reader.result as string, (shape) => {
+                    layer.add(shape);
+                    shape.setDefaultAttrs();
+                    shape.setAttrs({
+                        imageData: reader.result as string,
                         id: uuid(),
                         draggable: true,
                         perfectDrawEnabled: false,
                     });
 
-                    layer.add(image);
-
                     throttleSyncShape({
                         type: "CREATE",
-                        shapeId: image.id(),
-                        shapeData: image.toObject(),
+                        shapeId: shape.id(),
+                        shapeData: shape.toObject(),
                     });
                     handleBuildRecord({
                         kind: "action",
                         type: "CREATE",
-                        shapes: [image],
+                        shapes: [shape],
                     });
-                    setTransformer(tr, ar, [image], setSelectedNode);
+                    setTransformer(tr, ar, [shape], setSelectedNode);
                     cleanup();
                 });
             };
