@@ -173,7 +173,7 @@ export const updateSpecificShape = (
     startPoint: Vector2d,
     pointer: Vector2d,
     pressure: number,
-    object: Konva.Node,
+    object: Konva.Shape,
     shiftKey: boolean
 ) => {
     const x = Math.min(startPoint.x, pointer.x);
@@ -186,7 +186,7 @@ export const updateSpecificShape = (
         case "diamond":
         case "triangle":
         case "circle": {
-            (object as Konva.Rect).setAttrs({
+            object.setAttrs({
                 x,
                 y,
                 width: shiftKey ? Math.max(width, height) : width,

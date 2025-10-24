@@ -158,9 +158,11 @@ export const handleCanvasMouseMove = ({
     }
 
     if (selectedToolRef.current === "eraser" && erasableShapesRef.current !== null) {
+        if (e.target instanceof Konva.Stage) return;
+
         if (e.target.className !== "Session" && e.target.id()) {
             e.target.opacity(0.5);
-            erasableShapesRef.current.set(e.target.id(), e.target as Konva.Shape);
+            erasableShapesRef.current.set(e.target.id(), e.target);
             throttleSyncShape({
                 type: "UPDATE",
                 shapeId: e.target.id(),
@@ -249,13 +251,13 @@ export const handleCanvasMouseUp = ({
         const boundingRect = shape.getClientRect();
 
         if (boundingRect.width > 10 || boundingRect.height > 10) {
-            if (shape instanceof Freehand) shape.deletePoints();
             handleBuildRecord({
                 kind: "action",
                 type: "CREATE",
                 shapes: [shape],
             });
 
+            if (shape instanceof Freehand) shape.deletePoints();
             if (shape instanceof Text || shape instanceof Note) {
                 setTool("select");
                 setTransformer(tr, ar, [shape], setSelectedNode);
@@ -290,25 +292,25 @@ export const handleCanvasClick = ({ e, stage, tr, ar, startPointRef, setSelected
         return;
     }
 
-    if (e.target instanceof Konva.Shape) {
-        const isMPressed = e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey;
-        const isSelected = tr.getNodes().includes(e.target);
+    const isMPressed = e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey;
+    const isSelected = tr.getNodes().includes(e.target);
 
-        let nodes = [];
-        if (!isMPressed) {
-            nodes = [e.target];
+    let nodes = [];
+    if (!isMPressed) {
+        nodes = [e.target];
+    } else {
+        nodes = tr.getNodes();
+        if (isSelected) {
+            const index = nodes.indexOf(e.target);
+            if (index > -1) nodes.splice(index, 1);
         } else {
-            nodes = tr.getNodes();
-            if (isSelected) {
-                const index = nodes.indexOf(e.target);
-                if (index > -1) nodes.splice(index, 1);
-            } else {
-                nodes.push(e.target);
-            }
+            nodes.push(e.target);
         }
-
-        setTransformer(tr, ar, nodes, setSelectedNode);
     }
+
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    setTransformer(tr, ar, nodes, setSelectedNode);
 };
 
 export const handleCanvasDoubleClick = ({ e, tr, ar, isEditing, prevRecordRef, setSelectedNode }: CanvasDoubleClick) => {
@@ -420,16 +422,14 @@ export const handleCanvasDragStart = ({
         tNode = ar.getLine()!;
     }
 
-    if (tNode instanceof Konva.Shape) {
-        selectedShapesRef.current.push(tNode);
+    selectedShapesRef.current.push(tNode);
 
-        if (tNode.id()) {
-            prevRecordRef.current.push({
-                type: "UPDATE",
-                shapeId: tNode.id(),
-                shapeData: tNode.toObject(),
-            });
-        }
+    if (tNode.id()) {
+        prevRecordRef.current.push({
+            type: "UPDATE",
+            shapeId: tNode.id(),
+            shapeData: tNode.toObject(),
+        });
     }
 
     if (nodePointsRef.current === null) {
@@ -494,7 +494,7 @@ export const handleCanvasDragMove = ({
 
     if (tNode.name().includes("Anchor_")) {
         tNode = ar.getLine()!;
-        ar.updatePoint(e.target as Konva.Circle);
+        ar.updatePoint(e.target);
     }
 
     if (ar.getLine()) {
@@ -603,6 +603,11 @@ export const handleTransform = ({ tr, selectedShapesRef, throttleSyncShape }: Ca
                 x: 0,
                 y: 0,
             });
+        } else if (shape instanceof Freehand) {
+            shape.setAttrs({
+                x: Math.round(shape.x()),
+                y: Math.round(shape.y()),
+            });
         } else if (shape instanceof Text) {
             if (shapes.length === 1 && activeAnchor?.includes("-center")) {
                 shape.setAttrs({
@@ -638,11 +643,6 @@ export const handleTransform = ({ tr, selectedShapesRef, throttleSyncShape }: Ca
                     y: Math.round(shape.y()),
                 });
             }
-        } else if (shape instanceof Freehand) {
-            shape.setAttrs({
-                x: Math.round(shape.x()),
-                y: Math.round(shape.y()),
-            });
         } else {
             const newWidth = shape.width() * shape.scaleX();
             const newHeight = shape.height() * shape.scaleY();

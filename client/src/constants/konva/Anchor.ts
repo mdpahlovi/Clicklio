@@ -94,7 +94,7 @@ export class Anchor extends Konva.Group {
         this.add(anchor);
     }
 
-    updatePoint(anchor: Konva.Circle) {
+    updatePoint(anchor: Konva.Shape) {
         const line = this._line;
         if (!line) return;
 
@@ -115,12 +115,10 @@ export class Anchor extends Konva.Group {
         const points = line.points();
 
         this.children.forEach((anchor) => {
-            if (anchor instanceof Konva.Circle) {
-                const index = parseInt(anchor.name().split("_")[1]);
+            const index = parseInt(anchor.name().split("_")[1]);
 
-                anchor.x(points[index] + line.x());
-                anchor.y(points[index + 1] + line.y());
-            }
+            anchor.x(points[index] + line.x());
+            anchor.y(points[index + 1] + line.y());
         });
     }
 
@@ -131,10 +129,10 @@ export class Anchor extends Konva.Group {
         this._scale = line.getStage()?.scaleX() || 1;
 
         this.children.forEach((anchor) => {
-            if (anchor instanceof Konva.Circle) {
-                anchor.radius(6 / this._scale);
-                anchor.strokeWidth(1 / this._scale);
-            }
+            anchor.setAttrs({
+                radius: 6 / this._scale,
+                strokeWidth: 1 / this._scale,
+            });
         });
     }
 }

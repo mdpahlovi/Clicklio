@@ -149,11 +149,12 @@ const ANCHORS_NAMES = [
 export const setTransformer = (
     tr: Transformer,
     ar: Anchor,
-    nodes: Array<Konva.Node>,
+    nodes: Array<Konva.Group | Konva.Shape>,
     setSelectedNode: (object: Konva.Shape | null) => void
 ) => {
     if (nodes.length === 1) {
         const node = nodes[0];
+        if (node instanceof Konva.Group) return;
 
         if (node instanceof Konva.Line || node instanceof Konva.Arrow) {
             tr.setNodes([]);
@@ -168,7 +169,7 @@ export const setTransformer = (
             ar.setLine(null);
         }
 
-        setSelectedNode(node as Konva.Shape);
+        setSelectedNode(node);
     } else {
         tr.enabledAnchors(ANCHORS_NAMES);
         tr.setNodes(nodes);
