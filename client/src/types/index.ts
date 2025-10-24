@@ -204,7 +204,7 @@ export type RenderShape = {
     contentLayer: Konva.Layer;
     sessionLayer: Konva.Layer;
     event: ShapeEvent;
-    nodes: Array<Konva.Node>;
+    nodes: Array<any>;
 };
 
 export type CanvasZoom = {

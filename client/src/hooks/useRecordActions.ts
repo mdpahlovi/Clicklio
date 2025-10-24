@@ -106,7 +106,7 @@ export function useRecordActions({ roomRef, contentLayerRef, sessionLayerRef, tr
 
         if (!recordEvent || recordEvent.length === 0) return;
 
-        const nodes: Array<Konva.Node> = [];
+        const nodes: Array<Konva.Shape> = [];
 
         for (const event of recordEvent) {
             if (event.type === "DELETE") {
