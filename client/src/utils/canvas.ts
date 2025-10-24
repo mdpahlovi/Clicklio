@@ -20,7 +20,7 @@ import type {
 import { guideLineConfig, selectRectConfig } from "@/constants";
 import { Anchor, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
-import { getClosePoints, getNodes, getNodesPoints, hideGuideLines, round, setTransformer, showGuideLines } from "@/utils/utils";
+import { getClosePoints, getNodesPoints, hideGuideLines, round, setTransformer, showGuideLines } from "@/utils/utils";
 
 export const initializeKonva = ({
     stageRef,
@@ -407,11 +407,10 @@ export const handleCanvasDragStart = ({
     stage,
     contentLayer,
     sessionLayer,
-    tr,
     ar,
-    nodePointsRef,
     selectedShapesRef,
     prevRecordRef,
+    nodePointsRef,
     setSelectedNode,
 }: CanvasDragStart) => {
     if (e.target instanceof Konva.Stage) return;
@@ -436,10 +435,6 @@ export const handleCanvasDragStart = ({
         nodePointsRef.current = getNodesPoints(contentLayer, sessionLayer, stage, tNode);
     }
 
-    if (!getNodes(tr, ar).includes(tNode)) {
-        setTransformer(tr, ar, [tNode], setSelectedNode);
-    }
-
     setSelectedNode(null);
 };
 
@@ -449,9 +444,9 @@ export const handleCanvasDragMove = ({
     ar,
     vL,
     hL,
+    selectedShapesRef,
     nodePointsRef,
     speedTrackerRef,
-    selectedShapesRef,
     throttleSyncShape,
 }: CanvasDragMove) => {
     if (e.target instanceof Konva.Stage) return;
@@ -515,10 +510,10 @@ export const handleCanvasDragEnd = ({
     ar,
     vL,
     hL,
-    nodePointsRef,
-    speedTrackerRef,
     selectedShapesRef,
     prevRecordRef,
+    nodePointsRef,
+    speedTrackerRef,
     setSelectedNode,
     handleBuildRecord,
 }: CanvasDragEnd) => {
@@ -609,14 +604,7 @@ export const handleTransform = ({ tr, selectedShapesRef, throttleSyncShape }: Ca
                 y: Math.round(shape.y()),
             });
         } else if (shape instanceof Text) {
-            if (shapes.length === 1 && activeAnchor?.includes("-center")) {
-                shape.setAttrs({
-                    scaleX: 1,
-                    scaleY: 1,
-                    x: Math.round(shape.x()),
-                    y: Math.round(shape.y()),
-                });
-            } else if (shapes.length === 1 && activeAnchor?.includes("middle-")) {
+            if (shapes.length === 1 && activeAnchor?.includes("middle-")) {
                 const newWidth = shape.width() * shape.scaleX();
 
                 shape.setAttrs({

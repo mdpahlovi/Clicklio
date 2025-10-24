@@ -165,9 +165,9 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             ar,
             vL,
             hL,
+            selectedShapesRef,
             nodePointsRef,
             speedTrackerRef,
-            selectedShapesRef,
             throttleSyncShape,
         });
     }, 16);
@@ -331,9 +331,9 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 sessionLayer: konva.sessionLayer,
                 tr: konva.tr,
                 ar: konva.ar,
-                nodePointsRef,
                 selectedShapesRef,
                 prevRecordRef,
+                nodePointsRef,
                 setSelectedNode,
             });
         });
@@ -354,10 +354,10 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 ar: konva.ar,
                 vL: konva.vL,
                 hL: konva.hL,
-                nodePointsRef,
-                speedTrackerRef,
                 selectedShapesRef,
                 prevRecordRef,
+                nodePointsRef,
+                speedTrackerRef,
                 setSelectedNode,
                 handleBuildRecord: recordActions.handleBuildRecord,
             });
@@ -385,10 +385,10 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 ar: konva.ar,
                 vL: konva.vL,
                 hL: konva.hL,
-                nodePointsRef,
-                speedTrackerRef,
                 selectedShapesRef,
                 prevRecordRef,
+                nodePointsRef,
+                speedTrackerRef,
                 setSelectedNode,
                 handleBuildRecord: recordActions.handleBuildRecord,
             });

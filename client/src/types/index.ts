@@ -155,9 +155,9 @@ export type CanvasDragStart = {
     sessionLayer: Konva.Layer;
     tr: Transformer;
     ar: Anchor;
-    nodePointsRef: React.RefObject<NodePoints | null>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
+    nodePointsRef: React.RefObject<NodePoints | null>;
     setSelectedNode: (node: Konva.Shape | null) => void;
 };
 
@@ -167,9 +167,9 @@ export type CanvasDragMove = {
     ar: Anchor;
     vL: Konva.Line;
     hL: Konva.Line;
+    selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     nodePointsRef: React.RefObject<NodePoints | null>;
     speedTrackerRef: React.RefObject<SpeedTracker>;
-    selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     throttleSyncShape: (event: ShapeEvent) => void;
 };
 
@@ -178,10 +178,10 @@ export type CanvasDragEnd = {
     ar: Anchor;
     vL: Konva.Line;
     hL: Konva.Line;
-    nodePointsRef: React.RefObject<NodePoints | null>;
-    speedTrackerRef: React.RefObject<SpeedTracker>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
+    nodePointsRef: React.RefObject<NodePoints | null>;
+    speedTrackerRef: React.RefObject<SpeedTracker>;
     setSelectedNode: (node: Konva.Shape | null) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
 };
