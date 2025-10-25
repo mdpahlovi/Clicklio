@@ -59,17 +59,11 @@ export default function Toolbar() {
                 break;
             case "eraser":
                 stage.container().style.cursor = circle;
-                controlLayer.listening(false);
-                contentLayer.listening(true);
-                sessionLayer.listening(true);
                 setTransformer(tr, ar, [], setSelectedNode);
                 selectedToolRef.current = tool;
                 break;
             default:
                 stage.container().style.cursor = "crosshair";
-                controlLayer.listening(false);
-                contentLayer.listening(false);
-                sessionLayer.listening(false);
                 setTransformer(tr, ar, [], setSelectedNode);
                 selectedToolRef.current = tool;
                 break;

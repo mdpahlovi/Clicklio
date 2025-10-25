@@ -65,18 +65,16 @@ export class Anchor extends Konva.Group {
             e.cancelBubble = true;
         });
 
-        anchor.on("mouseenter", (e) => {
+        anchor.on("mouseenter", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "crosshair");
             anchor.stroke("rgba(103, 41, 255, 0.5)");
             anchor.strokeWidth(3 / this._scale);
-            e.cancelBubble = true;
         });
 
-        anchor.on("mouseleave", (e) => {
+        anchor.on("mouseleave", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "default");
             anchor.stroke("#6729FF");
             anchor.strokeWidth(1 / this._scale);
-            e.cancelBubble = true;
         });
 
         anchor.on("dragstart", () => {

@@ -4,7 +4,7 @@ import type Quill from "quill";
 import type { Op } from "quill";
 
 export interface NoteConfig extends Konva.ShapeConfig {
-    events?: Array<Op>;
+    text?: Array<Op>;
 }
 
 export class Note extends Konva.Shape<NoteConfig> {
@@ -95,7 +95,7 @@ export class Note extends Konva.Shape<NoteConfig> {
         if (!this._nodeContainer) return;
 
         this.setAttrs({
-            events: this._quillInstance?.getContents().ops || [],
+            text: this._quillInstance?.getContents().ops || [],
         });
 
         this.getStage()?._fire("editor:input", { target: this });
@@ -110,11 +110,6 @@ export class Note extends Konva.Shape<NoteConfig> {
         this.hide();
 
         const absPos = this.getAbsolutePosition();
-
-        const events = this.getAttr("events");
-        if (events) {
-            this._quillInstance.setContents(events);
-        }
 
         this._nodeContainer.style.display = "flex";
         this._nodeContainer.style.left = `${absPos.x - this.strokeWidth() / 2}px`;

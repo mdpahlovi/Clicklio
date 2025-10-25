@@ -18,7 +18,7 @@ import type {
     ShapeEvent,
 } from "@/types";
 import { guideLineConfig, selectRectConfig } from "@/constants";
-import { Anchor, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
+import { Anchor, Connector, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { getClosePoints, getNodesPoints, hideGuideLines, round, setTransformer, showGuideLines } from "@/utils/utils";
 
@@ -47,6 +47,7 @@ export const initializeKonva = ({
     const sr = new Konva.Rect(selectRectConfig);
     const tr = new Transformer();
     const ar = new Anchor();
+    const cr = new Connector();
     const vL = new Konva.Line(guideLineConfig);
     const hL = new Konva.Line(guideLineConfig);
 
@@ -62,11 +63,12 @@ export const initializeKonva = ({
     stage.add(gridLayer, contentLayer, sessionLayer, controlLayer);
     controlLayer.add(tr);
     controlLayer.add(ar);
+    controlLayer.add(cr);
     controlLayer.add(vL);
     controlLayer.add(hL);
     controlLayer.add(sr);
 
-    return { stage, controlLayer, contentLayer, sessionLayer, sr, tr, ar, vL, hL };
+    return { stage, controlLayer, contentLayer, sessionLayer, sr, tr, ar, cr, vL, hL };
 };
 
 export const handleCanvasMouseDown = ({
@@ -76,6 +78,7 @@ export const handleCanvasMouseDown = ({
     sr,
     startPointRef,
     selectedToolRef,
+    dragstopShapesRef,
     selectedShapesRef,
     erasableShapesRef,
     throttleSyncShape,
@@ -85,7 +88,7 @@ export const handleCanvasMouseDown = ({
     pointer.x = Math.round(pointer.x);
     pointer.y = Math.round(pointer.y);
 
-    startPointRef.current = { x: pointer.x, y: pointer.y };
+    startPointRef.current = pointer;
 
     if (selectedToolRef.current === "panning") {
         stage.draggable(true);
@@ -105,6 +108,11 @@ export const handleCanvasMouseDown = ({
         });
 
         return;
+    }
+
+    if (e.target instanceof Konva.Shape) {
+        e.target.draggable(false);
+        dragstopShapesRef.current = [e.target];
     }
 
     if (selectedToolRef.current === "eraser" && erasableShapesRef.current === null) {
@@ -174,12 +182,15 @@ export const handleCanvasMouseMove = ({
 
     if (selectedShapesRef.current.length) {
         const shape = selectedShapesRef.current[0];
-
         updateSpecificShape(selectedToolRef.current, startPointRef.current, pointer, e.evt.pressure, shape, e.evt.shiftKey);
+
+        const shapeId = shape.id();
+        const shapeData = shape.toObject();
+        delete shapeData.attrs.listening;
         throttleSyncShape({
             type: "UPDATE",
-            shapeId: shape.id(),
-            shapeData: shape.toObject(),
+            shapeId,
+            shapeData,
         });
     }
 };
@@ -193,6 +204,7 @@ export const handleCanvasMouseUp = ({
     ar,
     startPointRef,
     selectedToolRef,
+    dragstopShapesRef,
     selectedShapesRef,
     erasableShapesRef,
     setTool,
@@ -219,9 +231,17 @@ export const handleCanvasMouseUp = ({
             });
 
             setTransformer(tr, ar, fltShapes, setSelectedNode);
+            startPointRef.current = null;
         }
 
         sr.visible(false);
+        return;
+    }
+
+    if (dragstopShapesRef.current.length) {
+        dragstopShapesRef.current.forEach((shape) => {
+            shape.draggable(true);
+        });
     }
 
     const erasableShapes = erasableShapesRef.current;
@@ -251,6 +271,7 @@ export const handleCanvasMouseUp = ({
         const boundingRect = shape.getClientRect();
 
         if (boundingRect.width > 10 || boundingRect.height > 10) {
+            shape.listening(true);
             handleBuildRecord({
                 kind: "action",
                 type: "CREATE",
@@ -261,7 +282,6 @@ export const handleCanvasMouseUp = ({
             if (shape instanceof Text || shape instanceof Note) {
                 setTool("select");
                 setTransformer(tr, ar, [shape], setSelectedNode);
-                startPointRef.current = null;
             }
         } else {
             shape.destroy();
@@ -273,19 +293,16 @@ export const handleCanvasMouseUp = ({
         }
     }
 
+    startPointRef.current = null;
+    dragstopShapesRef.current = [];
     selectedShapesRef.current = [];
     erasableShapesRef.current = null;
 };
 
-export const handleCanvasClick = ({ e, stage, tr, ar, startPointRef, setSelectedNode }: CanvasClick) => {
-    const pointer = stage.getRelativePointerPosition();
-    if (!pointer || !startPointRef.current) return;
-
-    const distance = Math.hypot(pointer.x - startPointRef.current.x, pointer.y - startPointRef.current.y);
+export const handleCanvasClick = ({ e, tr, ar, startPointRef, setSelectedNode }: CanvasClick) => {
+    if (!startPointRef.current) return;
 
     startPointRef.current = null;
-
-    if (distance > 10) return;
 
     if (e.target instanceof Konva.Stage) {
         setTransformer(tr, ar, [], setSelectedNode);
@@ -337,12 +354,11 @@ export const handleCanvasDoubleClick = ({ e, tr, ar, isEditing, prevRecordRef, s
 export const handleCanvasEditorInput = ({ e, isEditing, throttleSyncShape }: CanvasEditorInput) => {
     const tNode = e.target;
     if (!isEditing.current) return;
-    if (!(tNode instanceof Text || tNode instanceof Note)) return;
 
     if (tNode.id()) {
         const shapeId = tNode.id();
         const shapeData = tNode.toObject();
-        shapeData.attrs.visible = undefined;
+        delete shapeData.attrs.listening;
         throttleSyncShape({
             type: "UPDATE",
             shapeId,
@@ -363,7 +379,6 @@ export const handleCanvasEditorClose = ({
 }: CanvasEditorClose) => {
     const tNode = e.target;
     if (!isEditing.current) return;
-    if (!(tNode instanceof Text || tNode instanceof Note)) return;
 
     setTransformer(tr, ar, [tNode], setSelectedNode);
 
@@ -371,7 +386,7 @@ export const handleCanvasEditorClose = ({
     const nextRecord: Array<ShapeEvent> = [];
 
     if (e.key === "esc") {
-        if (tNode instanceof Text) tNode.text((prevRecord[0].shapeData as any)?.attrs?.text || "");
+        tNode.text((prevRecord[0].shapeData as any)?.attrs?.text);
 
         if (tNode.id()) {
             throttleSyncShape({

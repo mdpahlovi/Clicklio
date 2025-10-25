@@ -1,8 +1,8 @@
+import Konva from "konva";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
 import type { Anchor, GridLayer, Transformer } from "@/constants/konva";
 import type { NodePoints, ShapeEvent, Tool } from "@/types";
-import type Konva from "konva";
 import { SpeedTracker } from "@/constants/speed-tracker";
 import { ThrottleHelper } from "@/constants/throttle-helper";
 import { useRecordActions } from "@/hooks/useRecordActions";
@@ -93,11 +93,13 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const arRef = useRef<Anchor | null>(null);
 
     const isEditing = useRef<boolean>(false);
-    const selectedShapesRef = useRef<Array<Konva.Shape>>([]);
-
-    const selectedToolRef = useRef<Tool>("select");
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
+    const selectedToolRef = useRef<Tool>("select");
+
+    const dragstopShapesRef = useRef<Array<Konva.Shape>>([]);
+    const selectedShapesRef = useRef<Array<Konva.Shape>>([]);
     const erasableShapesRef = useRef<Map<string, Konva.Shape> | null>(null);
+
     const prevRecordRef = useRef<Array<ShapeEvent>>([]);
     const nodePointsRef = useRef<NodePoints | null>(null);
     const speedTrackerRef = useRef<SpeedTracker>(new SpeedTracker());
@@ -246,6 +248,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 sr: konva.sr,
                 startPointRef,
                 selectedToolRef,
+                dragstopShapesRef,
                 selectedShapesRef,
                 erasableShapesRef,
                 throttleSyncShape,
@@ -271,6 +274,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 ar: konva.ar,
                 startPointRef,
                 selectedToolRef,
+                dragstopShapesRef,
                 selectedShapesRef,
                 erasableShapesRef,
                 setTool,
@@ -280,10 +284,19 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             });
         });
 
+        konva.stage.on("pointerover", (e) => {
+            if (["line", "arrow"].includes(selectedToolRef.current)) {
+                if (e.target instanceof Konva.Stage || ["Line", "Arrow"].includes(e.target.className)) {
+                    konva.cr.setNode();
+                } else {
+                    konva.cr.setNode(e.target);
+                }
+            }
+        });
+
         konva.stage.on("click tap", (e) => {
             handleCanvasClick({
                 e,
-                stage: konva.stage,
                 tr: konva.tr,
                 ar: konva.ar,
                 startPointRef,

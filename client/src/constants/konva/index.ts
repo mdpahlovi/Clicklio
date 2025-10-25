@@ -1,5 +1,6 @@
 export { Anchor } from "@/constants/konva/Anchor";
 export { Circle } from "@/constants/konva/Circle";
+export { Connector } from "@/constants/konva/Connector";
 export { Diamond } from "@/constants/konva/Diamond";
 export { Freehand } from "@/constants/konva/Freehand";
 export { GridLayer } from "@/constants/konva/GridLayer";

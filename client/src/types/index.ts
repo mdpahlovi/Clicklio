@@ -79,6 +79,7 @@ export type CanvasMouseDown = {
     sr: Konva.Rect;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
+    dragstopShapesRef: React.RefObject<Array<Konva.Shape>>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     erasableShapesRef: React.RefObject<Map<string, Konva.Shape> | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
@@ -105,6 +106,7 @@ export type CanvasMouseUp = {
     ar: Anchor;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
+    dragstopShapesRef: React.RefObject<Array<Konva.Shape>>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     erasableShapesRef: React.RefObject<Map<string, Konva.Shape> | null>;
     setTool: (tool: Tool) => void;
@@ -115,7 +117,6 @@ export type CanvasMouseUp = {
 
 export type CanvasClick = {
     e: Konva.KonvaEventObject<any>;
-    stage: Konva.Stage;
     tr: Transformer;
     ar: Anchor;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
