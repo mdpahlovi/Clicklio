@@ -234,7 +234,7 @@ export function cn(...inputs: Array<ClassValue>) {
     return twMerge(clsx(inputs));
 }
 
-type Guide =
+export type Guide =
     | {
           lineGuide: number;
           offset: number;
@@ -419,10 +419,11 @@ export function hideGuideLines(vL: Konva.Line, hL: Konva.Line) {
     hL.visible(false);
 }
 
-export function detectConnection(activeSnap: ActiveSnap | null): Connection | null {
-    if (!activeSnap) return null;
+export function detectConnection(shape: Konva.Shape, activeSnap: ActiveSnap): Connection | null {
+    if (!["Line", "Arrow", "Circle"].includes(shape.className)) return null;
+    if (!activeSnap.vPoints?.length || !activeSnap.hPoints?.length) return null;
+
     const { vPoints, hPoints } = activeSnap;
-    if (!vPoints?.length || !hPoints?.length) return null;
 
     let vPoint = null;
     let hPoint = null;

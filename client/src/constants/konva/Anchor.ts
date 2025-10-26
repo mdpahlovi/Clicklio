@@ -130,18 +130,24 @@ export class Anchor extends Konva.Group {
         });
     }
 
-    attachNode(shape: Konva.Shape) {
+    attachNode(shape: Konva.Shape, closePoints: Array<any>) {
         if (this.children.includes(shape)) {
             shape.setAttrs({
                 fill: "#6729FF",
             });
         } else if (Object.is(shape, this._line)) {
-            const points = this._line!.points();
-            for (const [index, anchor] of this.children.entries()) {
-                const x = points[index] + this._line!.x();
-                const y = points[index + 1] + this._line!.y();
+            const position = { x: 0, y: 0 };
 
-                if (anchor.x() === x && anchor.y() === y) {
+            for (const point of closePoints) {
+                if (point.direction === "H") {
+                    position.y = point.lineGuide;
+                } else {
+                    position.x = point.lineGuide;
+                }
+            }
+
+            for (const anchor of this.children) {
+                if (anchor.x() === position.x && anchor.y() === position.y) {
                     anchor.setAttrs({
                         fill: "#6729FF",
                     });

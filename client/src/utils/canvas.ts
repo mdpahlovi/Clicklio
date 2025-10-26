@@ -1,6 +1,5 @@
 import Konva from "konva";
 import type {
-    ActiveSnap,
     CanvasClick,
     CanvasDoubleClick,
     CanvasDragEnd,
@@ -495,23 +494,23 @@ export const handleCanvasDragMove = ({
             if (closePoints.length) {
                 showGuideLines(closePoints, stage, vL, hL);
 
-                const currPos = tNode.position();
-                const activeSnap: ActiveSnap = {};
+                const position = tNode.position();
+                let activeSnap = {};
 
                 closePoints.forEach((cp) => {
                     if (cp.direction === "H") {
-                        currPos.y = cp.lineGuide + cp.offset;
-                        activeSnap.hPoints = cp.snappedTo;
+                        position.y = cp.lineGuide + cp.offset;
+                        activeSnap = { ...activeSnap, hPoints: cp.snappedTo };
                     } else {
-                        currPos.x = cp.lineGuide + cp.offset;
-                        activeSnap.vPoints = cp.snappedTo;
+                        position.x = cp.lineGuide + cp.offset;
+                        activeSnap = { ...activeSnap, vPoints: cp.snappedTo };
                     }
                 });
 
-                tNode.position(currPos);
+                tNode.position(position);
                 activeSnapRef.current = activeSnap;
-                connectionRef.current = detectConnection(activeSnap);
-                if (connectionRef.current) ar.attachNode(tNode);
+                connectionRef.current = detectConnection(tNode, activeSnap);
+                if (connectionRef.current) ar.attachNode(tNode, closePoints);
             }
         }
     }
