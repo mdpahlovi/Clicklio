@@ -21,7 +21,7 @@ import type {
 import { guideLineConfig, selectRectConfig } from "@/constants";
 import { Anchor, Connector, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
-import { findConnectingPoint, getClosePoints, getNodesPoints, hideGuideLines, round, setTransformer, showGuideLines } from "@/utils/utils";
+import { detectConnection, getClosePoints, getNodesPoints, hideGuideLines, round, setTransformer, showGuideLines } from "@/utils/utils";
 
 export const initializeKonva = ({
     stageRef,
@@ -464,6 +464,7 @@ export const handleCanvasDragMove = ({
     nodePointsRef,
     speedTrackerRef,
     activeSnapRef,
+    connectionRef,
     throttleSyncShape,
 }: CanvasDragMove) => {
     if (e.target instanceof Konva.Stage) return;
@@ -471,9 +472,10 @@ export const handleCanvasDragMove = ({
 
     hideGuideLines(vL, hL);
 
-    if (activeSnapRef.current) {
-        activeSnapRef.current = null;
-        ar.detachStyle();
+    activeSnapRef.current = null;
+    if (connectionRef.current) {
+        connectionRef.current = null;
+        ar.detachNode();
     }
 
     const shapes = selectedShapesRef.current;
@@ -504,7 +506,8 @@ export const handleCanvasDragMove = ({
 
                 tNode.position(currPos);
                 activeSnapRef.current = activeSnap;
-                if (findConnectingPoint(activeSnap)) ar.attachStyle(tNode);
+                connectionRef.current = detectConnection(activeSnap);
+                if (connectionRef.current) ar.attachNode(tNode);
             }
         }
     }
@@ -537,6 +540,7 @@ export const handleCanvasDragEnd = ({
     nodePointsRef,
     speedTrackerRef,
     activeSnapRef,
+    connectionRef,
     setSelectedNode,
     handleBuildRecord,
 }: CanvasDragEnd) => {
@@ -571,6 +575,7 @@ export const handleCanvasDragEnd = ({
     nodePointsRef.current = null;
     speedTrackerRef.current.reset();
     activeSnapRef.current = null;
+    connectionRef.current = null;
 
     if (shapes.length === 1) setTransformer(tr, ar, shapes, setSelectedNode);
 };

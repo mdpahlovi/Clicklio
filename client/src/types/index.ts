@@ -80,6 +80,11 @@ export type ActiveSnap = {
     hPoints?: Array<{ shape: Konva.Shape; type: "top" | "middle" | "bottom" }>;
 };
 
+export type Connection = {
+    shape: Konva.Shape;
+    connectTo: "left-middle" | "right-middle" | "top-center" | "bottom-center";
+};
+
 export type InitializeKonva = {
     stageRef: React.RefObject<Konva.Stage | null>;
     gridLayerRef: React.RefObject<GridLayer | null>;
@@ -191,6 +196,7 @@ export type CanvasDragMove = {
     nodePointsRef: React.RefObject<NodePoints | null>;
     speedTrackerRef: React.RefObject<SpeedTracker>;
     activeSnapRef: React.RefObject<ActiveSnap | null>;
+    connectionRef: React.RefObject<Connection | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
 };
 
@@ -204,6 +210,7 @@ export type CanvasDragEnd = {
     nodePointsRef: React.RefObject<NodePoints | null>;
     speedTrackerRef: React.RefObject<SpeedTracker>;
     activeSnapRef: React.RefObject<ActiveSnap | null>;
+    connectionRef: React.RefObject<Connection | null>;
     setSelectedNode: (node: Konva.Shape | null) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
 };

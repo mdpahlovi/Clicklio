@@ -130,7 +130,7 @@ export class Anchor extends Konva.Group {
         });
     }
 
-    attachStyle(shape: Konva.Shape) {
+    attachNode(shape: Konva.Shape) {
         if (this.children.includes(shape)) {
             shape.setAttrs({
                 fill: "#6729FF",
@@ -150,7 +150,7 @@ export class Anchor extends Konva.Group {
         }
     }
 
-    detachStyle() {
+    detachNode() {
         this.children.forEach((anchor) => {
             anchor.setAttrs({
                 fill: "#FFFFFF",

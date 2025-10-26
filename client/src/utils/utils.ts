@@ -2,7 +2,7 @@ import { clsx } from "clsx";
 import Konva from "konva";
 import { twMerge } from "tailwind-merge";
 import type { ClassValue } from "clsx";
-import type { Action, ActiveSnap, NodePoints } from "@/types";
+import type { Action, ActiveSnap, Connection, NodePoints } from "@/types";
 import type { Anchor, Transformer } from "@/constants/konva";
 
 export const getRandomName = () => {
@@ -419,7 +419,7 @@ export function hideGuideLines(vL: Konva.Line, hL: Konva.Line) {
     hL.visible(false);
 }
 
-export function findConnectingPoint(activeSnap: ActiveSnap | null) {
+export function detectConnection(activeSnap: ActiveSnap | null): Connection | null {
     if (!activeSnap) return null;
     const { vPoints, hPoints } = activeSnap;
     if (!vPoints?.length || !hPoints?.length) return null;
@@ -437,7 +437,7 @@ export function findConnectingPoint(activeSnap: ActiveSnap | null) {
     }
     if (!vPoint || !hPoint) return null;
 
-    let connectTo: "left-middle" | "right-middle" | "top-center" | "bottom-center" | null = null;
+    let connectTo: Connection["connectTo"] | null = null;
 
     if (vPoint.type === "left" && hPoint.type === "middle") {
         connectTo = "left-middle";
