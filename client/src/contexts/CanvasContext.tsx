@@ -2,7 +2,7 @@ import Konva from "konva";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
 import type { Anchor, GridLayer, Transformer } from "@/constants/konva";
-import type { NodePoints, ShapeEvent, Tool } from "@/types";
+import type { ActiveSnap, NodePoints, ShapeEvent, Tool } from "@/types";
 import { SpeedTracker } from "@/constants/speed-tracker";
 import { ThrottleHelper } from "@/constants/throttle-helper";
 import { useRecordActions } from "@/hooks/useRecordActions";
@@ -103,6 +103,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const prevRecordRef = useRef<Array<ShapeEvent>>([]);
     const nodePointsRef = useRef<NodePoints | null>(null);
     const speedTrackerRef = useRef<SpeedTracker>(new SpeedTracker());
+    const activeSnapRef = useRef<ActiveSnap | null>(null);
 
     const throttleHelperRef = useRef<ThrottleHelper | null>(null);
 
@@ -170,6 +171,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             selectedShapesRef,
             nodePointsRef,
             speedTrackerRef,
+            activeSnapRef,
             throttleSyncShape,
         });
     }, 16);
@@ -371,6 +373,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 prevRecordRef,
                 nodePointsRef,
                 speedTrackerRef,
+                activeSnapRef,
                 setSelectedNode,
                 handleBuildRecord: recordActions.handleBuildRecord,
             });
@@ -402,6 +405,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 prevRecordRef,
                 nodePointsRef,
                 speedTrackerRef,
+                activeSnapRef,
                 setSelectedNode,
                 handleBuildRecord: recordActions.handleBuildRecord,
             });
@@ -415,6 +419,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.stage.on("scaleXChange", (e: any) => {
             setSelectedNode(null);
             konva.ar.updateStyle();
+            konva.cr.updateStyle();
             setZoom(Math.round(e.newVal * 100));
         });
 

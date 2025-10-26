@@ -58,19 +58,50 @@ export class Connector extends Konva.Group {
         const y = shape.y();
         const width = shape.width();
         const height = shape.height();
+        const scaleX = this.getStage()?.scaleX() || 1;
         for (const anchor of this.children) {
             if (anchor.name().includes("top")) {
-                anchor.setAttrs({ x: x + width / 2, y: y });
+                anchor.setAttrs({
+                    x: x + width / 2,
+                    y: y,
+                    radius: 6 / scaleX,
+                    strokeWidth: 1 / scaleX,
+                });
             } else if (anchor.name().includes("bottom")) {
-                anchor.setAttrs({ x: x + width / 2, y: y + height });
+                anchor.setAttrs({
+                    x: x + width / 2,
+                    y: y + height,
+                    radius: 6 / scaleX,
+                    strokeWidth: 1 / scaleX,
+                });
             } else if (anchor.name().includes("left")) {
-                anchor.setAttrs({ x: x, y: y + height / 2 });
+                anchor.setAttrs({
+                    x: x,
+                    y: y + height / 2,
+                    radius: 6 / scaleX,
+                    strokeWidth: 1 / scaleX,
+                });
             } else if (anchor.name().includes("right")) {
-                anchor.setAttrs({ x: x + width, y: y + height / 2 });
+                anchor.setAttrs({
+                    x: x + width,
+                    y: y + height / 2,
+                    radius: 6 / scaleX,
+                    strokeWidth: 1 / scaleX,
+                });
             }
         }
 
         this.show();
+    }
+    updateStyle() {
+        const scaleX = this.getStage()?.scaleX() || 1;
+
+        this.children.forEach((anchor) => {
+            anchor.setAttrs({
+                radius: 6 / scaleX,
+                strokeWidth: 1 / scaleX,
+            });
+        });
     }
 }
 

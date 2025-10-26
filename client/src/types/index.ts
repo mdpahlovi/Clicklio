@@ -59,6 +59,25 @@ export type ActionsProps = {
 export type NodePoints = {
     vPoints: Set<number>;
     hPoints: Set<number>;
+    vPointsMap: Map<
+        number,
+        Array<{
+            shape: Konva.Shape;
+            type: "left" | "center" | "right";
+        }>
+    >;
+    hPointsMap: Map<
+        number,
+        Array<{
+            shape: Konva.Shape;
+            type: "top" | "middle" | "bottom";
+        }>
+    >;
+};
+
+export type ActiveSnap = {
+    vPoints?: Array<{ shape: Konva.Shape; type: "left" | "center" | "right" }>;
+    hPoints?: Array<{ shape: Konva.Shape; type: "top" | "middle" | "bottom" }>;
 };
 
 export type InitializeKonva = {
@@ -171,6 +190,7 @@ export type CanvasDragMove = {
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     nodePointsRef: React.RefObject<NodePoints | null>;
     speedTrackerRef: React.RefObject<SpeedTracker>;
+    activeSnapRef: React.RefObject<ActiveSnap | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
 };
 
@@ -183,6 +203,7 @@ export type CanvasDragEnd = {
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
     nodePointsRef: React.RefObject<NodePoints | null>;
     speedTrackerRef: React.RefObject<SpeedTracker>;
+    activeSnapRef: React.RefObject<ActiveSnap | null>;
     setSelectedNode: (node: Konva.Shape | null) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
 };

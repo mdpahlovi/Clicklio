@@ -1,5 +1,6 @@
 import Konva from "konva";
 import type {
+    ActiveSnap,
     CanvasClick,
     CanvasDoubleClick,
     CanvasDragEnd,
@@ -20,7 +21,7 @@ import type {
 import { guideLineConfig, selectRectConfig } from "@/constants";
 import { Anchor, Connector, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
-import { getClosePoints, getNodesPoints, hideGuideLines, round, setTransformer, showGuideLines } from "@/utils/utils";
+import { findConnectingPoint, getClosePoints, getNodesPoints, hideGuideLines, round, setTransformer, showGuideLines } from "@/utils/utils";
 
 export const initializeKonva = ({
     stageRef,
@@ -462,12 +463,18 @@ export const handleCanvasDragMove = ({
     selectedShapesRef,
     nodePointsRef,
     speedTrackerRef,
+    activeSnapRef,
     throttleSyncShape,
 }: CanvasDragMove) => {
     if (e.target instanceof Konva.Stage) return;
     if (!selectedShapesRef.current.length) return;
 
     hideGuideLines(vL, hL);
+
+    if (activeSnapRef.current) {
+        activeSnapRef.current = null;
+        ar.detachStyle();
+    }
 
     const shapes = selectedShapesRef.current;
     const points = nodePointsRef.current;
@@ -483,21 +490,21 @@ export const handleCanvasDragMove = ({
                 showGuideLines(closePoints, stage, vL, hL);
 
                 const currPos = tNode.position();
+                const activeSnap: ActiveSnap = {};
 
                 closePoints.forEach((cp) => {
-                    switch (cp.orientation) {
-                        case "V": {
-                            currPos.x = cp.lineGuide + cp.offset;
-                            break;
-                        }
-                        case "H": {
-                            currPos.y = cp.lineGuide + cp.offset;
-                            break;
-                        }
+                    if (cp.direction === "H") {
+                        currPos.y = cp.lineGuide + cp.offset;
+                        activeSnap.hPoints = cp.snappedTo;
+                    } else {
+                        currPos.x = cp.lineGuide + cp.offset;
+                        activeSnap.vPoints = cp.snappedTo;
                     }
                 });
 
                 tNode.position(currPos);
+                activeSnapRef.current = activeSnap;
+                if (findConnectingPoint(activeSnap)) ar.attachStyle(tNode);
             }
         }
     }
@@ -529,6 +536,7 @@ export const handleCanvasDragEnd = ({
     prevRecordRef,
     nodePointsRef,
     speedTrackerRef,
+    activeSnapRef,
     setSelectedNode,
     handleBuildRecord,
 }: CanvasDragEnd) => {
@@ -562,6 +570,7 @@ export const handleCanvasDragEnd = ({
     prevRecordRef.current = [];
     nodePointsRef.current = null;
     speedTrackerRef.current.reset();
+    activeSnapRef.current = null;
 
     if (shapes.length === 1) setTransformer(tr, ar, shapes, setSelectedNode);
 };

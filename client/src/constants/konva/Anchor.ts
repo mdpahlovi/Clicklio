@@ -3,7 +3,6 @@ import { _registerNode } from "konva/lib/Global";
 
 export class Anchor extends Konva.Group {
     _line?: Konva.Line;
-    _scale = 1;
 
     constructor(config?: Konva.GroupConfig) {
         super(config);
@@ -28,7 +27,6 @@ export class Anchor extends Konva.Group {
         if (!line) return;
 
         this.destroyChildren();
-        this._scale = line.getStage()?.scaleX() || 1;
 
         const points = line.points();
 
@@ -43,13 +41,15 @@ export class Anchor extends Konva.Group {
     }
 
     _createAnchor(attrs: { index: number; x: number; y: number; name: string }) {
+        const scaleX = this.getStage()?.scaleX() || 1;
+
         const anchor = new Konva.Circle({
             x: attrs.x,
             y: attrs.y,
-            radius: 6 / this._scale,
+            radius: 6 / scaleX,
             fill: "white",
             stroke: "#6729FF",
-            strokeWidth: 1 / this._scale,
+            strokeWidth: 1 / scaleX,
             name: attrs.name,
             dragDistance: 0,
             draggable: true,
@@ -68,25 +68,25 @@ export class Anchor extends Konva.Group {
         anchor.on("mouseenter", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "crosshair");
             anchor.stroke("rgba(103, 41, 255, 0.5)");
-            anchor.strokeWidth(3 / this._scale);
+            anchor.strokeWidth(3 / scaleX);
         });
 
         anchor.on("mouseleave", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "default");
             anchor.stroke("#6729FF");
-            anchor.strokeWidth(1 / this._scale);
+            anchor.strokeWidth(1 / scaleX);
         });
 
         anchor.on("dragstart", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "crosshair");
             anchor.stroke("rgba(103, 41, 255, 0.5)");
-            anchor.strokeWidth(3 / this._scale);
+            anchor.strokeWidth(3 / scaleX);
         });
 
         anchor.on("dragend", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "default");
             anchor.stroke("#6729FF");
-            anchor.strokeWidth(1 / this._scale);
+            anchor.strokeWidth(1 / scaleX);
         });
 
         this.add(anchor);
@@ -97,7 +97,6 @@ export class Anchor extends Konva.Group {
         if (!line) return;
 
         const points = line.points().slice();
-
         const index = parseInt(anchor.name().split("_")[1]);
 
         points[index] = anchor.x() - line.x();
@@ -121,15 +120,40 @@ export class Anchor extends Konva.Group {
     }
 
     updateStyle() {
-        const line = this._line;
-        if (!line) return;
-
-        this._scale = line.getStage()?.scaleX() || 1;
+        const scaleX = this.getStage()?.scaleX() || 1;
 
         this.children.forEach((anchor) => {
             anchor.setAttrs({
-                radius: 6 / this._scale,
-                strokeWidth: 1 / this._scale,
+                radius: 6 / scaleX,
+                strokeWidth: 1 / scaleX,
+            });
+        });
+    }
+
+    attachStyle(shape: Konva.Shape) {
+        if (this.children.includes(shape)) {
+            shape.setAttrs({
+                fill: "#6729FF",
+            });
+        } else if (Object.is(shape, this._line)) {
+            const points = this._line!.points();
+            for (const [index, anchor] of this.children.entries()) {
+                const x = points[index] + this._line!.x();
+                const y = points[index + 1] + this._line!.y();
+
+                if (anchor.x() === x && anchor.y() === y) {
+                    anchor.setAttrs({
+                        fill: "#6729FF",
+                    });
+                }
+            }
+        }
+    }
+
+    detachStyle() {
+        this.children.forEach((anchor) => {
+            anchor.setAttrs({
+                fill: "#FFFFFF",
             });
         });
     }
