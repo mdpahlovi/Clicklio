@@ -19,6 +19,7 @@ import type {
     ShapeEvent,
 } from "@/types";
 import { guideLineConfig, selectRectConfig } from "@/constants";
+import { ConnectorHelper } from "@/constants/connector-helper";
 import { Anchor, Connector, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { detectConnection, getClosePoints, getNodesPoints, hideGuideLines, round, setTransformer, showGuideLines } from "@/utils/utils";
@@ -30,6 +31,7 @@ export const initializeKonva = ({
     contentLayerRef,
     sessionLayerRef,
     animationRef,
+    connectorRef,
     trRef,
     arRef,
 }: InitializeKonva) => {
@@ -44,6 +46,7 @@ export const initializeKonva = ({
     const contentLayer = new Konva.Layer();
     const sessionLayer = new Konva.Layer();
     const animation = new Konva.Animation(() => {}, sessionLayer);
+    const connector = new ConnectorHelper();
 
     const sr = new Konva.Rect(selectRectConfig);
     const tr = new Transformer();
@@ -58,6 +61,7 @@ export const initializeKonva = ({
     contentLayerRef.current = contentLayer;
     sessionLayerRef.current = sessionLayer;
     animationRef.current = animation;
+    connectorRef.current = connector;
     trRef.current = tr;
     arRef.current = ar;
 

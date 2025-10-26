@@ -1,6 +1,7 @@
 import Konva from "konva";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
+import type { ConnectorHelper } from "@/constants/connector-helper";
 import type { Anchor, GridLayer, Transformer } from "@/constants/konva";
 import type { ActiveSnap, Connection, NodePoints, ShapeEvent, Tool } from "@/types";
 import { SpeedTracker } from "@/constants/speed-tracker";
@@ -89,6 +90,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const contentLayerRef = useRef<Konva.Layer | null>(null);
     const sessionLayerRef = useRef<Konva.Layer | null>(null);
     const animationRef = useRef<Konva.Animation | null>(null);
+    const connectorRef = useRef<ConnectorHelper | null>(null);
     const trRef = useRef<Transformer | null>(null);
     const arRef = useRef<Anchor | null>(null);
 
@@ -240,6 +242,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             contentLayerRef,
             sessionLayerRef,
             animationRef,
+            connectorRef,
             trRef,
             arRef,
         });

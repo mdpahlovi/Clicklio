@@ -1,3 +1,4 @@
+import type { ConnectorHelper } from "@/constants/connector-helper";
 import type { Anchor, GridLayer, Transformer } from "@/constants/konva";
 import type { SpeedTracker } from "@/constants/speed-tracker";
 import type { EditProps } from "@/hooks/useShapesActions";
@@ -92,6 +93,7 @@ export type InitializeKonva = {
     controlLayerRef: React.RefObject<Konva.Layer | null>;
     sessionLayerRef: React.RefObject<Konva.Layer | null>;
     animationRef: React.RefObject<Konva.Animation | null>;
+    connectorRef: React.RefObject<ConnectorHelper | null>;
     trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
 };
