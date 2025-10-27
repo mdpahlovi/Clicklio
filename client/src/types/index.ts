@@ -1,5 +1,5 @@
 import type { ConnectorHelper } from "@/constants/connector-helper";
-import type { Anchor, GridLayer, Transformer } from "@/constants/konva";
+import type { Anchor, Connector, Transformer } from "@/constants/konva";
 import type { SpeedTracker } from "@/constants/speed-tracker";
 import type { EditProps } from "@/hooks/useShapesActions";
 import type Konva from "konva";
@@ -88,12 +88,10 @@ export type Connection = {
 
 export type InitializeKonva = {
     stageRef: React.RefObject<Konva.Stage | null>;
-    gridLayerRef: React.RefObject<GridLayer | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     controlLayerRef: React.RefObject<Konva.Layer | null>;
     sessionLayerRef: React.RefObject<Konva.Layer | null>;
     animationRef: React.RefObject<Konva.Animation | null>;
-    connectorRef: React.RefObject<ConnectorHelper | null>;
     trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
 };
@@ -102,7 +100,9 @@ export type CanvasMouseDown = {
     e: Konva.KonvaEventObject<PointerEvent>;
     stage: Konva.Stage;
     layer: Konva.Layer;
+    connector: ConnectorHelper;
     sr: Konva.Rect;
+    cr: Connector;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
     dragstopShapesRef: React.RefObject<Array<Konva.Shape>>;
@@ -127,9 +127,11 @@ export type CanvasMouseUp = {
     stage: Konva.Stage;
     contentLayer: Konva.Layer;
     sessionLayer: Konva.Layer;
+    connector: ConnectorHelper;
     sr: Konva.Rect;
     tr: Transformer;
     ar: Anchor;
+    cr: Connector;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
     dragstopShapesRef: React.RefObject<Array<Konva.Shape>>;
@@ -191,6 +193,7 @@ export type CanvasDragStart = {
 export type CanvasDragMove = {
     e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
+    connector: ConnectorHelper;
     ar: Anchor;
     vL: Konva.Line;
     hL: Konva.Line;
@@ -203,6 +206,7 @@ export type CanvasDragMove = {
 };
 
 export type CanvasDragEnd = {
+    connector: ConnectorHelper;
     tr: Transformer;
     ar: Anchor;
     vL: Konva.Line;
@@ -219,6 +223,7 @@ export type CanvasDragEnd = {
 
 export type CanvasTransformStart = {
     tr: Transformer;
+    ar: Anchor;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
     setSelectedNode: (node: Konva.Shape | null) => void;

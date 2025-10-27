@@ -2,7 +2,7 @@ import Konva from "konva";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
 import type { ConnectorHelper } from "@/constants/connector-helper";
-import type { Anchor, GridLayer, Transformer } from "@/constants/konva";
+import type { Anchor, Transformer } from "@/constants/konva";
 import type { ActiveSnap, Connection, NodePoints, ShapeEvent, Tool } from "@/types";
 import { SpeedTracker } from "@/constants/speed-tracker";
 import { ThrottleHelper } from "@/constants/throttle-helper";
@@ -40,6 +40,7 @@ type TCanvasMouseMove = {
 
 type TCanvasDragMove = {
     e: Konva.KonvaEventObject<any>;
+    connector: ConnectorHelper;
     stage: Konva.Stage;
     ar: Anchor;
     vL: Konva.Line;
@@ -85,12 +86,10 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
     const roomRef = useRef<string | null>(null);
     const stageRef = useRef<Konva.Stage | null>(null);
-    const gridLayerRef = useRef<GridLayer | null>(null);
     const controlLayerRef = useRef<Konva.Layer | null>(null);
     const contentLayerRef = useRef<Konva.Layer | null>(null);
     const sessionLayerRef = useRef<Konva.Layer | null>(null);
     const animationRef = useRef<Konva.Animation | null>(null);
-    const connectorRef = useRef<ConnectorHelper | null>(null);
     const trRef = useRef<Transformer | null>(null);
     const arRef = useRef<Anchor | null>(null);
 
@@ -164,9 +163,10 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         });
     }, 16);
 
-    const throttledDragMove = useThrottledCallback(({ e, stage, ar, vL, hL }: TCanvasDragMove) => {
+    const throttledDragMove = useThrottledCallback(({ e, connector, stage, ar, vL, hL }: TCanvasDragMove) => {
         handleCanvasDragMove({
             e,
+            connector,
             stage,
             ar,
             vL,
@@ -237,12 +237,10 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     useEffect(() => {
         const konva = initializeKonva({
             stageRef,
-            gridLayerRef,
             controlLayerRef,
             contentLayerRef,
             sessionLayerRef,
             animationRef,
-            connectorRef,
             trRef,
             arRef,
         });
@@ -252,7 +250,9 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 e,
                 stage: konva.stage,
                 layer: konva.contentLayer,
+                connector: konva.connector,
                 sr: konva.sr,
+                cr: konva.cr,
                 startPointRef,
                 selectedToolRef,
                 dragstopShapesRef,
@@ -276,9 +276,11 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 stage: konva.stage,
                 contentLayer: konva.contentLayer,
                 sessionLayer: konva.sessionLayer,
+                connector: konva.connector,
                 sr: konva.sr,
                 tr: konva.tr,
                 ar: konva.ar,
+                cr: konva.cr,
                 startPointRef,
                 selectedToolRef,
                 dragstopShapesRef,
@@ -361,6 +363,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.stage.on("dragmove", (e) => {
             throttledDragMove({
                 e,
+                connector: konva.connector,
                 stage: konva.stage,
                 ar: konva.ar,
                 vL: konva.vL,
@@ -370,6 +373,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
         konva.stage.on("dragend", () => {
             handleCanvasDragEnd({
+                connector: konva.connector,
                 tr: konva.tr,
                 ar: konva.ar,
                 vL: konva.vL,
@@ -388,6 +392,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.tr.on("transformstart", () => {
             handleCanvasTransformStart({
                 tr: konva.tr,
+                ar: konva.ar,
                 selectedShapesRef,
                 prevRecordRef,
                 setSelectedNode,
@@ -403,6 +408,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
         konva.tr.on("transformend", () => {
             handleCanvasDragEnd({
+                connector: konva.connector,
                 tr: konva.tr,
                 ar: konva.ar,
                 vL: konva.vL,

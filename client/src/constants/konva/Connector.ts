@@ -1,10 +1,12 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
+import type { Connection } from "@/types";
 
-const ANCHORS_NAMES = ["top", "bottom", "left", "right"] as const;
+const ANCHORS_NAMES = ["left-middle", "right-middle", "top-center", "bottom-center"] as const;
 
 export class Connector extends Konva.Group {
     _shape?: Konva.Shape;
+    _activeAnchor?: (typeof ANCHORS_NAMES)[number] | null;
 
     constructor(config?: Konva.GroupConfig) {
         super(config);
@@ -44,11 +46,13 @@ export class Connector extends Konva.Group {
         anchor.on("mouseenter", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "crosshair");
             anchor.fill("#6729FF");
+            this._activeAnchor = name;
         });
 
         anchor.on("mouseleave", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "default");
             anchor.fill("#FFFFFF");
+            this._activeAnchor = null;
         });
 
         this.add(anchor);
@@ -60,31 +64,31 @@ export class Connector extends Konva.Group {
         const height = shape.height();
         const scaleX = this.getStage()?.scaleX() || 1;
         for (const anchor of this.children) {
-            if (anchor.name().includes("top")) {
-                anchor.setAttrs({
-                    x: x + width / 2,
-                    y: y,
-                    radius: 6 / scaleX,
-                    strokeWidth: 1 / scaleX,
-                });
-            } else if (anchor.name().includes("bottom")) {
-                anchor.setAttrs({
-                    x: x + width / 2,
-                    y: y + height,
-                    radius: 6 / scaleX,
-                    strokeWidth: 1 / scaleX,
-                });
-            } else if (anchor.name().includes("left")) {
+            if (anchor.name().includes("left-middle")) {
                 anchor.setAttrs({
                     x: x,
                     y: y + height / 2,
                     radius: 6 / scaleX,
                     strokeWidth: 1 / scaleX,
                 });
-            } else if (anchor.name().includes("right")) {
+            } else if (anchor.name().includes("right-middle")) {
                 anchor.setAttrs({
                     x: x + width,
                     y: y + height / 2,
+                    radius: 6 / scaleX,
+                    strokeWidth: 1 / scaleX,
+                });
+            } else if (anchor.name().includes("top-center")) {
+                anchor.setAttrs({
+                    x: x + width / 2,
+                    y: y,
+                    radius: 6 / scaleX,
+                    strokeWidth: 1 / scaleX,
+                });
+            } else if (anchor.name().includes("bottom-center")) {
+                anchor.setAttrs({
+                    x: x + width / 2,
+                    y: y + height,
                     radius: 6 / scaleX,
                     strokeWidth: 1 / scaleX,
                 });
@@ -102,6 +106,16 @@ export class Connector extends Konva.Group {
                 strokeWidth: 1 / scaleX,
             });
         });
+    }
+    getConnector(): Connection | null {
+        if (this._shape && this._activeAnchor) {
+            return {
+                shape: this._shape,
+                connectTo: this._activeAnchor,
+            };
+        } else {
+            return null;
+        }
     }
 }
 

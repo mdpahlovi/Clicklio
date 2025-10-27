@@ -1,10 +1,10 @@
-import type Konva from "konva";
+import Konva from "konva";
 import type { Connection } from "@/types";
 
 type Connector = {
     line: Konva.Line;
     connectFrom: "start" | "end";
-    connectTo: Connection["connectTo"];
+    connectTo: "left-middle" | "right-middle" | "top-center" | "bottom-center";
 };
 
 export class ConnectorHelper {
@@ -14,15 +14,17 @@ export class ConnectorHelper {
         this._connectors = new WeakMap<Konva.Shape, Array<Connector>>();
     }
 
-    createConnector(line: Konva.Line, connect: Connection) {
-        const connectFrom = this.getConnectFrom(line, connect);
+    createConnector(line: Konva.Shape, connect: Connection) {
+        if (line instanceof Konva.Line || line instanceof Konva.Arrow) {
+            const connectFrom = this.getConnectFrom(line, connect);
 
-        const connector = this._connectors.get(connect.shape);
+            const connector = this._connectors.get(connect.shape);
 
-        if (!connector) {
-            this._connectors.set(connect.shape, [{ line, connectFrom, connectTo: connect.connectTo }]);
-        } else {
-            connector.push({ line, connectFrom, connectTo: connect.connectTo });
+            if (!connector) {
+                this._connectors.set(connect.shape, [{ line, connectFrom, connectTo: connect.connectTo }]);
+            } else {
+                connector.push({ line, connectFrom, connectTo: connect.connectTo });
+            }
         }
     }
 
@@ -39,14 +41,49 @@ export class ConnectorHelper {
         }
     }
 
-    getConnectFrom(line: Konva.Line, connect: Connection) {
+    getConnectFrom(line: Konva.Line, connect: Connection): "start" | "end" {
         const points = line.points();
-        const cPoint = this.getPointAt(line, connect.connectTo);
+        const cPoint = this.getPointAt(connect.shape, connect.connectTo);
+        const radius = 6;
 
-        if (points[0] === cPoint.x && points[1] === cPoint.y) {
+        const startDistance = Math.sqrt(Math.pow(points[0] - cPoint.x, 2) + Math.pow(points[1] - cPoint.y, 2));
+
+        const endX = points[points.length - 2];
+        const endY = points[points.length - 1];
+        const endDistance = Math.sqrt(Math.pow(endX - cPoint.x, 2) + Math.pow(endY - cPoint.y, 2));
+
+        if (startDistance <= radius) {
             return "start";
-        } else {
+        } else if (endDistance <= radius) {
             return "end";
+        } else {
+            return startDistance < endDistance ? "start" : "end";
         }
+    }
+
+    updateConnectedLines(shape: Konva.Shape) {
+        const connectors = this._connectors.get(shape);
+
+        if (!connectors || connectors.length === 0) {
+            return;
+        }
+
+        connectors.forEach((connector) => {
+            const { line, connectFrom, connectTo } = connector;
+
+            const newPoint = this.getPointAt(shape, connectTo);
+
+            const points = line.points();
+
+            if (connectFrom === "start") {
+                points[0] = newPoint.x;
+                points[1] = newPoint.y;
+            } else {
+                points[points.length - 2] = newPoint.x;
+                points[points.length - 1] = newPoint.y;
+            }
+
+            line.points(points);
+        });
     }
 }
