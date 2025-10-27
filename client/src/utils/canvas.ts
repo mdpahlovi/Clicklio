@@ -17,7 +17,6 @@ import type {
     RenderShape,
 } from "@/types";
 import { guideLineConfig, selectRectConfig } from "@/constants";
-import { ConnectorHelper } from "@/constants/connector-helper";
 import { Anchor, Connector, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import {
@@ -51,7 +50,6 @@ export const initializeKonva = ({
     const contentLayer = new Konva.Layer();
     const sessionLayer = new Konva.Layer();
     const animation = new Konva.Animation(() => {}, sessionLayer);
-    const connector = new ConnectorHelper();
 
     const sr = new Konva.Rect(selectRectConfig);
     const tr = new Transformer();
@@ -76,14 +74,13 @@ export const initializeKonva = ({
     controlLayer.add(hL);
     controlLayer.add(sr);
 
-    return { stage, controlLayer, contentLayer, sessionLayer, connector, sr, tr, ar, cr, vL, hL };
+    return { stage, controlLayer, contentLayer, sessionLayer, sr, tr, ar, cr, vL, hL };
 };
 
 export const handleCanvasMouseDown = ({
     e,
     stage,
     layer,
-    connector,
     sr,
     cr,
     startPointRef,
@@ -134,9 +131,8 @@ export const handleCanvasMouseDown = ({
     if (shape) {
         layer.add(shape);
 
-        if (cr.getConnector()) {
-            connector.createConnector(shape, cr.getConnector()!);
-        }
+        const connection = cr.getConnection();
+        console.log(connection);
 
         throttleSyncShape({
             type: "CREATE",
@@ -214,7 +210,6 @@ export const handleCanvasMouseUp = ({
     stage,
     contentLayer,
     sessionLayer,
-    connector,
     sr,
     tr,
     ar,
@@ -281,9 +276,8 @@ export const handleCanvasMouseUp = ({
     if (selectedShapesRef.current.length) {
         const shape = selectedShapesRef.current[0];
 
-        if (cr.getConnector()) {
-            connector.createConnector(shape, cr.getConnector()!);
-        }
+        const connection = cr.getConnection();
+        console.log(connection);
 
         shape.listening(true);
         handleBuildRecord({
@@ -458,7 +452,6 @@ export const handleCanvasDragStart = ({
 export const handleCanvasDragMove = ({
     e,
     stage,
-    connector,
     ar,
     vL,
     hL,
@@ -523,8 +516,6 @@ export const handleCanvasDragMove = ({
         ar.forceUpdate();
     }
 
-    connector.updateConnectedLines(tNode);
-
     if (tNode.id()) {
         throttleSyncShape({
             type: "UPDATE",
@@ -535,7 +526,6 @@ export const handleCanvasDragMove = ({
 };
 
 export const handleCanvasDragEnd = ({
-    connector,
     tr,
     ar,
     vL,
@@ -558,9 +548,7 @@ export const handleCanvasDragEnd = ({
     const prevRecord = prevRecordRef.current;
     const nextRecord = [];
 
-    if (connection) {
-        connector.createConnector(shapes[0], connection);
-    }
+    console.log(connection);
 
     for (const shape of shapes) {
         if (shape.id()) {

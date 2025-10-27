@@ -2,7 +2,7 @@ import { clsx } from "clsx";
 import Konva from "konva";
 import { twMerge } from "tailwind-merge";
 import type { ClassValue } from "clsx";
-import type { Action, ActiveSnap, Connection, NodePoints } from "@/types";
+import type { Action, ActiveSnap, CPointType, ClosePoint, Connection, NodePoints } from "@/types";
 import type { Anchor, Transformer } from "@/constants/konva";
 
 export const getRandomName = () => {
@@ -234,20 +234,6 @@ export function cn(...inputs: Array<ClassValue>) {
     return twMerge(clsx(inputs));
 }
 
-export type Guide =
-    | {
-          lineGuide: number;
-          offset: number;
-          direction: "V";
-          snappedTo: ActiveSnap["vPoints"];
-      }
-    | {
-          lineGuide: number;
-          offset: number;
-          direction: "H";
-          snappedTo: ActiveSnap["hPoints"];
-      };
-
 export function getNodesPoints(contentLayer: Konva.Layer, sessionLayer: Konva.Layer, stage: Konva.Stage, tNode: Konva.Shape): NodePoints {
     const transform = stage.getAbsoluteTransform().copy().invert();
     const topLeft = transform.point({ x: 0, y: 0 });
@@ -312,7 +298,7 @@ function addToMap<T>(map: Map<number, Array<T>>, key: number, value: T) {
     map.get(key)!.push(value);
 }
 
-export function getClosePoints(nodePoints: NodePoints, stage: Konva.Stage, tNode: Konva.Shape): Array<Guide> {
+export function getClosePoints(nodePoints: NodePoints, stage: Konva.Stage, tNode: Konva.Shape): Array<ClosePoint> {
     if (tNode.className === "Freehand") return [];
 
     const tNodeVPoints: Array<{ guide: number; offset: number }> = [];
@@ -353,7 +339,7 @@ export function getClosePoints(nodePoints: NodePoints, stage: Konva.Stage, tNode
         );
     }
 
-    let bestVPoint: Guide | null = null;
+    let bestVPoint: ClosePoint | null = null;
     let bestVDefer = Infinity;
 
     vSearch: for (const g of nodePoints.vPoints) {
@@ -372,7 +358,7 @@ export function getClosePoints(nodePoints: NodePoints, stage: Konva.Stage, tNode
         }
     }
 
-    let bestHPoint: Guide | null = null;
+    let bestHPoint: ClosePoint | null = null;
     let bestHDefer = Infinity;
 
     hSearch: for (const g of nodePoints.hPoints) {
@@ -391,10 +377,10 @@ export function getClosePoints(nodePoints: NodePoints, stage: Konva.Stage, tNode
         }
     }
 
-    return [bestVPoint, bestHPoint].filter(Boolean) as Array<Guide>;
+    return [bestVPoint, bestHPoint].filter((p) => p !== null);
 }
 
-export function showGuideLines(guides: Array<Guide>, stage: Konva.Stage, vL: Konva.Line, hL: Konva.Line) {
+export function showGuideLines(guides: Array<ClosePoint>, stage: Konva.Stage, vL: Konva.Line, hL: Konva.Line) {
     const transform = stage.getAbsoluteTransform().copy().invert();
     const topLeft = transform.point({ x: 0, y: 0 });
     const bottomRight = transform.point({ x: stage.width(), y: stage.height() });
@@ -438,19 +424,19 @@ export function detectConnection(shape: Konva.Shape, activeSnap: ActiveSnap): Co
     }
     if (!vPoint || !hPoint) return null;
 
-    let connectTo: Connection["connectTo"] | null = null;
+    let point: CPointType | null = null;
 
     if (vPoint.type === "left" && hPoint.type === "middle") {
-        connectTo = "left-middle";
+        point = "left-middle";
     } else if (vPoint.type === "right" && hPoint.type === "middle") {
-        connectTo = "right-middle";
+        point = "right-middle";
     } else if (hPoint.type === "top" && vPoint.type === "center") {
-        connectTo = "top-center";
+        point = "top-center";
     } else if (hPoint.type === "bottom" && vPoint.type === "center") {
-        connectTo = "bottom-center";
+        point = "bottom-center";
     }
 
-    if (!connectTo) return null;
+    if (!point) return null;
 
-    return { shape: vPoint.shape, connectTo };
+    return { shape: vPoint.shape, point };
 }

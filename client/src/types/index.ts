@@ -1,4 +1,3 @@
-import type { ConnectorHelper } from "@/constants/connector-helper";
 import type { Anchor, Connector, Transformer } from "@/constants/konva";
 import type { SpeedTracker } from "@/constants/speed-tracker";
 import type { EditProps } from "@/hooks/useShapesActions";
@@ -57,34 +56,46 @@ export type ActionsProps = {
     currentObject: CurrentObject;
 };
 
+export type VPointType = "left" | "center" | "right";
+export type HPointType = "top" | "middle" | "bottom";
+
+export type CPointType = "left-middle" | "right-middle" | "top-center" | "bottom-center";
+
+export type PointInfo<T extends string> = {
+    shape: Konva.Shape;
+    type: T;
+};
+
 export type NodePoints = {
     vPoints: Set<number>;
     hPoints: Set<number>;
-    vPointsMap: Map<
-        number,
-        Array<{
-            shape: Konva.Shape;
-            type: "left" | "center" | "right";
-        }>
-    >;
-    hPointsMap: Map<
-        number,
-        Array<{
-            shape: Konva.Shape;
-            type: "top" | "middle" | "bottom";
-        }>
-    >;
+    vPointsMap: Map<number, Array<PointInfo<VPointType>>>;
+    hPointsMap: Map<number, Array<PointInfo<HPointType>>>;
 };
 
 export type ActiveSnap = {
-    vPoints?: Array<{ shape: Konva.Shape; type: "left" | "center" | "right" }>;
-    hPoints?: Array<{ shape: Konva.Shape; type: "top" | "middle" | "bottom" }>;
+    vPoints?: Array<PointInfo<VPointType>>;
+    hPoints?: Array<PointInfo<HPointType>>;
 };
 
 export type Connection = {
     shape: Konva.Shape;
-    connectTo: "left-middle" | "right-middle" | "top-center" | "bottom-center";
+    point: CPointType;
 };
+
+export type ClosePoint =
+    | {
+          lineGuide: number;
+          offset: number;
+          direction: "V";
+          snappedTo: ActiveSnap["vPoints"];
+      }
+    | {
+          lineGuide: number;
+          offset: number;
+          direction: "H";
+          snappedTo: ActiveSnap["hPoints"];
+      };
 
 export type InitializeKonva = {
     stageRef: React.RefObject<Konva.Stage | null>;
@@ -100,7 +111,6 @@ export type CanvasMouseDown = {
     e: Konva.KonvaEventObject<PointerEvent>;
     stage: Konva.Stage;
     layer: Konva.Layer;
-    connector: ConnectorHelper;
     sr: Konva.Rect;
     cr: Connector;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
@@ -127,7 +137,6 @@ export type CanvasMouseUp = {
     stage: Konva.Stage;
     contentLayer: Konva.Layer;
     sessionLayer: Konva.Layer;
-    connector: ConnectorHelper;
     sr: Konva.Rect;
     tr: Transformer;
     ar: Anchor;
@@ -193,7 +202,6 @@ export type CanvasDragStart = {
 export type CanvasDragMove = {
     e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
-    connector: ConnectorHelper;
     ar: Anchor;
     vL: Konva.Line;
     hL: Konva.Line;
@@ -206,7 +214,6 @@ export type CanvasDragMove = {
 };
 
 export type CanvasDragEnd = {
-    connector: ConnectorHelper;
     tr: Transformer;
     ar: Anchor;
     vL: Konva.Line;

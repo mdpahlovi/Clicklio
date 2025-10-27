@@ -1,12 +1,12 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
-import type { Connection } from "@/types";
+import type { CPointType, Connection } from "@/types";
 
 const ANCHORS_NAMES = ["left-middle", "right-middle", "top-center", "bottom-center"] as const;
 
 export class Connector extends Konva.Group {
     _shape?: Konva.Shape;
-    _activeAnchor?: (typeof ANCHORS_NAMES)[number] | null;
+    _activeAnchor?: CPointType | null;
 
     constructor(config?: Konva.GroupConfig) {
         super(config);
@@ -30,7 +30,7 @@ export class Connector extends Konva.Group {
             this._createAnchor(name);
         });
     }
-    _createAnchor(name: (typeof ANCHORS_NAMES)[number]) {
+    _createAnchor(name: CPointType) {
         const anchor = new Konva.Circle({
             radius: 6,
             fill: "white",
@@ -107,11 +107,11 @@ export class Connector extends Konva.Group {
             });
         });
     }
-    getConnector(): Connection | null {
+    getConnection(): Connection | null {
         if (this._shape && this._activeAnchor) {
             return {
                 shape: this._shape,
-                connectTo: this._activeAnchor,
+                point: this._activeAnchor,
             };
         } else {
             return null;
