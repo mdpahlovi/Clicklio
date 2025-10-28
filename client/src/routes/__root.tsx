@@ -12,7 +12,7 @@ export const Route = createRootRoute({
         if (!data?.user) {
             return { user: null, session: null };
         } else {
-            return { user: data.user, session: data };
+            return { user: data.user, session: data.session };
         }
     },
     head: () => ({

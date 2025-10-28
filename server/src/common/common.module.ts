@@ -67,6 +67,16 @@ import { RoomService } from "./service/room.service";
                             clientSecret: configService.get<string>("google.clientSecret")!,
                         },
                     },
+                    user: {
+                        additionalFields: {
+                            phone: {
+                                type: "string",
+                            },
+                            address: {
+                                type: "string",
+                            },
+                        },
+                    },
                     trustedOrigins: [configService.get<string>("client")!],
                     advanced: {
                         defaultCookieAttributes: {

@@ -4,11 +4,11 @@ import { Input } from "@/components/ui/input";
 type FormInputProps = {
     type?: React.HTMLInputTypeAttribute;
     label: string;
-    readonly?: boolean;
+    readOnly?: boolean;
     disabled?: boolean;
 };
 
-export default function FormInput({ type = "text", label, readonly, disabled }: FormInputProps) {
+export default function FormInput({ type = "text", label, readOnly, disabled }: FormInputProps) {
     const field = useFieldContext<string>();
 
     return (
@@ -24,7 +24,7 @@ export default function FormInput({ type = "text", label, readonly, disabled }: 
             value={field.state.value}
             onBlur={field.handleBlur}
             onChange={(e) => field.handleChange(e.target.value)}
-            readOnly={readonly}
+            readOnly={readOnly}
             disabled={disabled}
         />
     );

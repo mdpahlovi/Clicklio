@@ -28,20 +28,22 @@ function RouteComponent() {
         defaultValues: {
             first_name: user.name.split(" ")[0] ? user.name.split(" ")[0] : "",
             last_name: user.name.split(" ")[1] ? user.name.split(" ")[1] : "",
-            email: user.email ? user.email : "",
-            phone: "",
             image: user.image ? user.image : "",
-            address: "",
+            email: user.email ? user.email : "",
+            phone: user.phone ? user.phone : "",
+            address: user.address ? user.address : "",
         },
         validators: {
             onChangeAsyncDebounceMs: 500,
             onChangeAsync: updateProfileSchema,
         },
-        onSubmit: async ({ value: { first_name, last_name, image } }) => {
+        onSubmit: async ({ value: { first_name, last_name, image, phone, address } }) => {
             await authClient.updateUser(
                 {
                     name: `${first_name} ${last_name}`,
                     image,
+                    phone,
+                    address,
                 },
                 {
                     onSuccess: () => {
@@ -80,7 +82,7 @@ function RouteComponent() {
                     </div>
                     <form.AppField
                         name="email"
-                        children={(field) => <field.FormInput type="email" label="Your Email" disabled={!editProfile} />}
+                        children={(field) => <field.FormInput type="email" label="Your Email" readOnly disabled={!editProfile} />}
                     />
                     <form.AppField name="phone" children={(field) => <field.FormInput label="Your Phone" disabled={!editProfile} />} />
                     <form.AppField
