@@ -38,9 +38,17 @@ export class Connector extends Konva.Group {
             strokeWidth: 1,
             name: name + " _anchor",
             dragDistance: 0,
-            draggable: true,
+            draggable: false,
             hitStrokeWidth: 10,
             perfectDrawEnabled: false,
+        });
+
+        anchor.on("click", (e) => {
+            e.cancelBubble = true;
+        });
+
+        anchor.on("dblclick", (e) => {
+            e.cancelBubble = true;
         });
 
         anchor.on("mouseenter", () => {

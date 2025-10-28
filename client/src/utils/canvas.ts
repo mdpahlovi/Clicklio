@@ -17,6 +17,7 @@ import type {
     RenderShape,
 } from "@/types";
 import { guideLineConfig, selectRectConfig } from "@/constants";
+import { NoClipboard, defaultAttrs } from "@/constants/config";
 import { Anchor, Connector, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import {
@@ -180,7 +181,7 @@ export const handleCanvasMouseMove = ({
     if (selectedToolRef.current === "eraser" && erasableShapesRef.current !== null) {
         if (e.target instanceof Konva.Stage) return;
 
-        if (e.target.className !== "Session" && e.target.id()) {
+        if (!NoClipboard.includes(e.target.className) && e.target.id()) {
             e.target.opacity(0.5);
             erasableShapesRef.current.set(e.target.id(), e.target);
             throttleSyncShape({
@@ -473,7 +474,7 @@ export const handleCanvasDragMove = ({
     connectionRef,
     throttleSyncShape,
 }: CanvasDragMove) => {
-    if (e.target instanceof Konva.Stage) return;
+    if (e.target instanceof Konva.Stage || e.target instanceof Transformer) return;
     if (!selectedShapesRef.current.length) return;
 
     hideGuideLines(vL, hL);
@@ -710,23 +711,7 @@ export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: Render
     } else if (event.type === "UPDATE" && event.shapeData) {
         const shape = layer.findOne(`#${event.shapeId}`);
         if (shape) {
-            const defaults = {
-                x: 0,
-                y: 0,
-                width: undefined,
-                height: undefined,
-                fill: undefined,
-                stroke: undefined,
-                strokeWidth: undefined,
-                dash: undefined,
-                ...(["Rect", "Diamond", "Triangle", "Note", "CImage"].includes(shape.className) ? { cornerRadius: 0 } : {}),
-                opacity: 1,
-                rotation: 0,
-                scaleX: 1,
-                scaleY: 1,
-            };
-
-            shape.setAttrs({ ...defaults, ...event.shapeData });
+            shape.setAttrs({ ...defaultAttrs[shape.className], ...event.shapeData });
             nodes.push(shape);
         }
     } else if (event.type === "DELETE") {

@@ -1,9 +1,10 @@
 import { clsx } from "clsx";
 import Konva from "konva";
 import { twMerge } from "tailwind-merge";
-import type { ClassValue } from "clsx";
-import type { Action, ActiveSnap, CPointType, ClosePoint, Connection, NodePoints } from "@/types";
 import type { Anchor, Transformer } from "@/constants/konva";
+import type { Action, ActiveSnap, CPointType, ClosePoint, Connection, NodePoints } from "@/types";
+import type { ClassValue } from "clsx";
+import { NoConnection, NoSnapping } from "@/constants/config";
 
 export const getRandomName = () => {
     const firstNames = [
@@ -248,7 +249,7 @@ export function getNodesPoints(contentLayer: Konva.Layer, sessionLayer: Konva.La
     const allNode = [...contentLayer.getChildren(), ...sessionLayer.getChildren()];
 
     for (const node of allNode) {
-        if (Object.is(node, tNode) || tNode.className === "Freehand") continue;
+        if (Object.is(node, tNode) || NoSnapping.includes(node.className)) continue;
 
         if (node instanceof Konva.Line || node instanceof Konva.Arrow) {
             const points = node.points();
@@ -299,7 +300,7 @@ function addToMap<T>(map: Map<number, Array<T>>, key: number, value: T) {
 }
 
 export function getClosePoints(nodePoints: NodePoints, stage: Konva.Stage, tNode: Konva.Shape): Array<ClosePoint> {
-    if (tNode.className === "Freehand") return [];
+    if (NoSnapping.includes(tNode.className)) return [];
 
     const tNodeVPoints: Array<{ guide: number; offset: number }> = [];
     const tNodeHPoints: Array<{ guide: number; offset: number }> = [];
@@ -406,7 +407,7 @@ export function hideGuideLines(vL: Konva.Line, hL: Konva.Line) {
 }
 
 export function detectConnection(shape: Konva.Shape, activeSnap: ActiveSnap): Connection | null {
-    if (!["Line", "Arrow", "Circle"].includes(shape.className)) return null;
+    if (!NoConnection.splice(-1, 1, "Circle").includes(shape.className)) return null;
     if (!activeSnap.vPoints?.length || !activeSnap.hPoints?.length) return null;
 
     const { vPoints, hPoints } = activeSnap;

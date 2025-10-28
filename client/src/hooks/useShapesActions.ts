@@ -5,6 +5,7 @@ import { v4 as uuid } from "uuid";
 import type { Anchor, Text, Transformer } from "@/constants/konva";
 import type { BuildRecord, CurrentObject, ShapeEvent } from "@/types";
 import type Konva from "konva";
+import { NoClipboard } from "@/constants/config";
 import { CImage } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { getNodes, setTransformer } from "@/utils/utils";
@@ -122,7 +123,7 @@ export function useShapesActions({ contentLayerRef, trRef, arRef, throttleSyncSh
         const ar = arRef.current;
         if (!tr || !ar) return [];
 
-        return getNodes(tr, ar).filter((node) => node.className !== "Session" && node.id());
+        return getNodes(tr, ar).filter((node) => !NoClipboard.includes(node.className));
     }, []);
 
     const createShapes = useCallback((shapes: Array<Konva.Shape>) => {

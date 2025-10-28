@@ -1,6 +1,7 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
 import { getStroke } from "perfect-freehand";
+import { Shape } from "@/constants/config";
 
 function getSvgPathFromStroke(stroke: Array<Array<number>>) {
     if (!stroke.length) return "";
@@ -55,5 +56,5 @@ export class Freehand extends Konva.Path {
     }
 }
 
-Freehand.prototype.className = "Freehand";
+Freehand.prototype.className = Shape.Freehand;
 _registerNode(Freehand);

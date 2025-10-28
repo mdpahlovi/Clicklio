@@ -1,5 +1,6 @@
 import { openDB } from "idb";
 import type { IDBPDatabase } from "idb";
+import { NoBackup } from "@/constants/config";
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
@@ -49,7 +50,7 @@ export async function getShape(key: string) {
 }
 
 export async function setShape(key: string, val: any) {
-    if (typeof window === "undefined" || val.className === "Session") return;
+    if (typeof window === "undefined" || NoBackup.includes(val.className)) return;
     return (await getDB()).put("shapes", val, key);
 }
 

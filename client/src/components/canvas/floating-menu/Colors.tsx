@@ -4,7 +4,7 @@ import { ColorIcon, SquareIcon } from "@/components/icons";
 import ColorPicker from "@/components/ui/color-picker";
 import { NavigationMenuContent, NavigationMenuItem, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
 import { Tooltip } from "@/components/ui/tooltip";
-import { defaultColors } from "@/constants";
+import { floatingMenu } from "@/constants/config";
 
 type ColorProps = { name: "fill" | "stroke" } & FloatingMenuItemProps;
 
@@ -22,7 +22,7 @@ export default function Colors({ name, currentObject, handleEdit }: ColorProps) 
                         <ColorPicker
                             defaultValue={currentObject[name]}
                             onChange={(color) => handleEdit({ attr: name, value: color })}
-                            presetColors={["Freehand", "CText"].includes(currentObject.type) ? defaultColors.stroke : defaultColors[name]}
+                            presetColors={floatingMenu[currentObject.type].get(name) || []}
                         />
                     </div>
                 </div>

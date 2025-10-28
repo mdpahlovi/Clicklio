@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useRef } from "react
 import { useThrottledCallback } from "use-debounce";
 import type { Anchor, Transformer } from "@/constants/konva";
 import type { ActiveSnap, Connection, NodePoints, ShapeEvent, Tool } from "@/types";
+import { NoConnection } from "@/constants/config";
 import { SpeedTracker } from "@/constants/speed-tracker";
 import { ThrottleHelper } from "@/constants/throttle-helper";
 import { useRecordActions } from "@/hooks/useRecordActions";
@@ -290,7 +291,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
         konva.stage.on("pointerover", (e) => {
             if (["line", "arrow"].includes(selectedToolRef.current)) {
-                if (e.target instanceof Konva.Stage || ["Line", "Arrow"].includes(e.target.className)) {
+                if (e.target instanceof Konva.Stage || NoConnection.includes(e.target.className)) {
                     konva.cr.setNode();
                 } else {
                     konva.cr.setNode(e.target);

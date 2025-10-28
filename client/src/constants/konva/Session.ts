@@ -1,5 +1,6 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
+import { Shape } from "@/constants/config";
 import { getCanvasCenter } from "@/utils/utils";
 
 export class Session extends Konva.Image {
@@ -22,5 +23,5 @@ export class Session extends Konva.Image {
     }
 }
 
-Session.prototype.className = "Session";
+Session.prototype.className = Shape.Session;
 _registerNode(Session);

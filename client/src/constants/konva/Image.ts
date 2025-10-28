@@ -1,5 +1,6 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
+import { Shape } from "@/constants/config";
 import { getCanvasCenter } from "@/utils/utils";
 
 export class CImage extends Konva.Image {
@@ -54,5 +55,5 @@ export class CImage extends Konva.Image {
     }
 }
 
-CImage.prototype.className = "CImage";
+CImage.prototype.className = Shape.Image;
 _registerNode(CImage);

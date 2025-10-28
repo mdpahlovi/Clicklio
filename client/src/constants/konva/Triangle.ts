@@ -1,5 +1,6 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
+import { Shape } from "@/constants/config";
 import { getMaxCornerRadius } from "@/utils/utils";
 
 export interface TriangleConfig extends Konva.ShapeConfig {
@@ -49,5 +50,5 @@ export class Triangle extends Konva.Shape<TriangleConfig> {
     }
 }
 
-Triangle.prototype.className = "Triangle";
+Triangle.prototype.className = Shape.Triangle;
 _registerNode(Triangle);

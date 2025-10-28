@@ -4,6 +4,7 @@ import Colors from "@/components/canvas/floating-menu/Colors";
 import Properties from "@/components/canvas/floating-menu/Properties";
 import Text from "@/components/canvas/floating-menu/Text";
 import { NavigationMenu, NavigationMenuList } from "@/components/ui/navigation-menu";
+import { floatingMenu } from "@/constants/config";
 import { useCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 
@@ -52,11 +53,11 @@ export default function FloatingMenu() {
     return (
         <NavigationMenu ref={menuElementRef} style={menuPosition} className="dark fixed z-20 -translate-x-1/2 transition-opacity">
             <NavigationMenuList>
-                {currentObject.type === "CText" && <Text currentObject={currentObject} handleEdit={handleEdit} />}
-                {!["Line", "Arrow", "CImage", "Session"].includes(currentObject.type) && (
+                {floatingMenu[currentObject.type].has("text") && <Text currentObject={currentObject} handleEdit={handleEdit} />}
+                {floatingMenu[currentObject.type].has("fill") && (
                     <Colors name="fill" currentObject={currentObject} handleEdit={handleEdit} />
                 )}
-                {!["Freehand", "CText", "Note"].includes(currentObject.type) && (
+                {floatingMenu[currentObject.type].has("stroke") && (
                     <Colors name="stroke" currentObject={currentObject} handleEdit={handleEdit} />
                 )}
                 <Properties currentObject={currentObject} handleEdit={handleEdit} />

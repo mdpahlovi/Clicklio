@@ -1,5 +1,6 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
+import { Shape } from "@/constants/config";
 
 export class Circle extends Konva.Shape<Konva.ShapeConfig> {
     constructor(config?: Konva.ShapeConfig) {
@@ -17,5 +18,5 @@ export class Circle extends Konva.Shape<Konva.ShapeConfig> {
     }
 }
 
-Circle.prototype.className = "CCircle";
+Circle.prototype.className = Shape.Circle;
 _registerNode(Circle);

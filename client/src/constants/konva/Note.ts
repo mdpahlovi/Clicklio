@@ -2,6 +2,7 @@ import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
 import type Quill from "quill";
 import type { Op } from "quill";
+import { Shape } from "@/constants/config";
 
 export interface NoteConfig extends Konva.ShapeConfig {
     text?: Array<Op>;
@@ -181,5 +182,5 @@ export class Note extends Konva.Shape<NoteConfig> {
     }
 }
 
-Note.prototype.className = "Note";
+Note.prototype.className = Shape.Note;
 _registerNode(Note);

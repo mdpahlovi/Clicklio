@@ -1,5 +1,6 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
+import { Shape } from "@/constants/config";
 
 export class Text extends Konva.Text {
     _textContainer: HTMLDivElement | null = null;
@@ -172,5 +173,5 @@ export class Text extends Konva.Text {
     }
 }
 
-Text.prototype.className = "CText";
+Text.prototype.className = Shape.Text;
 _registerNode(Text);

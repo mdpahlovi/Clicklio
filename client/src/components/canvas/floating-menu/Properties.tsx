@@ -3,6 +3,7 @@ import type { FloatingMenuItemProps } from "@/types";
 import { NavigationMenuContent, NavigationMenuItem, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip } from "@/components/ui/tooltip";
+import { floatingMenu } from "@/constants/config";
 
 export default function Properties({ currentObject, handleEdit }: FloatingMenuItemProps) {
     const [cornerRadius, setCornerRadius] = useState(0);
@@ -41,7 +42,7 @@ export default function Properties({ currentObject, handleEdit }: FloatingMenuIt
             </Tooltip>
             <NavigationMenuContent>
                 <div className="w-48 grid gap-2">
-                    {!["CCircle", "Line", "Arrow", "Freehand", "CText"].includes(currentObject.type) ? (
+                    {floatingMenu[currentObject.type].has("cornerRadius") ? (
                         <div className="grid gap-1">
                             <div className="flex justify-between items-center">
                                 <label className="text-xs">Corner Radius</label>
