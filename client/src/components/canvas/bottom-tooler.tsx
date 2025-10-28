@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { CatchBoundary } from "@tanstack/react-router";
+import { Suspense, lazy } from "react";
 import { MinusIcon, PlusIcon, RedoIcon, UndoIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group";
@@ -14,22 +15,14 @@ export default function BottomTooler() {
     const zoom = useCanvasStore((state) => state.zoom);
     const { stageRef, applyRecordAction } = useCanvas();
 
-    const [isClient, setIsClient] = useState(false);
-
-    useEffect(() => {
-        setIsClient(true);
-    }, []);
-
     return (
         <>
             <BottomToolbarSheet className="left-4">
-                {isClient ? (
+                <CatchBoundary getResetKey={() => "screen-recorder"} errorComponent={ScreenRecordLoader}>
                     <Suspense fallback={<ScreenRecordLoader />}>
                         <ScreenRecorder />
                     </Suspense>
-                ) : (
-                    <ScreenRecordLoader />
-                )}
+                </CatchBoundary>
             </BottomToolbarSheet>
             <BottomToolbarSheet className="right-[180px]">
                 <Tooltip content="Undo" side="top">
