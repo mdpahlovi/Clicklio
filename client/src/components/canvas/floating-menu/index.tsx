@@ -56,7 +56,7 @@ export default function FloatingMenu() {
                 {!["Line", "Arrow", "CImage", "Session"].includes(currentObject.type) && (
                     <Colors name="fill" currentObject={currentObject} handleEdit={handleEdit} />
                 )}
-                {!["Freehand", "CText"].includes(currentObject.type) && (
+                {!["Freehand", "CText", "Note"].includes(currentObject.type) && (
                     <Colors name="stroke" currentObject={currentObject} handleEdit={handleEdit} />
                 )}
                 <Properties currentObject={currentObject} handleEdit={handleEdit} />

@@ -28,6 +28,8 @@ export class Text extends Konva.Text {
         this._textContainer.style.background = "none";
         this._textContainer.style.outline = "none";
         this._textContainer.style.transformOrigin = "left top";
+        this._textContainer.style.overflow = "hidden";
+        this._textContainer.style.whiteSpace = "pre-wrap";
 
         document.body.appendChild(this._textContainer);
     }
@@ -97,7 +99,7 @@ export class Text extends Konva.Text {
         this._textContainer.style.textAlign = this.align();
         this._textContainer.style.color = this.fill().toString();
 
-        this._textContainer.focus();
+        this._textContainer.focus({ preventScroll: true });
 
         const range = document.createRange();
         range.selectNodeContents(this._textContainer);

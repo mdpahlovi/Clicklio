@@ -125,7 +125,6 @@ export const createText = (pointer: Vector2d, stroke: string) => {
         lineHeight: 1.2,
         id: uuid(),
         draggable: true,
-        listening: false,
         perfectDrawEnabled: false,
     });
 };
@@ -138,9 +137,13 @@ export const createNote = (pointer: Vector2d) => {
         width: 256,
         height: 256,
         fill: "#FFFFFF",
+        shadowColor: "rgba(0, 0, 0, 0.15)",
+        shadowBlur: 4,
+        shadowOffsetX: 0,
+        shadowOffsetY: 1,
+        shadowOpacity: 1,
         id: uuid(),
         draggable: true,
-        listening: false,
         perfectDrawEnabled: false,
     });
 };

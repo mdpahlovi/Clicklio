@@ -171,6 +171,7 @@ export const handleCanvasMouseMove = ({
             y: Math.min(startPointRef.current.y, pointer.y),
             width: Math.abs(pointer.x - startPointRef.current.x),
             height: Math.abs(pointer.y - startPointRef.current.y),
+            strokeWidth: 1 / stage.scaleX(),
         });
 
         return;
@@ -275,21 +276,31 @@ export const handleCanvasMouseUp = ({
 
     if (selectedShapesRef.current.length) {
         const shape = selectedShapesRef.current[0];
+        const sRect = shape.getSelfRect();
 
-        const connection = cr.getConnection();
-        console.log(connection);
+        if (sRect.width > 10 || sRect.height > 10) {
+            const connection = cr.getConnection();
+            console.log(connection);
 
-        shape.listening(true);
-        handleBuildRecord({
-            kind: "action",
-            type: "CREATE",
-            shapes: [shape],
-        });
+            shape.listening(true);
+            handleBuildRecord({
+                kind: "action",
+                type: "CREATE",
+                shapes: [shape],
+            });
 
-        if (shape instanceof Freehand) shape.deletePoints();
-        if (shape instanceof Text || shape instanceof Note) {
-            setTool("select");
-            setTransformer(tr, ar, [shape], setSelectedNode);
+            if (shape instanceof Freehand) shape.deletePoints();
+            if (shape instanceof Text || shape instanceof Note) {
+                setTool("select");
+                setTransformer(tr, ar, [shape], setSelectedNode);
+            }
+        } else {
+            shape.destroy();
+            throttleSyncShape({
+                type: "DELETE",
+                shapeId: shape.id(),
+                shapeData: null,
+            });
         }
     }
 
@@ -354,7 +365,7 @@ export const handleCanvasEditorInput = ({ e, isEditing, throttleSyncShape }: Can
     if (tNode.id()) {
         const shapeId = tNode.id();
         const shapeData = tNode.toObject();
-        delete shapeData.attrs.listening;
+        delete shapeData.attrs.visible;
         throttleSyncShape({
             type: "UPDATE",
             shapeId,
@@ -382,7 +393,7 @@ export const handleCanvasEditorClose = ({
     const nextRecord = [];
 
     if (e.key === "esc") {
-        tNode.text((prevRecord[0].shapeData as any)?.attrs?.text);
+        tNode.setAttr("text", (prevRecord[0].shapeData as any)?.attrs?.text);
 
         if (tNode.id()) {
             throttleSyncShape({
