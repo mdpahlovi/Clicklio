@@ -93,8 +93,6 @@ export const handleCanvasMouseDown = ({
 }: CanvasMouseDown) => {
     const pointer = stage.getRelativePointerPosition();
     if (!pointer) return;
-    pointer.x = Math.round(pointer.x);
-    pointer.y = Math.round(pointer.y);
 
     startPointRef.current = pointer;
 
@@ -157,8 +155,6 @@ export const handleCanvasMouseMove = ({
 }: CanvasMouseMove) => {
     const pointer = stage.getRelativePointerPosition();
     if (!pointer || !startPointRef.current) return;
-    pointer.x = Math.round(pointer.x);
-    pointer.y = Math.round(pointer.y);
 
     if (selectedToolRef.current === "panning") {
         return;
@@ -195,7 +191,7 @@ export const handleCanvasMouseMove = ({
 
     if (selectedShapesRef.current.length) {
         const shape = selectedShapesRef.current[0];
-        updateSpecificShape(selectedToolRef.current, startPointRef.current, pointer, e.evt.pressure, shape, e.evt.shiftKey);
+        updateSpecificShape(selectedToolRef.current, startPointRef.current, pointer, shape, e.evt.shiftKey);
 
         const shapeId = shape.id();
         const shapeData = shape.toObject();

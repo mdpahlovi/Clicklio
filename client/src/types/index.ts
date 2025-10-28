@@ -108,7 +108,7 @@ export type InitializeKonva = {
 };
 
 export type CanvasMouseDown = {
-    e: Konva.KonvaEventObject<PointerEvent>;
+    e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
     layer: Konva.Layer;
     sr: Konva.Rect;
@@ -122,7 +122,7 @@ export type CanvasMouseDown = {
 };
 
 export type CanvasMouseMove = {
-    e: Konva.KonvaEventObject<PointerEvent>;
+    e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
     sr: Konva.Rect;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
@@ -133,7 +133,7 @@ export type CanvasMouseMove = {
 };
 
 export type CanvasMouseUp = {
-    e: Konva.KonvaEventObject<PointerEvent>;
+    e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
     contentLayer: Konva.Layer;
     sessionLayer: Konva.Layer;

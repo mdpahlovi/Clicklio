@@ -46,6 +46,7 @@
         "quill": "^2.0.3",
         "react": "^19.2.0",
         "react-dom": "^19.2.0",
+        "react-error-boundary": "^6.0.0",
         "react-media-recorder": "^1.7.2",
         "react-toastify": "^11.0.5",
         "socket.io-client": "^4.8.1",

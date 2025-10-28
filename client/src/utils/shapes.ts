@@ -181,14 +181,7 @@ export const createSpecificShape = (shape: Tool, pointer: Vector2d, pressure: nu
     }
 };
 
-export const updateSpecificShape = (
-    shape: Tool,
-    startPoint: Vector2d,
-    pointer: Vector2d,
-    pressure: number,
-    object: Konva.Shape,
-    shiftKey: boolean
-) => {
+export const updateSpecificShape = (shape: Tool, startPoint: Vector2d, pointer: Vector2d, object: Konva.Shape, shiftKey: boolean) => {
     const x = Math.min(startPoint.x, pointer.x);
     const y = Math.min(startPoint.y, pointer.y);
     const width = Math.abs(pointer.x - startPoint.x);
@@ -229,7 +222,7 @@ export const updateSpecificShape = (
             break;
         }
         case "path": {
-            (object as Freehand).setPoints([pointer.x, pointer.y, pressure]);
+            (object as Freehand).setPoints([pointer.x, pointer.y, 0.5]);
             break;
         }
     }

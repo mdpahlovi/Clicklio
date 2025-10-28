@@ -243,7 +243,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             arRef,
         });
 
-        konva.stage.on("pointerdown", (e) => {
+        konva.stage.on("mousedown touchstart", (e) => {
             handleCanvasMouseDown({
                 e,
                 stage: konva.stage,
@@ -259,7 +259,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             });
         });
 
-        konva.stage.on("pointermove", (e) => {
+        konva.stage.on("mousemove touchmove", (e) => {
             throttledMouseMove({
                 e,
                 stage: konva.stage,
@@ -267,7 +267,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             });
         });
 
-        konva.stage.on("pointerup", (e) => {
+        konva.stage.on("mouseup touchend", (e) => {
             handleCanvasMouseUp({
                 e,
                 stage: konva.stage,
@@ -289,7 +289,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             });
         });
 
-        konva.stage.on("pointerover", (e) => {
+        konva.stage.on("mouseover touchover", (e) => {
             if (["line", "arrow"].includes(selectedToolRef.current)) {
                 if (e.target instanceof Konva.Stage || NoConnection.includes(e.target.className)) {
                     konva.cr.setNode();
