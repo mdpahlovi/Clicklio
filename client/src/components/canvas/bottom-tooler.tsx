@@ -1,6 +1,6 @@
+import { ClientOnly } from "@tanstack/react-router";
 import { Suspense, lazy } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import { ClientOnly } from "@tanstack/react-router";
 import { MinusIcon, PlusIcon, RedoIcon, ScreenRecordStartIcon, UndoIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group";
@@ -19,7 +19,7 @@ export default function BottomTooler() {
     return (
         <>
             <BottomToolbarSheet className="left-4">
-                <ClientOnly>
+                <ClientOnly fallback={<ScreenRecordLoader />}>
                     <ErrorBoundary fallback={<ScreenRecordError />}>
                         <Suspense fallback={<ScreenRecordLoader />}>
                             <ScreenRecorder />

@@ -1,4 +1,4 @@
-import type { Anchor, Connector, Transformer } from "@/constants/konva";
+import type { Anchor, ConnectingAnchor, Transformer } from "@/constants/konva";
 import type { SpeedTracker } from "@/constants/speed-tracker";
 import type { EditProps } from "@/hooks/useShapesActions";
 import type Konva from "konva";
@@ -112,7 +112,7 @@ export type CanvasMouseDown = {
     stage: Konva.Stage;
     layer: Konva.Layer;
     sr: Konva.Rect;
-    cr: Connector;
+    ca: ConnectingAnchor;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
     dragstopShapesRef: React.RefObject<Array<Konva.Shape>>;
@@ -140,7 +140,7 @@ export type CanvasMouseUp = {
     sr: Konva.Rect;
     tr: Transformer;
     ar: Anchor;
-    cr: Connector;
+    ca: ConnectingAnchor;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
     dragstopShapesRef: React.RefObject<Array<Konva.Shape>>;

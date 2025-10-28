@@ -324,6 +324,8 @@ export function useVideoChat({ roomRef, sessionLayerRef, animationRef, trRef, ar
                 producersRef.current.set("audio", audioProducer);
                 producersRef.current.set("video", videoProducer);
             }
+
+            setLocalStream(true);
         } catch (error: any) {
             let message = "Could not access camera";
 
@@ -340,7 +342,6 @@ export function useVideoChat({ roomRef, sessionLayerRef, animationRef, trRef, ar
             toast.error(message);
         } finally {
             setLoading(false);
-            setLocalStream(true);
         }
     }, []);
 

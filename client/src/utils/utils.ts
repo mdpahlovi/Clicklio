@@ -4,7 +4,7 @@ import { twMerge } from "tailwind-merge";
 import type { Anchor, Transformer } from "@/constants/konva";
 import type { Action, ActiveSnap, CPointType, ClosePoint, Connection, NodePoints } from "@/types";
 import type { ClassValue } from "clsx";
-import { NoConnection, NoSnapping } from "@/constants/config";
+import { NoConnection, NoSnapping, Shape } from "@/constants/config";
 
 export const getRandomName = () => {
     const firstNames = [
@@ -203,27 +203,26 @@ export function getMaxCornerRadius(type: string, width: number, height: number) 
     const minSize = Math.min(width, height);
 
     switch (type) {
-        case "Rect": {
+        case Shape.Rect:
+        case Shape.Image:
+        case Shape.Session: {
             return Math.floor(minSize / 2);
         }
-        case "Triangle": {
+        case Shape.Triangle: {
             const slanted = Math.hypot(minSize / 2, minSize);
             const base = minSize;
             const semi = (slanted + slanted + base) / 2;
             const area = (minSize * minSize) / 2;
             return Math.floor(area / semi);
         }
-        case "Diamond": {
+        case Shape.Diamond: {
             const side = Math.hypot(minSize / 2, minSize / 2);
             const semi = 2 * side;
             const area = (minSize * minSize) / 2;
             return Math.floor(area / semi);
         }
-        case "Note": {
+        case Shape.Note: {
             return 16;
-        }
-        case "CImage": {
-            return Math.floor(minSize / 2);
         }
         default: {
             return 0;

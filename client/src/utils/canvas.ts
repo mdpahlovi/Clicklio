@@ -18,7 +18,7 @@ import type {
 } from "@/types";
 import { guideLineConfig, selectRectConfig } from "@/constants";
 import { NoClipboard, defaultAttrs } from "@/constants/config";
-import { Anchor, Connector, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
+import { Anchor, ConnectingAnchor, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import {
     detectConnection,
@@ -55,7 +55,7 @@ export const initializeKonva = ({
     const sr = new Konva.Rect(selectRectConfig);
     const tr = new Transformer();
     const ar = new Anchor();
-    const cr = new Connector();
+    const ca = new ConnectingAnchor();
     const vL = new Konva.Line(guideLineConfig);
     const hL = new Konva.Line(guideLineConfig);
 
@@ -70,12 +70,12 @@ export const initializeKonva = ({
     stage.add(gridLayer, contentLayer, sessionLayer, controlLayer);
     controlLayer.add(tr);
     controlLayer.add(ar);
-    controlLayer.add(cr);
+    controlLayer.add(ca);
     controlLayer.add(vL);
     controlLayer.add(hL);
     controlLayer.add(sr);
 
-    return { stage, controlLayer, contentLayer, sessionLayer, sr, tr, ar, cr, vL, hL };
+    return { stage, controlLayer, contentLayer, sessionLayer, sr, tr, ar, ca, vL, hL };
 };
 
 export const handleCanvasMouseDown = ({
@@ -83,7 +83,7 @@ export const handleCanvasMouseDown = ({
     stage,
     layer,
     sr,
-    cr,
+    ca,
     startPointRef,
     selectedToolRef,
     dragstopShapesRef,
@@ -130,7 +130,7 @@ export const handleCanvasMouseDown = ({
     if (shape) {
         layer.add(shape);
 
-        const connection = cr.getConnection();
+        const connection = ca.getConnection();
         console.log(connection);
 
         throttleSyncShape({
@@ -211,7 +211,7 @@ export const handleCanvasMouseUp = ({
     sr,
     tr,
     ar,
-    cr,
+    ca,
     startPointRef,
     selectedToolRef,
     dragstopShapesRef,
@@ -276,7 +276,7 @@ export const handleCanvasMouseUp = ({
         const sRect = shape.getSelfRect();
 
         if (sRect.width > 10 || sRect.height > 10) {
-            const connection = cr.getConnection();
+            const connection = ca.getConnection();
             console.log(connection);
 
             shape.listening(true);

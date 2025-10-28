@@ -4,7 +4,7 @@ import type { CPointType, Connection } from "@/types";
 
 const ANCHORS_NAMES = ["left-middle", "right-middle", "top-center", "bottom-center"] as const;
 
-export class Connector extends Konva.Group {
+export class ConnectingAnchor extends Konva.Group {
     _shape?: Konva.Shape;
     _activeAnchor?: CPointType | null;
 
@@ -127,5 +127,5 @@ export class Connector extends Konva.Group {
     }
 }
 
-Connector.prototype.className = "Connector";
-_registerNode(Connector);
+ConnectingAnchor.prototype.className = "ConnectingAnchor";
+_registerNode(ConnectingAnchor);

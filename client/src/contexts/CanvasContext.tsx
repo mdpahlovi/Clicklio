@@ -249,7 +249,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 stage: konva.stage,
                 layer: konva.contentLayer,
                 sr: konva.sr,
-                cr: konva.cr,
+                ca: konva.ca,
                 startPointRef,
                 selectedToolRef,
                 dragstopShapesRef,
@@ -276,7 +276,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 sr: konva.sr,
                 tr: konva.tr,
                 ar: konva.ar,
-                cr: konva.cr,
+                ca: konva.ca,
                 startPointRef,
                 selectedToolRef,
                 dragstopShapesRef,
@@ -292,9 +292,9 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.stage.on("mouseover touchover", (e) => {
             if (["line", "arrow"].includes(selectedToolRef.current)) {
                 if (e.target instanceof Konva.Stage || NoConnection.includes(e.target.className)) {
-                    konva.cr.setNode();
+                    konva.ca.setNode();
                 } else {
-                    konva.cr.setNode(e.target);
+                    konva.ca.setNode(e.target);
                 }
             }
         });
@@ -425,7 +425,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.stage.on("scaleXChange", (e: any) => {
             setSelectedNode(null);
             konva.ar.updateStyle();
-            konva.cr.updateStyle();
+            konva.ca.updateStyle();
             setZoom(Math.round(e.newVal * 100));
         });
 
