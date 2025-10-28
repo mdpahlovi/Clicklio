@@ -2,7 +2,7 @@ import Konva from "konva";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
 import type { Anchor, Transformer } from "@/constants/konva";
-import type { ActiveSnap, Connection, NodePoints, ShapeEvent, Tool } from "@/types";
+import type { NodePoints, ShapeEvent, SnappedPoint, SnappedShape, Tool } from "@/types";
 import { NoConnection } from "@/constants/config";
 import { SpeedTracker } from "@/constants/speed-tracker";
 import { ThrottleHelper } from "@/constants/throttle-helper";
@@ -103,8 +103,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const prevRecordRef = useRef<Array<ShapeEvent>>([]);
     const nodePointsRef = useRef<NodePoints | null>(null);
     const speedTrackerRef = useRef<SpeedTracker>(new SpeedTracker());
-    const activeSnapRef = useRef<ActiveSnap | null>(null);
-    const connectionRef = useRef<Connection | null>(null);
+    const snappedPointRef = useRef<SnappedPoint | null>(null);
+    const snappedShapeRef = useRef<SnappedShape | null>(null);
 
     const throttleHelperRef = useRef<ThrottleHelper | null>(null);
 
@@ -172,8 +172,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             selectedShapesRef,
             nodePointsRef,
             speedTrackerRef,
-            activeSnapRef,
-            connectionRef,
+            snappedPointRef,
+            snappedShapeRef,
             throttleSyncShape,
         });
     }, 16);
@@ -376,8 +376,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 prevRecordRef,
                 nodePointsRef,
                 speedTrackerRef,
-                activeSnapRef,
-                connectionRef,
+                snappedPointRef,
+                snappedShapeRef,
                 setSelectedNode,
                 handleBuildRecord: recordActions.handleBuildRecord,
             });
@@ -410,8 +410,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 prevRecordRef,
                 nodePointsRef,
                 speedTrackerRef,
-                activeSnapRef,
-                connectionRef,
+                snappedPointRef,
+                snappedShapeRef,
                 setSelectedNode,
                 handleBuildRecord: recordActions.handleBuildRecord,
             });

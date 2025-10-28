@@ -1,6 +1,6 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
-import type { CPointType, Connection } from "@/types";
+import type { CPointType, SnappedShape } from "@/types";
 
 const ANCHORS_NAMES = ["left-middle", "right-middle", "top-center", "bottom-center"] as const;
 
@@ -115,7 +115,7 @@ export class ConnectingAnchor extends Konva.Group {
             });
         });
     }
-    getConnection(): Connection | null {
+    getConnectableShape(): SnappedShape | null {
         if (this._shape && this._activeAnchor) {
             return {
                 shape: this._shape,

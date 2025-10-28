@@ -2,7 +2,7 @@ import { clsx } from "clsx";
 import Konva from "konva";
 import { twMerge } from "tailwind-merge";
 import type { Anchor, Transformer } from "@/constants/konva";
-import type { Action, ActiveSnap, CPointType, ClosePoint, Connection, NodePoints } from "@/types";
+import type { Action, CPointType, ClosePoint, NodePoints, SnappedPoint, SnappedShape } from "@/types";
 import type { ClassValue } from "clsx";
 import { NoConnection, NoSnapping, Shape } from "@/constants/config";
 
@@ -405,11 +405,12 @@ export function hideGuideLines(vL: Konva.Line, hL: Konva.Line) {
     hL.visible(false);
 }
 
-export function detectConnection(shape: Konva.Shape, activeSnap: ActiveSnap): Connection | null {
-    if (!NoConnection.splice(-1, 1, "Circle").includes(shape.className)) return null;
-    if (!activeSnap.vPoints?.length || !activeSnap.hPoints?.length) return null;
+export function getSnappedShape(shape: Konva.Shape, snappedPoint: SnappedPoint): SnappedShape | null {
+    NoConnection.splice(-1, 1, "Circle");
+    if (!NoConnection.includes(shape.className)) return null;
+    if (!snappedPoint.vPoints?.length || !snappedPoint.hPoints?.length) return null;
 
-    const { vPoints, hPoints } = activeSnap;
+    const { vPoints, hPoints } = snappedPoint;
 
     let vPoint = null;
     let hPoint = null;

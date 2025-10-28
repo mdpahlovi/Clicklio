@@ -73,12 +73,12 @@ export type NodePoints = {
     hPointsMap: Map<number, Array<PointInfo<HPointType>>>;
 };
 
-export type ActiveSnap = {
+export type SnappedPoint = {
     vPoints?: Array<PointInfo<VPointType>>;
     hPoints?: Array<PointInfo<HPointType>>;
 };
 
-export type Connection = {
+export type SnappedShape = {
     shape: Konva.Shape;
     point: CPointType;
 };
@@ -88,13 +88,13 @@ export type ClosePoint =
           lineGuide: number;
           offset: number;
           direction: "V";
-          snappedTo: ActiveSnap["vPoints"];
+          snappedTo: SnappedPoint["vPoints"];
       }
     | {
           lineGuide: number;
           offset: number;
           direction: "H";
-          snappedTo: ActiveSnap["hPoints"];
+          snappedTo: SnappedPoint["hPoints"];
       };
 
 export type InitializeKonva = {
@@ -208,8 +208,8 @@ export type CanvasDragMove = {
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     nodePointsRef: React.RefObject<NodePoints | null>;
     speedTrackerRef: React.RefObject<SpeedTracker>;
-    activeSnapRef: React.RefObject<ActiveSnap | null>;
-    connectionRef: React.RefObject<Connection | null>;
+    snappedPointRef: React.RefObject<SnappedPoint | null>;
+    snappedShapeRef: React.RefObject<SnappedShape | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
 };
 
@@ -222,8 +222,8 @@ export type CanvasDragEnd = {
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
     nodePointsRef: React.RefObject<NodePoints | null>;
     speedTrackerRef: React.RefObject<SpeedTracker>;
-    activeSnapRef: React.RefObject<ActiveSnap | null>;
-    connectionRef: React.RefObject<Connection | null>;
+    snappedPointRef: React.RefObject<SnappedPoint | null>;
+    snappedShapeRef: React.RefObject<SnappedShape | null>;
     setSelectedNode: (node: Konva.Shape | null) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
 };

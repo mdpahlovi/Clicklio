@@ -21,10 +21,10 @@ import { NoClipboard, defaultAttrs } from "@/constants/config";
 import { Anchor, ConnectingAnchor, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import {
-    detectConnection,
     getClosePoints,
     getNodes,
     getNodesPoints,
+    getSnappedShape,
     hideGuideLines,
     round,
     setTransformer,
@@ -130,8 +130,8 @@ export const handleCanvasMouseDown = ({
     if (shape) {
         layer.add(shape);
 
-        const connection = ca.getConnection();
-        console.log(connection);
+        const connectableShape = ca.getConnectableShape();
+        console.log(connectableShape);
 
         throttleSyncShape({
             type: "CREATE",
@@ -276,8 +276,8 @@ export const handleCanvasMouseUp = ({
         const sRect = shape.getSelfRect();
 
         if (sRect.width > 10 || sRect.height > 10) {
-            const connection = ca.getConnection();
-            console.log(connection);
+            const connectableShape = ca.getConnectableShape();
+            console.log(connectableShape);
 
             shape.listening(true);
             handleBuildRecord({
@@ -466,8 +466,8 @@ export const handleCanvasDragMove = ({
     selectedShapesRef,
     nodePointsRef,
     speedTrackerRef,
-    activeSnapRef,
-    connectionRef,
+    snappedPointRef,
+    snappedShapeRef,
     throttleSyncShape,
 }: CanvasDragMove) => {
     if (e.target instanceof Konva.Stage || e.target instanceof Transformer) return;
@@ -475,9 +475,9 @@ export const handleCanvasDragMove = ({
 
     hideGuideLines(vL, hL);
 
-    activeSnapRef.current = null;
-    if (connectionRef.current) {
-        connectionRef.current = null;
+    snappedPointRef.current = null;
+    if (snappedShapeRef.current) {
+        snappedShapeRef.current = null;
         ar.detachNode();
     }
 
@@ -494,23 +494,23 @@ export const handleCanvasDragMove = ({
             if (closePoints.length) {
                 showGuideLines(closePoints, stage, vL, hL);
 
-                const position = tNode.position();
-                let activeSnap = {};
+                const currentPos = tNode.position();
+                let snappedPoint = {};
 
                 closePoints.forEach((cp) => {
                     if (cp.direction === "H") {
-                        position.y = cp.lineGuide + cp.offset;
-                        activeSnap = { ...activeSnap, hPoints: cp.snappedTo };
+                        currentPos.y = cp.lineGuide + cp.offset;
+                        snappedPoint = { ...snappedPoint, hPoints: cp.snappedTo };
                     } else {
-                        position.x = cp.lineGuide + cp.offset;
-                        activeSnap = { ...activeSnap, vPoints: cp.snappedTo };
+                        currentPos.x = cp.lineGuide + cp.offset;
+                        snappedPoint = { ...snappedPoint, vPoints: cp.snappedTo };
                     }
                 });
 
-                tNode.position(position);
-                activeSnapRef.current = activeSnap;
-                connectionRef.current = detectConnection(tNode, activeSnap);
-                if (connectionRef.current) ar.attachNode(tNode, closePoints);
+                tNode.position(currentPos);
+                snappedPointRef.current = snappedPoint;
+                snappedShapeRef.current = getSnappedShape(tNode, snappedPoint);
+                if (snappedShapeRef.current) ar.attachNode(tNode, closePoints);
             }
         }
     }
@@ -542,8 +542,8 @@ export const handleCanvasDragEnd = ({
     prevRecordRef,
     nodePointsRef,
     speedTrackerRef,
-    activeSnapRef,
-    connectionRef,
+    snappedPointRef,
+    snappedShapeRef,
     setSelectedNode,
     handleBuildRecord,
 }: CanvasDragEnd) => {
@@ -552,11 +552,11 @@ export const handleCanvasDragEnd = ({
     hideGuideLines(vL, hL);
 
     const shapes = selectedShapesRef.current;
-    const connection = connectionRef.current;
+    const connectableShape = snappedShapeRef.current;
     const prevRecord = prevRecordRef.current;
     const nextRecord = [];
 
-    console.log(connection);
+    console.log(connectableShape);
 
     for (const shape of shapes) {
         if (shape.id()) {
@@ -580,8 +580,8 @@ export const handleCanvasDragEnd = ({
     prevRecordRef.current = [];
     nodePointsRef.current = null;
     speedTrackerRef.current.reset();
-    activeSnapRef.current = null;
-    connectionRef.current = null;
+    snappedPointRef.current = null;
+    snappedShapeRef.current = null;
 
     if (shapes.length === 1) setTransformer(tr, ar, shapes, setSelectedNode);
 };
