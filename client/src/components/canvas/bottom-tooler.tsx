@@ -1,6 +1,6 @@
 import { CatchBoundary } from "@tanstack/react-router";
 import { Suspense, lazy } from "react";
-import { MinusIcon, PlusIcon, RedoIcon, UndoIcon } from "@/components/icons";
+import { MinusIcon, PlusIcon, RedoIcon, ScreenRecordStartIcon, UndoIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group";
 import { Spinner } from "@/components/ui/spinner";
@@ -18,7 +18,7 @@ export default function BottomTooler() {
     return (
         <>
             <BottomToolbarSheet className="left-4">
-                <CatchBoundary getResetKey={() => "screen-recorder"} errorComponent={ScreenRecordLoader}>
+                <CatchBoundary getResetKey={() => "screen-recorder"} errorComponent={ScreenRecordError}>
                     <Suspense fallback={<ScreenRecordLoader />}>
                         <ScreenRecorder />
                     </Suspense>
@@ -94,6 +94,14 @@ function ScreenRecordLoader() {
     return (
         <Button variant="ghost" size="icon">
             <Spinner />
+        </Button>
+    );
+}
+
+function ScreenRecordError() {
+    return (
+        <Button variant="ghost" size="icon" disabled>
+            <ScreenRecordStartIcon />
         </Button>
     );
 }

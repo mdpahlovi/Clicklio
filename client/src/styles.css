@@ -126,6 +126,11 @@
     width: 1rem;
 }
 
+html,
+body {
+    overscroll-behavior-y: contain;
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;
