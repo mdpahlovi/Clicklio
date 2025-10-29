@@ -16,42 +16,24 @@ export default function Toolbar() {
     const loading = useVideoChatStore((state) => state.loading);
     const localStream = useVideoChatStore((state) => state.localStream);
 
-    const {
-        stageRef,
-        controlLayerRef,
-        contentLayerRef,
-        sessionLayerRef,
-        trRef,
-        arRef,
-        selectedToolRef,
-        handleImageUpload,
-        openCamera,
-        stopCamera,
-    } = useCanvas();
+    const { stageRef, trRef, arRef, selectedToolRef, handleImageUpload, openCamera, stopCamera } = useCanvas();
 
     useEffect(() => {
         const stage = stageRef.current;
-        const controlLayer = controlLayerRef.current;
-        const contentLayer = contentLayerRef.current;
-        const sessionLayer = sessionLayerRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
-        if (!stage || !controlLayer || !contentLayer || !sessionLayer || !tr || !ar) return;
+        if (!stage || !tr || !ar) return;
 
         switch (tool) {
             case "panning":
                 stage.container().style.cursor = "grab";
-                controlLayer.listening(false);
-                contentLayer.listening(false);
-                sessionLayer.listening(false);
+                stage.getLayers().forEach((layer) => layer.listening(false));
                 setTransformer(tr, ar, [], setSelectedNode);
                 selectedToolRef.current = tool;
                 break;
             case "select":
                 stage.container().style.cursor = "default";
-                controlLayer.listening(true);
-                contentLayer.listening(true);
-                sessionLayer.listening(true);
+                stage.getLayers().forEach((layer) => layer.listening(true));
                 selectedToolRef.current = tool;
                 break;
             case "image":

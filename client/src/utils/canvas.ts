@@ -18,7 +18,7 @@ import type {
 } from "@/types";
 import { guideLineConfig, selectRectConfig } from "@/constants";
 import { NoClipboard, defaultAttrs } from "@/constants/config";
-import { Anchor, ConnectingAnchor, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
+import { Anchor, ConnectionPoint, Connector, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import {
     getClosePoints,
@@ -33,10 +33,10 @@ import {
 
 export const initializeKonva = ({
     stageRef,
-    controlLayerRef,
     contentLayerRef,
     sessionLayerRef,
     animationRef,
+    connectorRef,
     trRef,
     arRef,
 }: InitializeKonva) => {
@@ -51,31 +51,32 @@ export const initializeKonva = ({
     const contentLayer = new Konva.Layer();
     const sessionLayer = new Konva.Layer();
     const animation = new Konva.Animation(() => {}, sessionLayer);
+    const connector = new Connector();
 
     const sr = new Konva.Rect(selectRectConfig);
     const tr = new Transformer();
     const ar = new Anchor();
-    const ca = new ConnectingAnchor();
+    const cp = new ConnectionPoint();
     const vL = new Konva.Line(guideLineConfig);
     const hL = new Konva.Line(guideLineConfig);
 
     stageRef.current = stage;
-    controlLayerRef.current = controlLayer;
     contentLayerRef.current = contentLayer;
     sessionLayerRef.current = sessionLayer;
     animationRef.current = animation;
+    connectorRef.current = connector;
     trRef.current = tr;
     arRef.current = ar;
 
     stage.add(gridLayer, contentLayer, sessionLayer, controlLayer);
     controlLayer.add(tr);
     controlLayer.add(ar);
-    controlLayer.add(ca);
+    controlLayer.add(cp);
     controlLayer.add(vL);
     controlLayer.add(hL);
     controlLayer.add(sr);
 
-    return { stage, controlLayer, contentLayer, sessionLayer, sr, tr, ar, ca, vL, hL };
+    return { stage, controlLayer, contentLayer, sessionLayer, animation, connector, sr, tr, ar, cp, vL, hL };
 };
 
 export const handleCanvasMouseDown = ({
@@ -83,7 +84,7 @@ export const handleCanvasMouseDown = ({
     stage,
     layer,
     sr,
-    ca,
+    cp,
     startPointRef,
     selectedToolRef,
     dragstopShapesRef,
@@ -130,8 +131,8 @@ export const handleCanvasMouseDown = ({
     if (shape) {
         layer.add(shape);
 
-        const connectableShape = ca.getConnectableShape();
-        console.log(connectableShape);
+        const connection = cp.getConnectionShape();
+        console.log(connection);
 
         throttleSyncShape({
             type: "CREATE",
@@ -206,12 +207,10 @@ export const handleCanvasMouseMove = ({
 
 export const handleCanvasMouseUp = ({
     stage,
-    contentLayer,
-    sessionLayer,
     sr,
     tr,
     ar,
-    ca,
+    cp,
     startPointRef,
     selectedToolRef,
     dragstopShapesRef,
@@ -231,8 +230,8 @@ export const handleCanvasMouseUp = ({
     if (selectedToolRef.current === "select") {
         if (!sr.visible() || !sr.width() || !sr.height()) return;
 
-        const allShapes = contentLayer.children;
-        const allMedias = sessionLayer.children;
+        const allShapes = stage.getLayers()[1].children; // Content Layer
+        const allMedias = stage.getLayers()[2].children; // Session Layer
         const fltShapes = [...allShapes, ...allMedias].filter((shape) => {
             return Konva.Util.haveIntersection(sr.getClientRect(), shape.getClientRect());
         });
@@ -276,8 +275,8 @@ export const handleCanvasMouseUp = ({
         const sRect = shape.getSelfRect();
 
         if (sRect.width > 10 || sRect.height > 10) {
-            const connectableShape = ca.getConnectableShape();
-            console.log(connectableShape);
+            const connection = cp.getConnectionShape();
+            console.log(connection);
 
             shape.listening(true);
             handleBuildRecord({
@@ -424,8 +423,6 @@ export const handleCanvasEditorClose = ({
 export const handleCanvasDragStart = ({
     e,
     stage,
-    contentLayer,
-    sessionLayer,
     ar,
     selectedShapesRef,
     prevRecordRef,
@@ -451,7 +448,7 @@ export const handleCanvasDragStart = ({
     }
 
     if (nodePointsRef.current === null) {
-        nodePointsRef.current = getNodesPoints(contentLayer, sessionLayer, stage, tNode);
+        nodePointsRef.current = getNodesPoints(stage, tNode);
     }
 
     setSelectedNode(null);

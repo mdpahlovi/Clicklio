@@ -1,10 +1,10 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
-import type { CPointType, SnappedShape } from "@/types";
+import type { CPointType } from "@/types";
 
 const ANCHORS_NAMES = ["left-middle", "right-middle", "top-center", "bottom-center"] as const;
 
-export class ConnectingAnchor extends Konva.Group {
+export class ConnectionPoint extends Konva.Group {
     _shape?: Konva.Shape;
     _activeAnchor?: CPointType | null;
 
@@ -115,7 +115,7 @@ export class ConnectingAnchor extends Konva.Group {
             });
         });
     }
-    getConnectableShape(): SnappedShape | null {
+    getConnectionShape() {
         if (this._shape && this._activeAnchor) {
             return {
                 shape: this._shape,
@@ -126,6 +126,5 @@ export class ConnectingAnchor extends Konva.Group {
         }
     }
 }
-
-ConnectingAnchor.prototype.className = "ConnectingAnchor";
-_registerNode(ConnectingAnchor);
+ConnectionPoint.prototype.className = "ConnectionPoint";
+_registerNode(ConnectionPoint);

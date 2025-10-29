@@ -1,4 +1,4 @@
-import type { Anchor, ConnectingAnchor, Transformer } from "@/constants/konva";
+import type { Anchor, ConnectionPoint, Connector, Transformer } from "@/constants/konva";
 import type { SpeedTracker } from "@/constants/speed-tracker";
 import type { EditProps } from "@/hooks/useShapesActions";
 import type Konva from "konva";
@@ -100,9 +100,9 @@ export type ClosePoint =
 export type InitializeKonva = {
     stageRef: React.RefObject<Konva.Stage | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
-    controlLayerRef: React.RefObject<Konva.Layer | null>;
     sessionLayerRef: React.RefObject<Konva.Layer | null>;
     animationRef: React.RefObject<Konva.Animation | null>;
+    connectorRef: React.RefObject<Connector | null>;
     trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
 };
@@ -112,7 +112,8 @@ export type CanvasMouseDown = {
     stage: Konva.Stage;
     layer: Konva.Layer;
     sr: Konva.Rect;
-    ca: ConnectingAnchor;
+    cp: ConnectionPoint;
+    connector: Connector;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
     dragstopShapesRef: React.RefObject<Array<Konva.Shape>>;
@@ -133,14 +134,12 @@ export type CanvasMouseMove = {
 };
 
 export type CanvasMouseUp = {
-    e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
-    contentLayer: Konva.Layer;
-    sessionLayer: Konva.Layer;
     sr: Konva.Rect;
     tr: Transformer;
     ar: Anchor;
-    ca: ConnectingAnchor;
+    cp: ConnectionPoint;
+    connector: Connector;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
     dragstopShapesRef: React.RefObject<Array<Konva.Shape>>;
@@ -189,8 +188,6 @@ export type CanvasEditorClose = {
 export type CanvasDragStart = {
     e: Konva.KonvaEventObject<DragEvent>;
     stage: Konva.Stage;
-    contentLayer: Konva.Layer;
-    sessionLayer: Konva.Layer;
     tr: Transformer;
     ar: Anchor;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
@@ -218,6 +215,7 @@ export type CanvasDragEnd = {
     ar: Anchor;
     vL: Konva.Line;
     hL: Konva.Line;
+    connector: Connector;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
     nodePointsRef: React.RefObject<NodePoints | null>;

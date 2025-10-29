@@ -234,7 +234,7 @@ export function cn(...inputs: Array<ClassValue>) {
     return twMerge(clsx(inputs));
 }
 
-export function getNodesPoints(contentLayer: Konva.Layer, sessionLayer: Konva.Layer, stage: Konva.Stage, tNode: Konva.Shape): NodePoints {
+export function getNodesPoints(stage: Konva.Stage, tNode: Konva.Shape): NodePoints {
     const transform = stage.getAbsoluteTransform().copy().invert();
     const topLeft = transform.point({ x: 0, y: 0 });
     const bottomRight = transform.point({ x: stage.width(), y: stage.height() });
@@ -245,7 +245,7 @@ export function getNodesPoints(contentLayer: Konva.Layer, sessionLayer: Konva.La
     const vPointsMap: NodePoints["vPointsMap"] = new Map();
     const hPointsMap: NodePoints["hPointsMap"] = new Map();
 
-    const allNode = [...contentLayer.getChildren(), ...sessionLayer.getChildren()];
+    const allNode = [...stage.getLayers()[1].children, ...stage.getLayers()[2].children];
 
     for (const node of allNode) {
         if (Object.is(node, tNode) || NoSnapping.includes(node.className)) continue;

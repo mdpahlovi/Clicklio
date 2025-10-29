@@ -1,7 +1,7 @@
 import Konva from "konva";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
-import type { Anchor, Transformer } from "@/constants/konva";
+import type { Anchor, Connector, Transformer } from "@/constants/konva";
 import type { NodePoints, ShapeEvent, SnappedPoint, SnappedShape, Tool } from "@/types";
 import { NoConnection } from "@/constants/config";
 import { SpeedTracker } from "@/constants/speed-tracker";
@@ -64,7 +64,6 @@ type TWindowKeyDown = {
 type CanvasContextType = {
     roomRef: React.RefObject<string | null>;
     stageRef: React.RefObject<Konva.Stage | null>;
-    controlLayerRef: React.RefObject<Konva.Layer | null>;
     contentLayerRef: React.RefObject<Konva.Layer | null>;
     sessionLayerRef: React.RefObject<Konva.Layer | null>;
     trRef: React.RefObject<Transformer | null>;
@@ -83,15 +82,16 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const setZoom = useCanvasStore((state) => state.setZoom);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
-    const roomRef = useRef<string | null>(null);
     const stageRef = useRef<Konva.Stage | null>(null);
-    const controlLayerRef = useRef<Konva.Layer | null>(null);
     const contentLayerRef = useRef<Konva.Layer | null>(null);
     const sessionLayerRef = useRef<Konva.Layer | null>(null);
     const animationRef = useRef<Konva.Animation | null>(null);
+    const connectorRef = useRef<Connector | null>(null);
+
     const trRef = useRef<Transformer | null>(null);
     const arRef = useRef<Anchor | null>(null);
 
+    const roomRef = useRef<string | null>(null);
     const isEditing = useRef<boolean>(false);
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
     const selectedToolRef = useRef<Tool>("select");
@@ -101,6 +101,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const erasableShapesRef = useRef<Map<string, Konva.Shape> | null>(null);
 
     const prevRecordRef = useRef<Array<ShapeEvent>>([]);
+
     const nodePointsRef = useRef<NodePoints | null>(null);
     const speedTrackerRef = useRef<SpeedTracker>(new SpeedTracker());
     const snappedPointRef = useRef<SnappedPoint | null>(null);
@@ -235,10 +236,10 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     useEffect(() => {
         const konva = initializeKonva({
             stageRef,
-            controlLayerRef,
             contentLayerRef,
             sessionLayerRef,
             animationRef,
+            connectorRef,
             trRef,
             arRef,
         });
@@ -249,7 +250,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 stage: konva.stage,
                 layer: konva.contentLayer,
                 sr: konva.sr,
-                ca: konva.ca,
+                cp: konva.cp,
+                connector: konva.connector,
                 startPointRef,
                 selectedToolRef,
                 dragstopShapesRef,
@@ -267,16 +269,14 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             });
         });
 
-        konva.stage.on("mouseup touchend", (e) => {
+        konva.stage.on("mouseup touchend", () => {
             handleCanvasMouseUp({
-                e,
                 stage: konva.stage,
-                contentLayer: konva.contentLayer,
-                sessionLayer: konva.sessionLayer,
                 sr: konva.sr,
                 tr: konva.tr,
                 ar: konva.ar,
-                ca: konva.ca,
+                cp: konva.cp,
+                connector: konva.connector,
                 startPointRef,
                 selectedToolRef,
                 dragstopShapesRef,
@@ -292,9 +292,9 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.stage.on("mouseover touchover", (e) => {
             if (["line", "arrow"].includes(selectedToolRef.current)) {
                 if (e.target instanceof Konva.Stage || NoConnection.includes(e.target.className)) {
-                    konva.ca.setNode();
+                    konva.cp.setNode();
                 } else {
-                    konva.ca.setNode(e.target);
+                    konva.cp.setNode(e.target);
                 }
             }
         });
@@ -345,8 +345,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             handleCanvasDragStart({
                 e,
                 stage: konva.stage,
-                contentLayer: konva.contentLayer,
-                sessionLayer: konva.sessionLayer,
                 tr: konva.tr,
                 ar: konva.ar,
                 selectedShapesRef,
@@ -372,6 +370,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 ar: konva.ar,
                 vL: konva.vL,
                 hL: konva.hL,
+                connector: konva.connector,
                 selectedShapesRef,
                 prevRecordRef,
                 nodePointsRef,
@@ -406,6 +405,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 ar: konva.ar,
                 vL: konva.vL,
                 hL: konva.hL,
+                connector: konva.connector,
                 selectedShapesRef,
                 prevRecordRef,
                 nodePointsRef,
@@ -425,7 +425,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.stage.on("scaleXChange", (e: any) => {
             setSelectedNode(null);
             konva.ar.updateStyle();
-            konva.ca.updateStyle();
+            konva.cp.updateStyle();
             setZoom(Math.round(e.newVal * 100));
         });
 
@@ -453,7 +453,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const value = {
         roomRef,
         stageRef,
-        controlLayerRef,
         contentLayerRef,
         sessionLayerRef,
         trRef,
