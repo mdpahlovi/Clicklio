@@ -123,7 +123,7 @@ export function useShapesActions({ contentLayerRef, trRef, arRef, throttleSyncSh
         const ar = arRef.current;
         if (!tr || !ar) return [];
 
-        return getNodes(tr, ar).filter((node) => !NoClipboard.includes(node.className));
+        return getNodes(tr, ar).filter((node) => !NoClipboard.has(node.className));
     }, []);
 
     const createShapes = useCallback((shapes: Array<Konva.Shape>) => {

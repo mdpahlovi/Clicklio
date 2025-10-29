@@ -245,10 +245,13 @@ export function getNodesPoints(stage: Konva.Stage, tNode: Konva.Shape): NodePoin
     const vPointsMap: NodePoints["vPointsMap"] = new Map();
     const hPointsMap: NodePoints["hPointsMap"] = new Map();
 
-    const allNode = [...stage.getLayers()[1].children, ...stage.getLayers()[2].children];
+    const allNode = [
+        ...stage.getLayers()[1].children, // Content Layer
+        ...stage.getLayers()[2].children, // Session Layer
+    ];
 
     for (const node of allNode) {
-        if (Object.is(node, tNode) || NoSnapping.includes(node.className)) continue;
+        if (Object.is(node, tNode) || NoSnapping.has(node.className)) continue;
 
         if (node instanceof Konva.Line || node instanceof Konva.Arrow) {
             const points = node.points();
@@ -299,7 +302,7 @@ function addToMap<T>(map: Map<number, Array<T>>, key: number, value: T) {
 }
 
 export function getClosePoints(nodePoints: NodePoints, stage: Konva.Stage, tNode: Konva.Shape): Array<ClosePoint> {
-    if (NoSnapping.includes(tNode.className)) return [];
+    if (NoSnapping.has(tNode.className)) return [];
 
     const tNodeVPoints: Array<{ guide: number; offset: number }> = [];
     const tNodeHPoints: Array<{ guide: number; offset: number }> = [];
@@ -406,8 +409,7 @@ export function hideGuideLines(vL: Konva.Line, hL: Konva.Line) {
 }
 
 export function getSnappedShape(shape: Konva.Shape, snappedPoint: SnappedPoint): SnappedShape | null {
-    NoConnection.splice(-1, 1, "Circle");
-    if (!NoConnection.includes(shape.className)) return null;
+    if (!NoConnection.has(shape.className) && !shape.name().includes("Anchor_")) return null;
     if (!snappedPoint.vPoints?.length || !snappedPoint.hPoints?.length) return null;
 
     const { vPoints, hPoints } = snappedPoint;

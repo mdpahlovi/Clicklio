@@ -269,7 +269,7 @@ export type WindowKeyDown = {
 export type ShapeEvent = {
     type: Action;
     shapeId: string;
-    shapeData: Record<string, unknown> | null;
+    shapeData: Record<string, any> | null;
 };
 
 export type BuildRecord =

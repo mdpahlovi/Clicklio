@@ -50,7 +50,7 @@ export async function getShape(key: string) {
 }
 
 export async function setShape(key: string, val: any) {
-    if (typeof window === "undefined" || NoBackup.includes(val.className)) return;
+    if (typeof window === "undefined" || NoBackup.has(val.className)) return;
     return (await getDB()).put("shapes", val, key);
 }
 

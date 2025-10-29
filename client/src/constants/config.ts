@@ -1,7 +1,7 @@
 import { defaultColors } from "@/constants";
 
 export const Shape = {
-    Rect: "Rect",
+    Rect: "CRect",
     Diamond: "Diamond",
     Triangle: "Triangle",
     Circle: "CCircle",
@@ -14,10 +14,10 @@ export const Shape = {
     Session: "Session",
 };
 
-export const NoClipboard = [Shape.Session];
-export const NoBackup = [Shape.Session];
-export const NoSnapping = [Shape.Freehand];
-export const NoConnection = [Shape.Line, Shape.Arrow, Shape.Freehand];
+export const NoClipboard = new Set([Shape.Session]);
+export const NoBackup = new Set([Shape.Session]);
+export const NoSnapping = new Set([Shape.Freehand]);
+export const NoConnection = new Set([Shape.Line, Shape.Arrow, Shape.Freehand]);
 
 const baseAttrs = {
     x: 0,

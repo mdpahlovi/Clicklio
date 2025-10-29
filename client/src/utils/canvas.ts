@@ -85,6 +85,7 @@ export const handleCanvasMouseDown = ({
     layer,
     sr,
     cp,
+    connector,
     startPointRef,
     selectedToolRef,
     dragstopShapesRef,
@@ -131,8 +132,7 @@ export const handleCanvasMouseDown = ({
     if (shape) {
         layer.add(shape);
 
-        const connection = cp.getConnectionShape();
-        console.log(connection);
+        selectedShapesRef.current = [shape];
 
         throttleSyncShape({
             type: "CREATE",
@@ -140,7 +140,10 @@ export const handleCanvasMouseDown = ({
             shapeData: shape.toObject(),
         });
 
-        selectedShapesRef.current = [shape];
+        const connection = cp.getConnectionShape();
+        if (connection) {
+            connector.setConnection(shape, connection);
+        }
     }
 };
 
@@ -178,7 +181,7 @@ export const handleCanvasMouseMove = ({
     if (selectedToolRef.current === "eraser" && erasableShapesRef.current !== null) {
         if (e.target instanceof Konva.Stage) return;
 
-        if (!NoClipboard.includes(e.target.className) && e.target.id()) {
+        if (!NoClipboard.has(e.target.className) && e.target.id()) {
             e.target.opacity(0.5);
             erasableShapesRef.current.set(e.target.id(), e.target);
             throttleSyncShape({
@@ -211,6 +214,7 @@ export const handleCanvasMouseUp = ({
     tr,
     ar,
     cp,
+    connector,
     startPointRef,
     selectedToolRef,
     dragstopShapesRef,
@@ -230,13 +234,12 @@ export const handleCanvasMouseUp = ({
     if (selectedToolRef.current === "select") {
         if (!sr.visible() || !sr.width() || !sr.height()) return;
 
-        const allShapes = stage.getLayers()[1].children; // Content Layer
-        const allMedias = stage.getLayers()[2].children; // Session Layer
-        const fltShapes = [...allShapes, ...allMedias].filter((shape) => {
-            return Konva.Util.haveIntersection(sr.getClientRect(), shape.getClientRect());
-        });
+        const fltNode = [
+            ...stage.getLayers()[1].children, // Content Layer
+            ...stage.getLayers()[2].children, // Session Layer
+        ].filter((nd) => Konva.Util.haveIntersection(sr.getClientRect(), nd.getClientRect()));
 
-        setTransformer(tr, ar, fltShapes, setSelectedNode);
+        setTransformer(tr, ar, fltNode, setSelectedNode);
         startPointRef.current = null;
 
         sr.visible(false);
@@ -276,7 +279,9 @@ export const handleCanvasMouseUp = ({
 
         if (sRect.width > 10 || sRect.height > 10) {
             const connection = cp.getConnectionShape();
-            console.log(connection);
+            if (connection) {
+                connector.setConnection(shape, connection);
+            }
 
             shape.listening(true);
             handleBuildRecord({
@@ -535,6 +540,7 @@ export const handleCanvasDragEnd = ({
     ar,
     vL,
     hL,
+    connector,
     selectedShapesRef,
     prevRecordRef,
     nodePointsRef,
@@ -549,11 +555,13 @@ export const handleCanvasDragEnd = ({
     hideGuideLines(vL, hL);
 
     const shapes = selectedShapesRef.current;
-    const connectableShape = snappedShapeRef.current;
+    const connection = snappedShapeRef.current;
     const prevRecord = prevRecordRef.current;
     const nextRecord = [];
 
-    console.log(connectableShape);
+    if (connection) {
+        connector.setConnection(shapes[0], connection);
+    }
 
     for (const shape of shapes) {
         if (shape.id()) {
@@ -704,7 +712,7 @@ export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: Render
     } else if (event.type === "UPDATE" && event.shapeData) {
         const shape = layer.findOne(`#${event.shapeId}`);
         if (shape) {
-            shape.setAttrs({ ...defaultAttrs[shape.className], ...event.shapeData });
+            shape.setAttrs({ ...defaultAttrs[shape.className], ...event.shapeData.attrs });
             nodes.push(shape);
         }
     } else if (event.type === "DELETE") {

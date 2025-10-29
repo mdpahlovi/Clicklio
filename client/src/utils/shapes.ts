@@ -3,10 +3,10 @@ import { v4 as uuid } from "uuid";
 import type { Tool } from "@/types";
 import type { Vector2d } from "konva/lib/types";
 import { getRandomColor } from "@/constants";
-import { Circle, Diamond, Freehand, Note, Text, Triangle } from "@/constants/konva";
+import { Circle, Diamond, Freehand, Note, Rect, Text, Triangle } from "@/constants/konva";
 
 export const createRectangle = (pointer: Vector2d, fill: string, stroke: string) => {
-    return new Konva.Rect({
+    return new Rect({
         x: pointer.x,
         y: pointer.y,
         width: 0,
