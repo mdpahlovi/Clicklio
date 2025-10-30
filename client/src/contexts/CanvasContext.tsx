@@ -30,7 +30,7 @@ import {
 import { handleKeyDown } from "@/utils/key-event";
 import { delShape, setShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import { setTransformer } from "@/utils/utils";
+import { getLayer, setTransformer } from "@/utils/utils";
 
 type TCanvasMouseMove = {
     e: Konva.KonvaEventObject<PointerEvent>;
@@ -64,8 +64,6 @@ type TWindowKeyDown = {
 type CanvasContextType = {
     roomRef: React.RefObject<string | null>;
     stageRef: React.RefObject<Konva.Stage | null>;
-    contentLayerRef: React.RefObject<Konva.Layer | null>;
-    sessionLayerRef: React.RefObject<Konva.Layer | null>;
     trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
     isEditing: React.RefObject<boolean>;
@@ -83,8 +81,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
     const stageRef = useRef<Konva.Stage | null>(null);
-    const contentLayerRef = useRef<Konva.Layer | null>(null);
-    const sessionLayerRef = useRef<Konva.Layer | null>(null);
     const animationRef = useRef<Konva.Animation | null>(null);
     const connectorRef = useRef<Connector | null>(null);
 
@@ -134,21 +130,20 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
     const recordActions = useRecordActions({
         roomRef,
-        contentLayerRef,
-        sessionLayerRef,
+        stageRef,
         trRef,
         arRef,
     });
 
     const shapesActions = useShapesActions({
-        contentLayerRef,
+        stageRef,
         trRef,
         arRef,
         throttleSyncShape,
         handleBuildRecord: recordActions.handleBuildRecord,
     });
 
-    const videoChatAction = useVideoChat({ roomRef, sessionLayerRef, animationRef, trRef, arRef });
+    const videoChatAction = useVideoChat({ roomRef, stageRef, animationRef, trRef, arRef });
 
     const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
         handleCanvasMouseMove({
@@ -215,19 +210,18 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     }, 50);
 
     const resetCanvas = useCallback(() => {
-        const contentLayer = contentLayerRef.current;
-        const sessionLayer = sessionLayerRef.current;
+        const stage = stageRef.current;
         const animation = animationRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
 
-        if (!contentLayer || !sessionLayer || !animation || !tr || !ar) return;
+        if (!stage || !animation || !tr || !ar) return;
 
         recordActions.resetRecord();
         videoChatAction.resetVideoChat();
 
-        contentLayer.destroyChildren();
-        sessionLayer.destroyChildren();
+        getLayer(stage, "Content").destroyChildren();
+        getLayer(stage, "Animate").destroyChildren();
         animation.stop();
 
         setTransformer(tr, ar, [], setSelectedNode);
@@ -236,8 +230,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     useEffect(() => {
         const konva = initializeKonva({
             stageRef,
-            contentLayerRef,
-            sessionLayerRef,
             animationRef,
             connectorRef,
             trRef,
@@ -248,7 +240,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             handleCanvasMouseDown({
                 e,
                 stage: konva.stage,
-                layer: konva.contentLayer,
+                layer: konva.layer,
                 sr: konva.sr,
                 cp: konva.cp,
                 connector: konva.connector,
@@ -433,13 +425,11 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         });
 
         window.addEventListener("resize", () => throttledResize(konva.stage));
-        window.addEventListener("keyup", (e) => e.key === " " && setTool("select"));
         window.addEventListener("keydown", (e) => throttledKeyDown({ e, stage: konva.stage }));
 
         return () => {
             konva.stage.destroy();
             window.removeEventListener("resize", () => throttledResize(null));
-            window.removeEventListener("keyup", (e) => e.key === " " && setTool("select"));
             window.removeEventListener("keydown", (e) => throttledKeyDown({ e, stage: null }));
 
             throttledMouseMove.cancel();
@@ -456,8 +446,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const value = {
         roomRef,
         stageRef,
-        contentLayerRef,
-        sessionLayerRef,
         trRef,
         arRef,
         isEditing,

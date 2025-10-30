@@ -21,7 +21,9 @@ import { NoClipboard, defaultAttrs } from "@/constants/config";
 import { Anchor, ConnectionPoint, Connector, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import {
+    getCanvasNodes,
     getClosePoints,
+    getLayer,
     getNodes,
     getNodesPoints,
     getSnappedShape,
@@ -31,15 +33,7 @@ import {
     showGuideLines,
 } from "@/utils/utils";
 
-export const initializeKonva = ({
-    stageRef,
-    contentLayerRef,
-    sessionLayerRef,
-    animationRef,
-    connectorRef,
-    trRef,
-    arRef,
-}: InitializeKonva) => {
+export const initializeKonva = ({ stageRef, animationRef, connectorRef, trRef, arRef }: InitializeKonva) => {
     const stage = new Konva.Stage({
         container: "canvas",
         width: window.innerWidth,
@@ -49,9 +43,9 @@ export const initializeKonva = ({
     const gridLayer = new GridLayer();
     const controlLayer = new Konva.Layer();
     const contentLayer = new Konva.Layer();
-    const sessionLayer = new Konva.Layer();
-    const animation = new Konva.Animation(() => {}, sessionLayer);
-    const connector = new Connector();
+    const animateLayer = new Konva.Layer();
+    const animation = new Konva.Animation(() => {}, animateLayer);
+    const connector = new Connector(stage);
 
     const sr = new Konva.Rect(selectRectConfig);
     const tr = new Transformer();
@@ -61,14 +55,12 @@ export const initializeKonva = ({
     const hL = new Konva.Line(guideLineConfig);
 
     stageRef.current = stage;
-    contentLayerRef.current = contentLayer;
-    sessionLayerRef.current = sessionLayer;
     animationRef.current = animation;
     connectorRef.current = connector;
     trRef.current = tr;
     arRef.current = ar;
 
-    stage.add(gridLayer, contentLayer, sessionLayer, controlLayer);
+    stage.add(gridLayer, contentLayer, animateLayer, controlLayer);
     controlLayer.add(tr);
     controlLayer.add(ar);
     controlLayer.add(cp);
@@ -76,7 +68,7 @@ export const initializeKonva = ({
     controlLayer.add(hL);
     controlLayer.add(sr);
 
-    return { stage, controlLayer, contentLayer, sessionLayer, animation, connector, sr, tr, ar, cp, vL, hL };
+    return { stage, layer: contentLayer, connector, sr, tr, ar, cp, vL, hL };
 };
 
 export const handleCanvasMouseDown = ({
@@ -234,10 +226,9 @@ export const handleCanvasMouseUp = ({
     if (selectedToolRef.current === "select") {
         if (!sr.visible() || !sr.width() || !sr.height()) return;
 
-        const fltNode = [
-            ...stage.getLayers()[1].children, // Content Layer
-            ...stage.getLayers()[2].children, // Session Layer
-        ].filter((nd) => Konva.Util.haveIntersection(sr.getClientRect(), nd.getClientRect()));
+        const fltNode = getCanvasNodes(stage).filter((nd) => {
+            return Konva.Util.haveIntersection(sr.getClientRect(), nd.getClientRect());
+        });
 
         setTransformer(tr, ar, fltNode, setSelectedNode);
         startPointRef.current = null;
@@ -429,6 +420,7 @@ export const handleCanvasDragStart = ({
     e,
     stage,
     ar,
+    connector,
     selectedShapesRef,
     prevRecordRef,
     nodePointsRef,
@@ -440,6 +432,12 @@ export const handleCanvasDragStart = ({
 
     if (tNode.name().includes("anchor_")) {
         tNode = ar.getLine()!;
+    }
+
+    if (tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) {
+        connector.removeConnection(tNode, ar.getActiveAnchor());
+    } else {
+        //
     }
 
     selectedShapesRef.current.push(tNode);
@@ -695,12 +693,12 @@ export const handleTransform = ({ tr, selectedShapesRef, throttleSyncShape }: Ca
     });
 };
 
-export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: RenderShape) => {
+export const renderShape = ({ stage, event, nodes }: RenderShape) => {
     let layer: Konva.Layer;
     if (event.shapeData?.className === "Session") {
-        layer = sessionLayer;
+        layer = getLayer(stage, "Animate");
     } else {
-        layer = contentLayer;
+        layer = getLayer(stage, "Content");
     }
 
     if (event.type === "CREATE" && event.shapeData) {
@@ -724,7 +722,8 @@ export const renderShape = ({ contentLayer, sessionLayer, event, nodes }: Render
     }
 };
 
-export const createShape = ({ layer, shapeData }: { layer: Konva.Layer; shapeData: any }) => {
+export const createShape = ({ stage, shapeData }: { stage: Konva.Stage; shapeData: any }) => {
+    const layer = getLayer(stage, "Content");
     const shape = Konva.Node.create(shapeData, undefined);
     if (shape) {
         layer.add(shape);

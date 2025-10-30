@@ -100,20 +100,6 @@ export const setCanvasZoom = (stage: Konva.Stage, type: "zoomIn" | "zoomOut" | "
     }
 };
 
-export function setCanvasGrid(zoom: number) {
-    const baseSize = 16;
-    const gridSize = Math.max(4, Math.min(zoom * baseSize, 64));
-
-    let gridOpacity = 0.25;
-    if (zoom < 25) gridOpacity = 0.1;
-    else if (zoom < 50) gridOpacity = 0.15;
-
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='${gridSize}' height='${gridSize}' fill='none'><circle fill='rgb(0 0 0 / ${gridOpacity})' cx='16' cy='16' r='1.6'></circle></svg>`;
-    const encodeSvg = encodeURIComponent(svg);
-
-    return `url("data:image/svg+xml,${encodeSvg}")`;
-}
-
 export const getCanvasCenter = (stage: Konva.Stage) => {
     const stageCenterScreen = {
         x: stage.width() / 2,
@@ -122,6 +108,26 @@ export const getCanvasCenter = (stage: Konva.Stage) => {
 
     const stageTransform = stage.getAbsoluteTransform().copy().invert();
     return stageTransform.point(stageCenterScreen);
+};
+
+export const getCanvasNodes = (stage: Konva.Stage) => {
+    return [
+        ...stage.getLayers()[1].children, // Content Layer
+        ...stage.getLayers()[2].children, // Animate Layer
+    ];
+};
+
+export const getLayer = (stage: Konva.Stage, layer: "Underlay" | "Content" | "Animate" | "Overlay") => {
+    switch (layer) {
+        case "Underlay":
+            return stage.getLayers()[0];
+        case "Content":
+            return stage.getLayers()[1];
+        case "Animate":
+            return stage.getLayers()[2];
+        case "Overlay":
+            return stage.getLayers()[3];
+    }
 };
 
 export const getNodes = (tr: Transformer, ar: Anchor) => {
@@ -245,12 +251,7 @@ export function getNodesPoints(stage: Konva.Stage, tNode: Konva.Shape): NodePoin
     const vPointsMap: NodePoints["vPointsMap"] = new Map();
     const hPointsMap: NodePoints["hPointsMap"] = new Map();
 
-    const allNode = [
-        ...stage.getLayers()[1].children, // Content Layer
-        ...stage.getLayers()[2].children, // Session Layer
-    ];
-
-    for (const node of allNode) {
+    for (const node of getCanvasNodes(stage)) {
         if (Object.is(node, tNode) || NoSnapping.has(node.className)) continue;
 
         if (node instanceof Konva.Line || node instanceof Konva.Arrow) {

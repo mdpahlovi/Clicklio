@@ -8,11 +8,11 @@ import { Session } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
 import { socket, socketResponse } from "@/utils/socket";
-import { setTransformer } from "@/utils/utils";
+import { getLayer, setTransformer } from "@/utils/utils";
 
 type VideoChatProps = {
     roomRef: React.RefObject<string | null>;
-    sessionLayerRef: React.RefObject<Konva.Layer | null>;
+    stageRef: React.RefObject<Konva.Stage | null>;
     animationRef: React.RefObject<Konva.Animation | null>;
     trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
@@ -53,7 +53,7 @@ type RemoteClientData = {
     consumers: Map<string, types.Consumer>;
 };
 
-export function useVideoChat({ roomRef, sessionLayerRef, animationRef, trRef, arRef }: VideoChatProps) {
+export function useVideoChat({ roomRef, stageRef, animationRef, trRef, arRef }: VideoChatProps) {
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
     const setInitialized = useVideoChatStore((state) => state.setInitialized);
     const setLoading = useVideoChatStore((state) => state.setLoading);
@@ -160,11 +160,12 @@ export function useVideoChat({ roomRef, sessionLayerRef, animationRef, trRef, ar
 
     const createConsumer = useCallback(async (producerId: string) => {
         const room = roomRef.current;
-        const layer = sessionLayerRef.current;
+        const stage = stageRef.current;
         const animation = animationRef.current;
         const device = deviceRef.current;
         const recvTransport = recvTransportRef.current;
-        if (!room || !layer || !animation || !device || !recvTransport) return;
+        if (!room || !stage || !animation || !device || !recvTransport) return;
+        const layer = getLayer(stage, "Animate");
 
         try {
             const response = await socketResponse<CreateConsumerResponse>("create:consumer", {
@@ -225,10 +226,9 @@ export function useVideoChat({ roomRef, sessionLayerRef, animationRef, trRef, ar
     }, []);
 
     const deleteProducer = useCallback((producer: Array<string>) => {
-        const layer = sessionLayerRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
-        if (!layer || !tr || !ar) return;
+        if (!tr || !ar) return;
 
         remoteClientsRef.current.forEach((clientData, clientId) => {
             let consumersRemoved = false;
@@ -262,9 +262,10 @@ export function useVideoChat({ roomRef, sessionLayerRef, animationRef, trRef, ar
     }, []);
 
     const openCamera = useCallback(async () => {
-        const layer = sessionLayerRef.current;
+        const stage = stageRef.current;
         const animation = animationRef.current;
-        if (!layer || !animation) return;
+        if (!stage || !animation) return;
+        const layer = getLayer(stage, "Animate");
 
         setLoading(true);
 
@@ -346,11 +347,10 @@ export function useVideoChat({ roomRef, sessionLayerRef, animationRef, trRef, ar
     }, []);
 
     const stopCamera = useCallback(() => {
-        const layer = sessionLayerRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
         const localData = localDataRef.current;
-        if (!layer || !tr || !ar || !localData) return;
+        if (!tr || !ar || !localData) return;
 
         setLoading(true);
 

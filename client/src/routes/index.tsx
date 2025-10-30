@@ -35,7 +35,7 @@ export default function HomePage() {
     const deleteUser = useUserStore((state) => state.deleteUser);
     const resetUser = useUserStore((state) => state.resetUser);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
-    const { roomRef, contentLayerRef, sessionLayerRef, trRef, arRef, startVideoChat } = useCanvas();
+    const { roomRef, stageRef, trRef, arRef, startVideoChat } = useCanvas();
 
     useEffect(() => {
         if (room) {
@@ -46,10 +46,10 @@ export default function HomePage() {
                     delAllShape();
                     Object.entries(response.data.users).forEach(([key, value]) => createUser(key, JSON.parse(value)));
                     Object.entries(response.data.shapes).forEach(([id, value]) => {
-                        const layer = contentLayerRef.current;
+                        const stage = stageRef.current;
                         const shapeData = JSON.parse(value);
-                        if (layer) {
-                            createShape({ layer, shapeData });
+                        if (stage) {
+                            createShape({ stage, shapeData });
                             setShape(id, shapeData);
                         }
                     });
@@ -61,10 +61,8 @@ export default function HomePage() {
 
                     getAllShape().then((shapes) => {
                         shapes.forEach((shapeData) => {
-                            const layer = contentLayerRef.current;
-                            if (layer) {
-                                createShape({ layer, shapeData });
-                            }
+                            const stage = stageRef.current;
+                            if (stage) createShape({ stage, shapeData });
                         });
                     });
                 }
@@ -74,10 +72,8 @@ export default function HomePage() {
 
             getAllShape().then((shapes) => {
                 shapes.forEach((shapeData) => {
-                    const layer = contentLayerRef.current;
-                    if (layer) {
-                        createShape({ layer, shapeData });
-                    }
+                    const stage = stageRef.current;
+                    if (stage) createShape({ stage, shapeData });
                 });
             });
         }
@@ -86,12 +82,10 @@ export default function HomePage() {
         socket.on("delete:user", ({ key }: { key: string }) => deleteUser(key));
 
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
-            const contentLayer = contentLayerRef.current;
-            const sessionLayer = sessionLayerRef.current;
+            const stage = stageRef.current;
             const tr = trRef.current;
             const ar = arRef.current;
-
-            if (!contentLayer || !sessionLayer || !tr || !ar) return;
+            if (!stage || !tr || !ar) return;
 
             const nodes: Array<Konva.Shape> = [];
 
@@ -100,7 +94,7 @@ export default function HomePage() {
             } else {
                 setShape(event.shapeId, event.shapeData);
             }
-            renderShape({ contentLayer, sessionLayer, event, nodes });
+            renderShape({ stage, event, nodes });
 
             let shouldUpdateTr = false;
             const filterNodes: Array<Konva.Shape> = [];

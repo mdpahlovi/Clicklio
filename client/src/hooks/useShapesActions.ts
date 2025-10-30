@@ -8,10 +8,10 @@ import type Konva from "konva";
 import { NoClipboard } from "@/constants/config";
 import { CImage } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { getNodes, setTransformer } from "@/utils/utils";
+import { getLayer, getNodes, setTransformer } from "@/utils/utils";
 
 type ShapesActionsProps = {
-    contentLayerRef: React.RefObject<Konva.Layer | null>;
+    stageRef: React.RefObject<Konva.Stage | null>;
     trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
@@ -20,7 +20,7 @@ type ShapesActionsProps = {
 
 export type EditProps = { attr: keyof CurrentObject; value: string };
 
-export function useShapesActions({ contentLayerRef, trRef, arRef, throttleSyncShape, handleBuildRecord }: ShapesActionsProps) {
+export function useShapesActions({ stageRef, trRef, arRef, throttleSyncShape, handleBuildRecord }: ShapesActionsProps) {
     const setTool = useCanvasStore((state) => state.setTool);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
@@ -127,10 +127,11 @@ export function useShapesActions({ contentLayerRef, trRef, arRef, throttleSyncSh
     }, []);
 
     const createShapes = useCallback((shapes: Array<Konva.Shape>) => {
-        const layer = contentLayerRef.current;
+        const stage = stageRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
-        if (!layer || !tr || !ar || !shapes.length) return [];
+        if (!stage || !tr || !ar || !shapes.length) return [];
+        const layer = getLayer(stage, "Content");
 
         const newShapes: Array<Konva.Shape> = [];
         shapes.forEach((shape) => {
@@ -221,10 +222,11 @@ export function useShapesActions({ contentLayerRef, trRef, arRef, throttleSyncSh
     }, []);
 
     const handleImageUpload = useCallback(() => {
-        const layer = contentLayerRef.current;
+        const stage = stageRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
-        if (!layer || !tr || !ar) return;
+        if (!stage || !tr || !ar) return;
+        const layer = getLayer(stage, "Content");
 
         const fileInput = document.createElement("input");
         fileInput.type = "file";

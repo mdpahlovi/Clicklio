@@ -99,8 +99,6 @@ export type ClosePoint =
 
 export type InitializeKonva = {
     stageRef: React.RefObject<Konva.Stage | null>;
-    contentLayerRef: React.RefObject<Konva.Layer | null>;
-    sessionLayerRef: React.RefObject<Konva.Layer | null>;
     animationRef: React.RefObject<Konva.Animation | null>;
     connectorRef: React.RefObject<Connector | null>;
     trRef: React.RefObject<Transformer | null>;
@@ -243,8 +241,7 @@ export type CanvasTransform = {
 };
 
 export type RenderShape = {
-    contentLayer: Konva.Layer;
-    sessionLayer: Konva.Layer;
+    stage: Konva.Stage;
     event: ShapeEvent;
     nodes: Array<any>;
 };

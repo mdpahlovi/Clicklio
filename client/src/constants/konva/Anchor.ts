@@ -3,7 +3,7 @@ import { _registerNode } from "konva/lib/Global";
 
 export class Anchor extends Konva.Group {
     _line?: Konva.Line;
-    _activeAnchor?: "source" | "target";
+    _movingAnchorName?: "source" | "target";
 
     constructor(config?: Konva.GroupConfig) {
         super(config);
@@ -21,6 +21,10 @@ export class Anchor extends Konva.Group {
 
     getLine() {
         return this._line;
+    }
+
+    getActiveAnchor() {
+        return this._movingAnchorName;
     }
 
     _createAnchors() {
@@ -85,14 +89,14 @@ export class Anchor extends Konva.Group {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "crosshair");
             anchor.stroke("rgba(103, 41, 255, 0.5)");
             anchor.strokeWidth(3 / scaleX);
-            this._activeAnchor = attrs.name;
+            this._movingAnchorName = attrs.name;
         });
 
         anchor.on("dragend", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "default");
             anchor.stroke("#6729FF");
             anchor.strokeWidth(1 / scaleX);
-            this._activeAnchor = undefined;
+            this._movingAnchorName = undefined;
         });
 
         this.add(anchor);
@@ -100,12 +104,12 @@ export class Anchor extends Konva.Group {
 
     updatePoint(anchor: Konva.Shape) {
         const line = this._line;
-        const activeAnchor = this._activeAnchor;
-        if (!line || !activeAnchor) return;
+        const movingAnchorName = this._movingAnchorName;
+        if (!line || !movingAnchorName) return;
 
         const points = line.points();
 
-        if (activeAnchor === "source") {
+        if (movingAnchorName === "source") {
             points[0] = anchor.x() - line.x();
             points[1] = anchor.y() - line.y();
         } else {

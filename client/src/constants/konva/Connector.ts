@@ -13,8 +13,13 @@ type Connection = {
 };
 
 export class Connector {
+    _stage: Konva.Stage;
     _connections: Map<string, { line: Konva.Line } & Connection> = new Map();
     _shapeConnections: Map<string, Set<string>> = new Map();
+
+    constructor(stage: Konva.Stage) {
+        this._stage = stage;
+    }
 
     setConnection(line: Konva.Shape, { shape, point }: SnappedShape) {
         if (!(line instanceof Konva.Line || line instanceof Konva.Arrow)) return;
@@ -150,7 +155,7 @@ export class Connector {
     getConnectionEnd(line: Konva.Line, shape: Konva.Shape, point: CPointType): "source" | "target" {
         const points = line.points();
         const cPoint = this.getPosition(line, shape, point);
-        const radius = 6;
+        const radius = 6 / this._stage.scaleX();
 
         const sourceX = points[0];
         const sourceY = points[1];

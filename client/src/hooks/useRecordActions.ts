@@ -16,13 +16,12 @@ export type RecordEntry = {
 
 type RecordActionsProps = {
     roomRef: React.RefObject<string | null>;
-    contentLayerRef: React.RefObject<Konva.Layer | null>;
-    sessionLayerRef: React.RefObject<Konva.Layer | null>;
+    stageRef: React.RefObject<Konva.Stage | null>;
     trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
 };
 
-export function useRecordActions({ roomRef, contentLayerRef, sessionLayerRef, trRef, arRef }: RecordActionsProps) {
+export function useRecordActions({ roomRef, stageRef, trRef, arRef }: RecordActionsProps) {
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
     const recordRef = useRef<Array<RecordEntry>>([]);
@@ -95,12 +94,10 @@ export function useRecordActions({ roomRef, contentLayerRef, sessionLayerRef, tr
     }, []);
 
     const applyRecordAction = useCallback((action: "undo" | "redo") => {
-        const contentLayer = contentLayerRef.current;
-        const sessionLayer = sessionLayerRef.current;
+        const stage = stageRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
-
-        if (!contentLayer || !sessionLayer || !tr || !ar) return;
+        if (!stage || !tr || !ar) return;
 
         const recordEvent = action === "undo" ? undo() : redo();
 
@@ -114,7 +111,7 @@ export function useRecordActions({ roomRef, contentLayerRef, sessionLayerRef, tr
             } else {
                 setShape(event.shapeId, event.shapeData);
             }
-            renderShape({ contentLayer, sessionLayer, event, nodes });
+            renderShape({ stage, event, nodes });
 
             const room = roomRef.current;
             if (socket.connected && room) {
