@@ -65,6 +65,7 @@ type TWindowKeyDown = {
 type CanvasContextType = {
     roomRef: React.RefObject<string | null>;
     stageRef: React.RefObject<Konva.Stage | null>;
+    connectorRef: React.RefObject<Connector | null>;
     trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
     isEditing: React.RefObject<boolean>;
@@ -128,6 +129,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const recordActions = useRecordActions({
         roomRef,
         stageRef,
+        connectorRef,
         trRef,
         arRef,
     });
@@ -441,14 +443,13 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             throttledZoom.cancel();
             throttledResize.cancel();
             throttledKeyDown.cancel();
-
-            resetCanvas();
         };
     }, []);
 
     const value = {
         roomRef,
         stageRef,
+        connectorRef,
         trRef,
         arRef,
         isEditing,

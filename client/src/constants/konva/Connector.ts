@@ -70,7 +70,7 @@ export class Connector {
             }
         }
 
-        this._stage.fire("delete:connection", { target: connection });
+        this._stage.fire("create:connection", { target: connection });
     }
 
     removeConnectionEnd(lineId: string, end: "source" | "target") {
@@ -91,7 +91,49 @@ export class Connector {
         connection[end] = null;
     }
 
-    handleDragMove(shape: Konva.Shape) {
+    createConnection({ lineId, source, target }: any) {
+        let line;
+        if (this._connections.has(lineId)) {
+            line = this._connections.get(lineId)!.line;
+        } else {
+            line = this._stage.findOne(`#${lineId}`);
+        }
+
+        if (!(line instanceof Konva.Line || line instanceof Konva.Arrow)) return;
+
+        const entries = [
+            { end: "source" as const, data: source },
+            { end: "target" as const, data: target },
+        ];
+
+        for (const { end, data } of entries) {
+            if (!data) continue;
+
+            let shapeConnections = this._shapeConnections.get(data.shapeId);
+            if (!shapeConnections) {
+                shapeConnections = new Set();
+                const shape = this._stage.findOne(`#${data.shapeId}`);
+                if (!shape) return;
+                this._shapeConnections.set(shape.id(), shapeConnections);
+                this.setShapeEventListener(shape as Konva.Shape);
+                this.updatePosition(line, end, shape as Konva.Shape, data.point);
+            }
+            shapeConnections.add(line.id());
+        }
+
+        this._connections.set(lineId, { line, source, target });
+    }
+
+    deleteConnection(lineId: string) {
+        const connection = this._connections.get(lineId);
+        if (!connection) return;
+
+        this.removeConnectionEnd(lineId, "source");
+        this.removeConnectionEnd(lineId, "target");
+        this._connections.delete(lineId);
+    }
+
+    update(shape: Konva.Shape) {
         const lineIds = this._shapeConnections.get(shape.id());
         if (!lineIds) return;
 
@@ -181,7 +223,7 @@ export class Connector {
 
     setShapeEventListener(shape: Konva.Shape) {
         shape.on("dragmove.connector transform.connector", () => {
-            this.handleDragMove(shape);
+            this.update(shape);
         });
     }
 
@@ -193,6 +235,8 @@ export class Connector {
             this.removeConnectionEnd(shape.id(), "source");
             this.removeConnectionEnd(shape.id(), "target");
             this._connections.delete(shape.id());
+
+            this._stage.fire("create:connection", { target: connection, local: true });
         } else {
             const lineIds = this._shapeConnections.get(shape.id());
             if (!lineIds) return;
@@ -212,6 +256,8 @@ export class Connector {
                 if (!connection.source && !connection.target) {
                     this._connections.delete(lineId);
                 }
+
+                this._stage.fire("create:connection", { target: connection, local: true });
             }
 
             shape.off(".connector");

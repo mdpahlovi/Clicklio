@@ -430,7 +430,7 @@ export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.
             event = {
                 type: "CREATE",
                 connectionId: line.id(),
-                connectionData: { line: line.id(), source, target },
+                connectionData: { lineId: line.id(), source, target },
             };
         } else {
             event = {
@@ -443,7 +443,7 @@ export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.
         syncDbConnection({ event });
 
         const room = roomRef.current;
-        if (socket.connected && room) {
+        if (!e.local && socket.connected && room) {
             socket.emit("create:connection", { room, event });
         }
     }
@@ -724,7 +724,7 @@ export const handleTransform = ({ tr, selectedShapesRef, throttleSyncShape }: Ca
     });
 };
 
-export const renderShape = ({ stage, event, nodes }: RenderShape) => {
+export const renderShape = ({ stage, connector, event, nodes }: RenderShape) => {
     let layer: Konva.Layer;
     if (event.shapeData?.className === "Session") {
         layer = getLayer(stage, "Animate");
@@ -742,12 +742,14 @@ export const renderShape = ({ stage, event, nodes }: RenderShape) => {
         const shape = layer.findOne(`#${event.shapeId}`);
         if (shape) {
             shape.setAttrs({ ...defaultAttrs[shape.className], ...event.shapeData.attrs });
+            connector.update(shape as Konva.Shape);
             nodes.push(shape);
         }
     } else if (event.type === "DELETE") {
         const shape = layer.findOne(`#${event.shapeId}`);
         if (shape) {
             shape.destroy();
+            connector.destroy(shape as Konva.Shape);
             nodes.push(shape);
         }
     }
@@ -761,8 +763,16 @@ export const createShape = ({ stage, shapeData }: { stage: Konva.Stage; shapeDat
     }
 };
 
-export const createConnection = ({ stage, connectionData }: { stage: Konva.Stage; connectionData: any }) => {
-    console.log({ stage, connectionData });
+export const renderConnection = ({ connector, event }: { connector: Connector; event: ConnectionEvent }) => {
+    if (event.type === "CREATE") {
+        connector.createConnection(event.connectionData);
+    } else if (event.type === "DELETE") {
+        connector.deleteConnection(event.connectionId);
+    }
+};
+
+export const createConnection = ({ connector, connectionData }: { connector: Connector; connectionData: any }) => {
+    connector.createConnection(connectionData);
 };
 
 export const handleResize = ({ stage }: { stage: Konva.Stage | null }) => {

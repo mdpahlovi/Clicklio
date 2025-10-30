@@ -242,6 +242,7 @@ export type CanvasTransform = {
 
 export type RenderShape = {
     stage: Konva.Stage;
+    connector: Connector;
     event: ShapeEvent;
     nodes: Array<any>;
 };

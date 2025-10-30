@@ -50,7 +50,7 @@ export default function RoomPage() {
     const deleteUser = useUserStore((state) => state.deleteUser);
     const resetUser = useUserStore((state) => state.resetUser);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
-    const { roomRef, stageRef, trRef, arRef } = useCanvas();
+    const { roomRef, stageRef, connectorRef, trRef, arRef } = useCanvas();
 
     useEffect(() => {
         setInitialData({ currUser, users });
@@ -63,13 +63,14 @@ export default function RoomPage() {
 
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
             const stage = stageRef.current;
+            const connector = connectorRef.current;
             const tr = trRef.current;
             const ar = arRef.current;
-            if (!stage || !tr || !ar) return;
+            if (!stage || !connector || !tr || !ar) return;
 
             const nodes: Array<Konva.Shape> = [];
 
-            renderShape({ stage, event, nodes });
+            renderShape({ stage, connector, event, nodes });
 
             let shouldUpdateTr = false;
             const filterNodes: Array<Konva.Shape> = [];

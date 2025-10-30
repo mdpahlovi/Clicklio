@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import type { RoomUser } from "@/stores/room/useUserStore";
-import type { ShapeEvent } from "@/types";
+import type { ConnectionEvent, ShapeEvent } from "@/types";
 import type { SocketResponse } from "@/utils/socket";
 import type Konva from "konva";
 import Canvas from "@/components/canvas";
@@ -9,8 +9,8 @@ import Navbar from "@/components/home/navbar";
 import { useCanvas, withCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore } from "@/stores/room/useUserStore";
-import { createShape, renderShape } from "@/utils/canvas";
-import { delAllShape, getAllShape, syncDbShape } from "@/utils/shapesDB";
+import { createConnection, createShape, renderConnection, renderShape } from "@/utils/canvas";
+import { delAllShape, getAllConnection, getAllShape, syncDbConnection, syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { getNodes, setTransformer } from "@/utils/utils";
 
@@ -35,7 +35,7 @@ export default function HomePage() {
     const deleteUser = useUserStore((state) => state.deleteUser);
     const resetUser = useUserStore((state) => state.resetUser);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
-    const { roomRef, stageRef, trRef, arRef, startVideoChat } = useCanvas();
+    const { roomRef, stageRef, connectorRef, trRef, arRef, startVideoChat } = useCanvas();
 
     useEffect(() => {
         if (room) {
@@ -65,6 +65,13 @@ export default function HomePage() {
                             if (stage) createShape({ stage, shapeData });
                         });
                     });
+
+                    getAllConnection().then((connections) => {
+                        connections.forEach((connectionData) => {
+                            const connector = connectorRef.current;
+                            if (connector) createConnection({ connector, connectionData });
+                        });
+                    });
                 }
             });
         } else {
@@ -76,6 +83,13 @@ export default function HomePage() {
                     if (stage) createShape({ stage, shapeData });
                 });
             });
+
+            getAllConnection().then((connections) => {
+                connections.forEach((connectionData) => {
+                    const connector = connectorRef.current;
+                    if (connector) createConnection({ connector, connectionData });
+                });
+            });
         }
 
         socket.on("create:user", ({ key, value }: { key: string; value: RoomUser }) => createUser(key, value));
@@ -83,14 +97,15 @@ export default function HomePage() {
 
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
             const stage = stageRef.current;
+            const connector = connectorRef.current;
             const tr = trRef.current;
             const ar = arRef.current;
-            if (!stage || !tr || !ar) return;
+            if (!stage || !connector || !tr || !ar) return;
 
             const nodes: Array<Konva.Shape> = [];
 
             syncDbShape({ event });
-            renderShape({ stage, event, nodes });
+            renderShape({ stage, connector, event, nodes });
 
             let shouldUpdateTr = false;
             const filterNodes: Array<Konva.Shape> = [];
@@ -107,11 +122,20 @@ export default function HomePage() {
             }
         });
 
+        socket.on("create:connection", ({ event }: { event: ConnectionEvent }) => {
+            const connector = connectorRef.current;
+            if (!connector) return;
+
+            syncDbConnection({ event });
+            renderConnection({ connector, event });
+        });
+
         return () => {
             socket.emit("leave:room");
             socket.off("create:user");
             socket.off("delete:user");
             socket.off("create:event");
+            socket.off("create:connection");
             resetUser();
             roomRef.current = null;
         };
