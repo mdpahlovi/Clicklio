@@ -23,12 +23,13 @@ import {
     handleCanvasMouseUp,
     handleCanvasTransformStart,
     handleCanvasZoom,
+    handleCreateConnection,
     handleResize,
     handleTransform,
     initializeKonva,
 } from "@/utils/canvas";
 import { handleKeyDown } from "@/utils/key-event";
-import { delShape, setShape } from "@/utils/shapesDB";
+import { syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { getLayer, setTransformer } from "@/utils/utils";
 
@@ -107,11 +108,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
     useEffect(() => {
         throttleHelperRef.current = new ThrottleHelper((event: ShapeEvent) => {
-            if (event.type === "DELETE") {
-                delShape(event.shapeId);
-            } else {
-                setShape(event.shapeId, event.shapeData);
-            }
+            syncDbShape({ event });
 
             const room = roomRef.current;
             if (socket.connected && room) {
@@ -214,7 +211,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         const animation = animationRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
-
         if (!stage || !animation || !tr || !ar) return;
 
         recordActions.resetRecord();
@@ -332,6 +328,13 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 setSelectedNode,
                 throttleSyncShape,
                 handleBuildRecord: recordActions.handleBuildRecord,
+            });
+        });
+
+        konva.stage.on("create:connection", (e: any) => {
+            handleCreateConnection({
+                e,
+                roomRef,
             });
         });
 

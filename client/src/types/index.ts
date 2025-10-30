@@ -270,6 +270,12 @@ export type ShapeEvent = {
     shapeData: Record<string, any> | null;
 };
 
+export type ConnectionEvent = {
+    type: Action;
+    connectionId: string;
+    connectionData: Record<string, any> | null;
+};
+
 export type BuildRecord =
     | { kind: "action"; type: Action; shapes: Array<Konva.Shape> }
     | { kind: "record"; prevRecord: Array<ShapeEvent>; nextRecord: Array<ShapeEvent> };

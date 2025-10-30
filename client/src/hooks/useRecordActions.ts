@@ -4,7 +4,7 @@ import type { BuildRecord, ShapeEvent } from "@/types";
 import type Konva from "konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { renderShape } from "@/utils/canvas";
-import { delShape, setShape } from "@/utils/shapesDB";
+import { syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { getReverseType, setTransformer } from "@/utils/utils";
 
@@ -106,11 +106,7 @@ export function useRecordActions({ roomRef, stageRef, trRef, arRef }: RecordActi
         const nodes: Array<Konva.Shape> = [];
 
         for (const event of recordEvent) {
-            if (event.type === "DELETE") {
-                delShape(event.shapeId);
-            } else {
-                setShape(event.shapeId, event.shapeData);
-            }
+            syncDbShape({ event });
             renderShape({ stage, event, nodes });
 
             const room = roomRef.current;

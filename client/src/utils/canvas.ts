@@ -13,6 +13,7 @@ import type {
     CanvasTransform,
     CanvasTransformStart,
     CanvasZoom,
+    ConnectionEvent,
     InitializeKonva,
     RenderShape,
 } from "@/types";
@@ -20,6 +21,8 @@ import { guideLineConfig, selectRectConfig } from "@/constants";
 import { NoClipboard, defaultAttrs } from "@/constants/config";
 import { Anchor, ConnectionPoint, Connector, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
+import { syncDbConnection } from "@/utils/shapesDB";
+import { socket } from "@/utils/socket";
 import {
     getCanvasNodes,
     getClosePoints,
@@ -416,6 +419,36 @@ export const handleCanvasEditorClose = ({
     prevRecordRef.current = [];
 };
 
+export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.RefObject<string | null> }) => {
+    const line = e.target?.line;
+    const source = e.target?.source || null;
+    const target = e.target?.target || null;
+
+    if (line instanceof Konva.Line || line instanceof Konva.Arrow) {
+        let event: ConnectionEvent;
+        if (source || target) {
+            event = {
+                type: "CREATE",
+                connectionId: line.id(),
+                connectionData: { line: line.id(), source, target },
+            };
+        } else {
+            event = {
+                type: "DELETE",
+                connectionId: line.id(),
+                connectionData: null,
+            };
+        }
+
+        syncDbConnection({ event });
+
+        const room = roomRef.current;
+        if (socket.connected && room) {
+            socket.emit("create:connection", { room, event });
+        }
+    }
+};
+
 export const handleCanvasDragStart = ({
     e,
     stage,
@@ -436,8 +469,6 @@ export const handleCanvasDragStart = ({
 
     if (tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) {
         connector.removeConnection(tNode, ar.getActiveAnchor());
-    } else {
-        //
     }
 
     selectedShapesRef.current.push(tNode);
@@ -728,6 +759,10 @@ export const createShape = ({ stage, shapeData }: { stage: Konva.Stage; shapeDat
     if (shape) {
         layer.add(shape);
     }
+};
+
+export const createConnection = ({ stage, connectionData }: { stage: Konva.Stage; connectionData: any }) => {
+    console.log({ stage, connectionData });
 };
 
 export const handleResize = ({ stage }: { stage: Konva.Stage | null }) => {

@@ -1,4 +1,5 @@
 import { openDB } from "idb";
+import type { ConnectionEvent, ShapeEvent } from "@/types";
 import type { IDBPDatabase } from "idb";
 import { NoBackup } from "@/constants/config";
 
@@ -11,9 +12,15 @@ function getDB() {
     }
 
     if (!dbPromise) {
-        dbPromise = openDB("clicklio", 1, {
-            upgrade(db) {
-                db.createObjectStore("shapes");
+        dbPromise = openDB("clicklio", 2, {
+            upgrade(db, oldVersion) {
+                if (!db.objectStoreNames.contains("shapes")) {
+                    db.createObjectStore("shapes");
+                }
+
+                if (oldVersion < 2 && !db.objectStoreNames.contains("connections")) {
+                    db.createObjectStore("connections");
+                }
             },
         });
     }
@@ -44,22 +51,61 @@ export async function getAllShapeWithKey() {
     return result;
 }
 
-export async function getShape(key: string) {
-    if (typeof window === "undefined") return null;
-    return (await getDB()).get("shapes", key);
+export async function getAllConnection() {
+    if (typeof window === "undefined") return [];
+    return (await getDB()).getAll("connections");
 }
 
-export async function setShape(key: string, val: any) {
-    if (typeof window === "undefined" || NoBackup.has(val.className)) return;
-    return (await getDB()).put("shapes", val, key);
+export async function getAllConnectionWithKey() {
+    if (typeof window === "undefined") return [];
+
+    const db = await getDB();
+    const tx = db.transaction("connections", "readonly");
+    const store = tx.objectStore("connections");
+
+    const result: Array<{ connectionId: IDBValidKey; connectionData: any }> = [];
+    let cursor = await store.openCursor();
+
+    while (cursor) {
+        result.push({ connectionId: cursor.key, connectionData: cursor.value });
+        cursor = await cursor.continue();
+    }
+
+    await tx.done;
+    return result;
 }
 
-export async function delShape(key: string) {
+export async function syncDbShape({ event }: { event: ShapeEvent }) {
     if (typeof window === "undefined") return;
-    return (await getDB()).delete("shapes", key);
+    if (NoBackup.has(event.shapeData?.className)) return;
+
+    const db = await getDB();
+
+    if (event.type === "DELETE") {
+        await db.delete("shapes", event.shapeId);
+    } else {
+        await db.put("shapes", event.shapeData, event.shapeId);
+    }
+}
+
+export async function syncDbConnection({ event }: { event: ConnectionEvent }) {
+    if (typeof window === "undefined") return;
+
+    const db = await getDB();
+
+    if (event.type === "DELETE") {
+        await db.delete("connections", event.connectionId);
+    } else {
+        await db.put("connections", event.connectionData, event.connectionId);
+    }
 }
 
 export async function delAllShape() {
     if (typeof window === "undefined") return;
     return (await getDB()).clear("shapes");
+}
+
+export async function delAllConnection() {
+    if (typeof window === "undefined") return;
+    return (await getDB()).clear("connections");
 }

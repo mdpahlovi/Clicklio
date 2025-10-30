@@ -3,3 +3,9 @@ export type ShapeEvent = {
     shapeId: string;
     shapeData: Record<string, any> | null;
 };
+
+export type ConnectionEvent = {
+    type: "CREATE" | "DELETE";
+    connectionId: string;
+    connectionData: Record<string, any> | null;
+};

@@ -10,7 +10,7 @@ import { useCanvas, withCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore } from "@/stores/room/useUserStore";
 import { createShape, renderShape } from "@/utils/canvas";
-import { delAllShape, delShape, getAllShape, setShape } from "@/utils/shapesDB";
+import { delAllShape, getAllShape, syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { getNodes, setTransformer } from "@/utils/utils";
 
@@ -45,12 +45,12 @@ export default function HomePage() {
                 if (response.success) {
                     delAllShape();
                     Object.entries(response.data.users).forEach(([key, value]) => createUser(key, JSON.parse(value)));
-                    Object.entries(response.data.shapes).forEach(([id, value]) => {
+                    Object.entries(response.data.shapes).forEach(([shapeId, value]) => {
                         const stage = stageRef.current;
                         const shapeData = JSON.parse(value);
                         if (stage) {
                             createShape({ stage, shapeData });
-                            setShape(id, shapeData);
+                            syncDbShape({ event: { type: "CREATE", shapeId, shapeData } });
                         }
                     });
                     roomRef.current = room;
@@ -89,11 +89,7 @@ export default function HomePage() {
 
             const nodes: Array<Konva.Shape> = [];
 
-            if (event.type === "DELETE") {
-                delShape(event.shapeId);
-            } else {
-                setShape(event.shapeId, event.shapeData);
-            }
+            syncDbShape({ event });
             renderShape({ stage, event, nodes });
 
             let shouldUpdateTr = false;

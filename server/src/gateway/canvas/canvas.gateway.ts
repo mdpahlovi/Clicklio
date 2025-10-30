@@ -1,9 +1,10 @@
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
 import { RoomService } from "src/common/service/room.service";
-import { ShapeEvent } from "src/types/event";
+import { ConnectionEvent, ShapeEvent } from "src/types/event";
 
-type CreateMessage = { room: string; event: ShapeEvent };
+type CreateShapeEvent = { room: string; event: ShapeEvent };
+type CreateConnectionEvent = { room: string; event: ConnectionEvent };
 
 @WebSocketGateway({ cors: { origin: "*" } })
 export class CanvasGateway {
@@ -12,9 +13,16 @@ export class CanvasGateway {
     constructor(private readonly roomService: RoomService) {}
 
     @SubscribeMessage("create:event")
-    async handleSetShape(@ConnectedSocket() client: Socket, @MessageBody() { room, event }: CreateMessage) {
+    async handleSetShape(@ConnectedSocket() client: Socket, @MessageBody() { room, event }: CreateShapeEvent) {
         if (!room) return { success: false, message: "Room is required" };
 
-        await this.roomService.createEvent(client, room, event);
+        await this.roomService.createShapeEvent(client, room, event);
+    }
+
+    @SubscribeMessage("create:connection")
+    async handleCreateConnection(@ConnectedSocket() client: Socket, @MessageBody() { room, event }: CreateConnectionEvent) {
+        if (!room) return { success: false, message: "Room is required" };
+
+        await this.roomService.createConnectionEvent(client, room, event);
     }
 }

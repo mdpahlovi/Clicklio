@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Socket } from "socket.io";
-import { ShapeEvent } from "src/types/event";
+import { ConnectionEvent, ShapeEvent } from "src/types/event";
 import { RoomUser } from "src/types/user";
 import { MediasoupService } from "./mediasoup.service";
 import { RedisService } from "./redis.service";
@@ -22,6 +22,10 @@ export class RoomService {
 
     private getRoomShapesKey(room: string): string {
         return `room:${room}:shapes`;
+    }
+
+    private getRoomConnectionsKey(room: string): string {
+        return `room:${room}:connections`;
     }
 
     private getClientRoomKey(clientId: string): string {
@@ -160,7 +164,7 @@ export class RoomService {
         }
     }
 
-    async createEvent(client: Socket, room: string, event: ShapeEvent) {
+    async createShapeEvent(client: Socket, room: string, event: ShapeEvent) {
         try {
             if (!(await this.roomExists(room))) return { success: false, message: "Room not found" };
 
@@ -176,6 +180,25 @@ export class RoomService {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {
             return { success: false, message: "Failed to create event" };
+        }
+    }
+
+    async createConnectionEvent(client: Socket, room: string, event: ConnectionEvent) {
+        try {
+            if (!(await this.roomExists(room))) return { success: false, message: "Room not found" };
+
+            if (event.type === "DELETE") {
+                await this.redisService.client.hdel(this.getRoomConnectionsKey(room), event.connectionId);
+            } else {
+                await this.redisService.client.hset(this.getRoomConnectionsKey(room), event.connectionId, JSON.stringify(event));
+            }
+
+            client.to(room).emit("create:connection", { event });
+
+            return { success: true, message: "Connection created successfully" };
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (error) {
+            return { success: false, message: "Failed to create connection" };
         }
     }
 }

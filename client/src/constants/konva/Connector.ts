@@ -2,6 +2,7 @@ import Konva from "konva";
 import type { CPointType, SnappedShape } from "@/types";
 
 type Connection = {
+    line: Konva.Line;
     source: {
         shapeId: string;
         point: CPointType;
@@ -14,7 +15,7 @@ type Connection = {
 
 export class Connector {
     _stage: Konva.Stage;
-    _connections: Map<string, { line: Konva.Line } & Connection> = new Map();
+    _connections: Map<string, Connection> = new Map();
     _shapeConnections: Map<string, Set<string>> = new Map();
 
     constructor(stage: Konva.Stage) {
@@ -49,6 +50,8 @@ export class Connector {
         shapeConnections.add(line.id());
 
         this.updatePosition(line, end, shape, point);
+
+        this._stage.fire("create:connection", { target: connection });
     }
 
     removeConnection(line: Konva.Line, end?: "source" | "target") {
@@ -66,6 +69,8 @@ export class Connector {
                 this._connections.delete(line.id());
             }
         }
+
+        this._stage.fire("delete:connection", { target: connection });
     }
 
     removeConnectionEnd(lineId: string, end: "source" | "target") {
@@ -182,7 +187,12 @@ export class Connector {
 
     destroy(shape: Konva.Shape) {
         if (shape instanceof Konva.Line || shape instanceof Konva.Arrow) {
-            this.removeConnection(shape);
+            const connection = this._connections.get(shape.id());
+            if (!connection) return;
+
+            this.removeConnectionEnd(shape.id(), "source");
+            this.removeConnectionEnd(shape.id(), "target");
+            this._connections.delete(shape.id());
         } else {
             const lineIds = this._shapeConnections.get(shape.id());
             if (!lineIds) return;
@@ -192,11 +202,11 @@ export class Connector {
                 if (!connection) continue;
 
                 if (connection.source?.shapeId === shape.id()) {
-                    this.removeConnectionEnd(lineId, "source");
+                    connection.source = null;
                 }
 
                 if (connection.target?.shapeId === shape.id()) {
-                    this.removeConnectionEnd(lineId, "target");
+                    connection.target = null;
                 }
 
                 if (!connection.source && !connection.target) {
