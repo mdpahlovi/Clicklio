@@ -349,6 +349,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 stage: konva.stage,
                 tr: konva.tr,
                 ar: konva.ar,
+                connector: konva.connector,
                 selectedShapesRef,
                 prevRecordRef,
                 nodePointsRef,

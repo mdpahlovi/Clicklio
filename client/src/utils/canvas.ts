@@ -438,7 +438,7 @@ export const handleCanvasDragStart = ({
 
     let tNode = e.target;
 
-    if (tNode.name().includes("Anchor_")) {
+    if (tNode.name().includes("anchor_")) {
         tNode = ar.getLine()!;
     }
 
@@ -517,7 +517,7 @@ export const handleCanvasDragMove = ({
         }
     }
 
-    if (tNode.name().includes("Anchor_")) {
+    if (tNode.name().includes("anchor_")) {
         tNode = ar.getLine()!;
         ar.updatePoint(e.target);
     }

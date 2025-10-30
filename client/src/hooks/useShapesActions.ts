@@ -163,10 +163,9 @@ export function useShapesActions({ contentLayerRef, trRef, arRef, throttleSyncSh
     }, []);
 
     const deleteShapes = useCallback((shapes: Array<Konva.Shape>) => {
-        const layer = contentLayerRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
-        if (!layer || !tr || !ar || !shapes.length) return;
+        if (!tr || !ar || !shapes.length) return;
 
         shapes.forEach((shape) => {
             shape.destroy();

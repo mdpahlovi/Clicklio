@@ -90,7 +90,7 @@ export default function Toolbar() {
                             <MenubarMenu key={index}>
                                 <Tooltip content={name} side="right">
                                     <MenubarTrigger asChild>
-                                        <Button size="icon" variant={values?.includes(tool) ? "default" : "ghost"}>
+                                        <Button size="icon" variant={values?.has(tool) ? "default" : "ghost"}>
                                             {icon}
                                         </Button>
                                     </MenubarTrigger>

@@ -309,7 +309,7 @@ export function getClosePoints(nodePoints: NodePoints, stage: Konva.Stage, tNode
 
     const sTolerance = 4 / stage.scaleX();
 
-    if (tNode.name().includes("Anchor_")) {
+    if (tNode.name().includes("anchor_")) {
         const x = tNode.x();
         const y = tNode.y();
 
@@ -409,7 +409,7 @@ export function hideGuideLines(vL: Konva.Line, hL: Konva.Line) {
 }
 
 export function getSnappedShape(shape: Konva.Shape, snappedPoint: SnappedPoint): SnappedShape | null {
-    if (!NoConnection.has(shape.className) && !shape.name().includes("Anchor_")) return null;
+    if (!NoConnection.has(shape.className) && !shape.name().includes("anchor_")) return null;
     if (!snappedPoint.vPoints?.length || !snappedPoint.hPoints?.length) return null;
 
     const { vPoints, hPoints } = snappedPoint;

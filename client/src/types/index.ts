@@ -190,6 +190,7 @@ export type CanvasDragStart = {
     stage: Konva.Stage;
     tr: Transformer;
     ar: Anchor;
+    connector: Connector;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
     nodePointsRef: React.RefObject<NodePoints | null>;

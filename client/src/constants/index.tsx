@@ -22,7 +22,7 @@ import { Separator } from "@/components/ui/separator";
 export const navElements: Array<{
     value?: Tool;
     name?: string;
-    values?: Array<Tool>;
+    values?: Set<Tool>;
     icon: React.ReactNode;
     type: "tool" | "divider" | "dropdown";
     children?: Array<{ value: Tool; name: string; icon: React.ReactNode }>;
@@ -33,7 +33,7 @@ export const navElements: Array<{
     {
         icon: <ShapersIcon />,
         name: "Shapes",
-        values: ["rect", "diamond", "triangle", "circle", "line", "arrow"],
+        values: new Set(["rect", "diamond", "triangle", "circle", "line", "arrow"]),
         type: "dropdown",
         children: [
             { icon: <SquareIcon />, name: "Rectangle - R", value: "rect" },
@@ -48,7 +48,7 @@ export const navElements: Array<{
     {
         icon: <TextIcon />,
         name: "Text",
-        values: ["text", "note"],
+        values: new Set(["text", "note"]),
         type: "dropdown",
         children: [
             { icon: <TextIcon />, name: "Text - T", value: "text" },
