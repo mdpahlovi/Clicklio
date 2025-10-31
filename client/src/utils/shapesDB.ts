@@ -100,9 +100,12 @@ export async function syncDbConnection({ event }: { event: ConnectionEvent }) {
     }
 }
 
-export async function delAllShape() {
+export async function resetDatabase() {
     if (typeof window === "undefined") return;
-    return (await getDB()).clear("shapes");
+
+    const db = await getDB();
+    await db.clear("shapes");
+    await db.clear("connections");
 }
 
 export async function delAllConnection() {

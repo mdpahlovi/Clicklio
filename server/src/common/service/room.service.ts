@@ -6,6 +6,7 @@ import { MediasoupService } from "./mediasoup.service";
 import { RedisService } from "./redis.service";
 
 type Shape = { shapeId: string; shapeData: string };
+type Connection = { connectionId: string; connectionData: string };
 
 @Injectable()
 export class RoomService {
@@ -40,7 +41,7 @@ export class RoomService {
         return await this.redisService.client.get(this.getRoomExistsKey(room));
     }
 
-    async createRoom(client: Socket, room: string, user: RoomUser, shapes: Shape[]) {
+    async createRoom(client: Socket, room: string, user: RoomUser, shapes: Shape[], connections: Connection[]) {
         try {
             if (await this.roomExists(room)) return { success: false, message: "Room already exists" };
 
@@ -54,6 +55,9 @@ export class RoomService {
 
             for (const { shapeId, shapeData } of shapes) {
                 pipeline.hset(this.getRoomShapesKey(room), shapeId, JSON.stringify(shapeData));
+            }
+            for (const { connectionId, connectionData } of connections) {
+                pipeline.hset(this.getRoomConnectionsKey(room), connectionId, JSON.stringify(connectionData));
             }
 
             await pipeline.exec();
@@ -78,9 +82,10 @@ export class RoomService {
 
             await pipeline.exec();
 
-            const [users, shapes] = await Promise.all([
+            const [users, shapes, connections] = await Promise.all([
                 this.redisService.client.hgetall(this.getRoomUsersKey(room)),
                 this.redisService.client.hgetall(this.getRoomShapesKey(room)),
+                this.redisService.client.hgetall(this.getRoomConnectionsKey(room)),
             ]);
 
             client.to(room).emit("create:user", { key: client.id, value: user });
@@ -89,7 +94,7 @@ export class RoomService {
             return {
                 success: true,
                 message: "Room joined successfully",
-                data: { users, shapes },
+                data: { users, shapes, connections },
             };
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {

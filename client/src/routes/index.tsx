@@ -10,7 +10,7 @@ import { useCanvas, withCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore } from "@/stores/room/useUserStore";
 import { createConnection, createShape, renderConnection, renderShape } from "@/utils/canvas";
-import { delAllShape, getAllConnection, getAllShape, syncDbConnection, syncDbShape } from "@/utils/shapesDB";
+import { getAllConnection, getAllShape, resetDatabase, syncDbConnection, syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { getNodes, setTransformer } from "@/utils/utils";
 
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
     component: withCanvas(HomePage),
 });
 
-type JoinRoomResponse = { users: Record<string, string>; shapes: Record<string, string> };
+type JoinRoomResponse = { users: Record<string, string>; shapes: Record<string, string>; connections: Record<string, string> };
 
 export default function HomePage() {
     const navigate = useNavigate();
@@ -42,7 +42,7 @@ export default function HomePage() {
             if (!roomUser) roomUser = createCurrUser(room, "VIEWER");
             socket.emit("join:room", { room, user: roomUser }, (response: SocketResponse<JoinRoomResponse>) => {
                 if (response.success) {
-                    delAllShape();
+                    resetDatabase();
                     Object.entries(response.data.users).forEach(([key, value]) => createUser(key, JSON.parse(value)));
                     Object.entries(response.data.shapes).forEach(([shapeId, value]) => {
                         const stage = stageRef.current;
@@ -50,6 +50,14 @@ export default function HomePage() {
                         if (stage) {
                             createShape({ stage, shapeData });
                             syncDbShape({ event: { type: "CREATE", shapeId, shapeData } });
+                        }
+                    });
+                    Object.entries(response.data.connections).forEach(([connectionId, value]) => {
+                        const connector = connectorRef.current;
+                        const connectionData = JSON.parse(value);
+                        if (connector) {
+                            createConnection({ connector, connectionData });
+                            syncDbConnection({ event: { type: "CREATE", connectionId, connectionData } });
                         }
                     });
                     roomRef.current = room;

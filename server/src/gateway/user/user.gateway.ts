@@ -13,7 +13,8 @@ import { RoomService } from "src/common/service/room.service";
 import { Pointer, RoomUser } from "src/types/user";
 
 type Shape = { shapeId: string; shapeData: string };
-type CreateRoom = { room: string; user: RoomUser; shapes: Shape[] };
+type Connection = { connectionId: string; connectionData: string };
+type CreateRoom = { room: string; user: RoomUser; shapes: Shape[]; connections: Connection[] };
 type JoinRoom = { room: string; user: RoomUser };
 type JoinRoomPvt = { room: string; user: RoomUser };
 type UpdateUser = { room: string; user: RoomUser };
@@ -38,10 +39,10 @@ export class UserGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
 
     @SubscribeMessage("create:room")
-    async handleCreateRoom(@ConnectedSocket() client: Socket, @MessageBody() { room, user, shapes }: CreateRoom) {
+    async handleCreateRoom(@ConnectedSocket() client: Socket, @MessageBody() { room, user, shapes, connections }: CreateRoom) {
         if (!room) return { success: false, message: "Room is required" };
 
-        return await this.roomService.createRoom(client, room, user, shapes);
+        return await this.roomService.createRoom(client, room, user, shapes, connections);
     }
 
     @SubscribeMessage("join:room")

@@ -236,7 +236,7 @@ export class Connector {
             this.removeConnectionEnd(shape.id(), "target");
             this._connections.delete(shape.id());
 
-            this._stage.fire("create:connection", { target: connection, local: true });
+            this._stage.fire("create:connection", { target: connection });
         } else {
             const lineIds = this._shapeConnections.get(shape.id());
             if (!lineIds) return;
@@ -257,7 +257,7 @@ export class Connector {
                     this._connections.delete(lineId);
                 }
 
-                this._stage.fire("create:connection", { target: connection, local: true });
+                this._stage.fire("create:connection", { target: connection });
             }
 
             this._shapeConnections.delete(shape.id());

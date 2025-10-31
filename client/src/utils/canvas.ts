@@ -450,7 +450,7 @@ export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.
     syncDbConnection({ event });
 
     const room = roomRef.current;
-    if (!e.local && socket.connected && room) {
+    if (socket.connected && room) {
         socket.emit("create:connection", { room, event });
     }
 };
@@ -755,7 +755,6 @@ export const renderShape = ({ stage, connector, event, nodes }: RenderShape) => 
         const shape = layer.findOne<Konva.Shape>(`#${event.shapeId}`);
         if (shape) {
             shape.destroy();
-            connector.destroy(shape);
             nodes.push(shape);
         }
     }

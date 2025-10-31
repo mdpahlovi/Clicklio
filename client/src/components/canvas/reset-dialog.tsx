@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCanvas } from "@/contexts/CanvasContext";
-import { delAllShape } from "@/utils/shapesDB";
+import { resetDatabase } from "@/utils/shapesDB";
 
 export default function ResetDialog() {
     const { resetCanvas } = useCanvas();
@@ -24,8 +24,8 @@ export default function ResetDialog() {
                     <Button
                         variant="destructive"
                         onClick={() => {
-                            delAllShape();
                             resetCanvas();
+                            resetDatabase();
                         }}
                     >
                         Reset Canvas

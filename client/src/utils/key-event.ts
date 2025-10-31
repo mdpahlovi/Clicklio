@@ -21,7 +21,12 @@ export const handleKeyDown = ({
     const shiftKey = e.shiftKey;
     const altKey = e.altKey;
 
-    let handled = true;
+    if (ctrlKey && ["a", "d", "+", "=", "-", "0"].includes(key)) {
+        e.preventDefault();
+    }
+    if (!ctrlKey && !altKey && !shiftKey && key === " ") {
+        e.preventDefault();
+    }
 
     if (ctrlKey && !shiftKey && !altKey) {
         switch (key) {
@@ -56,16 +61,12 @@ export const handleKeyDown = ({
             case "z":
                 applyRecordAction("undo");
                 break;
-            default:
-                handled = false;
         }
     } else if (ctrlKey && shiftKey && !altKey) {
         switch (key) {
             case "z":
                 applyRecordAction("redo");
                 break;
-            default:
-                handled = false;
         }
     } else if (!ctrlKey && !altKey && !shiftKey) {
         switch (key) {
@@ -121,12 +122,6 @@ export const handleKeyDown = ({
             case "e":
                 setTool("eraser");
                 break;
-            default:
-                handled = false;
         }
-    } else {
-        handled = false;
     }
-
-    if (handled) e.preventDefault();
 };
