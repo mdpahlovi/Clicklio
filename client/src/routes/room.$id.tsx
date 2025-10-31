@@ -5,7 +5,7 @@ import type { ShapeEvent } from "@/types";
 import type Konva from "konva";
 import Canvas from "@/components/canvas";
 import Navbar from "@/components/rooms/room-navbar";
-import Loader from "@/components/ui/loader";
+import { PendingComp } from "@/components/ui/pending-comp";
 import { useCanvas, withCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore } from "@/stores/room/useUserStore";
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/room/$id")({
         const response = await axios.get(`/room/${id}`);
         return response.data;
     },
-    pendingComponent: Loader,
+    pendingComponent: PendingComp,
 });
 
 export default function RoomPage() {

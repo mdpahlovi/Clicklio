@@ -129,10 +129,14 @@ export const handleCanvasMouseDown = ({
 
         selectedShapesRef.current = [shape];
 
+        const shapeId = shape.id();
+        const shapeData = shape.toObject();
+        shapeData.attrs.draggable = true;
+        shapeData.attrs.listening = true;
         throttleSyncShape({
             type: "CREATE",
-            shapeId: shape.id(),
-            shapeData: shape.toObject(),
+            shapeId,
+            shapeData,
         });
 
         const connection = cp.getConnectionShape();
@@ -194,7 +198,8 @@ export const handleCanvasMouseMove = ({
 
         const shapeId = shape.id();
         const shapeData = shape.toObject();
-        delete shapeData.attrs.listening;
+        shapeData.attrs.draggable = true;
+        shapeData.attrs.listening = true;
         throttleSyncShape({
             type: "UPDATE",
             shapeId,

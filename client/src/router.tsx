@@ -2,8 +2,9 @@ import { createRouter } from "@tanstack/react-router";
 
 // Import the generated route tree
 import { routeTree } from "./routeTree.gen";
-import { NotFoundComp } from "./components/ui/not-found-comp";
 import { ErrorComp } from "./components/ui/error-comp";
+import { NotFoundComp } from "./components/ui/not-found-comp";
+import { PendingComp } from "./components/ui/pending-comp";
 
 // Create a new router instance
 export const getRouter = () => {
@@ -11,7 +12,8 @@ export const getRouter = () => {
         routeTree,
         scrollRestoration: true,
         defaultPreloadStaleTime: 0,
-        defaultNotFoundComponent: NotFoundComp,
+        defaultPendingComponent: PendingComp,
         defaultErrorComponent: ErrorComp,
+        defaultNotFoundComponent: NotFoundComp,
     });
 };

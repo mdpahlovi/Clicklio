@@ -1,8 +1,8 @@
 import { Spinner } from "@/components/ui/spinner";
 
-export default function Loader() {
+export function PendingComp() {
     return (
-        <div className="w-screen h-screen flex justify-center items-center">
+        <div className="flex-1 flex justify-center items-center">
             <Spinner className="size-48 stroke-primary" />
         </div>
     );
