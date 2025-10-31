@@ -26,7 +26,6 @@ type JoinRoomResponse = { users: Record<string, string>; shapes: Record<string, 
 export default function HomePage() {
     const navigate = useNavigate();
     const { room } = Route.useSearch();
-    const { user } = Route.useRouteContext();
 
     const currUser = useUserStore((state) => state.currUser);
     const createCurrUser = useUserStore((state) => state.createCurrUser);
@@ -143,7 +142,7 @@ export default function HomePage() {
 
     return (
         <>
-            <Navbar {...{ user, room }} />
+            <Navbar {...{ room }} />
             <Canvas />
         </>
     );

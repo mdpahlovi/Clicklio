@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import type { RoomUser } from "@/stores/room/useUserStore";
 import type { ShapeEvent } from "@/types";
@@ -9,6 +9,7 @@ import Loader from "@/components/ui/loader";
 import { useCanvas, withCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore } from "@/stores/room/useUserStore";
+import { validateSession } from "@/utils/auth";
 import axios from "@/utils/axios";
 import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
@@ -23,14 +24,8 @@ type Response = {
 };
 
 export const Route = createFileRoute("/room/$id")({
-    beforeLoad: ({ context }) => {
-        if (!context.user) {
-            throw redirect({ to: "/signin" });
-        } else if (!context.user.emailVerified) {
-            throw redirect({ to: "/verify-email", search: { user: context.user.email, type: "signup" } });
-        } else {
-            return context;
-        }
+    beforeLoad: async () => {
+        return validateSession();
     },
     component: withCanvas(RoomPage),
     loader: async ({ params }): Promise<Response> => {

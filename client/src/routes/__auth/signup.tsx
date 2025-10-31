@@ -33,6 +33,8 @@ function SignUpPage() {
             await authClient.signUp.email(
                 {
                     ...value,
+                    phone: "",
+                    address: "",
                     callbackURL: `${import.meta.env.VITE_APP_CLIENT}/rooms`,
                 },
                 {

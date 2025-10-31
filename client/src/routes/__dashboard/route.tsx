@@ -1,20 +1,15 @@
-import { Link, Outlet, createFileRoute, redirect, useLocation } from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute, useLocation } from "@tanstack/react-router";
 import { CanvasFillIcon, FolderFillIcon, MenuIcon, SettingFillIcon } from "@/components/icons";
 import AuthDropdown from "@/components/ui/auth-dropdown";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { validateSession } from "@/utils/auth";
 import { cn } from "@/utils/utils";
 
 export const Route = createFileRoute("/__dashboard")({
-    beforeLoad: ({ context }) => {
-        if (!context.user) {
-            throw redirect({ to: "/signin" });
-        } else if (!context.user.emailVerified) {
-            throw redirect({ to: "/verify-email", search: { user: context.user.email, type: "signup" } });
-        } else {
-            return context;
-        }
+    beforeLoad: async () => {
+        return validateSession();
     },
     component: DashboardLayout,
 });
