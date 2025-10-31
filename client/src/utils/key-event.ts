@@ -6,6 +6,7 @@ export const handleKeyDown = ({
     stage,
     isEditing,
     setTool,
+    handleSelect,
     handleCopy,
     handleCut,
     handlePaste,
@@ -15,14 +16,17 @@ export const handleKeyDown = ({
 }: WindowKeyDown) => {
     if (!stage || isEditing.current) return;
 
-    e.preventDefault();
-
     const key = e.key.toLowerCase();
     const ctrlKey = e.ctrlKey || e.metaKey;
+    const shiftKey = e.shiftKey;
+    const altKey = e.altKey;
 
-    if (ctrlKey && !e.shiftKey && !e.altKey) {
+    let handled = true;
+
+    if (ctrlKey && !shiftKey && !altKey) {
         switch (key) {
             case "+":
+            case "=":
                 setCanvasZoom(stage, "zoomIn");
                 break;
             case "-":
@@ -30,6 +34,9 @@ export const handleKeyDown = ({
                 break;
             case "0":
                 setCanvasZoom(stage, "resetZoom");
+                break;
+            case "a":
+                handleSelect();
                 break;
             case "c":
                 handleCopy();
@@ -49,17 +56,28 @@ export const handleKeyDown = ({
             case "z":
                 applyRecordAction("undo");
                 break;
+            default:
+                handled = false;
         }
-        return;
-    }
-
-    if (!ctrlKey && !e.altKey && !e.shiftKey) {
+    } else if (ctrlKey && shiftKey && !altKey) {
+        switch (key) {
+            case "z":
+                applyRecordAction("redo");
+                break;
+            default:
+                handled = false;
+        }
+    } else if (!ctrlKey && !altKey && !shiftKey) {
         switch (key) {
             case "delete":
+            case "backspace":
                 handleDelete();
                 break;
             case " ":
                 setTool("panning");
+                break;
+            case "escape":
+                setTool("select");
                 break;
             case "h":
                 setTool("panning");
@@ -103,6 +121,12 @@ export const handleKeyDown = ({
             case "e":
                 setTool("eraser");
                 break;
+            default:
+                handled = false;
         }
+    } else {
+        handled = false;
     }
+
+    if (handled) e.preventDefault();
 };

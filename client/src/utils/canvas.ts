@@ -784,29 +784,54 @@ export const handleResize = ({ stage }: { stage: Konva.Stage | null }) => {
     stage.height(canvasElement.clientHeight);
 };
 
-export const handleCanvasZoom = ({ e, stage }: CanvasZoom) => {
-    const oldZoom = stage.scaleX();
-    const pointer = stage.getPointerPosition();
-    if (!pointer) return;
+export const handleCanvasWheel = ({ e, stage }: CanvasZoom) => {
+    const isMac = /Mac|iPod|iPhone|iPad/.test(navigator.platform);
+    const zoomModifier = isMac ? e.evt.metaKey : e.evt.ctrlKey;
 
-    const mousePointTo = {
-        x: (pointer.x - stage.x()) / oldZoom,
-        y: (pointer.y - stage.y()) / oldZoom,
-    };
+    if (zoomModifier) {
+        const oldZoom = stage.scaleX();
+        const pointer = stage.getPointerPosition();
+        if (!pointer) return;
 
-    let newZoom = e.evt.deltaY > 0 ? oldZoom * 1.05 : oldZoom / 1.05;
-    if (e.evt.ctrlKey) {
-        newZoom = e.evt.deltaY < 0 ? oldZoom * 1.01 : oldZoom / 1.01;
+        const mousePointTo = {
+            x: (pointer.x - stage.x()) / oldZoom,
+            y: (pointer.y - stage.y()) / oldZoom,
+        };
+
+        const isTrackPad = Math.abs(e.evt.deltaY) < 50;
+        let newZoom;
+
+        if (isTrackPad) {
+            const delta = -e.evt.deltaY * 0.01;
+            newZoom = oldZoom * (1 + delta);
+        } else {
+            const ZOOM_FACTOR = 1.1;
+            newZoom = e.evt.deltaY > 0 ? oldZoom / ZOOM_FACTOR : oldZoom * ZOOM_FACTOR;
+        }
+
+        newZoom = Math.min(Math.max(newZoom, 0.1), 10);
+        newZoom = round(newZoom);
+
+        stage.scale({ x: newZoom, y: newZoom });
+
+        const newPos = {
+            x: round(pointer.x - mousePointTo.x * newZoom),
+            y: round(pointer.y - mousePointTo.y * newZoom),
+        };
+        stage.position(newPos);
+    } else {
+        const position = stage.position();
+
+        if (e.evt.shiftKey) {
+            stage.position({
+                x: Math.round(position.x - e.evt.deltaY),
+                y: position.y,
+            });
+        } else {
+            stage.position({
+                x: position.x,
+                y: Math.round(position.y - e.evt.deltaY),
+            });
+        }
     }
-
-    newZoom = Math.min(Math.max(newZoom, 0.1), 10);
-    newZoom = round(newZoom);
-
-    stage.scale({ x: newZoom, y: newZoom });
-
-    const newPos = {
-        x: round(pointer.x - mousePointTo.x * newZoom),
-        y: round(pointer.y - mousePointTo.y * newZoom),
-    };
-    stage.position(newPos);
 };

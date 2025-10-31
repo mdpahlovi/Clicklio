@@ -96,6 +96,7 @@ export const editors = [
     { name: "Zoom Out", key: "Ctrl + -" },
     { name: "Reset Zoom", key: "Ctrl + 0" },
     { name: "Delete", key: "Delete" },
+    { name: "Select All", key: "Ctrl + A" },
     { name: "Cut", key: "Ctrl + X" },
     { name: "Copy", key: "Ctrl + C" },
     { name: "Paste", key: "Ctrl + V" },

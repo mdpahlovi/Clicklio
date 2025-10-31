@@ -257,6 +257,7 @@ export type WindowKeyDown = {
     stage: Konva.Stage | null;
     isEditing: React.RefObject<boolean>;
     setTool: (tool: Tool) => void;
+    handleSelect: () => void;
     handleCopy: () => void;
     handleCut: () => void;
     handlePaste: () => void;

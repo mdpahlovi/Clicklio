@@ -22,7 +22,7 @@ import {
     handleCanvasMouseMove,
     handleCanvasMouseUp,
     handleCanvasTransformStart,
-    handleCanvasZoom,
+    handleCanvasWheel,
     handleCreateConnection,
     handleResize,
     handleTransform,
@@ -183,8 +183,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         });
     }, 16);
 
-    const throttledZoom = useThrottledCallback(({ e, stage }: TCanvasZoom) => {
-        handleCanvasZoom({
+    const throttledWheel = useThrottledCallback(({ e, stage }: TCanvasZoom) => {
+        handleCanvasWheel({
             e,
             stage,
         });
@@ -420,7 +420,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
         konva.stage.on("wheel", (e) => {
             e.evt.preventDefault();
-            throttledZoom({ e, stage: konva.stage });
+            throttledWheel({ e, stage: konva.stage });
         });
 
         konva.stage.on("scaleXChange", (e: any) => {
@@ -441,7 +441,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             throttledMouseMove.cancel();
             throttledDragMove.cancel();
             throttledTransform.cancel();
-            throttledZoom.cancel();
+            throttledWheel.cancel();
             throttledResize.cancel();
             throttledKeyDown.cancel();
         };

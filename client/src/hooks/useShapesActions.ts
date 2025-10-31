@@ -8,7 +8,7 @@ import type Konva from "konva";
 import { NoClipboard } from "@/constants/config";
 import { CImage } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { getLayer, getNodes, setTransformer } from "@/utils/utils";
+import { getCanvasNodes, getLayer, getNodes, setTransformer } from "@/utils/utils";
 
 type ShapesActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
@@ -224,6 +224,16 @@ export function useShapesActions({ stageRef, connectorRef, trRef, arRef, throttl
         deleteShapes(selectedShapes);
     }, []);
 
+    const handleSelect = useCallback(() => {
+        const stage = stageRef.current;
+        const tr = trRef.current;
+        const ar = arRef.current;
+        if (!stage || !tr || !ar) return;
+        const nodes = getCanvasNodes(stage);
+
+        setTransformer(tr, ar, nodes, setSelectedNode);
+    }, []);
+
     const handleImageUpload = useCallback(() => {
         const stage = stageRef.current;
         const tr = trRef.current;
@@ -310,6 +320,7 @@ export function useShapesActions({ stageRef, connectorRef, trRef, arRef, throttl
         handlePaste,
         handleDuplicate,
         handleDelete,
+        handleSelect,
         handleImageUpload,
     };
 }
