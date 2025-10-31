@@ -23,7 +23,7 @@ export class Connector {
     }
 
     setConnection(line: Konva.Shape, { shape, point }: SnappedShape) {
-        if (!(line instanceof Konva.Line || line instanceof Konva.Arrow)) return;
+        if (!(line instanceof Konva.Line)) return;
 
         const end = this.getConnectionEnd(line, shape, point);
 
@@ -99,7 +99,7 @@ export class Connector {
             line = this._stage.findOne(`#${lineId}`);
         }
 
-        if (!(line instanceof Konva.Line || line instanceof Konva.Arrow)) return;
+        if (!(line instanceof Konva.Line)) return;
 
         const entries = [
             { end: "source" as const, data: source },
@@ -112,11 +112,11 @@ export class Connector {
             let shapeConnections = this._shapeConnections.get(data.shapeId);
             if (!shapeConnections) {
                 shapeConnections = new Set();
-                const shape = this._stage.findOne(`#${data.shapeId}`);
+                const shape = this._stage.findOne<Konva.Shape>(`#${data.shapeId}`);
                 if (!shape) return;
                 this._shapeConnections.set(shape.id(), shapeConnections);
-                this.setShapeEventListener(shape as Konva.Shape);
-                this.updatePosition(line, end, shape as Konva.Shape, data.point);
+                this.setShapeEventListener(shape);
+                this.updatePosition(line, end, shape, data.point);
             }
             shapeConnections.add(line.id());
         }
@@ -222,13 +222,13 @@ export class Connector {
     }
 
     setShapeEventListener(shape: Konva.Shape) {
-        shape.on("dragmove.connector transform.connector", () => {
+        shape.on("dragmove transform", () => {
             this.update(shape);
         });
     }
 
     destroy(shape: Konva.Shape) {
-        if (shape instanceof Konva.Line || shape instanceof Konva.Arrow) {
+        if (shape instanceof Konva.Line) {
             const connection = this._connections.get(shape.id());
             if (!connection) return;
 
@@ -260,7 +260,6 @@ export class Connector {
                 this._stage.fire("create:connection", { target: connection, local: true });
             }
 
-            shape.off(".connector");
             this._shapeConnections.delete(shape.id());
         }
     }

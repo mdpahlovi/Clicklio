@@ -2,7 +2,7 @@ import React, { useCallback, useRef } from "react";
 import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
-import type { Anchor, Text, Transformer } from "@/constants/konva";
+import type { Anchor, Connector, Text, Transformer } from "@/constants/konva";
 import type { BuildRecord, CurrentObject, ShapeEvent } from "@/types";
 import type Konva from "konva";
 import { NoClipboard } from "@/constants/config";
@@ -12,6 +12,7 @@ import { getLayer, getNodes, setTransformer } from "@/utils/utils";
 
 type ShapesActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
+    connectorRef: React.RefObject<Connector | null>;
     trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
@@ -20,7 +21,7 @@ type ShapesActionsProps = {
 
 export type EditProps = { attr: keyof CurrentObject; value: string };
 
-export function useShapesActions({ stageRef, trRef, arRef, throttleSyncShape, handleBuildRecord }: ShapesActionsProps) {
+export function useShapesActions({ stageRef, connectorRef, trRef, arRef, throttleSyncShape, handleBuildRecord }: ShapesActionsProps) {
     const setTool = useCanvasStore((state) => state.setTool);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
@@ -164,12 +165,14 @@ export function useShapesActions({ stageRef, trRef, arRef, throttleSyncShape, ha
     }, []);
 
     const deleteShapes = useCallback((shapes: Array<Konva.Shape>) => {
+        const connector = connectorRef.current;
         const tr = trRef.current;
         const ar = arRef.current;
-        if (!tr || !ar || !shapes.length) return;
+        if (!connector || !tr || !ar || !shapes.length) return;
 
         shapes.forEach((shape) => {
             shape.destroy();
+            connector.destroy(shape);
             throttleSyncShape({
                 type: "DELETE",
                 shapeId: shape.id(),

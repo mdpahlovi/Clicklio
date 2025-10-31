@@ -148,10 +148,10 @@ export const createNote = (pointer: Vector2d) => {
     });
 };
 
-export const createSpecificShape = (shape: Tool, pointer: Vector2d, pressure: number = 0.5) => {
+export const createSpecificShape = (tool: Tool, pointer: Vector2d, pressure: number = 0.5) => {
     const { fill, stroke } = getRandomColor();
 
-    switch (shape) {
+    switch (tool) {
         case "rect":
             return createRectangle(pointer, fill, stroke);
 
@@ -181,18 +181,18 @@ export const createSpecificShape = (shape: Tool, pointer: Vector2d, pressure: nu
     }
 };
 
-export const updateSpecificShape = (shape: Tool, startPoint: Vector2d, pointer: Vector2d, object: Konva.Shape, shiftKey: boolean) => {
+export const updateSpecificShape = (tool: Tool, startPoint: Vector2d, pointer: Vector2d, shape: Konva.Shape, shiftKey: boolean) => {
     const x = Math.min(startPoint.x, pointer.x);
     const y = Math.min(startPoint.y, pointer.y);
     const width = Math.abs(pointer.x - startPoint.x);
     const height = Math.abs(pointer.y - startPoint.y);
 
-    switch (shape) {
+    switch (tool) {
         case "rect":
         case "diamond":
         case "triangle":
         case "circle": {
-            object.setAttrs({
+            shape.setAttrs({
                 x,
                 y,
                 width: shiftKey ? Math.max(width, height) : width,
@@ -202,7 +202,8 @@ export const updateSpecificShape = (shape: Tool, startPoint: Vector2d, pointer: 
         }
         case "line":
         case "arrow": {
-            const [...points] = (object as Konva.Line).points();
+            if (!(shape instanceof Konva.Line)) return;
+            const [...points] = shape.points();
 
             let endX = pointer.x;
             let endY = pointer.y;
@@ -218,11 +219,12 @@ export const updateSpecificShape = (shape: Tool, startPoint: Vector2d, pointer: 
                 }
             }
 
-            (object as Konva.Line).points([points[0], points[1], endX, endY]);
+            shape.points([points[0], points[1], endX, endY]);
             break;
         }
         case "path": {
-            (object as Freehand).setPoints([pointer.x, pointer.y, 0.5]);
+            if (!(shape instanceof Freehand)) return;
+            shape.setPoints([pointer.x, pointer.y, 0.5]);
             break;
         }
     }

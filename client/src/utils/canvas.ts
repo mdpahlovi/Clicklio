@@ -253,6 +253,7 @@ export const handleCanvasMouseUp = ({
         erasableShapes.forEach((shape) => {
             shape.destroy();
             shape.opacity(1);
+            connector.destroy(shape);
             throttleSyncShape({
                 type: "DELETE",
                 shapeId: shape.id(),
@@ -291,6 +292,7 @@ export const handleCanvasMouseUp = ({
             }
         } else {
             shape.destroy();
+            connector.destroy(shape);
             throttleSyncShape({
                 type: "DELETE",
                 shapeId: shape.id(),
@@ -423,29 +425,28 @@ export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.
     const line = e.target?.line;
     const source = e.target?.source || null;
     const target = e.target?.target || null;
+    if (!(line instanceof Konva.Line)) return;
 
-    if (line instanceof Konva.Line || line instanceof Konva.Arrow) {
-        let event: ConnectionEvent;
-        if (source || target) {
-            event = {
-                type: "CREATE",
-                connectionId: line.id(),
-                connectionData: { lineId: line.id(), source, target },
-            };
-        } else {
-            event = {
-                type: "DELETE",
-                connectionId: line.id(),
-                connectionData: null,
-            };
-        }
+    let event: ConnectionEvent;
+    if (source || target) {
+        event = {
+            type: "CREATE",
+            connectionId: line.id(),
+            connectionData: { lineId: line.id(), source, target },
+        };
+    } else {
+        event = {
+            type: "DELETE",
+            connectionId: line.id(),
+            connectionData: null,
+        };
+    }
 
-        syncDbConnection({ event });
+    syncDbConnection({ event });
 
-        const room = roomRef.current;
-        if (!e.local && socket.connected && room) {
-            socket.emit("create:connection", { room, event });
-        }
+    const room = roomRef.current;
+    if (!e.local && socket.connected && room) {
+        socket.emit("create:connection", { room, event });
     }
 };
 
@@ -467,7 +468,7 @@ export const handleCanvasDragStart = ({
         tNode = ar.getLine()!;
     }
 
-    if (tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) {
+    if (tNode instanceof Konva.Line) {
         connector.removeConnection(tNode, ar.getActiveAnchor());
     }
 
@@ -645,7 +646,7 @@ export const handleTransform = ({ tr, selectedShapesRef, throttleSyncShape }: Ca
     const activeAnchor = tr.getActiveAnchor();
 
     shapes.forEach((shape) => {
-        if (shape instanceof Konva.Line || shape instanceof Konva.Arrow) {
+        if (shape instanceof Konva.Line) {
             const points = shape.points();
             const x = shape.x();
             const y = shape.y();
@@ -739,17 +740,17 @@ export const renderShape = ({ stage, connector, event, nodes }: RenderShape) => 
             nodes.push(shape);
         }
     } else if (event.type === "UPDATE" && event.shapeData) {
-        const shape = layer.findOne(`#${event.shapeId}`);
+        const shape = layer.findOne<Konva.Shape>(`#${event.shapeId}`);
         if (shape) {
             shape.setAttrs({ ...defaultAttrs[shape.className], ...event.shapeData.attrs });
-            connector.update(shape as Konva.Shape);
+            connector.update(shape);
             nodes.push(shape);
         }
     } else if (event.type === "DELETE") {
-        const shape = layer.findOne(`#${event.shapeId}`);
+        const shape = layer.findOne<Konva.Shape>(`#${event.shapeId}`);
         if (shape) {
             shape.destroy();
-            connector.destroy(shape as Konva.Shape);
+            connector.destroy(shape);
             nodes.push(shape);
         }
     }

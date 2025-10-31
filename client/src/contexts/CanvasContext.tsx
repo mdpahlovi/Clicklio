@@ -136,6 +136,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
     const shapesActions = useShapesActions({
         stageRef,
+        connectorRef,
         trRef,
         arRef,
         throttleSyncShape,

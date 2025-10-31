@@ -151,7 +151,7 @@ export const setTransformer = (
         const node = nodes[0];
         if (node instanceof Konva.Group) return;
 
-        if (node instanceof Konva.Line || node instanceof Konva.Arrow) {
+        if (node instanceof Konva.Line) {
             tr.setNodes([]);
             ar.setLine(node);
         } else {
@@ -254,7 +254,7 @@ export function getNodesPoints(stage: Konva.Stage, tNode: Konva.Shape): NodePoin
     for (const node of getCanvasNodes(stage)) {
         if (Object.is(node, tNode) || NoSnapping.has(node.className)) continue;
 
-        if (node instanceof Konva.Line || node instanceof Konva.Arrow) {
+        if (node instanceof Konva.Line) {
             const points = node.points();
             const x = node.x();
             const y = node.y();
@@ -316,7 +316,7 @@ export function getClosePoints(nodePoints: NodePoints, stage: Konva.Stage, tNode
 
         tNodeVPoints.push({ guide: x, offset: 0 });
         tNodeHPoints.push({ guide: y, offset: 0 });
-    } else if (tNode instanceof Konva.Line || tNode instanceof Konva.Arrow) {
+    } else if (tNode instanceof Konva.Line) {
         const points = tNode.points();
         const x = tNode.x();
         const y = tNode.y();
