@@ -18,7 +18,7 @@ import type {
     RenderShape,
 } from "@/types";
 import { guideLineConfig, selectRectConfig } from "@/constants";
-import { NoClipboard, defaultAttrs } from "@/constants/config";
+import { ForceRender, NoClipboard, defaultAttrs } from "@/constants/config";
 import { Anchor, ConnectionPoint, Connector, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { syncDbConnection } from "@/utils/shapesDB";
@@ -372,6 +372,7 @@ export const handleCanvasEditorInput = ({ e, isEditing, throttleSyncShape }: Can
             type: "UPDATE",
             shapeId,
             shapeData,
+            forceRender: ForceRender.has(tNode.className),
         });
     }
 };
@@ -488,7 +489,7 @@ export const handleCanvasDragStart = ({
     }
 
     if (nodePointsRef.current === null) {
-        nodePointsRef.current = getNodesPoints(stage, tNode);
+        nodePointsRef.current = getNodesPoints(stage, tNode, connector.getConnection(tNode));
     }
 
     setSelectedNode(null);
@@ -750,6 +751,9 @@ export const renderShape = ({ stage, connector, event, nodes }: RenderShape) => 
             shape.setAttrs({ ...defaultAttrs[shape.className], ...event.shapeData.attrs });
             connector.update(shape);
             nodes.push(shape);
+            if (shape instanceof Note && event.forceRender) {
+                shape._renderNote();
+            }
         }
     } else if (event.type === "DELETE") {
         const shape = layer.findOne<Konva.Shape>(`#${event.shapeId}`);

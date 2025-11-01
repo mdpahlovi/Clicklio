@@ -270,6 +270,7 @@ export type ShapeEvent = {
     type: Action;
     shapeId: string;
     shapeData: Record<string, any> | null;
+    forceRender?: boolean;
 };
 
 export type ConnectionEvent = {

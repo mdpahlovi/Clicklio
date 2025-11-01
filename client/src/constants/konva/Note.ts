@@ -14,6 +14,7 @@ export class Note extends Konva.Shape<NoteConfig> {
     _boundHandleClick: ((e: MouseEvent) => void) | null = null;
     _boundHandleEscape: ((e: KeyboardEvent) => void) | null = null;
     _boundHandleInput: (() => void) | null = null;
+    _debounceTimer: NodeJS.Timeout | null = null;
 
     constructor(config?: NoteConfig) {
         super(config);
@@ -76,12 +77,33 @@ export class Note extends Konva.Shape<NoteConfig> {
         }
     };
 
+    _renderNote() {
+        if (!this._nodeElement || !this._quillInstance) return;
+
+        this._quillInstance.setContents(this.getAttr("text"));
+    }
+
+    _insertText() {
+        if (!this._nodeElement || !this._quillInstance) return;
+
+        this.setAttrs({
+            text: this._quillInstance.getContents().ops,
+        });
+
+        this.getStage()?._fire("editor:input", { target: this });
+    }
+
     _handleInput() {
         if (!this._nodeElement || !this._quillInstance) return;
 
-        this.setAttr("text", this._quillInstance.getContents().ops);
+        if (this._debounceTimer) {
+            clearTimeout(this._debounceTimer);
+        }
 
-        this.getStage()?._fire("editor:input", { target: this });
+        this._debounceTimer = setTimeout(() => {
+            this._insertText();
+            this._debounceTimer = null;
+        }, 500);
     }
 
     _showEditor() {
@@ -90,7 +112,7 @@ export class Note extends Konva.Shape<NoteConfig> {
         const stage = this.getStage();
         if (!stage) return;
 
-        this._quillInstance.setContents(this.getAttr("text") || []);
+        this._quillInstance.setContents(this.getAttr("text"));
 
         this.hide();
 
@@ -124,6 +146,14 @@ export class Note extends Konva.Shape<NoteConfig> {
     _hideEditor(key: "click" | "esc") {
         if (!this._nodeElement) return;
 
+        if (this._debounceTimer) {
+            clearTimeout(this._debounceTimer);
+            this._debounceTimer = null;
+        }
+
+        this._insertText();
+        this._renderNote();
+
         this.show();
 
         const module = this._quillInstance?.getModule("toolbar");
@@ -147,10 +177,19 @@ export class Note extends Konva.Shape<NoteConfig> {
             document.addEventListener("keydown", this._boundHandleEscape!);
         }, 100);
 
-        this._quillInstance?.on("text-change", this._boundHandleInput);
+        this._quillInstance?.on("text-change", (_, __, source) => {
+            if (source === "user") {
+                this._handleInput();
+            }
+        });
     }
 
     _removeEventListeners() {
+        if (this._debounceTimer) {
+            clearTimeout(this._debounceTimer);
+            this._debounceTimer = null;
+        }
+
         if (this._boundHandleClick) {
             document.removeEventListener("mousedown", this._boundHandleClick);
             this._boundHandleClick = null;
@@ -169,6 +208,11 @@ export class Note extends Konva.Shape<NoteConfig> {
     }
 
     destroy() {
+        if (this._debounceTimer) {
+            clearTimeout(this._debounceTimer);
+            this._debounceTimer = null;
+        }
+
         this._removeEventListeners();
 
         if (this._nodeElement) {

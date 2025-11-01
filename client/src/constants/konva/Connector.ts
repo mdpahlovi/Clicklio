@@ -13,13 +13,32 @@ type Connection = {
     } | null;
 };
 
+type ShapeConnection = {
+    shape: Konva.Shape;
+    connections: Set<string>;
+};
+
 export class Connector {
     _stage: Konva.Stage;
     _connections: Map<string, Connection> = new Map();
-    _shapeConnections: Map<string, Set<string>> = new Map();
+    _shapeConnections: Map<string, ShapeConnection> = new Map();
 
     constructor(stage: Konva.Stage) {
         this._stage = stage;
+    }
+
+    getConnection(shape: Konva.Shape) {
+        const shapeConnection = this._shapeConnections.get(shape.id());
+        if (!shapeConnection) return [];
+
+        const line = [];
+        for (const lineId of shapeConnection.connections) {
+            const connection = this._connections.get(lineId);
+            if (!connection) continue;
+            line.push(connection.line);
+        }
+
+        return line;
     }
 
     setConnection(line: Konva.Shape, { shape, point }: SnappedShape) {
@@ -41,13 +60,13 @@ export class Connector {
 
         connection[end] = { shapeId: shape.id(), point };
 
-        let shapeConnections = this._shapeConnections.get(shape.id());
-        if (!shapeConnections) {
-            shapeConnections = new Set();
-            this._shapeConnections.set(shape.id(), shapeConnections);
+        let shapeConnection = this._shapeConnections.get(shape.id());
+        if (!shapeConnection) {
+            shapeConnection = { shape, connections: new Set() };
+            this._shapeConnections.set(shape.id(), shapeConnection);
             this.setShapeEventListener(shape);
         }
-        shapeConnections.add(line.id());
+        shapeConnection.connections.add(line.id());
 
         this.updatePosition(line, end, shape, point);
 
@@ -79,11 +98,11 @@ export class Connector {
 
         const shapeId = connection[end].shapeId;
 
-        const shapeConnections = this._shapeConnections.get(shapeId);
-        if (shapeConnections) {
-            shapeConnections.delete(lineId);
+        const shapeConnection = this._shapeConnections.get(shapeId);
+        if (shapeConnection) {
+            shapeConnection.connections.delete(lineId);
 
-            if (shapeConnections.size === 0) {
+            if (shapeConnection.connections.size === 0) {
                 this._shapeConnections.delete(shapeId);
             }
         }
@@ -109,16 +128,16 @@ export class Connector {
         for (const { end, data } of entries) {
             if (!data) continue;
 
-            let shapeConnections = this._shapeConnections.get(data.shapeId);
-            if (!shapeConnections) {
-                shapeConnections = new Set();
+            let shapeConnection = this._shapeConnections.get(data.shapeId);
+            if (!shapeConnection) {
                 const shape = this._stage.findOne<Konva.Shape>(`#${data.shapeId}`);
                 if (!shape) return;
-                this._shapeConnections.set(shape.id(), shapeConnections);
+                shapeConnection = { shape, connections: new Set() };
+                this._shapeConnections.set(shape.id(), shapeConnection);
                 this.setShapeEventListener(shape);
                 this.updatePosition(line, end, shape, data.point);
             }
-            shapeConnections.add(line.id());
+            shapeConnection.connections.add(line.id());
         }
 
         this._connections.set(lineId, { line, source, target });
@@ -134,10 +153,10 @@ export class Connector {
     }
 
     update(shape: Konva.Shape) {
-        const lineIds = this._shapeConnections.get(shape.id());
-        if (!lineIds) return;
+        const shapeConnection = this._shapeConnections.get(shape.id());
+        if (!shapeConnection) return;
 
-        for (const lineId of lineIds) {
+        for (const lineId of shapeConnection.connections) {
             const connection = this._connections.get(lineId);
             if (!connection) continue;
 
@@ -238,10 +257,10 @@ export class Connector {
 
             this._stage.fire("create:connection", { target: connection });
         } else {
-            const lineIds = this._shapeConnections.get(shape.id());
-            if (!lineIds) return;
+            const shapeConnection = this._shapeConnections.get(shape.id());
+            if (!shapeConnection) return;
 
-            for (const lineId of lineIds) {
+            for (const lineId of shapeConnection.connections) {
                 const connection = this._connections.get(lineId);
                 if (!connection) continue;
 
