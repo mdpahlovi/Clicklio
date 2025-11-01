@@ -410,8 +410,8 @@ export function hideGuideLines(vL: Konva.Line, hL: Konva.Line) {
     hL.visible(false);
 }
 
-export function getSnappedShape(shape: Konva.Shape, snappedPoint: SnappedPoint): SnappedShape | null {
-    if (!NoConnection.has(shape.className) && !shape.name().includes("anchor_")) return null;
+export function getSnappedShape(tNode: Konva.Shape, snappedPoint: SnappedPoint): SnappedShape | null {
+    if (!NoConnection.has(tNode.className) && !tNode.name().includes("anchor_")) return null;
     if (!snappedPoint.vPoints?.length || !snappedPoint.hPoints?.length) return null;
 
     const { vPoints, hPoints } = snappedPoint;

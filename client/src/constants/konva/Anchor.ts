@@ -12,7 +12,7 @@ export class Anchor extends Konva.Group {
     setLine(line: Konva.Line | null) {
         if (line) {
             this._line = line;
-            this._createAnchors();
+            this._createElements();
         } else {
             this._line = undefined;
             this.destroyChildren();
@@ -27,7 +27,7 @@ export class Anchor extends Konva.Group {
         return this._movingAnchorName;
     }
 
-    _createAnchors() {
+    _createElements() {
         const line = this._line;
         if (!line) return;
 

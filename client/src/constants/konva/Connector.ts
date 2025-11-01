@@ -68,12 +68,14 @@ export class Connector {
         }
         shapeConnection.connections.add(line.id());
 
-        this.updatePosition(line, end, shape, point);
+        this.updatePosition(line.id());
 
         this._stage.fire("create:connection", { target: connection });
     }
 
-    removeConnection(line: Konva.Line, end?: "source" | "target") {
+    removeConnection(line: Konva.Shape, end?: "source" | "target") {
+        if (!(line instanceof Konva.Line)) return;
+
         const connection = this._connections.get(line.id());
         if (!connection) return;
 
@@ -120,12 +122,7 @@ export class Connector {
 
         if (!(line instanceof Konva.Line)) return;
 
-        const entries = [
-            { end: "source" as const, data: source },
-            { end: "target" as const, data: target },
-        ];
-
-        for (const { end, data } of entries) {
+        for (const data of [source, target]) {
             if (!data) continue;
 
             let shapeConnection = this._shapeConnections.get(data.shapeId);
@@ -135,12 +132,13 @@ export class Connector {
                 shapeConnection = { shape, connections: new Set() };
                 this._shapeConnections.set(shape.id(), shapeConnection);
                 this.setShapeEventListener(shape);
-                this.updatePosition(line, end, shape, data.point);
             }
             shapeConnection.connections.add(line.id());
         }
 
         this._connections.set(lineId, { line, source, target });
+
+        this.updatePosition(lineId);
     }
 
     deleteConnection(lineId: string) {
@@ -157,34 +155,34 @@ export class Connector {
         if (!shapeConnection) return;
 
         for (const lineId of shapeConnection.connections) {
-            const connection = this._connections.get(lineId);
-            if (!connection) continue;
-
-            const { line, source, target } = connection;
-
-            if (source?.shapeId === shape.id()) {
-                this.updatePosition(line, "source", shape, source.point);
-            }
-
-            if (target?.shapeId === shape.id()) {
-                this.updatePosition(line, "target", shape, target.point);
-            }
+            this.updatePosition(lineId);
         }
     }
 
-    updatePosition(line: Konva.Line, end: "source" | "target", shape: Konva.Shape, point: CPointType) {
-        const points = line.points();
-        const cPoint = this.getPosition(line, shape, point);
+    updatePosition(lineId: string) {
+        const connection = this._connections.get(lineId);
+        if (!connection) return;
 
-        if (end === "source") {
-            points[0] = cPoint.x;
-            points[1] = cPoint.y;
-        } else {
-            points[points.length - 2] = cPoint.x;
-            points[points.length - 1] = cPoint.y;
-        }
+        const points = connection.line.points();
 
-        line.points(points);
+        const sourcePoint = this.getConnectionPoint(connection.line, { x: points[0], y: points[1] }, connection.source);
+        const targetPoint = this.getConnectionPoint(connection.line, { x: points[2], y: points[3] }, connection.target);
+
+        connection.line.points([sourcePoint.x, sourcePoint.y, targetPoint.x, targetPoint.y]);
+    }
+
+    private getConnectionPoint(
+        line: Konva.Line,
+        fallbackPos: { x: number; y: number },
+        connection?: { shapeId: string; point: CPointType } | null
+    ): { x: number; y: number; point?: CPointType } {
+        if (!connection) return fallbackPos;
+
+        const shape = this._shapeConnections.get(connection.shapeId)?.shape;
+        if (!shape) return fallbackPos;
+
+        const pos = this.getPosition(line, shape, connection.point);
+        return { x: pos.x, y: pos.y, point: connection.point };
     }
 
     getPosition(line: Konva.Line, shape: Konva.Shape, point: CPointType) {
@@ -225,11 +223,11 @@ export class Connector {
 
         const sourceX = points[0];
         const sourceY = points[1];
-        const sourceDistance = Math.sqrt(Math.pow(sourceX - cPoint.x, 2) + Math.pow(sourceY - cPoint.y, 2));
+        const sourceDistance = Math.hypot(sourceX - cPoint.x, sourceY - cPoint.y);
 
         const targetX = points[points.length - 2];
         const targetY = points[points.length - 1];
-        const targetDistance = Math.sqrt(Math.pow(targetX - cPoint.x, 2) + Math.pow(targetY - cPoint.y, 2));
+        const targetDistance = Math.hypot(targetX - cPoint.x, targetY - cPoint.y);
 
         if (sourceDistance <= radius) {
             return "source";

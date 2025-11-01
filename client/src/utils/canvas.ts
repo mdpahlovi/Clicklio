@@ -472,9 +472,6 @@ export const handleCanvasDragStart = ({
 
     if (tNode.name().includes("anchor_")) {
         tNode = ar.getLine()!;
-    }
-
-    if (tNode instanceof Konva.Line) {
         connector.removeConnection(tNode, ar.getActiveAnchor());
     }
 
