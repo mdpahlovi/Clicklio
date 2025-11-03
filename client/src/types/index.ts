@@ -197,6 +197,7 @@ export type CanvasDragStart = {
 
 export type CanvasDragMove = {
     e: Konva.KonvaEventObject<any>;
+    tr: Transformer;
     ar: Anchor;
     sl: SnapLine;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;

@@ -41,6 +41,7 @@ type TCanvasMouseMove = {
 
 type TCanvasDragMove = {
     e: Konva.KonvaEventObject<any>;
+    tr: Transformer;
     ar: Anchor;
     sl: SnapLine;
 };
@@ -152,9 +153,10 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         });
     }, 16);
 
-    const throttledDragMove = useThrottledCallback(({ e, ar, sl }: TCanvasDragMove) => {
+    const throttledDragMove = useThrottledCallback(({ e, tr, ar, sl }: TCanvasDragMove) => {
         handleCanvasDragMove({
             e,
+            tr,
             ar,
             sl,
             selectedShapesRef,
@@ -347,6 +349,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.stage.on("dragmove", (e) => {
             throttledDragMove({
                 e,
+                tr: konva.tr,
                 ar: konva.ar,
                 sl: konva.sl,
             });

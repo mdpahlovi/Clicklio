@@ -491,16 +491,13 @@ export const handleCanvasDragMove = ({ e, ar, sl, selectedShapesRef, snapHelperR
     let tNode = e.target;
 
     if (shapes.length === 1 && snapHelper) {
-        const snapPoints = snapHelper.detectSnapPoints(tNode);
-        if (snapPoints) {
-            tNode.position(snapPoints);
-        }
+        const { x, y } = snapHelper.detectSnapPoints(tNode);
+        x.offset.min && tNode.x(tNode.x() + x.offset.min);
+        y.offset.min && tNode.y(tNode.y() + y.offset.min);
 
-        const linePoints = snapHelper.deleteLinePoints();
+        const { snapLines } = snapHelper.detectLinePoints(tNode);
         sl.removeChildren();
-        if (linePoints.length) {
-            linePoints.forEach((points) => sl.setLine(points));
-        }
+        snapLines.forEach(({ start, end }) => sl.setLine([start.x, start.y, end.x, end.y]));
     }
 
     if (tNode.name().includes("anchor_")) {
