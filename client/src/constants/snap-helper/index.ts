@@ -3,25 +3,24 @@ import { SnapPosition } from "./types";
 import { Utils } from "./utils";
 import type { SnapLine, SnapResult, SorbResult } from "./types";
 import type Konva from "konva";
-import type { Transformer } from "@/constants/konva";
 import { getCanvasNodes } from "@/utils/utils";
 import { NoSnapping } from "@/constants/config";
 
 export class SnapHelper {
-    private stage: Konva.Stage;
-    private snapTolerance: number;
-    private xAxisLines: Array<SnapLine> = [];
-    private yAxisLines: Array<SnapLine> = [];
+    stage: Konva.Stage;
+    snapTolerance: number;
+    xAxisLines: Array<SnapLine> = [];
+    yAxisLines: Array<SnapLine> = [];
 
-    constructor(stage: Konva.Stage, nodes: Array<Konva.Shape | Konva.Group | Transformer>, snapTolerance: number = 5) {
+    constructor(stage: Konva.Stage, nodes: Array<Konva.Node>, snapTolerance: number = 5) {
         this.stage = stage;
         this.snapTolerance = snapTolerance / stage.scaleX();
 
         for (const node of getCanvasNodes(this.stage)) {
             if (NoSnapping.has(node.className)) continue;
-            if (nodes.includes(node as Konva.Shape)) continue;
+            if (nodes.includes(node)) continue;
 
-            const boundingBox = new BoundingBox(node);
+            const boundingBox = new BoundingBox(this.stage, node);
             this.xAxisLines.push(...boundingBox.getXAxisLines());
             this.yAxisLines.push(...boundingBox.getYAxisLines());
         }
@@ -30,8 +29,8 @@ export class SnapHelper {
         this.yAxisLines = Utils.mergeYAxisLines(this.yAxisLines);
     }
 
-    detectSnapPoints(tNode: Konva.Shape | Konva.Group | Transformer): SorbResult {
-        const boundingBox = new BoundingBox(tNode);
+    detectSnapPoints(tNode: Konva.Node): SorbResult {
+        const boundingBox = new BoundingBox(this.stage, tNode);
 
         const xAxisSorb = Utils.calcDeltaX(boundingBox, this.yAxisLines, this.snapTolerance);
         const yAxisSorb = Utils.calcDeltaY(boundingBox, this.xAxisLines, this.snapTolerance);
@@ -42,7 +41,7 @@ export class SnapHelper {
         };
     }
 
-    detectLinePoints(tNode: Konva.Shape | Konva.Group | Transformer): SnapResult {
+    detectLinePoints(tNode: Konva.Node): SnapResult {
         const xAxisSnapLines: Array<SnapLine> = [];
         const yAxisSnapLines: Array<SnapLine> = [];
 
@@ -58,7 +57,7 @@ export class SnapHelper {
             [SnapPosition.END]: null,
         };
 
-        const boundingBox = new BoundingBox(tNode);
+        const boundingBox = new BoundingBox(this.stage, tNode);
 
         this.xAxisLines.forEach((h) => {
             xAxisSnapLines.push(...boundingBox.getRelativeXAxisLine(h));

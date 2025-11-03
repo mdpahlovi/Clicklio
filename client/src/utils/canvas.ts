@@ -18,7 +18,7 @@ import type {
     RenderShape,
 } from "@/types";
 import { selectRectConfig } from "@/constants";
-import { ForceRender, NoClipboard, defaultAttrs } from "@/constants/config";
+import { ForceRender, NoClipboard, NoSnapping, defaultAttrs } from "@/constants/config";
 import { Anchor, ConnectionPoint, Connector, Freehand, GridView, Note, SnapLine, Text, Transformer } from "@/constants/konva";
 import { SnapHelper } from "@/constants/snap-helper";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
@@ -449,6 +449,7 @@ export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.
 export const handleCanvasDragStart = ({
     e,
     stage,
+    tr,
     ar,
     connector,
     selectedShapesRef,
@@ -456,9 +457,14 @@ export const handleCanvasDragStart = ({
     snapHelperRef,
     setSelectedNode,
 }: CanvasDragStart) => {
-    if (e.target instanceof Konva.Stage) return;
+    if (!(e.target instanceof Konva.Shape)) return;
 
     let tNode = e.target;
+
+    if (!getNodes(tr, ar).includes(tNode)) {
+        setTransformer(tr, ar, [tNode]);
+        setSelectedNode(null);
+    }
 
     if (tNode.name().includes("anchor_")) {
         tNode = ar.getLine()!;
@@ -476,28 +482,31 @@ export const handleCanvasDragStart = ({
     }
 
     if (snapHelperRef.current === null) {
-        snapHelperRef.current = new SnapHelper(stage, [tNode, ...connector.getConnection(tNode)]);
+        const nodes = tr.getNodes().length ? tr.getNodes() : [tNode];
+        if (nodes.length === 1 && NoSnapping.has(nodes[0].className)) return;
+        snapHelperRef.current = new SnapHelper(stage, nodes);
     }
-
-    setSelectedNode(null);
 };
 
-export const handleCanvasDragMove = ({ e, ar, sl, selectedShapesRef, snapHelperRef, throttleSyncShape }: CanvasDragMove) => {
-    if (e.target instanceof Konva.Stage || e.target instanceof Transformer) return;
-    if (!selectedShapesRef.current.length) return;
+export const handleCanvasDragMove = ({ e, tr, ar, sl, snapHelperRef, throttleSyncShape }: CanvasDragMove) => {
+    if (!(e.target instanceof Konva.Shape)) return;
 
-    const shapes = selectedShapesRef.current;
     const snapHelper = snapHelperRef.current;
     let tNode = e.target;
 
-    if (shapes.length === 1 && snapHelper) {
-        const { x, y } = snapHelper.detectSnapPoints(tNode);
-        x.offset.min && tNode.x(tNode.x() + x.offset.min);
-        y.offset.min && tNode.y(tNode.y() + y.offset.min);
+    if (snapHelper) {
+        const nodes = tr.getNodes().length ? tr.getNodes() : [tNode];
+        const sNode = tr.getNodes().length ? tr : tNode;
 
-        const { snapLines } = snapHelper.detectLinePoints(tNode);
+        const { x, y } = snapHelper.detectSnapPoints(sNode);
+        nodes.forEach((node) => {
+            x.offset.min && node.x(node.x() + x.offset.min);
+            y.offset.min && node.y(node.y() + y.offset.min);
+        });
+
+        const { snapLines } = snapHelper.detectLinePoints(sNode);
         sl.removeChildren();
-        snapLines.forEach(({ start, end }) => sl.setLine([start.x, start.y, end.x, end.y]));
+        snapLines.forEach((line) => sl.setLine(line));
     }
 
     if (tNode.name().includes("anchor_")) {
@@ -559,10 +568,20 @@ export const handleCanvasDragEnd = ({
     prevRecordRef.current = [];
     snapHelperRef.current = null;
 
-    if (shapes.length === 1) setTransformer(tr, ar, shapes, setSelectedNode);
+    setTransformer(tr, ar, shapes, setSelectedNode);
 };
 
-export const handleCanvasTransformStart = ({ tr, ar, selectedShapesRef, prevRecordRef, setSelectedNode }: CanvasTransformStart) => {
+export const handleCanvasTransformStart = ({
+    stage,
+    tr,
+    ar,
+    selectedShapesRef,
+    prevRecordRef,
+    snapHelperRef,
+    setSelectedNode,
+}: CanvasTransformStart) => {
+    setSelectedNode(null);
+
     const nodes = getNodes(tr, ar);
 
     nodes.forEach((node) => {
@@ -577,14 +596,37 @@ export const handleCanvasTransformStart = ({ tr, ar, selectedShapesRef, prevReco
         }
     });
 
-    setSelectedNode(null);
+    const snapHelper = new SnapHelper(stage, nodes);
+    snapHelperRef.current = snapHelper;
+
+    tr.anchorDragBoundFunc((_, newPos) => {
+        let newX = newPos.x;
+        let newY = newPos.y;
+        const { x, y } = snapHelper.detectSnapPoints(tr);
+
+        if (y.absolute.start && Math.abs(newY - y.absolute.start) <= snapHelper.snapTolerance) {
+            newY = y.absolute.start;
+        }
+        if (y.absolute.end && Math.abs(newY - y.absolute.end) <= snapHelper.snapTolerance) {
+            newY = y.absolute.end;
+        }
+        if (x.absolute.start && Math.abs(newX - x.absolute.start) <= snapHelper.snapTolerance) {
+            newX = x.absolute.start;
+        }
+        if (x.absolute.end && Math.abs(newX - x.absolute.end) <= snapHelper.snapTolerance) {
+            newX = x.absolute.end;
+        }
+
+        return { x: newX, y: newY };
+    });
 };
 
-export const handleTransform = ({ tr, selectedShapesRef, throttleSyncShape }: CanvasTransform) => {
+export const handleTransform = ({ tr, sl, selectedShapesRef, snapHelperRef, throttleSyncShape }: CanvasTransform) => {
     if (!selectedShapesRef.current.length) return;
 
     const shapes = selectedShapesRef.current;
     const activeAnchor = tr.getActiveAnchor();
+    const snapHelper = snapHelperRef.current;
 
     shapes.forEach((shape) => {
         if (shape instanceof Konva.Line) {
@@ -664,6 +706,20 @@ export const handleTransform = ({ tr, selectedShapesRef, throttleSyncShape }: Ca
             });
         }
     });
+
+    if (snapHelper && activeAnchor) {
+        const { xAxis, yAxis } = snapHelper.detectLinePoints(tr);
+
+        sl.removeChildren();
+
+        if (activeAnchor.includes("center")) {
+            if (xAxis.start) sl.setLine(xAxis.start);
+            if (xAxis.end) sl.setLine(xAxis.end);
+        } else if (activeAnchor.includes("middle")) {
+            if (yAxis.start) sl.setLine(yAxis.start);
+            if (yAxis.end) sl.setLine(yAxis.end);
+        }
+    }
 };
 
 export const renderShape = ({ stage, connector, event, nodes }: RenderShape) => {

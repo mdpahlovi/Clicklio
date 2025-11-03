@@ -218,17 +218,21 @@ export type CanvasDragEnd = {
 };
 
 export type CanvasTransformStart = {
+    stage: Konva.Stage;
     tr: Transformer;
     ar: Anchor;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
+    snapHelperRef: React.RefObject<SnapHelper | null>;
     setSelectedNode: (node: Konva.Shape | null) => void;
 };
 
 export type CanvasTransform = {
     e: Konva.KonvaEventObject<any>;
     tr: Transformer;
+    sl: SnapLine;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
+    snapHelperRef: React.RefObject<SnapHelper | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
 };
 

@@ -49,6 +49,7 @@ type TCanvasDragMove = {
 type TCanvasTransform = {
     e: Konva.KonvaEventObject<any>;
     tr: Transformer;
+    sl: SnapLine;
 };
 
 type TCanvasZoom = {
@@ -165,11 +166,13 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         });
     }, 16);
 
-    const throttledTransform = useThrottledCallback(({ e, tr }: TCanvasTransform) => {
+    const throttledTransform = useThrottledCallback(({ e, tr, sl }: TCanvasTransform) => {
         handleTransform({
             e,
             tr,
+            sl,
             selectedShapesRef,
+            snapHelperRef,
             throttleSyncShape,
         });
     }, 16);
@@ -371,10 +374,12 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
         konva.tr.on("transformstart", () => {
             handleCanvasTransformStart({
+                stage: konva.stage,
                 tr: konva.tr,
                 ar: konva.ar,
                 selectedShapesRef,
                 prevRecordRef,
+                snapHelperRef,
                 setSelectedNode,
             });
         });
@@ -383,6 +388,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             throttledTransform({
                 e,
                 tr: konva.tr,
+                sl: konva.sl,
             });
         });
 

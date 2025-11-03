@@ -10,15 +10,19 @@ export class BoundingBox {
     private width: number;
     private height: number;
 
-    constructor(node: Konva.Shape | Konva.Group | Transformer) {
+    constructor(stage: Konva.Stage, node: Konva.Node) {
         const x = node.x();
         const y = node.y();
 
         if (node instanceof Transformer) {
-            this.left = node.x();
-            this.top = node.y();
-            this.width = node.width();
-            this.height = node.height();
+            const transform = stage.getAbsoluteTransform().copy();
+            transform.invert();
+            const rPosition = transform.point({ x, y });
+
+            this.left = rPosition.x;
+            this.top = rPosition.y;
+            this.width = node.width() / stage.scaleX();
+            this.height = node.height() / stage.scaleY();
         } else if (node.name().includes("anchor_")) {
             this.left = x;
             this.top = y;
