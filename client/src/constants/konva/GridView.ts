@@ -3,7 +3,7 @@ import { _registerNode } from "konva/lib/Global";
 
 export type GridType = "lines" | "dots";
 
-export interface GridLayerConfig extends Konva.LayerConfig {
+export interface GridViewConfig extends Konva.ShapeConfig {
     gridType?: GridType;
     gridColor?: string;
     gridSize?: number;
@@ -15,11 +15,10 @@ export interface GridLayerConfig extends Konva.LayerConfig {
     enabled?: boolean;
 }
 
-export class GridLayer extends Konva.Layer {
-    private gridShape: Konva.Shape | null = null;
-    private config: Required<GridLayerConfig>;
+export class GridView extends Konva.Shape {
+    private config: Required<GridViewConfig>;
 
-    constructor(config?: GridLayerConfig) {
+    constructor(config?: GridViewConfig) {
         super(config);
 
         this.config = {
@@ -33,32 +32,20 @@ export class GridLayer extends Konva.Layer {
             gridMajorRatio: config?.gridMajorRatio || 2,
             gridDotMaxDotsPerAxis: config?.gridDotMaxDotsPerAxis || 200,
             enabled: config?.enabled !== false,
-        } as Required<GridLayerConfig>;
+        } as Required<GridViewConfig>;
 
-        this.createGrid();
         this.listening(false);
+        this.perfectDrawEnabled(false);
     }
 
-    private createGrid(): void {
-        if (this.gridShape) {
-            this.gridShape.destroy();
+    _sceneFunc(context: Konva.Context, shape: Konva.Shape): void {
+        if (!this.config.enabled) return;
+
+        if (this.config.gridType === "lines") {
+            this.drawGridLines(context, shape);
+        } else {
+            this.drawGridDots(context, shape);
         }
-
-        this.gridShape = new Konva.Shape({
-            sceneFunc: (context, shape) => {
-                if (!this.config.enabled) return;
-
-                if (this.config.gridType === "lines") {
-                    this.drawGridLines(context, shape);
-                } else {
-                    this.drawGridDots(context, shape);
-                }
-            },
-            listening: false,
-            perfectDrawEnabled: false,
-        });
-
-        this.add(this.gridShape);
     }
 
     private getAdaptiveSpacing(scale: number): number {
@@ -96,6 +83,7 @@ export class GridLayer extends Konva.Layer {
 
     private drawGridLines(context: Konva.Context, _: Konva.Shape): void {
         const stage = this.getStage();
+        if (!stage) return;
 
         const scale = stage.scaleX();
         const stagePos = stage.position();
@@ -144,6 +132,7 @@ export class GridLayer extends Konva.Layer {
 
     private drawGridDots(context: Konva.Context, _: Konva.Shape): void {
         const stage = this.getStage();
+        if (!stage) return;
 
         const scale = stage.scaleX();
         const stagePos = stage.position();
@@ -220,5 +209,5 @@ export class GridLayer extends Konva.Layer {
     }
 }
 
-GridLayer.prototype.className = "GridLayer";
-_registerNode(GridLayer);
+GridView.prototype.className = "GridView";
+_registerNode(GridView);

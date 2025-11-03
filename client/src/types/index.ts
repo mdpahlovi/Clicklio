@@ -1,5 +1,5 @@
-import type { Anchor, ConnectionPoint, Connector, Transformer } from "@/constants/konva";
-import type { SpeedTracker } from "@/constants/speed-tracker";
+import type { Anchor, ConnectionPoint, Connector, SnapLine, Transformer } from "@/constants/konva";
+import type { SnapHelper } from "@/constants/snap-helper";
 import type { EditProps } from "@/hooks/useShapesActions";
 import type Konva from "konva";
 
@@ -191,36 +191,27 @@ export type CanvasDragStart = {
     connector: Connector;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
-    nodePointsRef: React.RefObject<NodePoints | null>;
+    snapHelperRef: React.RefObject<SnapHelper | null>;
     setSelectedNode: (node: Konva.Shape | null) => void;
 };
 
 export type CanvasDragMove = {
     e: Konva.KonvaEventObject<any>;
-    stage: Konva.Stage;
     ar: Anchor;
-    vL: Konva.Line;
-    hL: Konva.Line;
+    sl: SnapLine;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
-    nodePointsRef: React.RefObject<NodePoints | null>;
-    speedTrackerRef: React.RefObject<SpeedTracker>;
-    snappedPointRef: React.RefObject<SnappedPoint | null>;
-    snappedShapeRef: React.RefObject<SnappedShape | null>;
+    snapHelperRef: React.RefObject<SnapHelper | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
 };
 
 export type CanvasDragEnd = {
     tr: Transformer;
     ar: Anchor;
-    vL: Konva.Line;
-    hL: Konva.Line;
+    sl: SnapLine;
     connector: Connector;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
-    nodePointsRef: React.RefObject<NodePoints | null>;
-    speedTrackerRef: React.RefObject<SpeedTracker>;
-    snappedPointRef: React.RefObject<SnappedPoint | null>;
-    snappedShapeRef: React.RefObject<SnappedShape | null>;
+    snapHelperRef: React.RefObject<SnapHelper | null>;
     setSelectedNode: (node: Konva.Shape | null) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
 };

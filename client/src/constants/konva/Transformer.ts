@@ -124,11 +124,11 @@ export class Transformer extends Konva.Transformer {
             if (anchor.name().includes("top-left")) {
                 anchor.setAttrs({ x: 0, y: 0 });
             } else if (anchor.name().includes("top-center")) {
-                anchor.setAttrs({ x: 0, y: 0, width, height: 1 });
+                anchor.setAttrs({ x: 0, y: -1, width, height: 1 });
             } else if (anchor.name().includes("top-right")) {
                 anchor.setAttrs({ x: width, y: 0 });
             } else if (anchor.name().includes("middle-left")) {
-                anchor.setAttrs({ x: 0, y: 0, width: 1, height });
+                anchor.setAttrs({ x: -1, y: 0, width: 1, height });
             } else if (anchor.name().includes("middle-right")) {
                 anchor.setAttrs({ x: width, y: 0, width: 1, height });
             } else if (anchor.name().includes("bottom-left")) {

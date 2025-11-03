@@ -1,10 +1,10 @@
 import Konva from "konva";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { useThrottledCallback } from "use-debounce";
-import type { Anchor, Connector, Transformer } from "@/constants/konva";
-import type { NodePoints, ShapeEvent, SnappedPoint, SnappedShape, Tool } from "@/types";
+import type { Anchor, Connector, SnapLine, Transformer } from "@/constants/konva";
+import type { SnapHelper } from "@/constants/snap-helper";
+import type { ShapeEvent, Tool } from "@/types";
 import { NoConnection } from "@/constants/config";
-import { SpeedTracker } from "@/constants/speed-tracker";
 import { ThrottleHelper } from "@/constants/throttle-helper";
 import { useRecordActions } from "@/hooks/useRecordActions";
 import { useShapesActions } from "@/hooks/useShapesActions";
@@ -41,10 +41,8 @@ type TCanvasMouseMove = {
 
 type TCanvasDragMove = {
     e: Konva.KonvaEventObject<any>;
-    stage: Konva.Stage;
     ar: Anchor;
-    vL: Konva.Line;
-    hL: Konva.Line;
+    sl: SnapLine;
 };
 
 type TCanvasTransform = {
@@ -99,11 +97,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const erasableShapesRef = useRef<Map<string, Konva.Shape> | null>(null);
 
     const prevRecordRef = useRef<Array<ShapeEvent>>([]);
-
-    const nodePointsRef = useRef<NodePoints | null>(null);
-    const speedTrackerRef = useRef<SpeedTracker>(new SpeedTracker());
-    const snappedPointRef = useRef<SnappedPoint | null>(null);
-    const snappedShapeRef = useRef<SnappedShape | null>(null);
+    const snapHelperRef = useRef<SnapHelper | null>(null);
 
     const throttleHelperRef = useRef<ThrottleHelper | null>(null);
 
@@ -158,18 +152,13 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         });
     }, 16);
 
-    const throttledDragMove = useThrottledCallback(({ e, stage, ar, vL, hL }: TCanvasDragMove) => {
+    const throttledDragMove = useThrottledCallback(({ e, ar, sl }: TCanvasDragMove) => {
         handleCanvasDragMove({
             e,
-            stage,
             ar,
-            vL,
-            hL,
+            sl,
             selectedShapesRef,
-            nodePointsRef,
-            speedTrackerRef,
-            snappedPointRef,
-            snappedShapeRef,
+            snapHelperRef,
             throttleSyncShape,
         });
     }, 16);
@@ -350,7 +339,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 connector: konva.connector,
                 selectedShapesRef,
                 prevRecordRef,
-                nodePointsRef,
+                snapHelperRef,
                 setSelectedNode,
             });
         });
@@ -358,10 +347,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.stage.on("dragmove", (e) => {
             throttledDragMove({
                 e,
-                stage: konva.stage,
                 ar: konva.ar,
-                vL: konva.vL,
-                hL: konva.hL,
+                sl: konva.sl,
             });
         });
 
@@ -369,15 +356,11 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             handleCanvasDragEnd({
                 tr: konva.tr,
                 ar: konva.ar,
-                vL: konva.vL,
-                hL: konva.hL,
+                sl: konva.sl,
                 connector: konva.connector,
                 selectedShapesRef,
                 prevRecordRef,
-                nodePointsRef,
-                speedTrackerRef,
-                snappedPointRef,
-                snappedShapeRef,
+                snapHelperRef,
                 setSelectedNode,
                 handleBuildRecord: recordActions.handleBuildRecord,
             });
@@ -404,15 +387,11 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             handleCanvasDragEnd({
                 tr: konva.tr,
                 ar: konva.ar,
-                vL: konva.vL,
-                hL: konva.hL,
+                sl: konva.sl,
                 connector: konva.connector,
                 selectedShapesRef,
                 prevRecordRef,
-                nodePointsRef,
-                speedTrackerRef,
-                snappedPointRef,
-                snappedShapeRef,
+                snapHelperRef,
                 setSelectedNode,
                 handleBuildRecord: recordActions.handleBuildRecord,
             });

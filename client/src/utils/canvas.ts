@@ -17,24 +17,14 @@ import type {
     InitializeKonva,
     RenderShape,
 } from "@/types";
-import { guideLineConfig, selectRectConfig } from "@/constants";
+import { selectRectConfig } from "@/constants";
 import { ForceRender, NoClipboard, defaultAttrs } from "@/constants/config";
-import { Anchor, ConnectionPoint, Connector, Freehand, GridLayer, Note, Text, Transformer } from "@/constants/konva";
+import { Anchor, ConnectionPoint, Connector, Freehand, GridView, Note, SnapLine, Text, Transformer } from "@/constants/konva";
+import { SnapHelper } from "@/constants/snap-helper";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { syncDbConnection } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import {
-    getCanvasNodes,
-    getClosePoints,
-    getLayer,
-    getNodes,
-    getNodesPoints,
-    getSnappedShape,
-    hideGuideLines,
-    round,
-    setTransformer,
-    showGuideLines,
-} from "@/utils/utils";
+import { getCanvasNodes, getLayer, getNodes, round, setTransformer } from "@/utils/utils";
 
 export const initializeKonva = ({ stageRef, animationRef, connectorRef, trRef, arRef }: InitializeKonva) => {
     const stage = new Konva.Stage({
@@ -43,19 +33,19 @@ export const initializeKonva = ({ stageRef, animationRef, connectorRef, trRef, a
         height: window.innerHeight,
     });
 
-    const gridLayer = new GridLayer();
-    const controlLayer = new Konva.Layer();
+    const underlayLayer = new Konva.Layer();
     const contentLayer = new Konva.Layer();
     const animateLayer = new Konva.Layer();
+    const overlayLayer = new Konva.Layer();
     const animation = new Konva.Animation(() => {}, animateLayer);
     const connector = new Connector(stage);
 
+    const gv = new GridView();
     const sr = new Konva.Rect(selectRectConfig);
     const tr = new Transformer();
     const ar = new Anchor();
     const cp = new ConnectionPoint();
-    const vL = new Konva.Line(guideLineConfig);
-    const hL = new Konva.Line(guideLineConfig);
+    const sl = new SnapLine();
 
     stageRef.current = stage;
     animationRef.current = animation;
@@ -63,15 +53,15 @@ export const initializeKonva = ({ stageRef, animationRef, connectorRef, trRef, a
     trRef.current = tr;
     arRef.current = ar;
 
-    stage.add(gridLayer, contentLayer, animateLayer, controlLayer);
-    controlLayer.add(tr);
-    controlLayer.add(ar);
-    controlLayer.add(cp);
-    controlLayer.add(vL);
-    controlLayer.add(hL);
-    controlLayer.add(sr);
+    stage.add(underlayLayer, contentLayer, animateLayer, overlayLayer);
+    underlayLayer.add(gv);
+    overlayLayer.add(tr);
+    overlayLayer.add(ar);
+    overlayLayer.add(cp);
+    overlayLayer.add(sl);
+    overlayLayer.add(sr);
 
-    return { stage, layer: contentLayer, connector, sr, tr, ar, cp, vL, hL };
+    return { stage, layer: contentLayer, connector, sr, tr, ar, cp, sl };
 };
 
 export const handleCanvasMouseDown = ({
@@ -463,7 +453,7 @@ export const handleCanvasDragStart = ({
     connector,
     selectedShapesRef,
     prevRecordRef,
-    nodePointsRef,
+    snapHelperRef,
     setSelectedNode,
 }: CanvasDragStart) => {
     if (e.target instanceof Konva.Stage) return;
@@ -485,68 +475,31 @@ export const handleCanvasDragStart = ({
         });
     }
 
-    if (nodePointsRef.current === null) {
-        nodePointsRef.current = getNodesPoints(stage, tNode, connector.getConnection(tNode));
+    if (snapHelperRef.current === null) {
+        snapHelperRef.current = new SnapHelper(stage, [tNode, ...connector.getConnection(tNode)]);
     }
 
     setSelectedNode(null);
 };
 
-export const handleCanvasDragMove = ({
-    e,
-    stage,
-    ar,
-    vL,
-    hL,
-    selectedShapesRef,
-    nodePointsRef,
-    speedTrackerRef,
-    snappedPointRef,
-    snappedShapeRef,
-    throttleSyncShape,
-}: CanvasDragMove) => {
+export const handleCanvasDragMove = ({ e, ar, sl, selectedShapesRef, snapHelperRef, throttleSyncShape }: CanvasDragMove) => {
     if (e.target instanceof Konva.Stage || e.target instanceof Transformer) return;
     if (!selectedShapesRef.current.length) return;
 
-    hideGuideLines(vL, hL);
-
-    snappedPointRef.current = null;
-    if (snappedShapeRef.current) {
-        snappedShapeRef.current = null;
-        ar.detachNode();
-    }
-
     const shapes = selectedShapesRef.current;
-    const points = nodePointsRef.current;
+    const snapHelper = snapHelperRef.current;
     let tNode = e.target;
 
-    if (shapes.length === 1 && points) {
-        speedTrackerRef.current.update(tNode.x(), tNode.y());
+    if (shapes.length === 1 && snapHelper) {
+        const snapPoints = snapHelper.detectSnapPoints(tNode);
+        if (snapPoints) {
+            tNode.position(snapPoints);
+        }
 
-        if (speedTrackerRef.current.getSpeed() < 150) {
-            const closePoints = getClosePoints(points, stage, tNode);
-
-            if (closePoints.length) {
-                showGuideLines(closePoints, stage, vL, hL);
-
-                const currentPos = tNode.position();
-                let snappedPoint = {};
-
-                closePoints.forEach((cp) => {
-                    if (cp.direction === "H") {
-                        currentPos.y = cp.lineGuide + cp.offset;
-                        snappedPoint = { ...snappedPoint, hPoints: cp.snappedTo };
-                    } else {
-                        currentPos.x = cp.lineGuide + cp.offset;
-                        snappedPoint = { ...snappedPoint, vPoints: cp.snappedTo };
-                    }
-                });
-
-                tNode.position(currentPos);
-                snappedPointRef.current = snappedPoint;
-                snappedShapeRef.current = getSnappedShape(tNode, snappedPoint);
-                if (snappedShapeRef.current) ar.attachNode(tNode, closePoints);
-            }
+        const linePoints = snapHelper.deleteLinePoints();
+        sl.removeChildren();
+        if (linePoints.length) {
+            linePoints.forEach((points) => sl.setLine(points));
         }
     }
 
@@ -571,30 +524,21 @@ export const handleCanvasDragMove = ({
 export const handleCanvasDragEnd = ({
     tr,
     ar,
-    vL,
-    hL,
+    sl,
     connector,
     selectedShapesRef,
     prevRecordRef,
-    nodePointsRef,
-    speedTrackerRef,
-    snappedPointRef,
-    snappedShapeRef,
+    snapHelperRef,
     setSelectedNode,
     handleBuildRecord,
 }: CanvasDragEnd) => {
     if (!selectedShapesRef.current.length) return;
 
-    hideGuideLines(vL, hL);
+    sl.removeChildren();
 
     const shapes = selectedShapesRef.current;
-    const connection = snappedShapeRef.current;
     const prevRecord = prevRecordRef.current;
     const nextRecord = [];
-
-    if (connection) {
-        connector.setConnection(shapes[0], connection);
-    }
 
     for (const shape of shapes) {
         if (shape.id()) {
@@ -616,10 +560,7 @@ export const handleCanvasDragEnd = ({
 
     selectedShapesRef.current = [];
     prevRecordRef.current = [];
-    nodePointsRef.current = null;
-    speedTrackerRef.current.reset();
-    snappedPointRef.current = null;
-    snappedShapeRef.current = null;
+    snapHelperRef.current = null;
 
     if (shapes.length === 1) setTransformer(tr, ar, shapes, setSelectedNode);
 };
