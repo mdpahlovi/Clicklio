@@ -644,7 +644,7 @@ export const handleTransform = ({ tr, sl, selectedShapesRef, snapHelperRef, thro
                 const pointX = points[i] * scaleX + x;
                 const pointY = points[i + 1] * scaleY + y;
 
-                updatedPoints.push(Math.round(pointX), Math.round(pointY));
+                updatedPoints.push(pointX, pointY);
             }
 
             shape.setAttrs({
@@ -655,10 +655,6 @@ export const handleTransform = ({ tr, sl, selectedShapesRef, snapHelperRef, thro
                 y: 0,
             });
         } else if (shape instanceof Freehand) {
-            shape.setAttrs({
-                x: Math.round(shape.x()),
-                y: Math.round(shape.y()),
-            });
         } else if (shape instanceof Text) {
             if (shapes.length === 1 && activeAnchor?.includes("middle-")) {
                 const newWidth = shape.width() * shape.scaleX();
@@ -667,8 +663,6 @@ export const handleTransform = ({ tr, sl, selectedShapesRef, snapHelperRef, thro
                     width: newWidth,
                     scaleX: 1,
                     scaleY: 1,
-                    x: Math.round(shape.x()),
-                    y: Math.round(shape.y()),
                 });
             } else {
                 const newScale = (shape.scaleX() + shape.scaleY()) / 2;
@@ -683,8 +677,6 @@ export const handleTransform = ({ tr, sl, selectedShapesRef, snapHelperRef, thro
                     width: newWidth,
                     scaleX: 1,
                     scaleY: 1,
-                    x: Math.round(shape.x()),
-                    y: Math.round(shape.y()),
                 });
             }
         } else {
@@ -692,12 +684,10 @@ export const handleTransform = ({ tr, sl, selectedShapesRef, snapHelperRef, thro
             const newHeight = shape.height() * shape.scaleY();
 
             shape.setAttrs({
-                width: Math.round(newWidth),
-                height: Math.round(newHeight),
+                width: newWidth,
+                height: newHeight,
                 scaleX: 1,
                 scaleY: 1,
-                x: Math.round(shape.x()),
-                y: Math.round(shape.y()),
             });
         }
 

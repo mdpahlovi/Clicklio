@@ -18,6 +18,7 @@ export const NoClipboard = new Set([Shape.Session]);
 export const NoBackup = new Set([Shape.Session]);
 export const NoConnection = new Set([Shape.Line, Shape.Arrow, Shape.Freehand]);
 export const ForceRender = new Set([Shape.Note]);
+export const SkipStroke = new Set([Shape.Line, Shape.Arrow]);
 
 const baseAttrs = {
     x: 0,

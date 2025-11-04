@@ -1,7 +1,8 @@
-import Konva from "konva";
 import { SnapPosition } from "./types";
 import { Utils } from "./utils";
+import type Konva from "konva";
 import type { SnapLine } from "./types";
+import { SkipStroke } from "@/constants/config";
 import { Transformer } from "@/constants/konva";
 
 export class BoundingBox {
@@ -28,25 +29,18 @@ export class BoundingBox {
             this.top = y;
             this.width = 0;
             this.height = 0;
-        } else if (node instanceof Konva.Line) {
-            const points = node.points();
-
-            const minX = Math.min(points[0], points[2]) + x;
-            const maxX = Math.max(points[0], points[2]) + x;
-            const minY = Math.min(points[1], points[3]) + y;
-            const maxY = Math.max(points[1], points[3]) + y;
-
-            this.left = minX;
-            this.top = minY;
-            this.width = maxX - minX;
-            this.height = maxY - minY;
         } else {
-            const halfStroke = (node.getAttr("strokeWidth") || 0) / 2;
+            const clientRect = node.getClientRect({
+                skipShadow: true,
+                skipStroke: SkipStroke.has(node.className),
+                skipTransform: false,
+                relativeTo: stage,
+            });
 
-            this.left = x - halfStroke;
-            this.top = y - halfStroke;
-            this.width = node.width() + halfStroke * 2;
-            this.height = node.height() + halfStroke * 2;
+            this.left = clientRect.x;
+            this.top = clientRect.y;
+            this.width = clientRect.width;
+            this.height = clientRect.height;
         }
     }
 

@@ -13,7 +13,7 @@ export class SnapHelper {
 
     constructor(stage: Konva.Stage, nodes: Array<Konva.Node>, snapTolerance: number = 5) {
         this.stage = stage;
-        this.snapTolerance = snapTolerance / stage.scaleX();
+        this.snapTolerance = snapTolerance;
 
         for (const node of getCanvasNodes(this.stage)) {
             if (nodes.includes(node)) continue;
