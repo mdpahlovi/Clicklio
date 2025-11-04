@@ -603,17 +603,21 @@ export const handleCanvasTransformStart = ({
         let newY = newPos.y;
         const { x, y } = snapHelper.detectSnapPoints(tr);
 
-        if (y.absolute.start && Math.abs(newY - y.absolute.start) <= snapHelper.snapTolerance) {
-            newY = y.absolute.start;
+        const transform = stage.getAbsoluteTransform().copy();
+        const start = transform.point({ x: x.absolute.start || 0, y: y.absolute.start || 0 });
+        const end = transform.point({ x: x.absolute.end || 0, y: y.absolute.end || 0 });
+
+        if (start.y && Math.abs(newY - start.y) <= snapHelper.snapTolerance) {
+            newY = start.y;
         }
-        if (y.absolute.end && Math.abs(newY - y.absolute.end) <= snapHelper.snapTolerance) {
-            newY = y.absolute.end;
+        if (end.y && Math.abs(newY - end.y) <= snapHelper.snapTolerance) {
+            newY = end.y;
         }
-        if (x.absolute.start && Math.abs(newX - x.absolute.start) <= snapHelper.snapTolerance) {
-            newX = x.absolute.start;
+        if (start.x && Math.abs(newX - start.x) <= snapHelper.snapTolerance) {
+            newX = start.x;
         }
-        if (x.absolute.end && Math.abs(newX - x.absolute.end) <= snapHelper.snapTolerance) {
-            newX = x.absolute.end;
+        if (end.x && Math.abs(newX - end.x) <= snapHelper.snapTolerance) {
+            newX = end.x;
         }
 
         return { x: newX, y: newY };
