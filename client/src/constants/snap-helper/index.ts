@@ -4,7 +4,6 @@ import { Utils } from "./utils";
 import type { SnapLine, SnapResult, SorbResult } from "./types";
 import type Konva from "konva";
 import { getCanvasNodes } from "@/utils/utils";
-import { NoSnapping } from "@/constants/config";
 
 export class SnapHelper {
     stage: Konva.Stage;
@@ -17,7 +16,6 @@ export class SnapHelper {
         this.snapTolerance = snapTolerance / stage.scaleX();
 
         for (const node of getCanvasNodes(this.stage)) {
-            if (NoSnapping.has(node.className)) continue;
             if (nodes.includes(node)) continue;
 
             const boundingBox = new BoundingBox(this.stage, node);

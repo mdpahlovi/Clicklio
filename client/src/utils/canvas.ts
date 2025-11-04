@@ -18,7 +18,7 @@ import type {
     RenderShape,
 } from "@/types";
 import { selectRectConfig } from "@/constants";
-import { ForceRender, NoClipboard, NoSnapping, defaultAttrs } from "@/constants/config";
+import { ForceRender, NoClipboard, defaultAttrs } from "@/constants/config";
 import { Anchor, ConnectionPoint, Connector, Freehand, GridView, Note, SnapLine, Text, Transformer } from "@/constants/konva";
 import { SnapHelper } from "@/constants/snap-helper";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
@@ -461,11 +461,6 @@ export const handleCanvasDragStart = ({
 
     let tNode = e.target;
 
-    if (!getNodes(tr, ar).includes(tNode)) {
-        setTransformer(tr, ar, [tNode]);
-        setSelectedNode(null);
-    }
-
     if (tNode.name().includes("anchor_")) {
         tNode = ar.getLine()!;
         connector.removeConnection(tNode, ar.getActiveAnchor());
@@ -481,9 +476,13 @@ export const handleCanvasDragStart = ({
         });
     }
 
+    setSelectedNode(null);
+    if (!getNodes(tr, ar).includes(tNode)) {
+        setTransformer(tr, ar, [tNode]);
+    }
+
     if (snapHelperRef.current === null) {
         const nodes = tr.getNodes().length ? tr.getNodes() : [tNode];
-        if (nodes.length === 1 && NoSnapping.has(nodes[0].className)) return;
         snapHelperRef.current = new SnapHelper(stage, nodes);
     }
 };
