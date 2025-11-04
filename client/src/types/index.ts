@@ -56,46 +56,12 @@ export type ActionsProps = {
     currentObject: CurrentObject;
 };
 
-export type VPointType = "left" | "center" | "right";
-export type HPointType = "top" | "middle" | "bottom";
-
-export type CPointType = "left-middle" | "right-middle" | "top-center" | "bottom-center";
-
-export type PointInfo<T extends string> = {
-    shape: Konva.Shape;
-    type: T;
-};
-
-export type NodePoints = {
-    vPoints: Set<number>;
-    hPoints: Set<number>;
-    vPointsMap: Map<number, Array<PointInfo<VPointType>>>;
-    hPointsMap: Map<number, Array<PointInfo<HPointType>>>;
-};
-
-export type SnappedPoint = {
-    vPoints?: Array<PointInfo<VPointType>>;
-    hPoints?: Array<PointInfo<HPointType>>;
-};
+export type CPointType = "left" | "right" | "top" | "bottom";
 
 export type SnappedShape = {
     shape: Konva.Shape;
     point: CPointType;
 };
-
-export type ClosePoint =
-    | {
-          lineGuide: number;
-          offset: number;
-          direction: "V";
-          snappedTo: SnappedPoint["vPoints"];
-      }
-    | {
-          lineGuide: number;
-          offset: number;
-          direction: "H";
-          snappedTo: SnappedPoint["hPoints"];
-      };
 
 export type InitializeKonva = {
     stageRef: React.RefObject<Konva.Stage | null>;

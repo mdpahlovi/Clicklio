@@ -90,7 +90,7 @@ export const handleCanvasMouseDown = ({
     }
 
     if (selectedToolRef.current === "select") {
-        if (e.target instanceof Konva.Shape) return;
+        if (!(e.target instanceof Konva.Stage)) return;
 
         sr.setAttrs({
             x: pointer.x,
@@ -154,8 +154,6 @@ export const handleCanvasMouseMove = ({
     }
 
     if (selectedToolRef.current === "select") {
-        if (!sr.visible()) return;
-
         sr.setAttrs({
             x: Math.min(startPointRef.current.x, pointer.x),
             y: Math.min(startPointRef.current.y, pointer.y),
@@ -222,7 +220,7 @@ export const handleCanvasMouseUp = ({
     }
 
     if (selectedToolRef.current === "select") {
-        if (!sr.visible() || !sr.width() || !sr.height()) return;
+        if (!sr.width() && !sr.height()) return;
 
         const fltNode = getCanvasNodes(stage).filter((nd) => {
             return Konva.Util.haveIntersection(sr.getClientRect(), nd.getClientRect());
@@ -231,7 +229,7 @@ export const handleCanvasMouseUp = ({
         setTransformer(tr, ar, fltNode, setSelectedNode);
         startPointRef.current = null;
 
-        sr.visible(false);
+        sr.setAttrs({ width: 0, height: 0, visible: false });
         return;
     }
 

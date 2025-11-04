@@ -2,7 +2,7 @@ import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
 import type { CPointType } from "@/types";
 
-const ANCHORS_NAMES = ["left-middle", "right-middle", "top-center", "bottom-center"] as const;
+const ANCHORS_NAMES = ["left", "right", "top", "bottom"] as const;
 
 export class ConnectionPoint extends Konva.Group {
     _shape?: Konva.Shape;
@@ -38,7 +38,6 @@ export class ConnectionPoint extends Konva.Group {
             strokeWidth: 1,
             name: name + " _anchor",
             dragDistance: 0,
-            draggable: false,
             hitStrokeWidth: 10,
             perfectDrawEnabled: false,
         });

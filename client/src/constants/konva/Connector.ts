@@ -192,19 +192,19 @@ export class Connector {
         const cPoint = { x: 0, y: 0 };
 
         switch (point) {
-            case "left-middle":
+            case "left":
                 cPoint.x = shape.x();
                 cPoint.y = shape.y() + height / 2;
                 break;
-            case "right-middle":
+            case "right":
                 cPoint.x = shape.x() + width;
                 cPoint.y = shape.y() + height / 2;
                 break;
-            case "top-center":
+            case "top":
                 cPoint.x = shape.x() + width / 2;
                 cPoint.y = shape.y();
                 break;
-            case "bottom-center":
+            case "bottom":
                 cPoint.x = shape.x() + width / 2;
                 cPoint.y = shape.y() + height;
                 break;
