@@ -37,25 +37,17 @@ export class ConnectionPoint extends Konva.Group {
             stroke: "#6729FF",
             strokeWidth: 1,
             name: name + " _anchor",
-            dragDistance: 0,
             hitStrokeWidth: 10,
             perfectDrawEnabled: false,
         });
-
-        anchor.on("click", (e) => {
+        anchor.on("mousedown touchstart", function (e) {
             e.cancelBubble = true;
         });
-
-        anchor.on("dblclick", (e) => {
-            e.cancelBubble = true;
-        });
-
         anchor.on("mouseenter", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "crosshair");
             anchor.fill("#6729FF");
             this._activeAnchor = name;
         });
-
         anchor.on("mouseleave", () => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "default");
             anchor.fill("#FFFFFF");
@@ -71,28 +63,28 @@ export class ConnectionPoint extends Konva.Group {
         const height = shape.height();
         const scaleX = this.getStage()?.scaleX() || 1;
         for (const anchor of this.children) {
-            if (anchor.name().includes("left-middle")) {
+            if (anchor.name().includes("left")) {
                 anchor.setAttrs({
                     x: x,
                     y: y + height / 2,
                     radius: 6 / scaleX,
                     strokeWidth: 1 / scaleX,
                 });
-            } else if (anchor.name().includes("right-middle")) {
+            } else if (anchor.name().includes("right")) {
                 anchor.setAttrs({
                     x: x + width,
                     y: y + height / 2,
                     radius: 6 / scaleX,
                     strokeWidth: 1 / scaleX,
                 });
-            } else if (anchor.name().includes("top-center")) {
+            } else if (anchor.name().includes("top")) {
                 anchor.setAttrs({
                     x: x + width / 2,
                     y: y,
                     radius: 6 / scaleX,
                     strokeWidth: 1 / scaleX,
                 });
-            } else if (anchor.name().includes("bottom-center")) {
+            } else if (anchor.name().includes("bottom")) {
                 anchor.setAttrs({
                     x: x + width / 2,
                     y: y + height,

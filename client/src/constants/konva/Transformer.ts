@@ -73,8 +73,6 @@ export class Transformer extends Konva.Transformer {
             anchor = new Konva.Rect({
                 fill: "#6729FF",
                 name: name + " _anchor",
-                dragDistance: 0,
-                draggable: true,
                 hitStrokeWidth: 10,
                 perfectDrawEnabled: false,
             });
@@ -85,8 +83,6 @@ export class Transformer extends Konva.Transformer {
                 stroke: "#6729FF",
                 strokeWidth: 1,
                 name: name + " _anchor",
-                dragDistance: 0,
-                draggable: true,
                 hitStrokeWidth: 10,
                 perfectDrawEnabled: false,
             });
@@ -94,12 +90,6 @@ export class Transformer extends Konva.Transformer {
         const self = this;
         anchor.on("mousedown touchstart", function (e) {
             self._handleMouseDown(e);
-        });
-        anchor.on("dragstart", (e) => {
-            anchor.stopDrag();
-            e.cancelBubble = true;
-        });
-        anchor.on("dragend", (e) => {
             e.cancelBubble = true;
         });
         anchor.on("mouseenter", () => {

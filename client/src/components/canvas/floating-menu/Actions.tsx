@@ -1,12 +1,12 @@
 import type { ActionsProps } from "@/types";
 import { CopyIcon, DeleteIcon } from "@/components/icons";
 import { Tooltip } from "@/components/ui/tooltip";
-import { cn } from "@/utils/utils";
-import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
 import { useCanvas } from "@/contexts/CanvasContext";
+import { useSessionStore } from "@/stores/canvas/useSessionStore";
+import { cn } from "@/utils/utils";
 
 export default function Actions({ currentObject }: ActionsProps) {
-    const localStream = useVideoChatStore((state) => state.localStream);
+    const localStream = useSessionStore((state) => state.localStream);
     const { handleDuplicate, handleDelete, stopCamera } = useCanvas();
 
     if (currentObject.type === "Session") {

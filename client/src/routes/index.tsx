@@ -34,7 +34,7 @@ export default function HomePage() {
     const deleteUser = useUserStore((state) => state.deleteUser);
     const resetUser = useUserStore((state) => state.resetUser);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
-    const { roomRef, stageRef, connectorRef, trRef, arRef, startVideoChat } = useCanvas();
+    const { roomRef, stageRef, connectorRef, trRef, arRef, startSession } = useCanvas();
 
     useEffect(() => {
         if (room) {
@@ -61,7 +61,7 @@ export default function HomePage() {
                         }
                     });
                     roomRef.current = room;
-                    startVideoChat(room);
+                    startSession(room);
                 } else {
                     deleteCurrUser();
                     navigate({ to: "/", search: {} });

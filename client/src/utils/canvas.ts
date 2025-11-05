@@ -91,7 +91,14 @@ export const handleCanvasMouseDown = ({
     if (selectedToolRef.current === "select") {
         if (!(e.target instanceof Konva.Stage)) return;
 
-        sr.setAttrs({ width: 1, height: 1, visible: true });
+        sr.setAttrs({
+            x: pointer.x,
+            y: pointer.y,
+            width: 1,
+            height: 1,
+            visible: true,
+        });
+
         return;
     }
 
@@ -201,6 +208,9 @@ export const handleCanvasMouseUp = ({
     handleBuildRecord,
     setSelectedNode,
 }: CanvasMouseUp) => {
+    const pointer = stage.getRelativePointerPosition();
+    if (!pointer || !startPointRef.current) return;
+
     if (selectedToolRef.current === "panning") {
         stage.draggable(false);
         stage.container().style.cursor = "grab";
@@ -208,7 +218,7 @@ export const handleCanvasMouseUp = ({
     }
 
     if (selectedToolRef.current === "select") {
-        if (sr.width() === 1 && sr.height() === 1) return;
+        if (!sr.width() && !sr.height()) return;
 
         const fltNode = getCanvasNodes(stage).filter((nd) => {
             return Konva.Util.haveIntersection(sr.getClientRect(), nd.getClientRect());

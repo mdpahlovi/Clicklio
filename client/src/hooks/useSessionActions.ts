@@ -6,11 +6,11 @@ import type Konva from "konva";
 import type { types } from "mediasoup-client";
 import { Session } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
+import { useSessionStore } from "@/stores/canvas/useSessionStore";
 import { socket, socketResponse } from "@/utils/socket";
 import { getLayer, setTransformer } from "@/utils/utils";
 
-type VideoChatProps = {
+type SessionProps = {
     roomRef: React.RefObject<string | null>;
     stageRef: React.RefObject<Konva.Stage | null>;
     animationRef: React.RefObject<Konva.Animation | null>;
@@ -53,11 +53,11 @@ type RemoteClientData = {
     consumers: Map<string, types.Consumer>;
 };
 
-export function useVideoChat({ roomRef, stageRef, animationRef, trRef, arRef }: VideoChatProps) {
+export function useSessionActions({ roomRef, stageRef, animationRef, trRef, arRef }: SessionProps) {
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
-    const setInitialized = useVideoChatStore((state) => state.setInitialized);
-    const setLoading = useVideoChatStore((state) => state.setLoading);
-    const setLocalStream = useVideoChatStore((state) => state.setLocalStream);
+    const setInitialized = useSessionStore((state) => state.setInitialized);
+    const setLoading = useSessionStore((state) => state.setLoading);
+    const setLocalStream = useSessionStore((state) => state.setLocalStream);
 
     const deviceRef = useRef<Device | null>(null);
     const sendTransportRef = useRef<types.Transport | null>(null);
@@ -68,7 +68,7 @@ export function useVideoChat({ roomRef, stageRef, animationRef, trRef, arRef }: 
 
     const remoteClientsRef = useRef<Map<string, RemoteClientData>>(new Map());
 
-    const startVideoChat = useCallback(async (room: string) => {
+    const startSession = useCallback(async (room: string) => {
         try {
             stopCamera();
             setLoading(true);
@@ -382,7 +382,7 @@ export function useVideoChat({ roomRef, stageRef, animationRef, trRef, arRef }: 
         setLocalStream(false);
     }, []);
 
-    const resetVideoChat = useCallback(() => {
+    const resetSession = useCallback(() => {
         setLoading(true);
 
         if (localDataRef.current) {
@@ -419,9 +419,9 @@ export function useVideoChat({ roomRef, stageRef, animationRef, trRef, arRef }: 
     }, []);
 
     return {
-        startVideoChat,
+        startSession,
         openCamera,
         stopCamera,
-        resetVideoChat,
+        resetSession,
     };
 }

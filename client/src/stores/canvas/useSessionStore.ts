@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-type VideoChatStore = {
+type SessionStore = {
     initialized: boolean;
     loading: boolean;
     localStream: boolean;
@@ -11,7 +11,7 @@ type VideoChatStore = {
     setRemoteStream: (remoteStream: number) => void;
 };
 
-export const useVideoChatStore = create<VideoChatStore>((set) => ({
+export const useSessionStore = create<SessionStore>((set) => ({
     initialized: false,
     loading: false,
     localStream: false,

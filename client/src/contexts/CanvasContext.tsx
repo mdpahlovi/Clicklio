@@ -7,8 +7,8 @@ import type { ShapeEvent, Tool } from "@/types";
 import { NoConnection } from "@/constants/config";
 import { ThrottleHelper } from "@/constants/throttle-helper";
 import { useRecordActions } from "@/hooks/useRecordActions";
+import { useSessionActions } from "@/hooks/useSessionActions";
 import { useShapesActions } from "@/hooks/useShapesActions";
-import { useVideoChat } from "@/hooks/useVideoChat";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import {
     handleCanvasClick,
@@ -73,7 +73,7 @@ type CanvasContextType = {
     resetCanvas: () => void;
 } & ReturnType<typeof useRecordActions> &
     ReturnType<typeof useShapesActions> &
-    ReturnType<typeof useVideoChat>;
+    ReturnType<typeof useSessionActions>;
 
 export const CanvasContext = createContext<CanvasContextType | null>(null);
 
@@ -121,13 +121,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         throttleHelperRef.current?.execute(event);
     }, []);
 
-    const recordActions = useRecordActions({
-        roomRef,
-        stageRef,
-        connectorRef,
-        trRef,
-        arRef,
-    });
+    const recordActions = useRecordActions({ roomRef, stageRef, connectorRef, trRef, arRef });
 
     const shapesActions = useShapesActions({
         stageRef,
@@ -138,7 +132,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         handleBuildRecord: recordActions.handleBuildRecord,
     });
 
-    const videoChatAction = useVideoChat({ roomRef, stageRef, animationRef, trRef, arRef });
+    const sessionActions = useSessionActions({ roomRef, stageRef, animationRef, trRef, arRef });
 
     const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
         handleCanvasMouseMove({
@@ -210,7 +204,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         if (!stage || !animation || !tr || !ar) return;
 
         recordActions.resetRecord();
-        videoChatAction.resetVideoChat();
+        sessionActions.resetSession();
 
         getLayer(stage, "Content").destroyChildren();
         getLayer(stage, "Animate").destroyChildren();
@@ -443,7 +437,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         resetCanvas,
         ...recordActions,
         ...shapesActions,
-        ...videoChatAction,
+        ...sessionActions,
     };
     return (
         <CanvasContext.Provider value={value}>

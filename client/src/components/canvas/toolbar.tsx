@@ -5,7 +5,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { circle, navElements } from "@/constants";
 import { useCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { useVideoChatStore } from "@/stores/canvas/useVideoChatStore";
+import { useSessionStore } from "@/stores/canvas/useSessionStore";
 import { setTransformer } from "@/utils/utils";
 
 export default function Toolbar() {
@@ -13,8 +13,8 @@ export default function Toolbar() {
     const setTool = useCanvasStore((state) => state.setTool);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
-    const loading = useVideoChatStore((state) => state.loading);
-    const localStream = useVideoChatStore((state) => state.localStream);
+    const loading = useSessionStore((state) => state.loading);
+    const localStream = useSessionStore((state) => state.localStream);
 
     const { stageRef, trRef, arRef, selectedToolRef, handleImageUpload, openCamera, stopCamera } = useCanvas();
 
