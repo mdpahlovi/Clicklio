@@ -68,12 +68,11 @@ export const handleCanvasMouseDown = ({
     e,
     stage,
     layer,
+    connector,
     sr,
     cp,
-    connector,
     startPointRef,
     selectedToolRef,
-    dragstopShapesRef,
     selectedShapesRef,
     erasableShapesRef,
     throttleSyncShape,
@@ -92,21 +91,11 @@ export const handleCanvasMouseDown = ({
     if (selectedToolRef.current === "select") {
         if (!(e.target instanceof Konva.Stage)) return;
 
-        sr.setAttrs({
-            x: pointer.x,
-            y: pointer.y,
-            width: 0,
-            height: 0,
-            visible: true,
-        });
-
+        sr.setAttrs({ width: 1, height: 1, visible: true });
         return;
     }
 
-    if (e.target instanceof Konva.Shape) {
-        e.target.draggable(false);
-        dragstopShapesRef.current = [e.target];
-    }
+    e.target.stopDrag();
 
     if (selectedToolRef.current === "eraser" && erasableShapesRef.current === null) {
         erasableShapesRef.current = new Map<string, Konva.Shape>();
@@ -121,7 +110,6 @@ export const handleCanvasMouseDown = ({
 
         const shapeId = shape.id();
         const shapeData = shape.toObject();
-        shapeData.attrs.draggable = true;
         shapeData.attrs.listening = true;
         throttleSyncShape({
             type: "CREATE",
@@ -154,6 +142,8 @@ export const handleCanvasMouseMove = ({
     }
 
     if (selectedToolRef.current === "select") {
+        if (!sr.width() && !sr.height()) return;
+
         sr.setAttrs({
             x: Math.min(startPointRef.current.x, pointer.x),
             y: Math.min(startPointRef.current.y, pointer.y),
@@ -186,7 +176,6 @@ export const handleCanvasMouseMove = ({
 
         const shapeId = shape.id();
         const shapeData = shape.toObject();
-        shapeData.attrs.draggable = true;
         shapeData.attrs.listening = true;
         throttleSyncShape({
             type: "UPDATE",
@@ -198,14 +187,13 @@ export const handleCanvasMouseMove = ({
 
 export const handleCanvasMouseUp = ({
     stage,
+    connector,
     sr,
     tr,
     ar,
     cp,
-    connector,
     startPointRef,
     selectedToolRef,
-    dragstopShapesRef,
     selectedShapesRef,
     erasableShapesRef,
     setTool,
@@ -220,7 +208,7 @@ export const handleCanvasMouseUp = ({
     }
 
     if (selectedToolRef.current === "select") {
-        if (!sr.width() && !sr.height()) return;
+        if (sr.width() === 1 && sr.height() === 1) return;
 
         const fltNode = getCanvasNodes(stage).filter((nd) => {
             return Konva.Util.haveIntersection(sr.getClientRect(), nd.getClientRect());
@@ -231,12 +219,6 @@ export const handleCanvasMouseUp = ({
 
         sr.setAttrs({ width: 0, height: 0, visible: false });
         return;
-    }
-
-    if (dragstopShapesRef.current.length) {
-        dragstopShapesRef.current.forEach((shape) => {
-            shape.draggable(true);
-        });
     }
 
     const erasableShapes = erasableShapesRef.current;
@@ -295,7 +277,6 @@ export const handleCanvasMouseUp = ({
     }
 
     startPointRef.current = null;
-    dragstopShapesRef.current = [];
     selectedShapesRef.current = [];
     erasableShapesRef.current = null;
 };
@@ -447,9 +428,9 @@ export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.
 export const handleCanvasDragStart = ({
     e,
     stage,
+    connector,
     tr,
     ar,
-    connector,
     selectedShapesRef,
     prevRecordRef,
     snapHelperRef,
@@ -528,7 +509,6 @@ export const handleCanvasDragEnd = ({
     tr,
     ar,
     sl,
-    connector,
     selectedShapesRef,
     prevRecordRef,
     snapHelperRef,

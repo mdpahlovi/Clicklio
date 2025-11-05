@@ -75,12 +75,11 @@ export type CanvasMouseDown = {
     e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
     layer: Konva.Layer;
+    connector: Connector;
     sr: Konva.Rect;
     cp: ConnectionPoint;
-    connector: Connector;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
-    dragstopShapesRef: React.RefObject<Array<Konva.Shape>>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     erasableShapesRef: React.RefObject<Map<string, Konva.Shape> | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
@@ -99,14 +98,13 @@ export type CanvasMouseMove = {
 
 export type CanvasMouseUp = {
     stage: Konva.Stage;
+    connector: Connector;
     sr: Konva.Rect;
     tr: Transformer;
     ar: Anchor;
     cp: ConnectionPoint;
-    connector: Connector;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
-    dragstopShapesRef: React.RefObject<Array<Konva.Shape>>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     erasableShapesRef: React.RefObject<Map<string, Konva.Shape> | null>;
     setTool: (tool: Tool) => void;
@@ -152,9 +150,9 @@ export type CanvasEditorClose = {
 export type CanvasDragStart = {
     e: Konva.KonvaEventObject<DragEvent>;
     stage: Konva.Stage;
+    connector: Connector;
     tr: Transformer;
     ar: Anchor;
-    connector: Connector;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
     snapHelperRef: React.RefObject<SnapHelper | null>;
@@ -172,10 +170,10 @@ export type CanvasDragMove = {
 };
 
 export type CanvasDragEnd = {
+    connector: Connector;
     tr: Transformer;
     ar: Anchor;
     sl: SnapLine;
-    connector: Connector;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
     snapHelperRef: React.RefObject<SnapHelper | null>;

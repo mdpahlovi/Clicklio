@@ -94,7 +94,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
     const selectedToolRef = useRef<Tool>("select");
 
-    const dragstopShapesRef = useRef<Array<Konva.Shape>>([]);
     const selectedShapesRef = useRef<Array<Konva.Shape>>([]);
     const erasableShapesRef = useRef<Map<string, Konva.Shape> | null>(null);
 
@@ -234,12 +233,11 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 e,
                 stage: konva.stage,
                 layer: konva.layer,
+                connector: konva.connector,
                 sr: konva.sr,
                 cp: konva.cp,
-                connector: konva.connector,
                 startPointRef,
                 selectedToolRef,
-                dragstopShapesRef,
                 selectedShapesRef,
                 erasableShapesRef,
                 throttleSyncShape,
@@ -257,14 +255,13 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.stage.on("mouseup touchend", () => {
             handleCanvasMouseUp({
                 stage: konva.stage,
+                connector: konva.connector,
                 sr: konva.sr,
                 tr: konva.tr,
                 ar: konva.ar,
                 cp: konva.cp,
-                connector: konva.connector,
                 startPointRef,
                 selectedToolRef,
-                dragstopShapesRef,
                 selectedShapesRef,
                 erasableShapesRef,
                 setTool,
@@ -339,9 +336,9 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             handleCanvasDragStart({
                 e,
                 stage: konva.stage,
+                connector: konva.connector,
                 tr: konva.tr,
                 ar: konva.ar,
-                connector: konva.connector,
                 selectedShapesRef,
                 prevRecordRef,
                 snapHelperRef,
@@ -360,10 +357,10 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
         konva.stage.on("dragend", () => {
             handleCanvasDragEnd({
+                connector: konva.connector,
                 tr: konva.tr,
                 ar: konva.ar,
                 sl: konva.sl,
-                connector: konva.connector,
                 selectedShapesRef,
                 prevRecordRef,
                 snapHelperRef,
@@ -394,10 +391,10 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
         konva.tr.on("transformend", () => {
             handleCanvasDragEnd({
+                connector: konva.connector,
                 tr: konva.tr,
                 ar: konva.ar,
                 sl: konva.sl,
-                connector: konva.connector,
                 selectedShapesRef,
                 prevRecordRef,
                 snapHelperRef,
