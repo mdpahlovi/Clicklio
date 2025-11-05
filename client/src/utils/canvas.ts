@@ -456,6 +456,7 @@ export const handleCanvasDragStart = ({
 
     setSelectedNode(null);
     if (nodes.indexOf(tNode) === -1) {
+        nodes.length = 0;
         nodes.push(tNode);
         setTransformer(tr, ar, [tNode]);
     }
@@ -476,9 +477,9 @@ export const handleCanvasDragStart = ({
 };
 
 export const handleCanvasDragMove = ({ e, tr, ar, sl, selectedShapesRef, snapHelperRef, throttleSyncShape }: CanvasDragMove) => {
-    if (!Object.is(selectedShapesRef.current[0], e.target)) return;
-
     const shapes = selectedShapesRef.current;
+    if (!Object.is(shapes[shapes.length - 1], e.target)) return;
+
     const snapHelper = snapHelperRef.current;
 
     if (snapHelper) {
@@ -608,9 +609,9 @@ export const handleCanvasTransformStart = ({
 };
 
 export const handleTransform = ({ e, tr, sl, selectedShapesRef, snapHelperRef, throttleSyncShape }: CanvasTransform) => {
-    if (!Object.is(selectedShapesRef.current[0], e.target)) return;
-
     const shapes = selectedShapesRef.current;
+    if (!Object.is(shapes[shapes.length - 1], e.target)) return;
+
     const activeAnchor = tr.getActiveAnchor();
     const snapHelper = snapHelperRef.current;
 
