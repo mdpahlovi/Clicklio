@@ -11,6 +11,9 @@ import { useSessionActions } from "@/hooks/useSessionActions";
 import { useShapesActions } from "@/hooks/useShapesActions";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import {
+    handleAnchorDragEnd,
+    handleAnchorDragMove,
+    handleAnchorDragStart,
     handleCanvasClick,
     handleCanvasDoubleClick,
     handleCanvasDragEnd,
@@ -49,6 +52,12 @@ type TCanvasDragMove = {
 type TCanvasTransform = {
     e: Konva.KonvaEventObject<any>;
     tr: Transformer;
+    sl: SnapLine;
+};
+
+type TAnchorDragMove = {
+    e: any;
+    ar: Anchor;
     sl: SnapLine;
 };
 
@@ -165,6 +174,16 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             tr,
             sl,
             selectedShapesRef,
+            snapHelperRef,
+            throttleSyncShape,
+        });
+    }, 16);
+
+    const throttledAnchorDrag = useThrottledCallback(({ e, ar, sl }: TAnchorDragMove) => {
+        handleAnchorDragMove({
+            e,
+            ar,
+            sl,
             snapHelperRef,
             throttleSyncShape,
         });
@@ -351,9 +370,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
         konva.stage.on("dragend", () => {
             handleCanvasDragEnd({
-                connector: konva.connector,
-                tr: konva.tr,
-                ar: konva.ar,
                 sl: konva.sl,
                 selectedShapesRef,
                 prevRecordRef,
@@ -385,11 +401,39 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
         konva.tr.on("transformend", () => {
             handleCanvasDragEnd({
-                connector: konva.connector,
-                tr: konva.tr,
-                ar: konva.ar,
                 sl: konva.sl,
                 selectedShapesRef,
+                prevRecordRef,
+                snapHelperRef,
+                setSelectedNode,
+                handleBuildRecord: recordActions.handleBuildRecord,
+            });
+        });
+
+        konva.ar.on("anchor:dragstart", () => {
+            handleAnchorDragStart({
+                stage: konva.stage,
+                connector: konva.connector,
+                ar: konva.ar,
+                prevRecordRef,
+                snapHelperRef,
+                setSelectedNode,
+            });
+        });
+
+        konva.ar.on("anchor:drag", (e) => {
+            throttledAnchorDrag({
+                e,
+                ar: konva.ar,
+                sl: konva.sl,
+            });
+        });
+
+        konva.ar.on("anchor:dragend", () => {
+            handleAnchorDragEnd({
+                connector: konva.connector,
+                ar: konva.ar,
+                sl: konva.sl,
                 prevRecordRef,
                 snapHelperRef,
                 setSelectedNode,
@@ -420,6 +464,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             throttledMouseMove.cancel();
             throttledDragMove.cancel();
             throttledTransform.cancel();
+            throttledAnchorDrag.cancel();
             throttledWheel.cancel();
             throttledResize.cancel();
             throttledKeyDown.cancel();

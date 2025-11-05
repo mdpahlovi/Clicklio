@@ -170,9 +170,6 @@ export type CanvasDragMove = {
 };
 
 export type CanvasDragEnd = {
-    connector: Connector;
-    tr: Transformer;
-    ar: Anchor;
     sl: SnapLine;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
@@ -198,6 +195,33 @@ export type CanvasTransform = {
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     snapHelperRef: React.RefObject<SnapHelper | null>;
     throttleSyncShape: (event: ShapeEvent) => void;
+};
+
+export type AnchorDragStart = {
+    stage: Konva.Stage;
+    connector: Connector;
+    ar: Anchor;
+    prevRecordRef: React.RefObject<Array<ShapeEvent>>;
+    snapHelperRef: React.RefObject<SnapHelper | null>;
+    setSelectedNode: (node: Konva.Shape | null) => void;
+};
+
+export type AnchorDragMove = {
+    e: any;
+    ar: Anchor;
+    sl: SnapLine;
+    snapHelperRef: React.RefObject<SnapHelper | null>;
+    throttleSyncShape: (event: ShapeEvent) => void;
+};
+
+export type AnchorDragEnd = {
+    connector: Connector;
+    ar: Anchor;
+    sl: SnapLine;
+    prevRecordRef: React.RefObject<Array<ShapeEvent>>;
+    snapHelperRef: React.RefObject<SnapHelper | null>;
+    setSelectedNode: (node: Konva.Shape | null) => void;
+    handleBuildRecord: (prop: BuildRecord) => void;
 };
 
 export type RenderShape = {

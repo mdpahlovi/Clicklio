@@ -1,5 +1,8 @@
 import Konva from "konva";
 import type {
+    AnchorDragEnd,
+    AnchorDragMove,
+    AnchorDragStart,
     CanvasClick,
     CanvasDoubleClick,
     CanvasDragEnd,
@@ -438,7 +441,6 @@ export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.
 export const handleCanvasDragStart = ({
     e,
     stage,
-    connector,
     tr,
     ar,
     selectedShapesRef,
@@ -447,47 +449,43 @@ export const handleCanvasDragStart = ({
     setSelectedNode,
 }: CanvasDragStart) => {
     if (!(e.target instanceof Konva.Shape)) return;
+    if (selectedShapesRef.current.length) return;
 
-    let tNode = e.target;
-
-    if (tNode.name().includes("anchor_")) {
-        tNode = ar.getLine()!;
-        connector.removeConnection(tNode, ar.getActiveAnchor());
-    }
-
-    selectedShapesRef.current.push(tNode);
-
-    if (tNode.id()) {
-        prevRecordRef.current.push({
-            type: "UPDATE",
-            shapeId: tNode.id(),
-            shapeData: tNode.toObject(),
-        });
-    }
+    const nodes = getNodes(tr, ar);
+    const tNode = e.target;
 
     setSelectedNode(null);
-    if (!getNodes(tr, ar).includes(tNode)) {
+    if (nodes.indexOf(tNode) === -1) {
+        nodes.push(tNode);
         setTransformer(tr, ar, [tNode]);
     }
 
-    if (snapHelperRef.current === null) {
-        const nodes = tr.getNodes().length ? tr.getNodes() : [tNode];
-        snapHelperRef.current = new SnapHelper(stage, nodes);
-    }
+    nodes.forEach((node) => {
+        selectedShapesRef.current.push(node);
+
+        if (node.id()) {
+            prevRecordRef.current.push({
+                type: "UPDATE",
+                shapeId: node.id(),
+                shapeData: node.toObject(),
+            });
+        }
+    });
+
+    snapHelperRef.current = new SnapHelper(stage, nodes);
 };
 
-export const handleCanvasDragMove = ({ e, tr, ar, sl, snapHelperRef, throttleSyncShape }: CanvasDragMove) => {
-    if (!(e.target instanceof Konva.Shape)) return;
+export const handleCanvasDragMove = ({ e, tr, ar, sl, selectedShapesRef, snapHelperRef, throttleSyncShape }: CanvasDragMove) => {
+    if (!Object.is(selectedShapesRef.current[0], e.target)) return;
 
+    const shapes = selectedShapesRef.current;
     const snapHelper = snapHelperRef.current;
-    let tNode = e.target;
 
     if (snapHelper) {
-        const nodes = tr.getNodes().length ? tr.getNodes() : [tNode];
-        const sNode = tr.getNodes().length ? tr : tNode;
+        const sNode = shapes.length > 1 ? tr : shapes[0];
 
         const { x, y } = snapHelper.detectSnapPoints(sNode);
-        nodes.forEach((node) => {
+        shapes.forEach((node) => {
             x.offset.min && node.x(node.x() + x.offset.min);
             y.offset.min && node.y(node.y() + y.offset.min);
         });
@@ -497,27 +495,22 @@ export const handleCanvasDragMove = ({ e, tr, ar, sl, snapHelperRef, throttleSyn
         snapLines.forEach((line) => sl.setLine(line));
     }
 
-    if (tNode.name().includes("anchor_")) {
-        tNode = ar.getLine()!;
-        ar.updatePoint(e.target);
-    }
-
     if (ar.getLine()) {
         ar.forceUpdate();
     }
 
-    if (tNode.id()) {
-        throttleSyncShape({
-            type: "UPDATE",
-            shapeId: tNode.id(),
-            shapeData: tNode.toObject(),
-        });
-    }
+    shapes.forEach((shape) => {
+        if (shape.id()) {
+            throttleSyncShape({
+                type: "UPDATE",
+                shapeId: shape.id(),
+                shapeData: shape.toObject(),
+            });
+        }
+    });
 };
 
 export const handleCanvasDragEnd = ({
-    tr,
-    ar,
     sl,
     selectedShapesRef,
     prevRecordRef,
@@ -555,7 +548,7 @@ export const handleCanvasDragEnd = ({
     prevRecordRef.current = [];
     snapHelperRef.current = null;
 
-    setTransformer(tr, ar, shapes, setSelectedNode);
+    if (shapes.length === 1) setSelectedNode(shapes[0]);
 };
 
 export const handleCanvasTransformStart = ({
@@ -567,6 +560,8 @@ export const handleCanvasTransformStart = ({
     snapHelperRef,
     setSelectedNode,
 }: CanvasTransformStart) => {
+    if (selectedShapesRef.current.length) return;
+
     setSelectedNode(null);
 
     const nodes = getNodes(tr, ar);
@@ -612,8 +607,8 @@ export const handleCanvasTransformStart = ({
     });
 };
 
-export const handleTransform = ({ tr, sl, selectedShapesRef, snapHelperRef, throttleSyncShape }: CanvasTransform) => {
-    if (!selectedShapesRef.current.length) return;
+export const handleTransform = ({ e, tr, sl, selectedShapesRef, snapHelperRef, throttleSyncShape }: CanvasTransform) => {
+    if (!Object.is(selectedShapesRef.current[0], e.target)) return;
 
     const shapes = selectedShapesRef.current;
     const activeAnchor = tr.getActiveAnchor();
@@ -701,6 +696,85 @@ export const handleTransform = ({ tr, sl, selectedShapesRef, snapHelperRef, thro
             if (yAxis.end) sl.setLine(yAxis.end);
         }
     }
+};
+
+export const handleAnchorDragStart = ({ stage, ar, connector, prevRecordRef, snapHelperRef, setSelectedNode }: AnchorDragStart) => {
+    const tNode = ar.getLine();
+    if (!(tNode instanceof Konva.Line)) return;
+
+    setSelectedNode(null);
+
+    connector.removeConnection(tNode, ar.getActiveAnchor());
+
+    if (tNode.id()) {
+        prevRecordRef.current.push({
+            type: "UPDATE",
+            shapeId: tNode.id(),
+            shapeData: tNode.toObject(),
+        });
+    }
+
+    if (snapHelperRef.current === null) {
+        snapHelperRef.current = new SnapHelper(stage, [tNode]);
+    }
+};
+
+export const handleAnchorDragMove = ({ e, ar, sl, snapHelperRef, throttleSyncShape }: AnchorDragMove) => {
+    const tNode = ar.getLine();
+    if (!(tNode instanceof Konva.Line)) return;
+
+    const snapHelper = snapHelperRef.current;
+
+    if (snapHelper) {
+        const { x, y } = snapHelper.detectSnapPoints(e.target);
+        x.offset.min && e.target.x(e.target.x() + x.offset.min);
+        y.offset.min && e.target.y(e.target.y() + y.offset.min);
+
+        const { snapLines } = snapHelper.detectLinePoints(e.target);
+        sl.removeChildren();
+        snapLines.forEach((line) => sl.setLine(line));
+    }
+
+    ar.updatePoint(e.target);
+
+    if (tNode.id()) {
+        throttleSyncShape({
+            type: "UPDATE",
+            shapeId: tNode.id(),
+            shapeData: tNode.toObject(),
+        });
+    }
+};
+
+export const handleAnchorDragEnd = ({ ar, sl, prevRecordRef, snapHelperRef, handleBuildRecord, setSelectedNode }: AnchorDragEnd) => {
+    const tNode = ar.getLine();
+    if (!(tNode instanceof Konva.Line)) return;
+
+    sl.removeChildren();
+
+    const prevRecord = prevRecordRef.current;
+    const nextRecord = [];
+
+    if (tNode.id()) {
+        nextRecord.push({
+            type: "UPDATE" as const,
+            shapeId: tNode.id(),
+            shapeData: tNode.toObject(),
+        });
+    }
+
+    if (prevRecord.length && nextRecord.length) {
+        handleBuildRecord({
+            kind: "record",
+            prevRecord,
+            nextRecord,
+        });
+    }
+
+    prevRecordRef.current = [];
+    snapHelperRef.current = null;
+
+    setSelectedNode(tNode);
 };
 
 export const renderShape = ({ stage, connector, event, nodes }: RenderShape) => {

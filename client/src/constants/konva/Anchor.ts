@@ -65,11 +65,7 @@ export class Anchor extends Konva.Group {
             perfectDrawEnabled: false,
         });
 
-        anchor.on("click", (e) => {
-            e.cancelBubble = true;
-        });
-
-        anchor.on("dblclick", (e) => {
+        anchor.on("mousedown touchstart", function (e) {
             e.cancelBubble = true;
         });
 
@@ -85,18 +81,27 @@ export class Anchor extends Konva.Group {
             anchor.strokeWidth(1 / scaleX);
         });
 
-        anchor.on("dragstart", () => {
+        anchor.on("dragstart", (e) => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "crosshair");
             anchor.stroke("rgba(103, 41, 255, 0.5)");
             anchor.strokeWidth(3 / scaleX);
             this._movingAnchorName = attrs.name;
+            this.fire("anchor:dragstart", { target: anchor });
+            e.cancelBubble = true;
         });
 
-        anchor.on("dragend", () => {
+        anchor.on("dragmove", (e) => {
+            this.fire("anchor:drag", { target: anchor });
+            e.cancelBubble = true;
+        });
+
+        anchor.on("dragend", (e) => {
             anchor.getStage() && (anchor.getStage()!.container().style.cursor = "default");
             anchor.stroke("#6729FF");
             anchor.strokeWidth(1 / scaleX);
             this._movingAnchorName = undefined;
+            this.fire("anchor:dragstart", { target: anchor });
+            e.cancelBubble = true;
         });
 
         this.add(anchor);
