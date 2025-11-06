@@ -1,9 +1,11 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
+import type { PortEnds } from "@/constants/snap-helper/types";
 
 export class Anchor extends Konva.Group {
     _line?: Konva.Line;
     _movingAnchorName?: "source" | "target";
+    _connection?: { source: PortEnds | null; target: PortEnds | null };
 
     constructor(config?: Konva.GroupConfig) {
         super(config);
@@ -12,9 +14,13 @@ export class Anchor extends Konva.Group {
     setLine(line: Konva.Line | null) {
         if (line) {
             this._line = line;
+            this._movingAnchorName = undefined;
+            this._connection = undefined;
             this._createElements();
         } else {
             this._line = undefined;
+            this._movingAnchorName = undefined;
+            this._connection = undefined;
             this.destroyChildren();
         }
     }
@@ -100,7 +106,7 @@ export class Anchor extends Konva.Group {
             anchor.stroke("#6729FF");
             anchor.strokeWidth(1 / scaleX);
             this._movingAnchorName = undefined;
-            this.fire("anchor:dragstart", { target: anchor });
+            this.fire("anchor:dragend", { target: anchor });
             e.cancelBubble = true;
         });
 
@@ -153,38 +159,25 @@ export class Anchor extends Konva.Group {
         });
     }
 
-    attachNode(shape: Konva.Shape, closePoints: Array<any>) {
-        if (this.children.includes(shape)) {
-            shape.setAttrs({
-                fill: "#6729FF",
-            });
-        } else if (Object.is(shape, this._line)) {
-            const position = { x: 0, y: 0 };
-
-            for (const point of closePoints) {
-                if (point.direction === "H") {
-                    position.y = point.lineGuide;
-                } else {
-                    position.x = point.lineGuide;
-                }
-            }
-
-            for (const anchor of this.children) {
-                if (anchor.x() === position.x && anchor.y() === position.y) {
+    setConnection(connection: { source: PortEnds | null; target: PortEnds | null } | null) {
+        if (connection) {
+            this._connection = connection;
+            this.children.forEach((anchor) => {
+                const anchorName = anchor.name().replace("anchor_", "") as "source" | "target";
+                if (connection[`${anchorName}`]) {
                     anchor.setAttrs({
                         fill: "#6729FF",
                     });
                 }
-            }
-        }
-    }
-
-    detachNode() {
-        this.children.forEach((anchor) => {
-            anchor.setAttrs({
-                fill: "#FFFFFF",
             });
-        });
+        } else if (this._connection) {
+            this._connection = undefined;
+            this.children.forEach((anchor) => {
+                anchor.setAttrs({
+                    fill: "#FFFFFF",
+                });
+            });
+        }
     }
 }
 

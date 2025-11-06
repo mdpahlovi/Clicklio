@@ -494,6 +494,10 @@ export const handleCanvasDragMove = ({ e, tr, ar, sl, selectedShapesRef, snapHel
         const { snapLines } = snapHelper.detectLinePoints(sNode);
         sl.removeChildren();
         snapLines.forEach((line) => sl.setLine(line));
+
+        ar.setConnection(null);
+        const connection = snapHelper.detectConnection(sNode);
+        ar.setConnection(connection);
     }
 
     if (ar.getLine()) {
@@ -734,6 +738,10 @@ export const handleAnchorDragMove = ({ e, ar, sl, snapHelperRef, throttleSyncSha
         const { snapLines } = snapHelper.detectLinePoints(e.target);
         sl.removeChildren();
         snapLines.forEach((line) => sl.setLine(line));
+
+        ar.setConnection(null);
+        const connection = snapHelper.detectConnection(tNode);
+        ar.setConnection(connection);
     }
 
     ar.updatePoint(e.target);

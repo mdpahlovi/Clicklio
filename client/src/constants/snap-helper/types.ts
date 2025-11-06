@@ -9,6 +9,10 @@ export enum SnapPosition {
     END = "end",
 }
 
+export type PortSide = "left" | "right" | "top" | "bottom";
+export type CoordKey = `${number}_${number}`;
+export type PortEnds = { shapeId: string; side: PortSide };
+
 export interface SnapLine {
     type: SnapLineType;
     start: { x: number; y: number };

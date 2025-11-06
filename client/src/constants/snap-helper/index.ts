@@ -1,15 +1,17 @@
+import Konva from "konva";
 import { BoundingBox } from "./BoundingBox";
 import { SnapPosition } from "./types";
 import { Utils } from "./utils";
-import type { SnapLine, SnapResult, SorbResult } from "./types";
-import type Konva from "konva";
+import type { CoordKey, PortEnds, SnapLine, SnapResult, SorbResult } from "./types";
 import { getCanvasNodes } from "@/utils/utils";
+import { NoConnection } from "@/constants/config";
 
 export class SnapHelper {
     stage: Konva.Stage;
     snapTolerance: number;
     xAxisLines: Array<SnapLine> = [];
     yAxisLines: Array<SnapLine> = [];
+    portPoints: Map<CoordKey, Array<PortEnds>> = new Map();
 
     constructor(stage: Konva.Stage, nodes: Array<Konva.Node>, snapTolerance: number = 5) {
         this.stage = stage;
@@ -21,10 +23,26 @@ export class SnapHelper {
             const boundingBox = new BoundingBox(this.stage, node);
             this.xAxisLines.push(...boundingBox.getXAxisLines());
             this.yAxisLines.push(...boundingBox.getYAxisLines());
+
+            if (!NoConnection.has(node.className)) {
+                const portKeys = boundingBox.getPortKeys();
+
+                this.setPortPoint(portKeys.left, { shapeId: node.id(), side: "left" });
+                this.setPortPoint(portKeys.right, { shapeId: node.id(), side: "right" });
+                this.setPortPoint(portKeys.top, { shapeId: node.id(), side: "top" });
+                this.setPortPoint(portKeys.bottom, { shapeId: node.id(), side: "bottom" });
+            }
         }
 
         this.xAxisLines = Utils.mergeXAxisLines(this.xAxisLines);
         this.yAxisLines = Utils.mergeYAxisLines(this.yAxisLines);
+    }
+
+    setPortPoint(key: CoordKey, value: PortEnds) {
+        if (!this.portPoints.has(key)) {
+            this.portPoints.set(key, []);
+        }
+        this.portPoints.get(key)!.push(value);
     }
 
     detectSnapPoints(tNode: Konva.Node): SorbResult {
@@ -82,5 +100,50 @@ export class SnapHelper {
             yAxis,
             snapLines: [...xAxisSnapLines, ...yAxisSnapLines],
         };
+    }
+
+    detectConnection(node: Konva.Node) {
+        if (!(node instanceof Konva.Line)) return null;
+
+        const points = node.points();
+        const lineSource = {
+            x: points[0] + node.x(),
+            y: points[1] + node.y(),
+        };
+        const lineTarget = {
+            x: points[points.length - 2] + node.x(),
+            y: points[points.length - 1] + node.y(),
+        };
+
+        let sourceConnection: PortEnds | null = null;
+        let targetConnection: PortEnds | null = null;
+
+        for (const [key, ports] of this.portPoints) {
+            const [x, y] = key.split("_").map(Number);
+
+            if (!sourceConnection) {
+                const sourceDistance = Math.hypot(lineSource.x - x, lineSource.y - y);
+                if (sourceDistance <= this.snapTolerance && ports.length > 0) {
+                    sourceConnection = ports[0];
+                }
+            }
+
+            if (!targetConnection) {
+                const targetDistance = Math.hypot(lineTarget.x - x, lineTarget.y - y);
+                if (targetDistance <= this.snapTolerance && ports.length > 0) {
+                    targetConnection = ports[0];
+                }
+            }
+
+            if (sourceConnection && targetConnection) {
+                break;
+            }
+        }
+
+        if (sourceConnection || targetConnection) {
+            return { source: sourceConnection, target: targetConnection };
+        } else {
+            return null;
+        }
     }
 }
