@@ -2,9 +2,9 @@ import React, { useCallback, useRef } from "react";
 import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
+import Konva from "konva";
 import type { Anchor, Connector, Text, Transformer } from "@/constants/konva";
 import type { BuildRecord, CurrentObject, ShapeEvent } from "@/types";
-import type Konva from "konva";
 import { NoClipboard } from "@/constants/config";
 import { CImage } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
@@ -83,6 +83,9 @@ export function useShapesActions({ stageRef, connectorRef, trRef, arRef, throttl
                     node.fill(value);
                     break;
                 case "stroke":
+                    if (node instanceof Konva.Arrow) {
+                        node.fill(value);
+                    }
                     node.stroke(value);
                     break;
                 case "strokeWidth":

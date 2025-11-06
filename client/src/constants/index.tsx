@@ -131,12 +131,3 @@ export const selectRectConfig: Konva.RectConfig = {
     listening: false,
     perfectDrawEnabled: false,
 };
-
-export const guideLineConfig: Konva.LineConfig = {
-    stroke: "#6729FF",
-    strokeWidth: 1,
-    dash: [4, 6],
-    visible: false,
-    listening: false,
-    perfectDrawEnabled: false,
-};

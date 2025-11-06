@@ -688,24 +688,21 @@ export const handleTransform = ({ e, tr, sl, selectedShapesRef, snapHelperRef, t
         }
     });
 
-    if (snapHelper && activeAnchor) {
+    if (snapHelper) {
         const { xAxis, yAxis } = snapHelper.detectLinePoints(tr);
 
         sl.removeChildren();
 
-        if (activeAnchor.includes("center")) {
-            if (xAxis.start) sl.setLine(xAxis.start);
-            if (xAxis.end) sl.setLine(xAxis.end);
-        } else if (activeAnchor.includes("middle")) {
-            if (yAxis.start) sl.setLine(yAxis.start);
-            if (yAxis.end) sl.setLine(yAxis.end);
-        }
+        if (xAxis.start) sl.setLine(xAxis.start);
+        if (xAxis.end) sl.setLine(xAxis.end);
+        if (yAxis.start) sl.setLine(yAxis.start);
+        if (yAxis.end) sl.setLine(yAxis.end);
     }
 };
 
 export const handleAnchorDragStart = ({ stage, ar, connector, prevRecordRef, snapHelperRef, setSelectedNode }: AnchorDragStart) => {
     const tNode = ar.getLine();
-    if (!(tNode instanceof Konva.Line)) return;
+    if (!tNode) return;
 
     setSelectedNode(null);
 
@@ -726,7 +723,7 @@ export const handleAnchorDragStart = ({ stage, ar, connector, prevRecordRef, sna
 
 export const handleAnchorDragMove = ({ e, ar, sl, snapHelperRef, throttleSyncShape }: AnchorDragMove) => {
     const tNode = ar.getLine();
-    if (!(tNode instanceof Konva.Line)) return;
+    if (!tNode) return;
 
     const snapHelper = snapHelperRef.current;
 
@@ -757,7 +754,7 @@ export const handleAnchorDragMove = ({ e, ar, sl, snapHelperRef, throttleSyncSha
 
 export const handleAnchorDragEnd = ({ ar, sl, prevRecordRef, snapHelperRef, handleBuildRecord, setSelectedNode }: AnchorDragEnd) => {
     const tNode = ar.getLine();
-    if (!(tNode instanceof Konva.Line)) return;
+    if (!tNode) return;
 
     sl.removeChildren();
 

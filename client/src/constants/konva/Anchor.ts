@@ -179,6 +179,17 @@ export class Anchor extends Konva.Group {
             });
         }
     }
+
+    getConnection() {
+        const line = this._line;
+        const connection = this._connection;
+
+        if (line && connection) {
+            return { line, ...connection };
+        } else {
+            return null;
+        }
+    }
 }
 
 Anchor.prototype.className = "Anchor";

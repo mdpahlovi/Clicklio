@@ -86,6 +86,7 @@ export const createLine = (pointer: Vector2d, stroke: string) => {
 export const createArrow = (pointer: Vector2d, stroke: string) => {
     return new Konva.Arrow({
         points: [pointer.x, pointer.y, pointer.x, pointer.y],
+        fill: stroke,
         stroke,
         strokeWidth: 3,
         lineCap: "round",
