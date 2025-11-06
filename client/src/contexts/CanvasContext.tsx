@@ -370,6 +370,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
         konva.stage.on("dragend", () => {
             handleCanvasDragEnd({
+                connector: konva.connector,
+                ar: konva.ar,
                 sl: konva.sl,
                 selectedShapesRef,
                 prevRecordRef,
@@ -382,6 +384,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.tr.on("transformstart", () => {
             handleCanvasTransformStart({
                 stage: konva.stage,
+                connector: konva.connector,
                 tr: konva.tr,
                 ar: konva.ar,
                 selectedShapesRef,
@@ -401,6 +404,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
         konva.tr.on("transformend", () => {
             handleCanvasDragEnd({
+                connector: konva.connector,
+                ar: konva.ar,
                 sl: konva.sl,
                 selectedShapesRef,
                 prevRecordRef,

@@ -8,17 +8,17 @@ import { NoConnection } from "@/constants/config";
 
 export class SnapHelper {
     stage: Konva.Stage;
-    snapTolerance: number;
+    snapTolerance = 5;
     xAxisLines: Array<SnapLine> = [];
     yAxisLines: Array<SnapLine> = [];
     portPoints: Map<CoordKey, Array<PortEnds>> = new Map();
 
-    constructor(stage: Konva.Stage, nodes: Array<Konva.Node>, snapTolerance: number = 5) {
+    constructor(stage: Konva.Stage, nodes: Array<Konva.Node>, lines: Array<Konva.Node> = []) {
         this.stage = stage;
-        this.snapTolerance = snapTolerance;
 
         for (const node of getCanvasNodes(this.stage)) {
             if (nodes.includes(node)) continue;
+            if (lines.includes(node)) continue;
 
             const boundingBox = new BoundingBox(this.stage, node);
             this.xAxisLines.push(...boundingBox.getXAxisLines());
@@ -115,8 +115,8 @@ export class SnapHelper {
             y: points[points.length - 1] + node.y(),
         };
 
-        let sourceConnection: PortEnds | null = null;
-        let targetConnection: PortEnds | null = null;
+        let sourceConnection: PortEnds | undefined = undefined;
+        let targetConnection: PortEnds | undefined = undefined;
 
         for (const [key, ports] of this.portPoints) {
             const [x, y] = key.split("_").map(Number);

@@ -56,13 +56,6 @@ export type ActionsProps = {
     currentObject: CurrentObject;
 };
 
-export type CPointType = "left" | "right" | "top" | "bottom";
-
-export type SnappedShape = {
-    shape: Konva.Shape;
-    point: CPointType;
-};
-
 export type InitializeKonva = {
     stageRef: React.RefObject<Konva.Stage | null>;
     animationRef: React.RefObject<Konva.Animation | null>;
@@ -170,6 +163,8 @@ export type CanvasDragMove = {
 };
 
 export type CanvasDragEnd = {
+    connector: Connector;
+    ar: Anchor;
     sl: SnapLine;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
@@ -180,6 +175,7 @@ export type CanvasDragEnd = {
 
 export type CanvasTransformStart = {
     stage: Konva.Stage;
+    connector: Connector;
     tr: Transformer;
     ar: Anchor;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;

@@ -1,12 +1,11 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
-import type { CPointType } from "@/types";
 
 const ANCHORS_NAMES = ["left", "right", "top", "bottom"] as const;
 
 export class ConnectionPoint extends Konva.Group {
     _shape?: Konva.Shape;
-    _activeAnchor?: CPointType | null;
+    _activeAnchor?: (typeof ANCHORS_NAMES)[number] | null;
 
     constructor(config?: Konva.GroupConfig) {
         super(config);
@@ -30,7 +29,7 @@ export class ConnectionPoint extends Konva.Group {
             this._createAnchor(name);
         });
     }
-    _createAnchor(name: CPointType) {
+    _createAnchor(name: (typeof ANCHORS_NAMES)[number]) {
         const anchor = new Konva.Circle({
             radius: 6,
             fill: "white",
@@ -40,7 +39,10 @@ export class ConnectionPoint extends Konva.Group {
             hitStrokeWidth: 10,
             perfectDrawEnabled: false,
         });
-        anchor.on("mousedown touchstart", function (e) {
+        anchor.on("click tap", (e) => {
+            e.cancelBubble = true;
+        });
+        anchor.on("dblclick dbltap", (e) => {
             e.cancelBubble = true;
         });
         anchor.on("mouseenter", () => {
@@ -109,8 +111,8 @@ export class ConnectionPoint extends Konva.Group {
     getConnectionShape() {
         if (this._shape && this._activeAnchor) {
             return {
-                shape: this._shape,
-                point: this._activeAnchor,
+                shapeId: this._shape.id(),
+                side: this._activeAnchor,
             };
         } else {
             return null;

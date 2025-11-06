@@ -129,7 +129,7 @@ export const handleCanvasMouseDown = ({
 
         const connection = cp.getConnectionShape();
         if (connection) {
-            connector.setConnection(shape, connection);
+            connector.setConnection(shape, { source: connection });
         }
     }
 };
@@ -263,7 +263,7 @@ export const handleCanvasMouseUp = ({
         if (sRect.width > 10 || sRect.height > 10) {
             const connection = cp.getConnectionShape();
             if (connection) {
-                connector.setConnection(shape, connection);
+                connector.setConnection(shape, { target: connection });
             }
 
             shape.listening(true);
@@ -441,6 +441,7 @@ export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.
 export const handleCanvasDragStart = ({
     e,
     stage,
+    connector,
     tr,
     ar,
     selectedShapesRef,
@@ -461,6 +462,8 @@ export const handleCanvasDragStart = ({
         setTransformer(tr, ar, [tNode]);
     }
 
+    const lines = connector.getConnectionLines(nodes);
+
     nodes.forEach((node) => {
         selectedShapesRef.current.push(node);
 
@@ -473,7 +476,7 @@ export const handleCanvasDragStart = ({
         }
     });
 
-    snapHelperRef.current = new SnapHelper(stage, nodes);
+    snapHelperRef.current = new SnapHelper(stage, nodes, lines);
 };
 
 export const handleCanvasDragMove = ({ e, tr, ar, sl, selectedShapesRef, snapHelperRef, throttleSyncShape }: CanvasDragMove) => {
@@ -516,6 +519,8 @@ export const handleCanvasDragMove = ({ e, tr, ar, sl, selectedShapesRef, snapHel
 };
 
 export const handleCanvasDragEnd = ({
+    connector,
+    ar,
     sl,
     selectedShapesRef,
     prevRecordRef,
@@ -530,6 +535,11 @@ export const handleCanvasDragEnd = ({
     const shapes = selectedShapesRef.current;
     const prevRecord = prevRecordRef.current;
     const nextRecord = [];
+
+    const connection = ar.getConnection();
+    if (connection) {
+        connector.setConnection(shapes[0], connection);
+    }
 
     for (const shape of shapes) {
         if (shape.id()) {
@@ -558,6 +568,7 @@ export const handleCanvasDragEnd = ({
 
 export const handleCanvasTransformStart = ({
     stage,
+    connector,
     tr,
     ar,
     selectedShapesRef,
@@ -570,6 +581,7 @@ export const handleCanvasTransformStart = ({
     setSelectedNode(null);
 
     const nodes = getNodes(tr, ar);
+    const lines = connector.getConnectionLines(nodes);
 
     nodes.forEach((node) => {
         selectedShapesRef.current.push(node);
@@ -583,7 +595,7 @@ export const handleCanvasTransformStart = ({
         }
     });
 
-    const snapHelper = new SnapHelper(stage, nodes);
+    const snapHelper = new SnapHelper(stage, nodes, lines);
     snapHelperRef.current = snapHelper;
 
     tr.anchorDragBoundFunc((_, newPos) => {
@@ -706,7 +718,7 @@ export const handleAnchorDragStart = ({ stage, ar, connector, prevRecordRef, sna
 
     setSelectedNode(null);
 
-    connector.removeConnection(tNode, ar.getActiveAnchor());
+    connector.removeConnection(tNode.id(), ar.getActiveAnchor());
 
     if (tNode.id()) {
         prevRecordRef.current.push({
@@ -716,9 +728,7 @@ export const handleAnchorDragStart = ({ stage, ar, connector, prevRecordRef, sna
         });
     }
 
-    if (snapHelperRef.current === null) {
-        snapHelperRef.current = new SnapHelper(stage, [tNode]);
-    }
+    snapHelperRef.current = new SnapHelper(stage, [tNode]);
 };
 
 export const handleAnchorDragMove = ({ e, ar, sl, snapHelperRef, throttleSyncShape }: AnchorDragMove) => {
@@ -752,7 +762,15 @@ export const handleAnchorDragMove = ({ e, ar, sl, snapHelperRef, throttleSyncSha
     }
 };
 
-export const handleAnchorDragEnd = ({ ar, sl, prevRecordRef, snapHelperRef, handleBuildRecord, setSelectedNode }: AnchorDragEnd) => {
+export const handleAnchorDragEnd = ({
+    connector,
+    ar,
+    sl,
+    prevRecordRef,
+    snapHelperRef,
+    handleBuildRecord,
+    setSelectedNode,
+}: AnchorDragEnd) => {
     const tNode = ar.getLine();
     if (!tNode) return;
 
@@ -760,6 +778,11 @@ export const handleAnchorDragEnd = ({ ar, sl, prevRecordRef, snapHelperRef, hand
 
     const prevRecord = prevRecordRef.current;
     const nextRecord = [];
+
+    const connection = ar.getConnection();
+    if (connection) {
+        connector.setConnection(tNode, connection);
+    }
 
     if (tNode.id()) {
         nextRecord.push({

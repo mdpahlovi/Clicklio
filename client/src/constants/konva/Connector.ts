@@ -1,16 +1,11 @@
 import Konva from "konva";
-import type { CPointType, SnappedShape } from "@/types";
+import type { PortEnds } from "@/constants/snap-helper/types";
+import { getLayer } from "@/utils/utils";
 
 type Connection = {
     line: Konva.Line;
-    source: {
-        shapeId: string;
-        point: CPointType;
-    } | null;
-    target: {
-        shapeId: string;
-        point: CPointType;
-    } | null;
+    source: PortEnds | null;
+    target: PortEnds | null;
 };
 
 type ShapeConnection = {
@@ -27,24 +22,26 @@ export class Connector {
         this._stage = stage;
     }
 
-    getConnection(shape: Konva.Shape) {
-        const shapeConnection = this._shapeConnections.get(shape.id());
-        if (!shapeConnection) return [];
-
+    getConnectionLines(shapes: Array<Konva.Shape>) {
         const line = [];
-        for (const lineId of shapeConnection.connections) {
-            const connection = this._connections.get(lineId);
-            if (!connection) continue;
-            line.push(connection.line);
+        for (const shape of shapes) {
+            const shapeConnection = this._shapeConnections.get(shape.id());
+            if (!shapeConnection) return [];
+
+            for (const lineId of shapeConnection.connections) {
+                const connection = this._connections.get(lineId);
+                if (!connection) continue;
+                line.push(connection.line);
+            }
         }
 
         return line;
     }
 
-    setConnection(line: Konva.Shape, { shape, point }: SnappedShape) {
-        if (!(line instanceof Konva.Line)) return;
+    setConnection(line: Konva.Shape, ports: { source?: PortEnds; target?: PortEnds }) {
+        const layer = getLayer(this._stage, "Content");
 
-        const end = this.getConnectionEnd(line, shape, point);
+        if (!(line instanceof Konva.Line)) return;
 
         let connection = this._connections.get(line.id());
         if (!connection) {
@@ -54,40 +51,46 @@ export class Connector {
                 target: null,
             };
             this._connections.set(line.id(), connection);
+            line.draggable(false);
         }
 
-        this.removeConnectionEnd(line.id(), end);
+        for (const ends of ["source", "target"] as const) {
+            const data = ports[ends];
+            if (!data || connection[ends]) continue;
 
-        connection[end] = { shapeId: shape.id(), point };
+            let shapeConnection = this._shapeConnections.get(data.shapeId);
+            if (!shapeConnection) {
+                const shape = layer.findOne<Konva.Shape>(`#${data.shapeId}`);
+                if (!shape) continue;
+                shapeConnection = { shape, connections: new Set() };
+                this._shapeConnections.set(shape.id(), shapeConnection);
+                this.setShapeEventListener(shape);
+            }
+            shapeConnection.connections.add(line.id());
 
-        let shapeConnection = this._shapeConnections.get(shape.id());
-        if (!shapeConnection) {
-            shapeConnection = { shape, connections: new Set() };
-            this._shapeConnections.set(shape.id(), shapeConnection);
-            this.setShapeEventListener(shape);
+            connection[ends] = data;
         }
-        shapeConnection.connections.add(line.id());
 
         this.updatePosition(line.id());
 
         this._stage.fire("create:connection", { target: connection });
     }
 
-    removeConnection(line: Konva.Shape, end?: "source" | "target") {
-        if (!(line instanceof Konva.Line)) return;
-
-        const connection = this._connections.get(line.id());
+    removeConnection(lineId: string, end?: "source" | "target") {
+        const connection = this._connections.get(lineId);
         if (!connection) return;
 
         if (!end) {
-            this.removeConnectionEnd(line.id(), "source");
-            this.removeConnectionEnd(line.id(), "target");
-            this._connections.delete(line.id());
+            this.removeConnectionEnd(lineId, "source");
+            this.removeConnectionEnd(lineId, "target");
+            this._connections.delete(lineId);
+            connection.line.draggable(true);
         } else {
-            this.removeConnectionEnd(line.id(), end);
+            this.removeConnectionEnd(lineId, end);
 
             if (!connection.source && !connection.target) {
-                this._connections.delete(line.id());
+                this._connections.delete(lineId);
+                connection.line.draggable(true);
             }
         }
 
@@ -113,11 +116,13 @@ export class Connector {
     }
 
     createConnection({ lineId, source, target }: any) {
+        const layer = getLayer(this._stage, "Content");
+
         let line;
         if (this._connections.has(lineId)) {
             line = this._connections.get(lineId)!.line;
         } else {
-            line = this._stage.findOne(`#${lineId}`);
+            line = layer.findOne(`#${lineId}`);
         }
 
         if (!(line instanceof Konva.Line)) return;
@@ -127,7 +132,7 @@ export class Connector {
 
             let shapeConnection = this._shapeConnections.get(data.shapeId);
             if (!shapeConnection) {
-                const shape = this._stage.findOne<Konva.Shape>(`#${data.shapeId}`);
+                const shape = layer.findOne<Konva.Shape>(`#${data.shapeId}`);
                 if (!shape) return;
                 shapeConnection = { shape, connections: new Set() };
                 this._shapeConnections.set(shape.id(), shapeConnection);
@@ -137,6 +142,7 @@ export class Connector {
         }
 
         this._connections.set(lineId, { line, source, target });
+        line.draggable(false);
 
         this.updatePosition(lineId);
     }
@@ -148,6 +154,7 @@ export class Connector {
         this.removeConnectionEnd(lineId, "source");
         this.removeConnectionEnd(lineId, "target");
         this._connections.delete(lineId);
+        connection.line.draggable(true);
     }
 
     update(shape: Konva.Shape) {
@@ -171,71 +178,40 @@ export class Connector {
         connection.line.points([sourcePoint.x, sourcePoint.y, targetPoint.x, targetPoint.y]);
     }
 
-    private getConnectionPoint(
-        line: Konva.Line,
-        fallbackPos: { x: number; y: number },
-        connection?: { shapeId: string; point: CPointType } | null
-    ): { x: number; y: number; point?: CPointType } {
+    private getConnectionPoint(line: Konva.Line, fallbackPos: { x: number; y: number }, connection?: PortEnds | null) {
         if (!connection) return fallbackPos;
 
         const shape = this._shapeConnections.get(connection.shapeId)?.shape;
         if (!shape) return fallbackPos;
 
-        const pos = this.getPosition(line, shape, connection.point);
-        return { x: pos.x, y: pos.y, point: connection.point };
-    }
-
-    getPosition(line: Konva.Line, shape: Konva.Shape, point: CPointType) {
         const width = shape.width();
         const height = shape.height();
+        const point = { x: 0, y: 0 };
 
-        const cPoint = { x: 0, y: 0 };
-
-        switch (point) {
+        switch (connection.side) {
             case "left":
-                cPoint.x = shape.x();
-                cPoint.y = shape.y() + height / 2;
+                point.x = shape.x();
+                point.y = shape.y() + height / 2;
                 break;
             case "right":
-                cPoint.x = shape.x() + width;
-                cPoint.y = shape.y() + height / 2;
+                point.x = shape.x() + width;
+                point.y = shape.y() + height / 2;
                 break;
             case "top":
-                cPoint.x = shape.x() + width / 2;
-                cPoint.y = shape.y();
+                point.x = shape.x() + width / 2;
+                point.y = shape.y();
                 break;
             case "bottom":
-                cPoint.x = shape.x() + width / 2;
-                cPoint.y = shape.y() + height;
+                point.x = shape.x() + width / 2;
+                point.y = shape.y() + height;
                 break;
         }
 
         return {
-            x: cPoint.x - line.x(),
-            y: cPoint.y - line.y(),
+            x: point.x - line.x(),
+            y: point.y - line.y(),
+            side: connection.side,
         };
-    }
-
-    getConnectionEnd(line: Konva.Line, shape: Konva.Shape, point: CPointType): "source" | "target" {
-        const points = line.points();
-        const cPoint = this.getPosition(line, shape, point);
-        const radius = 6 / this._stage.scaleX();
-
-        const sourceX = points[0];
-        const sourceY = points[1];
-        const sourceDistance = Math.hypot(sourceX - cPoint.x, sourceY - cPoint.y);
-
-        const targetX = points[points.length - 2];
-        const targetY = points[points.length - 1];
-        const targetDistance = Math.hypot(targetX - cPoint.x, targetY - cPoint.y);
-
-        if (sourceDistance <= radius) {
-            return "source";
-        } else if (targetDistance <= radius) {
-            return "target";
-        } else {
-            return sourceDistance < targetDistance ? "source" : "target";
-        }
     }
 
     setShapeEventListener(shape: Konva.Shape) {
@@ -252,6 +228,7 @@ export class Connector {
             this.removeConnectionEnd(shape.id(), "source");
             this.removeConnectionEnd(shape.id(), "target");
             this._connections.delete(shape.id());
+            connection.line.draggable(true);
 
             this._stage.fire("create:connection", { target: connection });
         } else {
@@ -272,6 +249,7 @@ export class Connector {
 
                 if (!connection.source && !connection.target) {
                     this._connections.delete(lineId);
+                    connection.line.draggable(true);
                 }
 
                 this._stage.fire("create:connection", { target: connection });
