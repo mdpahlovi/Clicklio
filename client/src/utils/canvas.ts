@@ -410,17 +410,17 @@ export const handleCanvasEditorClose = ({
 };
 
 export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.RefObject<string | null> }) => {
-    const line = e.target?.line;
-    const source = e.target?.source || null;
-    const target = e.target?.target || null;
+    const line = e.target;
     if (!(line instanceof Line)) return;
 
+    const connection = line.getConnection();
+
     let event: ConnectionEvent;
-    if (source || target) {
+    if (connection) {
         event = {
             type: "CREATE",
             connectionId: line.id(),
-            connectionData: { lineId: line.id(), source, target },
+            connectionData: { lineId: line.id(), ...connection },
         };
     } else {
         event = {
@@ -441,7 +441,6 @@ export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.
 export const handleCanvasDragStart = ({
     e,
     stage,
-    connector,
     tr,
     ar,
     selectedShapesRef,
@@ -474,7 +473,7 @@ export const handleCanvasDragStart = ({
         }
     });
 
-    snapHelperRef.current = new SnapHelper(stage, connector, nodes);
+    snapHelperRef.current = new SnapHelper(stage, nodes);
 };
 
 export const handleCanvasDragMove = ({ e, tr, ar, sl, selectedShapesRef, snapHelperRef, throttleSyncShape }: CanvasDragMove) => {
@@ -566,7 +565,6 @@ export const handleCanvasDragEnd = ({
 
 export const handleCanvasTransformStart = ({
     stage,
-    connector,
     tr,
     ar,
     selectedShapesRef,
@@ -592,7 +590,7 @@ export const handleCanvasTransformStart = ({
         }
     });
 
-    const snapHelper = new SnapHelper(stage, connector, nodes);
+    const snapHelper = new SnapHelper(stage, nodes);
     snapHelperRef.current = snapHelper;
 
     tr.anchorDragBoundFunc((_, newPos) => {
@@ -725,7 +723,7 @@ export const handleAnchorDragStart = ({ stage, ar, connector, prevRecordRef, sna
         });
     }
 
-    snapHelperRef.current = new SnapHelper(stage, connector, [tNode]);
+    snapHelperRef.current = new SnapHelper(stage, [tNode]);
 };
 
 export const handleAnchorDragMove = ({ e, ar, sl, snapHelperRef, throttleSyncShape }: AnchorDragMove) => {

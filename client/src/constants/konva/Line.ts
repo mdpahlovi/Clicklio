@@ -66,6 +66,20 @@ export class Line extends Konva.Line {
             this.attrs.dashEnabled = true;
         }
     }
+    setConnection(connection?: { source: PortEnds | null; target: PortEnds | null }) {
+        if (connection && (connection.source || connection.target)) {
+            this._connection = connection;
+            this.draggable(false);
+        } else {
+            this._connection = undefined;
+            this.draggable(true);
+        }
+
+        console.log(this._connection);
+    }
+    getConnection() {
+        return this._connection || null;
+    }
 }
 
 Line.prototype.className = Shape.Line;

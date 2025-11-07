@@ -143,7 +143,6 @@ export type CanvasEditorClose = {
 export type CanvasDragStart = {
     e: Konva.KonvaEventObject<DragEvent>;
     stage: Konva.Stage;
-    connector: Connector;
     tr: Transformer;
     ar: Anchor;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
@@ -175,7 +174,6 @@ export type CanvasDragEnd = {
 
 export type CanvasTransformStart = {
     stage: Konva.Stage;
-    connector: Connector;
     tr: Transformer;
     ar: Anchor;
     selectedShapesRef: React.RefObject<Array<Konva.Shape>>;
