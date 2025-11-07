@@ -22,7 +22,7 @@ import type {
 } from "@/types";
 import { selectRectConfig } from "@/constants";
 import { ForceRender, NoClipboard, defaultAttrs } from "@/constants/config";
-import { Anchor, ConnectionPoint, Connector, Freehand, GridView, Note, SnapLine, Text, Transformer } from "@/constants/konva";
+import { Anchor, ConnectionPoint, Connector, Freehand, GridView, Line, Note, SnapLine, Text, Transformer } from "@/constants/konva";
 import { SnapHelper } from "@/constants/snap-helper";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { syncDbConnection } from "@/utils/shapesDB";
@@ -413,7 +413,7 @@ export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.
     const line = e.target?.line;
     const source = e.target?.source || null;
     const target = e.target?.target || null;
-    if (!(line instanceof Konva.Line)) return;
+    if (!(line instanceof Line)) return;
 
     let event: ConnectionEvent;
     if (source || target) {
@@ -462,8 +462,6 @@ export const handleCanvasDragStart = ({
         setTransformer(tr, ar, [tNode]);
     }
 
-    const lines = connector.getConnectionLines(nodes);
-
     nodes.forEach((node) => {
         selectedShapesRef.current.push(node);
 
@@ -476,7 +474,7 @@ export const handleCanvasDragStart = ({
         }
     });
 
-    snapHelperRef.current = new SnapHelper(stage, nodes, lines);
+    snapHelperRef.current = new SnapHelper(stage, connector, nodes);
 };
 
 export const handleCanvasDragMove = ({ e, tr, ar, sl, selectedShapesRef, snapHelperRef, throttleSyncShape }: CanvasDragMove) => {
@@ -581,7 +579,6 @@ export const handleCanvasTransformStart = ({
     setSelectedNode(null);
 
     const nodes = getNodes(tr, ar);
-    const lines = connector.getConnectionLines(nodes);
 
     nodes.forEach((node) => {
         selectedShapesRef.current.push(node);
@@ -595,7 +592,7 @@ export const handleCanvasTransformStart = ({
         }
     });
 
-    const snapHelper = new SnapHelper(stage, nodes, lines);
+    const snapHelper = new SnapHelper(stage, connector, nodes);
     snapHelperRef.current = snapHelper;
 
     tr.anchorDragBoundFunc((_, newPos) => {
@@ -632,7 +629,7 @@ export const handleTransform = ({ e, tr, sl, selectedShapesRef, snapHelperRef, t
     const snapHelper = snapHelperRef.current;
 
     shapes.forEach((shape) => {
-        if (shape instanceof Konva.Line) {
+        if (shape instanceof Line) {
             const points = shape.points();
             const x = shape.x();
             const y = shape.y();
@@ -728,7 +725,7 @@ export const handleAnchorDragStart = ({ stage, ar, connector, prevRecordRef, sna
         });
     }
 
-    snapHelperRef.current = new SnapHelper(stage, [tNode]);
+    snapHelperRef.current = new SnapHelper(stage, connector, [tNode]);
 };
 
 export const handleAnchorDragMove = ({ e, ar, sl, snapHelperRef, throttleSyncShape }: AnchorDragMove) => {

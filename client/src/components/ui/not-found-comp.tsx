@@ -7,10 +7,10 @@ export function NotFoundComp(_props: NotFoundRouteProps) {
         <div className="flex-1 flex items-center justify-center">
             <div className="max-w-4xl mx-auto text-center space-y-8">
                 <div className="relative">
-                    <h1 className="text-9xl md:text-[12rem] font-bold bg-gradient-to-r from-primary via-primary/50 to-primary bg-clip-text text-transparent animate-in fade-in slide-in-from-bottom-4 duration-1000">
+                    <h1 className="text-9xl md:text-[12rem] font-bold bg-linear-to-r from-primary via-primary/50 to-primary bg-clip-text text-transparent animate-in fade-in slide-in-from-bottom-4 duration-1000">
                         404
                     </h1>
-                    <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/50 to-primary blur-3xl opacity-20 animate-pulse"></div>
+                    <div className="absolute inset-0 bg-linear-to-r from-primary via-primary/50 to-primary blur-3xl opacity-20 animate-pulse"></div>
                 </div>
 
                 <div className="grid gap-8">

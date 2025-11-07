@@ -5,8 +5,7 @@ export const Shape = {
     Diamond: "Diamond",
     Triangle: "Triangle",
     Circle: "CCircle",
-    Line: "Line",
-    Arrow: "Arrow",
+    Line: "CLine",
     Freehand: "Freehand",
     Text: "CText",
     Note: "Note",
@@ -16,9 +15,9 @@ export const Shape = {
 
 export const NoClipboard = new Set([Shape.Session]);
 export const NoBackup = new Set([Shape.Session]);
-export const NoConnection = new Set([Shape.Line, Shape.Arrow, Shape.Freehand]);
+export const NoConnection = new Set([Shape.Line, Shape.Freehand]);
 export const ForceRender = new Set([Shape.Note]);
-export const SkipStroke = new Set([Shape.Line, Shape.Arrow]);
+export const SkipStroke = new Set([Shape.Line]);
 
 const baseAttrs = {
     x: 0,
@@ -80,10 +79,6 @@ export const defaultAttrs = {
         ...baseAttrs,
         ...strokeAttrs,
     },
-    [Shape.Arrow]: {
-        ...baseAttrs,
-        ...strokeAttrs,
-    },
     [Shape.Freehand]: {
         ...baseAttrs,
         ...fillAttrs,
@@ -134,7 +129,6 @@ export const floatingMenu = {
         ["stroke", defaultColors.stroke],
     ]),
     [Shape.Line]: new Map<string, any>([["stroke", defaultColors.stroke]]),
-    [Shape.Arrow]: new Map<string, any>([["stroke", defaultColors.stroke]]),
     [Shape.Freehand]: new Map<string, any>([["fill", defaultColors.stroke]]),
     [Shape.Text]: new Map<string, any>([
         ["text", true],

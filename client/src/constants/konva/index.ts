@@ -6,6 +6,7 @@ export { Diamond } from "@/constants/konva/Diamond";
 export { Freehand } from "@/constants/konva/Freehand";
 export { GridView } from "@/constants/konva/GridView";
 export { CImage } from "@/constants/konva/Image";
+export { Line } from "@/constants/konva/Line";
 export { Note } from "@/constants/konva/Note";
 export { Rect } from "@/constants/konva/Rect";
 export { Session } from "@/constants/konva/Session";

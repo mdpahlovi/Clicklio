@@ -1,9 +1,9 @@
-import Konva from "konva";
 import { v4 as uuid } from "uuid";
 import type { Tool } from "@/types";
+import type Konva from "konva";
 import type { Vector2d } from "konva/lib/types";
 import { getRandomColor } from "@/constants";
-import { Circle, Diamond, Freehand, Note, Rect, Text, Triangle } from "@/constants/konva";
+import { Circle, Diamond, Freehand, Line, Note, Rect, Text, Triangle } from "@/constants/konva";
 
 export const createRectangle = (pointer: Vector2d, fill: string, stroke: string) => {
     return new Rect({
@@ -70,7 +70,7 @@ export const createCircle = (pointer: Vector2d, fill: string, stroke: string) =>
 };
 
 export const createLine = (pointer: Vector2d, stroke: string) => {
-    return new Konva.Line({
+    return new Line({
         points: [pointer.x, pointer.y, pointer.x, pointer.y],
         stroke,
         strokeWidth: 3,
@@ -84,12 +84,13 @@ export const createLine = (pointer: Vector2d, stroke: string) => {
 };
 
 export const createArrow = (pointer: Vector2d, stroke: string) => {
-    return new Konva.Arrow({
+    return new Line({
         points: [pointer.x, pointer.y, pointer.x, pointer.y],
         fill: stroke,
         stroke,
         strokeWidth: 3,
         lineCap: "round",
+        isArrow: true,
         id: uuid(),
         draggable: true,
         listening: false,
@@ -203,7 +204,7 @@ export const updateSpecificShape = (tool: Tool, startPoint: Vector2d, pointer: V
         }
         case "line":
         case "arrow": {
-            if (!(shape instanceof Konva.Line)) return;
+            if (!(shape instanceof Line)) return;
             const [...points] = shape.points();
 
             let endX = pointer.x;

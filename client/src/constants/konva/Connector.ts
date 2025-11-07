@@ -22,22 +22,6 @@ export class Connector {
         this._stage = stage;
     }
 
-    getConnectionLines(shapes: Array<Konva.Shape>) {
-        const line = [];
-        for (const shape of shapes) {
-            const shapeConnection = this._shapeConnections.get(shape.id());
-            if (!shapeConnection) return [];
-
-            for (const lineId of shapeConnection.connections) {
-                const connection = this._connections.get(lineId);
-                if (!connection) continue;
-                line.push(connection.line);
-            }
-        }
-
-        return line;
-    }
-
     setConnection(line: Konva.Shape, ports: { source?: PortEnds; target?: PortEnds }) {
         const layer = getLayer(this._stage, "Content");
 
