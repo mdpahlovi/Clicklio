@@ -3,7 +3,7 @@ import { ConfigService } from "@nestjs/config";
 import { AuthModule } from "@thallesp/nestjs-better-auth";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { DatabaseService } from "../database/database.service";
+import { DatabaseService } from "src/database/database.service";
 import { EmailService } from "./service/email.service";
 import { MediasoupService } from "./service/mediasoup.service";
 import { RedisService } from "./service/redis.service";

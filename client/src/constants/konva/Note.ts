@@ -80,7 +80,7 @@ export class Note extends Konva.Shape<NoteConfig> {
     _renderNote() {
         if (!this._nodeElement || !this._quillInstance) return;
 
-        this._quillInstance.setContents(this.getAttr("text"));
+        this._quillInstance.setContents(this.getAttr("text") || []);
     }
 
     _insertText() {
@@ -112,7 +112,7 @@ export class Note extends Konva.Shape<NoteConfig> {
         const stage = this.getStage();
         if (!stage) return;
 
-        this._quillInstance.setContents(this.getAttr("text"));
+        this._quillInstance.setContents(this.getAttr("text") || []);
 
         this.hide();
 
