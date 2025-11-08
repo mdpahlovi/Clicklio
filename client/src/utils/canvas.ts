@@ -29,7 +29,7 @@ import { syncDbConnection } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { getCanvasNodes, getLayer, getNodes, round, setTransformer } from "@/utils/utils";
 
-export const initializeKonva = ({ stageRef, animationRef, connectorRef, trRef, arRef }: InitializeKonva) => {
+export const initializeKonva = ({ stageRef, animationRef, connectorRef }: InitializeKonva) => {
     const stage = new Konva.Stage({
         container: "canvas",
         width: window.innerWidth,
@@ -53,8 +53,6 @@ export const initializeKonva = ({ stageRef, animationRef, connectorRef, trRef, a
     stageRef.current = stage;
     animationRef.current = animation;
     connectorRef.current = connector;
-    trRef.current = tr;
-    arRef.current = ar;
 
     stage.add(underlayLayer, contentLayer, animateLayer, overlayLayer);
     underlayLayer.add(gv);

@@ -2,19 +2,17 @@ import React, { useCallback, useRef } from "react";
 import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
-import type { Anchor, Connector, Text, Transformer } from "@/constants/konva";
+import type { Connector, Text } from "@/constants/konva";
 import type { BuildRecord, CurrentObject, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
 import { NoClipboard } from "@/constants/config";
 import { CImage } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { getCanvasNodes, getLayer, getNodes, setTransformer } from "@/utils/utils";
+import { getCanvasNodes, getLayer, getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
 
 type ShapesActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
     connectorRef: React.RefObject<Connector | null>;
-    trRef: React.RefObject<Transformer | null>;
-    arRef: React.RefObject<Anchor | null>;
     selectedToolRef: React.RefObject<Tool>;
     throttleSyncShape: (event: ShapeEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
@@ -22,15 +20,7 @@ type ShapesActionsProps = {
 
 export type EditProps = { attr: keyof CurrentObject; value: string };
 
-export function useShapesActions({
-    stageRef,
-    connectorRef,
-    trRef,
-    arRef,
-    selectedToolRef,
-    throttleSyncShape,
-    handleBuildRecord,
-}: ShapesActionsProps) {
+export function useShapesActions({ stageRef, connectorRef, selectedToolRef, throttleSyncShape, handleBuildRecord }: ShapesActionsProps) {
     const setTool = useCanvasStore((state) => state.setTool);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
@@ -61,9 +51,10 @@ export function useShapesActions({
     }, 500);
 
     const handleEdit = useCallback(({ attr, value }: EditProps) => {
-        const tr = trRef.current;
-        const ar = arRef.current;
-        if (!tr || !ar) return;
+        const stage = stageRef.current;
+        if (!stage) return;
+        const tr = getOverlayNode(stage, "TR");
+        const ar = getOverlayNode(stage, "AR");
 
         const nodes = getNodes(tr, ar);
         if (!nodes.length) return;
@@ -129,19 +120,20 @@ export function useShapesActions({
     }, []);
 
     const getSelectedShapes = useCallback(() => {
-        const tr = trRef.current;
-        const ar = arRef.current;
-        if (!tr || !ar) return [];
+        const stage = stageRef.current;
+        if (!stage) return [];
+        const tr = getOverlayNode(stage, "TR");
+        const ar = getOverlayNode(stage, "AR");
 
         return getNodes(tr, ar).filter((node) => !NoClipboard.has(node.className));
     }, []);
 
     const createShapes = useCallback((shapes: Array<Konva.Shape>) => {
         const stage = stageRef.current;
-        const tr = trRef.current;
-        const ar = arRef.current;
-        if (!stage || !tr || !ar || !shapes.length) return [];
+        if (!stage || !shapes.length) return [];
         const layer = getLayer(stage, "Content");
+        const tr = getOverlayNode(stage, "TR");
+        const ar = getOverlayNode(stage, "AR");
 
         const newShapes: Array<Konva.Shape> = [];
         shapes.forEach((shape) => {
@@ -177,10 +169,11 @@ export function useShapesActions({
     }, []);
 
     const deleteShapes = useCallback((shapes: Array<Konva.Shape>) => {
+        const stage = stageRef.current;
         const connector = connectorRef.current;
-        const tr = trRef.current;
-        const ar = arRef.current;
-        if (!connector || !tr || !ar || !shapes.length) return;
+        if (!stage || !connector || !shapes.length) return;
+        const tr = getOverlayNode(stage, "TR");
+        const ar = getOverlayNode(stage, "AR");
 
         shapes.forEach((shape) => {
             shape.destroy();
@@ -238,9 +231,9 @@ export function useShapesActions({
 
     const handleSelect = useCallback(() => {
         const stage = stageRef.current;
-        const tr = trRef.current;
-        const ar = arRef.current;
-        if (!stage || !tr || !ar) return;
+        if (!stage) return;
+        const tr = getOverlayNode(stage, "TR");
+        const ar = getOverlayNode(stage, "AR");
         const nodes = getCanvasNodes(stage);
 
         setTransformer(tr, ar, nodes, setSelectedNode);
@@ -248,10 +241,10 @@ export function useShapesActions({
 
     const handleImageUpload = useCallback(() => {
         const stage = stageRef.current;
-        const tr = trRef.current;
-        const ar = arRef.current;
-        if (!stage || !tr || !ar) return;
+        if (!stage) return;
         const layer = getLayer(stage, "Content");
+        const tr = getOverlayNode(stage, "TR");
+        const ar = getOverlayNode(stage, "AR");
 
         const fileInput = document.createElement("input");
         fileInput.type = "file";

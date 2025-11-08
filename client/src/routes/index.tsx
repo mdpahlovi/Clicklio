@@ -12,7 +12,7 @@ import { useUserStore } from "@/stores/room/useUserStore";
 import { createConnection, createShape, renderConnection, renderShape } from "@/utils/canvas";
 import { getAllConnection, getAllShape, resetDatabase, syncDbConnection, syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import { getNodes, setTransformer } from "@/utils/utils";
+import { getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
 
 export const Route = createFileRoute("/")({
     validateSearch: (search: Record<string, string | undefined>) => {
@@ -34,7 +34,7 @@ export default function HomePage() {
     const deleteUser = useUserStore((state) => state.deleteUser);
     const resetUser = useUserStore((state) => state.resetUser);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
-    const { roomRef, stageRef, connectorRef, trRef, arRef, startSession } = useCanvas();
+    const { roomRef, stageRef, connectorRef, startSession } = useCanvas();
 
     useEffect(() => {
         if (room) {
@@ -105,9 +105,9 @@ export default function HomePage() {
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
             const stage = stageRef.current;
             const connector = connectorRef.current;
-            const tr = trRef.current;
-            const ar = arRef.current;
-            if (!stage || !connector || !tr || !ar) return;
+            if (!stage || !connector) return;
+            const tr = getOverlayNode(stage, "TR");
+            const ar = getOverlayNode(stage, "AR");
 
             const nodes: Array<Konva.Shape> = [];
 

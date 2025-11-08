@@ -34,7 +34,7 @@ import {
 import { handleKeyDown } from "@/utils/key-event";
 import { syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import { getLayer, setTransformer } from "@/utils/utils";
+import { getLayer, getOverlayNode, setTransformer } from "@/utils/utils";
 
 type TCanvasMouseMove = {
     e: Konva.KonvaEventObject<PointerEvent>;
@@ -75,8 +75,6 @@ type CanvasContextType = {
     roomRef: React.RefObject<string | null>;
     stageRef: React.RefObject<Konva.Stage | null>;
     connectorRef: React.RefObject<Connector | null>;
-    trRef: React.RefObject<Transformer | null>;
-    arRef: React.RefObject<Anchor | null>;
     isEditing: React.RefObject<boolean>;
     selectedToolRef: React.RefObject<Tool>;
     resetCanvas: () => void;
@@ -94,9 +92,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const stageRef = useRef<Konva.Stage | null>(null);
     const animationRef = useRef<Konva.Animation | null>(null);
     const connectorRef = useRef<Connector | null>(null);
-
-    const trRef = useRef<Transformer | null>(null);
-    const arRef = useRef<Anchor | null>(null);
 
     const roomRef = useRef<string | null>(null);
     const isEditing = useRef<boolean>(false);
@@ -130,19 +125,17 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         throttleHelperRef.current?.execute(event);
     }, []);
 
-    const recordActions = useRecordActions({ roomRef, stageRef, connectorRef, trRef, arRef, selectedToolRef });
+    const recordActions = useRecordActions({ roomRef, stageRef, connectorRef, selectedToolRef });
 
     const shapesActions = useShapesActions({
         stageRef,
         connectorRef,
-        trRef,
-        arRef,
         selectedToolRef,
         throttleSyncShape,
         handleBuildRecord: recordActions.handleBuildRecord,
     });
 
-    const sessionActions = useSessionActions({ roomRef, stageRef, animationRef, trRef, arRef });
+    const sessionActions = useSessionActions({ roomRef, stageRef, animationRef });
 
     const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
         handleCanvasMouseMove({
@@ -219,9 +212,9 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const resetCanvas = useCallback(() => {
         const stage = stageRef.current;
         const animation = animationRef.current;
-        const tr = trRef.current;
-        const ar = arRef.current;
-        if (!stage || !animation || !tr || !ar) return;
+        if (!stage || !animation) return;
+        const tr = getOverlayNode(stage, "TR");
+        const ar = getOverlayNode(stage, "AR");
 
         recordActions.resetRecord();
         sessionActions.resetSession();
@@ -238,8 +231,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             stageRef,
             animationRef,
             connectorRef,
-            trRef,
-            arRef,
         });
 
         konva.stage.on("mousedown touchstart", (e) => {
@@ -479,8 +470,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         roomRef,
         stageRef,
         connectorRef,
-        trRef,
-        arRef,
         isEditing,
         selectedToolRef,
         resetCanvas,

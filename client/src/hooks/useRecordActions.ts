@@ -1,12 +1,12 @@
 import { useCallback, useRef } from "react";
-import type { Anchor, Connector, Transformer } from "@/constants/konva";
+import type { Connector } from "@/constants/konva";
 import type { BuildRecord, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { renderShape } from "@/utils/canvas";
 import { syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import { getReverseType, setTransformer } from "@/utils/utils";
+import { getOverlayNode, getReverseType, setTransformer } from "@/utils/utils";
 
 export type RecordEntry = {
     event: Array<ShapeEvent>;
@@ -18,12 +18,10 @@ type RecordActionsProps = {
     roomRef: React.RefObject<string | null>;
     stageRef: React.RefObject<Konva.Stage | null>;
     connectorRef: React.RefObject<Connector | null>;
-    trRef: React.RefObject<Transformer | null>;
-    arRef: React.RefObject<Anchor | null>;
     selectedToolRef: React.RefObject<Tool>;
 };
 
-export function useRecordActions({ roomRef, stageRef, connectorRef, trRef, arRef, selectedToolRef }: RecordActionsProps) {
+export function useRecordActions({ roomRef, stageRef, connectorRef, selectedToolRef }: RecordActionsProps) {
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
     const recordRef = useRef<Array<RecordEntry>>([]);
@@ -98,9 +96,9 @@ export function useRecordActions({ roomRef, stageRef, connectorRef, trRef, arRef
     const applyRecordAction = useCallback((action: "undo" | "redo") => {
         const stage = stageRef.current;
         const connector = connectorRef.current;
-        const tr = trRef.current;
-        const ar = arRef.current;
-        if (!stage || !connector || !tr || !ar) return;
+        if (!stage || !connector) return;
+        const tr = getOverlayNode(stage, "TR");
+        const ar = getOverlayNode(stage, "AR");
 
         const recordEvent = action === "undo" ? undo() : redo();
 

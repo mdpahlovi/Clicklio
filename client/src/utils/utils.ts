@@ -3,7 +3,7 @@ import Konva from "konva";
 import { twMerge } from "tailwind-merge";
 import type { ClassValue } from "clsx";
 import type { Action } from "@/types";
-import type { Anchor, Transformer } from "@/constants/konva";
+import type { Anchor, ConnectionPoint, Transformer } from "@/constants/konva";
 import { Line } from "@/constants/konva";
 import { Shape } from "@/constants/config";
 
@@ -130,6 +130,22 @@ export const getLayer = (stage: Konva.Stage, layer: "Underlay" | "Content" | "An
             return stage.getLayers()[3];
     }
 };
+
+export function getOverlayNode(stage: Konva.Stage, type: "TR"): Transformer;
+export function getOverlayNode(stage: Konva.Stage, type: "AR"): Anchor;
+export function getOverlayNode(stage: Konva.Stage, type: "CP"): ConnectionPoint;
+export function getOverlayNode(stage: Konva.Stage, type: "TR" | "AR" | "CP") {
+    const layer = getLayer(stage, "Overlay");
+
+    switch (type) {
+        case "TR":
+            return layer.children[0] as Transformer;
+        case "AR":
+            return layer.children[1] as Anchor;
+        case "CP":
+            return layer.children[2] as ConnectionPoint;
+    }
+}
 
 export const getNodes = (tr: Transformer, ar: Anchor) => {
     const trNodes = tr.getNodes();

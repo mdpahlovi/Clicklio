@@ -6,7 +6,7 @@ import { circle, navElements } from "@/constants";
 import { useCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useSessionStore } from "@/stores/canvas/useSessionStore";
-import { setTransformer } from "@/utils/utils";
+import { getOverlayNode, setTransformer } from "@/utils/utils";
 
 export default function Toolbar() {
     const tool = useCanvasStore((state) => state.tool);
@@ -16,13 +16,16 @@ export default function Toolbar() {
     const loading = useSessionStore((state) => state.loading);
     const localStream = useSessionStore((state) => state.localStream);
 
-    const { stageRef, trRef, arRef, selectedToolRef, handleImageUpload, openCamera, stopCamera } = useCanvas();
+    const { stageRef, selectedToolRef, handleImageUpload, openCamera, stopCamera } = useCanvas();
 
     useEffect(() => {
         const stage = stageRef.current;
-        const tr = trRef.current;
-        const ar = arRef.current;
-        if (!stage || !tr || !ar) return;
+        if (!stage) return;
+        const tr = getOverlayNode(stage, "TR");
+        const ar = getOverlayNode(stage, "AR");
+        const cp = getOverlayNode(stage, "CP");
+
+        cp.setNode();
 
         switch (tool) {
             case "panning":

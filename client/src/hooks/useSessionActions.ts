@@ -1,21 +1,18 @@
 import { Device } from "mediasoup-client";
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
-import type { Anchor, Transformer } from "@/constants/konva";
 import type Konva from "konva";
 import type { types } from "mediasoup-client";
 import { Session } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useSessionStore } from "@/stores/canvas/useSessionStore";
 import { socket, socketResponse } from "@/utils/socket";
-import { getLayer, setTransformer } from "@/utils/utils";
+import { getLayer, getOverlayNode, setTransformer } from "@/utils/utils";
 
 type SessionProps = {
     roomRef: React.RefObject<string | null>;
     stageRef: React.RefObject<Konva.Stage | null>;
     animationRef: React.RefObject<Konva.Animation | null>;
-    trRef: React.RefObject<Transformer | null>;
-    arRef: React.RefObject<Anchor | null>;
 };
 
 type CreateRouterResponse = { rtpCapabilities: types.RtpCapabilities };
@@ -53,7 +50,7 @@ type RemoteClientData = {
     consumers: Map<string, types.Consumer>;
 };
 
-export function useSessionActions({ roomRef, stageRef, animationRef, trRef, arRef }: SessionProps) {
+export function useSessionActions({ roomRef, stageRef, animationRef }: SessionProps) {
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
     const setInitialized = useSessionStore((state) => state.setInitialized);
     const setLoading = useSessionStore((state) => state.setLoading);
@@ -226,9 +223,10 @@ export function useSessionActions({ roomRef, stageRef, animationRef, trRef, arRe
     }, []);
 
     const deleteProducer = useCallback((producer: Array<string>) => {
-        const tr = trRef.current;
-        const ar = arRef.current;
-        if (!tr || !ar) return;
+        const stage = stageRef.current;
+        if (!stage) return;
+        const tr = getOverlayNode(stage, "TR");
+        const ar = getOverlayNode(stage, "AR");
 
         remoteClientsRef.current.forEach((clientData, clientId) => {
             let consumersRemoved = false;
@@ -347,10 +345,11 @@ export function useSessionActions({ roomRef, stageRef, animationRef, trRef, arRe
     }, []);
 
     const stopCamera = useCallback(() => {
-        const tr = trRef.current;
-        const ar = arRef.current;
+        const stage = stageRef.current;
         const localData = localDataRef.current;
-        if (!tr || !ar || !localData) return;
+        if (!stage || !localData) return;
+        const tr = getOverlayNode(stage, "TR");
+        const ar = getOverlayNode(stage, "AR");
 
         setLoading(true);
 

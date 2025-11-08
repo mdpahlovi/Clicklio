@@ -13,7 +13,7 @@ import { validateSession } from "@/utils/auth";
 import axios from "@/utils/axios";
 import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
-import { getNodes, setTransformer } from "@/utils/utils";
+import { getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
 
 type Response = {
     room: string;
@@ -45,7 +45,7 @@ export default function RoomPage() {
     const deleteUser = useUserStore((state) => state.deleteUser);
     const resetUser = useUserStore((state) => state.resetUser);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
-    const { roomRef, stageRef, connectorRef, trRef, arRef } = useCanvas();
+    const { roomRef, stageRef, connectorRef } = useCanvas();
 
     useEffect(() => {
         setInitialData({ currUser, users });
@@ -59,9 +59,9 @@ export default function RoomPage() {
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
             const stage = stageRef.current;
             const connector = connectorRef.current;
-            const tr = trRef.current;
-            const ar = arRef.current;
-            if (!stage || !connector || !tr || !ar) return;
+            if (!stage || !connector) return;
+            const tr = getOverlayNode(stage, "TR");
+            const ar = getOverlayNode(stage, "AR");
 
             const nodes: Array<Konva.Shape> = [];
 

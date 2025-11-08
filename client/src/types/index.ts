@@ -59,8 +59,6 @@ export type InitializeKonva = {
     stageRef: React.RefObject<Konva.Stage | null>;
     animationRef: React.RefObject<Konva.Animation | null>;
     connectorRef: React.RefObject<Connector | null>;
-    trRef: React.RefObject<Transformer | null>;
-    arRef: React.RefObject<Anchor | null>;
 };
 
 export type CanvasMouseDown = {
