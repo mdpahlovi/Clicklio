@@ -26,12 +26,15 @@ export class SnapHelper {
             this.yAxisLines.push(...boundingBox.getYAxisLines());
 
             if (!NoConnection.has(node.className)) {
-                const portKeys = boundingBox.getPortKeys();
+                const triangle = node.className === "Triangle";
+                const portKeys = boundingBox.getPortKeys(triangle);
 
                 this.setPortPoint(portKeys.left, { shapeId: node.id(), side: "left" });
                 this.setPortPoint(portKeys.right, { shapeId: node.id(), side: "right" });
                 this.setPortPoint(portKeys.top, { shapeId: node.id(), side: "top" });
-                this.setPortPoint(portKeys.bottom, { shapeId: node.id(), side: "bottom" });
+                if (portKeys.bottom) {
+                    this.setPortPoint(portKeys.bottom, { shapeId: node.id(), side: "bottom" });
+                }
             }
         }
 

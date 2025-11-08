@@ -1,7 +1,7 @@
 import { SnapPosition } from "./types";
 import { Utils } from "./utils";
 import type Konva from "konva";
-import type { CoordKey, PortSide, SnapLine } from "./types";
+import type { SnapLine } from "./types";
 import { SkipStroke } from "@/constants/config";
 import { Transformer } from "@/constants/konva";
 
@@ -72,7 +72,7 @@ export class BoundingBox {
         ];
     }
 
-    getPortKeys(): Record<PortSide, CoordKey> {
+    getPortKeys(triangle: boolean) {
         const x = this.left;
         const y = this.top;
         const centerX = this.left + this.width / 2;
@@ -84,8 +84,8 @@ export class BoundingBox {
             left: `${x}_${centerY}`,
             right: `${endX}_${centerY}`,
             top: `${centerX}_${y}`,
-            bottom: `${centerX}_${endY}`,
-        };
+            bottom: !triangle ? (`${centerX}_${endY}` as const) : null,
+        } as const;
     }
 
     getXAxisLinePosition(line: SnapLine): SnapPosition | null {

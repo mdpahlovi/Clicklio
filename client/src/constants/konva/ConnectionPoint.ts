@@ -64,18 +64,19 @@ export class ConnectionPoint extends Konva.Group {
         const width = shape.width();
         const height = shape.height();
         const scaleX = this.getStage()?.scaleX() || 1;
+        const triangle = shape.className === "Triangle";
         for (const anchor of this.children) {
             if (anchor.name().includes("left")) {
                 anchor.setAttrs({
                     x: x,
-                    y: y + height / 2,
+                    y: y + height / (!triangle ? 2 : 1),
                     radius: 6 / scaleX,
                     strokeWidth: 1 / scaleX,
                 });
             } else if (anchor.name().includes("right")) {
                 anchor.setAttrs({
                     x: x + width,
-                    y: y + height / 2,
+                    y: y + height / (!triangle ? 2 : 1),
                     radius: 6 / scaleX,
                     strokeWidth: 1 / scaleX,
                 });
@@ -92,6 +93,7 @@ export class ConnectionPoint extends Konva.Group {
                     y: y + height,
                     radius: 6 / scaleX,
                     strokeWidth: 1 / scaleX,
+                    visible: !triangle,
                 });
             }
         }

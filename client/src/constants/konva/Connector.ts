@@ -165,18 +165,19 @@ export class Connector {
         const shape = this._shapeConnections.get(connection.shapeId)?.shape;
         if (!shape) return fallbackPos;
 
+        const point = { x: 0, y: 0 };
         const width = shape.width();
         const height = shape.height();
-        const point = { x: 0, y: 0 };
+        const triangle = shape.className === "Triangle";
 
         switch (connection.side) {
             case "left":
                 point.x = shape.x();
-                point.y = shape.y() + height / 2;
+                point.y = shape.y() + height / (!triangle ? 2 : 1);
                 break;
             case "right":
                 point.x = shape.x() + width;
-                point.y = shape.y() + height / 2;
+                point.y = shape.y() + height / (!triangle ? 2 : 1);
                 break;
             case "top":
                 point.x = shape.x() + width / 2;
