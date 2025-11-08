@@ -22,7 +22,7 @@ import type {
 } from "@/types";
 import { selectRectConfig } from "@/constants";
 import { NoClipboard, defaultAttrs } from "@/constants/config";
-import { Anchor, ConnectionPoint, Connector, Freehand, GridView, Line, SnapLine, Text, Transformer } from "@/constants/konva";
+import { Anchor, ConnectionPoint, Connector, Freehand, GridView, Line, SnapLine, Table, Text, Transformer } from "@/constants/konva";
 import { SnapHelper } from "@/constants/snap-helper";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { syncDbConnection } from "@/utils/shapesDB";
@@ -126,7 +126,7 @@ export const handleCanvasMouseDown = ({
         });
 
         const connection = cp.getConnectionShape();
-        if (connection) {
+        if (connection && shape instanceof Line) {
             connector.setConnection(shape, { source: connection });
         }
     }
@@ -180,6 +180,7 @@ export const handleCanvasMouseMove = ({
 
     if (selectedShapesRef.current.length) {
         const shape = selectedShapesRef.current[0];
+        if (!(shape instanceof Konva.Shape)) return;
         updateSpecificShape(selectedToolRef.current, startPointRef.current, pointer, shape, e.evt.shiftKey);
 
         const shapeId = shape.id();
@@ -256,11 +257,11 @@ export const handleCanvasMouseUp = ({
 
     if (selectedShapesRef.current.length) {
         const shape = selectedShapesRef.current[0];
-        const sRect = shape.getSelfRect();
+        const cRect = shape.getClientRect({ relativeTo: stage });
 
-        if (sRect.width > 10 || sRect.height > 10) {
+        if (cRect.width > 10 || cRect.height > 10) {
             const connection = cp.getConnectionShape();
-            if (connection) {
+            if (connection && shape instanceof Line) {
                 connector.setConnection(shape, { target: connection });
             }
 
@@ -272,7 +273,7 @@ export const handleCanvasMouseUp = ({
             });
 
             if (shape instanceof Freehand) shape.deletePoints();
-            if (shape instanceof Text) {
+            if (shape instanceof Text || shape instanceof Table) {
                 setTool("select");
                 setTransformer(tr, ar, [shape], setSelectedNode);
             }
@@ -531,7 +532,7 @@ export const handleCanvasDragEnd = ({
     const nextRecord = [];
 
     const connection = ar.getConnection();
-    if (connection) {
+    if (connection && shapes[0] instanceof Line) {
         connector.setConnection(shapes[0], connection);
     }
 

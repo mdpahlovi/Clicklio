@@ -109,13 +109,13 @@ export default function HomePage() {
             const tr = getOverlayNode(stage, "TR");
             const ar = getOverlayNode(stage, "AR");
 
-            const nodes: Array<Konva.Shape> = [];
+            const nodes: Array<Konva.Shape | Konva.Group> = [];
 
             syncDbShape({ event });
             renderShape({ stage, connector, event, nodes });
 
             let shouldUpdateTr = false;
-            const filterNodes: Array<Konva.Shape> = [];
+            const filterNodes: Array<Konva.Shape | Konva.Group> = [];
             for (const node of getNodes(tr, ar)) {
                 if (Object.is(node, nodes[0])) {
                     shouldUpdateTr = true;

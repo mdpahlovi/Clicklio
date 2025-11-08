@@ -15,7 +15,7 @@ export default function Text({ currentObject, handleEdit }: FloatingMenuItemProp
 
     useEffect(() => {
         setFontFamily(currentObject.fontFamily ? currentObject.fontFamily : "");
-        setFontSize(currentObject.fontSize ? currentObject.fontSize : "");
+        setFontSize(currentObject.fontSize ? currentObject.fontSize.split(".")[0] : "");
     }, [currentObject]);
 
     const debouncedEdit = useDebouncedCallback((value: string) => {

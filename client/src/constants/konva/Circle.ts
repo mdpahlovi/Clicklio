@@ -2,7 +2,7 @@ import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
 import { Shape } from "@/constants/config";
 
-export class Circle extends Konva.Shape<Konva.ShapeConfig> {
+export class Circle extends Konva.Shape {
     constructor(config?: Konva.ShapeConfig) {
         super(config);
     }

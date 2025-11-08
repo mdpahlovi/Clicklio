@@ -3,12 +3,8 @@ import { _registerNode } from "konva/lib/Global";
 import { Shape } from "@/constants/config";
 import { getMaxCornerRadius } from "@/utils/utils";
 
-export interface DiamondConfig extends Konva.ShapeConfig {
-    cornerRadius?: number;
-}
-
-export class Diamond extends Konva.Shape<DiamondConfig> {
-    constructor(config?: DiamondConfig) {
+export class Diamond extends Konva.Shape {
+    constructor(config?: Konva.ShapeConfig) {
         super(config);
     }
 

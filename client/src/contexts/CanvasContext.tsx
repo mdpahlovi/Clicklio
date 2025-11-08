@@ -98,8 +98,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const startPointRef = useRef<{ x: number; y: number } | null>(null);
     const selectedToolRef = useRef<Tool>("select");
 
-    const selectedShapesRef = useRef<Array<Konva.Shape>>([]);
-    const erasableShapesRef = useRef<Map<string, Konva.Shape> | null>(null);
+    const selectedShapesRef = useRef<Array<Konva.Shape | Konva.Group>>([]);
+    const erasableShapesRef = useRef<Map<string, Konva.Shape | Konva.Group> | null>(null);
 
     const prevRecordRef = useRef<Array<ShapeEvent>>([]);
     const snapHelperRef = useRef<SnapHelper | null>(null);

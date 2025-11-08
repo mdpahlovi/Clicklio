@@ -92,6 +92,7 @@ export class Text extends Konva.Text {
         this._textContainer.style.left = `${absPos.x}px`;
         this._textContainer.style.top = `${absPos.y}px`;
         if (maxWidth) this._textContainer.style.maxWidth = maxWidth + "px";
+        this._textContainer.style.padding = this.padding() + "px";
         this._textContainer.style.transform = `scale(${stage.scaleX()}, ${stage.scaleY()})`;
 
         this._textContainer.style.fontSize = this.fontSize() + "px";

@@ -10,6 +10,7 @@ export { Line } from "@/constants/konva/Line";
 export { Rect } from "@/constants/konva/Rect";
 export { Session } from "@/constants/konva/Session";
 export { SnapLine } from "@/constants/konva/SnapLine";
+export { Table } from "@/constants/konva/Table";
 export { Text } from "@/constants/konva/Text";
 export { Transformer } from "@/constants/konva/Transformer";
 export { Triangle } from "@/constants/konva/Triangle";

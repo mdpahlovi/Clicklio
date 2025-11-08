@@ -1,14 +1,14 @@
+import Konva from "konva";
 import React, { useCallback, useRef } from "react";
 import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
-import type { Connector, Text } from "@/constants/konva";
 import type { BuildRecord, CurrentObject, ShapeEvent, Tool } from "@/types";
-import type Konva from "konva";
-import { NoClipboard } from "@/constants/config";
-import { CImage } from "@/constants/konva";
-import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
+import type { Connector, Text } from "@/constants/konva";
 import { getCanvasNodes, getLayer, getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
+import { CImage } from "@/constants/konva";
+import { NoClipboard } from "@/constants/config";
 
 type ShapesActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
@@ -24,10 +24,10 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
     const setTool = useCanvasStore((state) => state.setTool);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
-    const copiedShapesRef = React.useRef<Array<Konva.Shape> | null>(null);
+    const copiedShapesRef = React.useRef<Array<Konva.Shape | Konva.Group> | null>(null);
     const prevRecordRef = useRef<Array<ShapeEvent>>([]);
 
-    const debouncedBuildRecord = useDebouncedCallback((shapes: Array<Konva.Shape>) => {
+    const debouncedBuildRecord = useDebouncedCallback((shapes: Array<Konva.Shape | Konva.Group>) => {
         if (!prevRecordRef.current.length) return;
 
         const nextRecord: Array<ShapeEvent> = [];
@@ -72,6 +72,8 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
         }
 
         for (const node of nodes) {
+            if (node instanceof Konva.Group) continue;
+
             switch (attr) {
                 case "fontSize":
                     (node as Text).fontSize(Number(value));
@@ -128,14 +130,14 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
         return getNodes(tr, ar).filter((node) => !NoClipboard.has(node.className));
     }, []);
 
-    const createShapes = useCallback((shapes: Array<Konva.Shape>) => {
+    const createShapes = useCallback((shapes: Array<Konva.Shape | Konva.Group>) => {
         const stage = stageRef.current;
         if (!stage || !shapes.length) return [];
         const layer = getLayer(stage, "Content");
         const tr = getOverlayNode(stage, "TR");
         const ar = getOverlayNode(stage, "AR");
 
-        const newShapes: Array<Konva.Shape> = [];
+        const newShapes: Array<Konva.Shape | Konva.Group> = [];
         shapes.forEach((shape) => {
             const newShape = shape.clone();
 
@@ -168,7 +170,7 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
         return newShapes;
     }, []);
 
-    const deleteShapes = useCallback((shapes: Array<Konva.Shape>) => {
+    const deleteShapes = useCallback((shapes: Array<Konva.Shape | Konva.Group>) => {
         const stage = stageRef.current;
         const connector = connectorRef.current;
         if (!stage || !connector || !shapes.length) return;

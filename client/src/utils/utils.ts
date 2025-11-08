@@ -152,16 +152,16 @@ export const getNodes = (tr: Transformer, ar: Anchor) => {
     const arLine = ar.getLine();
 
     if (arLine) {
-        return [arLine] as Array<Konva.Shape>;
+        return [arLine];
     } else {
-        return trNodes as Array<Konva.Shape>;
+        return trNodes as Array<Konva.Shape | Konva.Group>;
     }
 };
 
 export const setTransformer = (
     tr: Transformer,
     ar: Anchor,
-    nodes: Array<Konva.Group | Konva.Shape>,
+    nodes: Array<Konva.Shape | Konva.Group>,
     setSelectedNode?: (object: Konva.Shape | null) => void
 ) => {
     if (nodes.length === 1 && nodes[0] instanceof Konva.Shape) {

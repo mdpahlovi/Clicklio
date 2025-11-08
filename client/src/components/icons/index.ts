@@ -47,6 +47,7 @@ export { default as SigninIcon } from "@/components/icons/SigninIcon";
 export { default as SignoutIcon } from "@/components/icons/SignoutIcon";
 export { default as SquareFillIcon } from "@/components/icons/SquareFillIcon";
 export { default as SquareIcon } from "@/components/icons/SquareIcon";
+export { default as TableIcon } from "@/components/icons/TableIcon";
 export { default as TextIcon } from "@/components/icons/TextIcon";
 export { default as TickFillIcon } from "@/components/icons/TickFillIcon";
 export { default as TriangleIcon } from "@/components/icons/TriangleIcon";

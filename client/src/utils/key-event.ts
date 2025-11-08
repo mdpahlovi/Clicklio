@@ -110,6 +110,9 @@ export const handleKeyDown = ({
             case "t":
                 setTool("text");
                 break;
+            case "g":
+                setTool("table");
+                break;
             case "i":
                 setTool("image");
                 break;

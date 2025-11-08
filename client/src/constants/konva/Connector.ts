@@ -17,10 +17,8 @@ export class Connector {
         this._stage = stage;
     }
 
-    setConnection(line: Konva.Shape, ports: { source?: PortEnds; target?: PortEnds }) {
+    setConnection(line: Line, ports: { source?: PortEnds; target?: PortEnds }) {
         const layer = getLayer(this._stage, "Content");
-
-        if (!(line instanceof Line)) return;
 
         let connection = line.getConnection();
         if (!connection) {
@@ -135,7 +133,7 @@ export class Connector {
         this._lineConnections.delete(lineId);
     }
 
-    update(shape: Konva.Shape) {
+    update(shape: Konva.Shape | Konva.Group) {
         const shapeConnection = this._shapeConnections.get(shape.id());
         if (!shapeConnection) return;
 
@@ -196,13 +194,13 @@ export class Connector {
         };
     }
 
-    setShapeEventListener(shape: Konva.Shape) {
+    setShapeEventListener(shape: Konva.Shape | Konva.Group) {
         shape.on("dragmove transform", () => {
             this.update(shape);
         });
     }
 
-    destroy(shape: Konva.Shape) {
+    destroy(shape: Konva.Shape | Konva.Group) {
         if (shape instanceof Line) {
             const line = this._lineConnections.get(shape.id());
             if (!line) return;

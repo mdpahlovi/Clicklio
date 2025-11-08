@@ -8,6 +8,7 @@ export const Shape = {
     Line: "CLine",
     Freehand: "Freehand",
     Text: "CText",
+    Table: "Table",
     Image: "CImage",
     Session: "Session",
 };
@@ -86,6 +87,11 @@ export const defaultAttrs = {
         width: undefined,
         ...fillAttrs,
     },
+    [Shape.Table]: {
+        ...baseAttrs,
+        ...dimensionAttrs,
+        ...cornerRadiusAttrs,
+    },
     [Shape.Image]: {
         ...baseAttrs,
         ...dimensionAttrs,
@@ -126,6 +132,7 @@ export const floatingMenu = {
         ["text", true],
         ["fill", defaultColors.stroke],
     ]),
+    [Shape.Table]: new Map<string, any>([]),
     [Shape.Image]: new Map<string, any>([
         ["stroke", defaultColors.stroke],
         ["cornerRadius", true],

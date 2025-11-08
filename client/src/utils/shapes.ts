@@ -3,7 +3,7 @@ import type { Tool } from "@/types";
 import type Konva from "konva";
 import type { Vector2d } from "konva/lib/types";
 import { getRandomColor } from "@/constants";
-import { Circle, Diamond, Freehand, Line, Rect, Text, Triangle } from "@/constants/konva";
+import { Circle, Diamond, Freehand, Line, Rect, Table, Text, Triangle } from "@/constants/konva";
 
 export const createRectangle = (pointer: Vector2d, fill: string, stroke: string) => {
     return new Rect({
@@ -130,6 +130,20 @@ export const createText = (pointer: Vector2d, stroke: string) => {
     });
 };
 
+export const createTable = (pointer: Vector2d) => {
+    return new Table({
+        x: pointer.x,
+        y: pointer.y,
+        rows: 2,
+        columns: 2,
+        width: 256,
+        height: 256,
+        id: uuid(),
+        draggable: true,
+        perfectDrawEnabled: false,
+    });
+};
+
 export const createSpecificShape = (tool: Tool, pointer: Vector2d, pressure: number = 0.5) => {
     const { fill, stroke } = getRandomColor();
 
@@ -157,6 +171,9 @@ export const createSpecificShape = (tool: Tool, pointer: Vector2d, pressure: num
 
         case "text":
             return createText(pointer, stroke);
+
+        case "table":
+            return createTable(pointer);
     }
 };
 
