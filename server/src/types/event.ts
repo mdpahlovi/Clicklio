@@ -2,7 +2,6 @@ export type ShapeEvent = {
     type: "CREATE" | "UPDATE" | "DELETE";
     shapeId: string;
     shapeData: Record<string, any> | null;
-    forceRender?: boolean;
 };
 
 export type ConnectionEvent = {

@@ -21,8 +21,8 @@ import type {
     RenderShape,
 } from "@/types";
 import { selectRectConfig } from "@/constants";
-import { ForceRender, NoClipboard, defaultAttrs } from "@/constants/config";
-import { Anchor, ConnectionPoint, Connector, Freehand, GridView, Line, Note, SnapLine, Text, Transformer } from "@/constants/konva";
+import { NoClipboard, defaultAttrs } from "@/constants/config";
+import { Anchor, ConnectionPoint, Connector, Freehand, GridView, Line, SnapLine, Text, Transformer } from "@/constants/konva";
 import { SnapHelper } from "@/constants/snap-helper";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { syncDbConnection } from "@/utils/shapesDB";
@@ -274,7 +274,7 @@ export const handleCanvasMouseUp = ({
             });
 
             if (shape instanceof Freehand) shape.deletePoints();
-            if (shape instanceof Text || shape instanceof Note) {
+            if (shape instanceof Text) {
                 setTool("select");
                 setTransformer(tr, ar, [shape], setSelectedNode);
             }
@@ -326,7 +326,7 @@ export const handleCanvasClick = ({ e, tr, ar, startPointRef, setSelectedNode }:
 export const handleCanvasDoubleClick = ({ e, tr, ar, isEditing, prevRecordRef, setSelectedNode }: CanvasDoubleClick) => {
     const tNode = e.target;
     if (isEditing.current) return;
-    if (!(tNode instanceof Text || tNode instanceof Note)) return;
+    if (!(tNode instanceof Text)) return;
 
     setTransformer(tr, ar, [], setSelectedNode);
 
@@ -354,7 +354,6 @@ export const handleCanvasEditorInput = ({ e, isEditing, throttleSyncShape }: Can
             type: "UPDATE",
             shapeId,
             shapeData,
-            forceRender: ForceRender.has(tNode.className),
         });
     }
 };
@@ -821,9 +820,6 @@ export const renderShape = ({ stage, connector, event, nodes }: RenderShape) => 
             shape.setAttrs({ ...defaultAttrs[shape.className], ...event.shapeData.attrs });
             connector.update(shape);
             nodes.push(shape);
-            if (shape instanceof Note && event.forceRender) {
-                shape._renderNote();
-            }
         }
     } else if (event.type === "DELETE") {
         const shape = layer.findOne<Konva.Shape>(`#${event.shapeId}`);

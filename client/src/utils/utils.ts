@@ -227,9 +227,6 @@ export function getMaxCornerRadius(type: string, width: number, height: number) 
             const area = (minSize * minSize) / 2;
             return Math.floor(area / semi);
         }
-        case Shape.Note: {
-            return 16;
-        }
         default: {
             return 0;
         }

@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react";
 import type { Anchor, Connector, Transformer } from "@/constants/konva";
-import type { BuildRecord, ShapeEvent } from "@/types";
+import type { BuildRecord, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { renderShape } from "@/utils/canvas";
@@ -20,9 +20,10 @@ type RecordActionsProps = {
     connectorRef: React.RefObject<Connector | null>;
     trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
+    selectedToolRef: React.RefObject<Tool>;
 };
 
-export function useRecordActions({ roomRef, stageRef, connectorRef, trRef, arRef }: RecordActionsProps) {
+export function useRecordActions({ roomRef, stageRef, connectorRef, trRef, arRef, selectedToolRef }: RecordActionsProps) {
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
     const recordRef = useRef<Array<RecordEntry>>([]);
@@ -119,7 +120,7 @@ export function useRecordActions({ roomRef, stageRef, connectorRef, trRef, arRef
 
         if (recordEvent[0].type === "DELETE") {
             setTransformer(tr, ar, [], setSelectedNode);
-        } else {
+        } else if (selectedToolRef.current === "select") {
             setTransformer(tr, ar, nodes, setSelectedNode);
         }
     }, []);

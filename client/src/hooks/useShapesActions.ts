@@ -3,7 +3,7 @@ import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
 import type { Anchor, Connector, Text, Transformer } from "@/constants/konva";
-import type { BuildRecord, CurrentObject, ShapeEvent } from "@/types";
+import type { BuildRecord, CurrentObject, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
 import { NoClipboard } from "@/constants/config";
 import { CImage } from "@/constants/konva";
@@ -15,13 +15,22 @@ type ShapesActionsProps = {
     connectorRef: React.RefObject<Connector | null>;
     trRef: React.RefObject<Transformer | null>;
     arRef: React.RefObject<Anchor | null>;
+    selectedToolRef: React.RefObject<Tool>;
     throttleSyncShape: (event: ShapeEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
 };
 
 export type EditProps = { attr: keyof CurrentObject; value: string };
 
-export function useShapesActions({ stageRef, connectorRef, trRef, arRef, throttleSyncShape, handleBuildRecord }: ShapesActionsProps) {
+export function useShapesActions({
+    stageRef,
+    connectorRef,
+    trRef,
+    arRef,
+    selectedToolRef,
+    throttleSyncShape,
+    handleBuildRecord,
+}: ShapesActionsProps) {
     const setTool = useCanvasStore((state) => state.setTool);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
@@ -160,7 +169,10 @@ export function useShapesActions({ stageRef, connectorRef, trRef, arRef, throttl
             shapes: newShapes,
         });
 
-        setTransformer(tr, ar, newShapes, setSelectedNode);
+        if (selectedToolRef.current === "select") {
+            setTransformer(tr, ar, newShapes, setSelectedNode);
+        }
+
         return newShapes;
     }, []);
 

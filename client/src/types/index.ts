@@ -33,7 +33,6 @@ export type Tool =
     | "arrow"
     | "path"
     | "text"
-    | "note"
     | "image"
     | "webcam"
     | "eraser";
@@ -248,7 +247,6 @@ export type ShapeEvent = {
     type: Action;
     shapeId: string;
     shapeData: Record<string, any> | null;
-    forceRender?: boolean;
 };
 
 export type ConnectionEvent = {

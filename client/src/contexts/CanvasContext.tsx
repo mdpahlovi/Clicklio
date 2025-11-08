@@ -130,13 +130,14 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         throttleHelperRef.current?.execute(event);
     }, []);
 
-    const recordActions = useRecordActions({ roomRef, stageRef, connectorRef, trRef, arRef });
+    const recordActions = useRecordActions({ roomRef, stageRef, connectorRef, trRef, arRef, selectedToolRef });
 
     const shapesActions = useShapesActions({
         stageRef,
         connectorRef,
         trRef,
         arRef,
+        selectedToolRef,
         throttleSyncShape,
         handleBuildRecord: recordActions.handleBuildRecord,
     });
