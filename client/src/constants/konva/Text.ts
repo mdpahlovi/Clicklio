@@ -35,7 +35,7 @@ export class Text extends Konva.Text {
         document.body.appendChild(this._textContainer);
     }
 
-    _handleClick = (e: MouseEvent) => {
+    _handleClick(e: MouseEvent) {
         if (!this._textContainer) return;
 
         const target = e.target as Node;
@@ -43,9 +43,9 @@ export class Text extends Konva.Text {
         if (!this._textContainer.contains(target)) {
             this._hideEditor("click");
         }
-    };
+    }
 
-    _handleEscape = (e: KeyboardEvent) => {
+    _handleEscape(e: KeyboardEvent) {
         if (e.key === "Escape" || e.key === "Esc") {
             e.preventDefault();
             this._hideEditor("esc");
@@ -53,17 +53,17 @@ export class Text extends Konva.Text {
             e.preventDefault();
             this._hideEditor("enter");
         }
-    };
+    }
 
-    _handleInput = () => {
+    _handleInput() {
         if (!this._textContainer) return;
 
         this.text(this._textContainer.innerText);
 
         this.getStage()?._fire("editor:input", { target: this });
-    };
+    }
 
-    _handlePaste = (e: ClipboardEvent) => {
+    _handlePaste(e: ClipboardEvent) {
         if (!this._textContainer) return;
 
         e.preventDefault();
@@ -73,7 +73,7 @@ export class Text extends Konva.Text {
         if (text) {
             document.execCommand("insertText", false, text);
         }
-    };
+    }
 
     _showEditor() {
         if (!this._textContainer) return;
