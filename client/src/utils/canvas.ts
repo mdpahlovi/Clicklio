@@ -303,6 +303,11 @@ export const handleCanvasClick = ({ e, tr, ar, startPointRef, setSelectedNode }:
         return;
     }
 
+    if (e.target.id().includes("-cell-")) {
+        setTransformer(tr, ar, [e.target], setSelectedNode);
+        return;
+    }
+
     const isMPressed = e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey;
     const isSelected = getNodes(tr, ar).includes(e.target);
 
@@ -310,7 +315,7 @@ export const handleCanvasClick = ({ e, tr, ar, startPointRef, setSelectedNode }:
     if (!isMPressed) {
         nodes = [e.target];
     } else {
-        nodes = getNodes(tr, ar);
+        nodes = getNodes(tr, ar).filter((node) => !node.id().includes("-cell-"));
         if (isSelected) {
             const index = nodes.indexOf(e.target);
             if (index > -1) nodes.splice(index, 1);
@@ -446,7 +451,6 @@ export const handleCanvasDragStart = ({
     snapHelperRef,
     setSelectedNode,
 }: CanvasDragStart) => {
-    if (!(e.target instanceof Konva.Shape)) return;
     if (selectedShapesRef.current.length) return;
 
     const nodes = getNodes(tr, ar);

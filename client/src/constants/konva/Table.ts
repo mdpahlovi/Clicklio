@@ -1,13 +1,18 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
+import { Rect } from "./Rect";
 import { Text } from "./Text";
 import { Shape } from "@/constants/config";
 
 export class Table extends Konva.Group {
+    _cellRects: Array<Rect> = [];
+    _cellTexts: Array<Text> = [];
+
     constructor(config: Konva.GroupConfig) {
         super(config);
 
         this._createTable();
+        this._createEvent();
     }
 
     _createTable() {
@@ -16,39 +21,47 @@ export class Table extends Konva.Group {
         const cellWidth = this.width() / columns;
         const cellHeight = this.height() / rows;
 
-        const fill = this.getAttr("fill") || "#FFFFFF";
         const stroke = this.getAttr("stroke") || "#000000";
         const strokeWidth = this.getAttr("strokeWidth") || 1;
+        const cornerRadius = this.getAttr("cornerRadius") || 8;
 
-        const background = new Konva.Rect({
-            x: 0,
-            y: 0,
-            width: this.width(),
-            height: this.height(),
-            fill,
-            stroke,
-            strokeWidth,
-        });
-        this.add(background);
+        for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < columns; j++) {
+                const fill = i % 2 === 0 ? "#FFFFFF" : "#F5F5F5";
 
-        for (let i = 1; i < rows; i++) {
-            const hLine = new Konva.Line({
-                points: [0, i * cellHeight, this.width(), i * cellHeight],
-                stroke,
-                strokeWidth,
-            });
+                const cellCornerRadius = [0, 0, 0, 0];
 
-            this.add(hLine);
-        }
+                if (i === 0 && j === 0) {
+                    cellCornerRadius[0] = cornerRadius;
+                }
 
-        for (let j = 1; j < columns; j++) {
-            const vLine = new Konva.Line({
-                points: [j * cellWidth, 0, j * cellWidth, this.height()],
-                stroke,
-                strokeWidth,
-            });
+                if (i === 0 && j === columns - 1) {
+                    cellCornerRadius[1] = cornerRadius;
+                }
 
-            this.add(vLine);
+                if (i === rows - 1 && j === columns - 1) {
+                    cellCornerRadius[2] = cornerRadius;
+                }
+
+                if (i === rows - 1 && j === 0) {
+                    cellCornerRadius[3] = cornerRadius;
+                }
+
+                const rect = new Rect({
+                    x: j * cellWidth,
+                    y: i * cellHeight,
+                    width: cellWidth,
+                    height: cellHeight,
+                    fill,
+                    stroke,
+                    strokeWidth,
+                    cornerRadius: cellCornerRadius,
+                    listening: false,
+                });
+
+                this.add(rect);
+                this._cellRects.push(rect);
+            }
         }
 
         for (let i = 0; i < rows; i++) {
@@ -67,7 +80,43 @@ export class Table extends Konva.Group {
                     name: "table-text",
                 });
 
+                text.on("mouseover touchover", (e) => {
+                    e.cancelBubble = true;
+                });
+
                 this.add(text);
+                this._cellTexts.push(text);
+            }
+        }
+    }
+    _createEvent() {
+        this.on("widthChange heightChange", () => {
+            this._updateTable();
+        });
+    }
+    _updateTable() {
+        const rows = this.getAttr("rows") || 2;
+        const columns = this.getAttr("columns") || 2;
+        const cellWidth = this.width() / columns;
+        const cellHeight = this.height() / rows;
+
+        for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < columns; j++) {
+                const rect = this._cellRects[i * columns + j];
+                rect.setAttrs({
+                    x: j * cellWidth,
+                    y: i * cellHeight,
+                    width: cellWidth,
+                    height: cellHeight,
+                });
+
+                const text = this._cellTexts[i * columns + j];
+                text.setAttrs({
+                    x: j * cellWidth,
+                    y: i * cellHeight,
+                    width: cellWidth,
+                    height: cellHeight,
+                });
             }
         }
     }

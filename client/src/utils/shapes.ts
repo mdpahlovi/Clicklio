@@ -134,7 +134,7 @@ export const createTable = (pointer: Vector2d) => {
     return new Table({
         x: pointer.x,
         y: pointer.y,
-        rows: 2,
+        rows: 3,
         columns: 2,
         width: 256,
         height: 256,
