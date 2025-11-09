@@ -116,13 +116,10 @@ export const handleCanvasMouseDown = ({
 
         selectedShapesRef.current = [shape];
 
-        const shapeId = shape.id();
-        const shapeData = shape.toObject();
-        shapeData.attrs.listening = true;
         throttleSyncShape({
             type: "CREATE",
-            shapeId,
-            shapeData,
+            shapeId: shape.id(),
+            shapeData: shape.toObject(),
         });
 
         const connection = cp.getConnectionShape();
@@ -164,8 +161,6 @@ export const handleCanvasMouseMove = ({
     }
 
     if (selectedToolRef.current === "eraser" && erasableShapesRef.current !== null) {
-        if (e.target instanceof Konva.Stage) return;
-
         if (!NoClipboard.has(e.target.className) && e.target.id()) {
             e.target.opacity(0.5);
             erasableShapesRef.current.set(e.target.id(), e.target);
@@ -180,16 +175,12 @@ export const handleCanvasMouseMove = ({
 
     if (selectedShapesRef.current.length) {
         const shape = selectedShapesRef.current[0];
-        if (!(shape instanceof Konva.Shape)) return;
         updateSpecificShape(selectedToolRef.current, startPointRef.current, pointer, shape, e.evt.shiftKey);
 
-        const shapeId = shape.id();
-        const shapeData = shape.toObject();
-        shapeData.attrs.listening = true;
         throttleSyncShape({
             type: "UPDATE",
-            shapeId,
-            shapeData,
+            shapeId: shape.id(),
+            shapeData: shape.toObject(),
         });
     }
 };
@@ -351,13 +342,10 @@ export const handleCanvasEditorInput = ({ e, isEditing, throttleSyncShape }: Can
     if (!isEditing.current) return;
 
     if (tNode.id()) {
-        const shapeId = tNode.id();
-        const shapeData = tNode.toObject();
-        delete shapeData.attrs.visible;
         throttleSyncShape({
             type: "UPDATE",
-            shapeId,
-            shapeData,
+            shapeId: tNode.id(),
+            shapeData: tNode.toObject(),
         });
     }
 };

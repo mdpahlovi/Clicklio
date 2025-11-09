@@ -1,6 +1,6 @@
-import Konva from "konva";
 import { create } from "zustand";
 import type { CurrentObject, Tool } from "@/types";
+import type Konva from "konva";
 import { getMaxCornerRadius } from "@/utils/utils";
 
 type CanvasStateStore = {
@@ -19,7 +19,7 @@ export const useCanvasStore = create<CanvasStateStore>((set, get) => ({
     setTool: (tool) => set({ tool }),
     setZoom: (zoom) => set({ zoom }),
     setSelectedNode: (node) => {
-        if (node instanceof Konva.Shape) {
+        if (node) {
             const nodeRect = node.getClientRect();
             const nodeData = node.toObject();
 

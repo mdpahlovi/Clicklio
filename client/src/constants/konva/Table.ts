@@ -21,7 +21,7 @@ export class Table extends Konva.Group {
         const cellWidth = this.width() / columns;
         const cellHeight = this.height() / rows;
 
-        const stroke = this.getAttr("stroke") || "#000000";
+        const stroke = this.getAttr("stroke") || "#CCCCCC";
         const strokeWidth = this.getAttr("strokeWidth") || 1;
         const cornerRadius = this.getAttr("cornerRadius") || 8;
 

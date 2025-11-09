@@ -54,7 +54,7 @@ export class Transformer extends Konva.Transformer {
                         height: 6,
                         offsetX: 9,
                         offsetY: 3 + padding,
-                        visible: !isCell,
+                        visible: !isText,
                     };
                 } else if (anchor.name().includes("top-right")) {
                     anchorAttrs = {
@@ -65,7 +65,7 @@ export class Transformer extends Konva.Transformer {
                         height: 12,
                         offsetX: 6 - padding,
                         offsetY: 6 + padding,
-                        visible: !isText,
+                        visible: !isCell,
                     };
                 } else if (anchor.name().includes("middle-left")) {
                     anchorAttrs = {
@@ -109,7 +109,7 @@ export class Transformer extends Konva.Transformer {
                         height: 6,
                         offsetX: 9,
                         offsetY: 3 - padding,
-                        visible: !isCell,
+                        visible: !isText,
                     };
                 } else if (anchor.name().includes("bottom-right")) {
                     anchorAttrs = {
@@ -120,7 +120,7 @@ export class Transformer extends Konva.Transformer {
                         height: 12,
                         offsetX: 6 - padding,
                         offsetY: 6 - padding,
-                        visible: !isText,
+                        visible: !isCell,
                     };
                 } else if (anchor.name().includes("rotate")) {
                     anchorAttrs = {

@@ -177,7 +177,13 @@ export const createSpecificShape = (tool: Tool, pointer: Vector2d, pressure: num
     }
 };
 
-export const updateSpecificShape = (tool: Tool, startPoint: Vector2d, pointer: Vector2d, shape: Konva.Shape, shiftKey: boolean) => {
+export const updateSpecificShape = (
+    tool: Tool,
+    startPoint: Vector2d,
+    pointer: Vector2d,
+    shape: Konva.Shape | Konva.Group,
+    shiftKey: boolean
+) => {
     const x = Math.min(startPoint.x, pointer.x);
     const y = Math.min(startPoint.y, pointer.y);
     const width = Math.abs(pointer.x - startPoint.x);

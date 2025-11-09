@@ -108,6 +108,9 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
     useEffect(() => {
         throttleHelperRef.current = new ThrottleHelper((event: ShapeEvent) => {
+            delete event.shapeData?.attrs?.listening;
+            delete event.shapeData?.attrs?.visible;
+
             syncDbShape({ event });
 
             const room = roomRef.current;
