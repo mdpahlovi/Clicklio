@@ -77,7 +77,6 @@ export class Table extends Konva.Group {
                     lineHeight: 1.2,
                     padding: 6,
                     id: `${this.id()}-cell-${i}-${j}`,
-                    name: "table-text",
                 });
 
                 text.on("mouseover touchover", (e) => {

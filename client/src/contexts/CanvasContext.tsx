@@ -277,14 +277,12 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         });
 
         konva.stage.on("mouseover touchover", (e) => {
-            if (["line", "arrow"].includes(selectedToolRef.current)) {
-                if (e.target instanceof Konva.Stage || NoConnection.has(e.target.className)) {
-                    konva.cp.setNode();
-                } else {
-                    konva.cp.setNode(e.target);
-                }
-            } else {
+            if (!["line", "arrow"].includes(selectedToolRef.current)) return;
+
+            if (e.target instanceof Konva.Stage || NoConnection.has(e.target.className)) {
                 konva.cp.setNode();
+            } else {
+                konva.cp.setNode(e.target);
             }
         });
 
