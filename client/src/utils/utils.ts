@@ -183,6 +183,30 @@ export const setTransformer = (
     }
 };
 
+export const updateTransformer = (
+    tr: Transformer,
+    ar: Anchor,
+    tNode: Konva.Shape | Konva.Group,
+    setSelectedNode: (object: Konva.Shape | null) => void
+) => {
+    const nodes: Array<Konva.Shape | Konva.Group> = [];
+
+    let shouldUpdateTr = false;
+    for (const node of getNodes(tr, ar)) {
+        if (Object.is(node, tNode)) {
+            shouldUpdateTr = true;
+        } else if (tNode instanceof Konva.Group && tNode.children.includes(node)) {
+            shouldUpdateTr = true;
+        } else {
+            nodes.push(node);
+        }
+    }
+
+    if (shouldUpdateTr) {
+        setTransformer(tr, ar, nodes, setSelectedNode);
+    }
+};
+
 export const getReverseType = (type: Action): Action => {
     switch (type) {
         case "CREATE":

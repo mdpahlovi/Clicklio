@@ -13,7 +13,7 @@ import { validateSession } from "@/utils/auth";
 import axios from "@/utils/axios";
 import { renderShape } from "@/utils/canvas";
 import { socket } from "@/utils/socket";
-import { getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
+import { getOverlayNode, updateTransformer } from "@/utils/utils";
 
 type Response = {
     room: string;
@@ -67,19 +67,7 @@ export default function RoomPage() {
 
             renderShape({ stage, connector, event, nodes });
 
-            let shouldUpdateTr = false;
-            const filterNodes: Array<Konva.Shape | Konva.Group> = [];
-            for (const node of getNodes(tr, ar)) {
-                if (Object.is(node, nodes[0])) {
-                    shouldUpdateTr = true;
-                    continue;
-                }
-                filterNodes.push(node);
-            }
-
-            if (shouldUpdateTr) {
-                setTransformer(tr, ar, filterNodes, setSelectedNode);
-            }
+            updateTransformer(tr, ar, nodes[0], setSelectedNode);
         });
 
         return () => {

@@ -12,7 +12,7 @@ import { useUserStore } from "@/stores/room/useUserStore";
 import { createConnection, createShape, renderConnection, renderShape } from "@/utils/canvas";
 import { buildShapes, getAllConnection, getAllShape, resetDatabase, syncDbConnection, syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import { getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
+import { getOverlayNode, updateTransformer } from "@/utils/utils";
 
 export const Route = createFileRoute("/")({
     validateSearch: (search: Record<string, string | undefined>) => {
@@ -113,19 +113,7 @@ export default function HomePage() {
             syncDbShape({ event });
             renderShape({ stage, connector, event, nodes });
 
-            let shouldUpdateTr = false;
-            const filterNodes: Array<Konva.Shape | Konva.Group> = [];
-            for (const node of getNodes(tr, ar)) {
-                if (Object.is(node, nodes[0])) {
-                    shouldUpdateTr = true;
-                    continue;
-                }
-                filterNodes.push(node);
-            }
-
-            if (shouldUpdateTr) {
-                setTransformer(tr, ar, filterNodes, setSelectedNode);
-            }
+            updateTransformer(tr, ar, nodes[0], setSelectedNode);
         });
 
         socket.on("create:connection", ({ event }: { event: ConnectionEvent }) => {

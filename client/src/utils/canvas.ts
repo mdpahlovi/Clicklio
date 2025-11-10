@@ -214,11 +214,11 @@ export const handleCanvasMouseUp = ({
     if (selectedToolRef.current === "select") {
         if (!sr.width() && !sr.height()) return;
 
-        const fltNode = getCanvasNodes(stage).filter((nd) => {
+        const nodes = getCanvasNodes(stage).filter((nd) => {
             return Konva.Util.haveIntersection(sr.getClientRect(), nd.getClientRect());
         });
 
-        setTransformer(tr, ar, fltNode, setSelectedNode);
+        setTransformer(tr, ar, nodes, setSelectedNode);
         startPointRef.current = null;
 
         sr.setAttrs({ width: 0, height: 0, visible: false });

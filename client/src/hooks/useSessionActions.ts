@@ -7,7 +7,7 @@ import { Session } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useSessionStore } from "@/stores/canvas/useSessionStore";
 import { socket, socketResponse } from "@/utils/socket";
-import { getLayer, getOverlayNode, setTransformer } from "@/utils/utils";
+import { getLayer, getOverlayNode, updateTransformer } from "@/utils/utils";
 
 type SessionProps = {
     roomRef: React.RefObject<string | null>;
@@ -241,10 +241,11 @@ export function useSessionActions({ roomRef, stageRef, animationRef }: SessionPr
             }
 
             if (consumersRemoved && clientData.consumers.size === 0) {
+                updateTransformer(tr, ar, clientData.shape, setSelectedNode);
+
                 clientData.video.remove();
                 clientData.shape.destroy();
                 remoteClientsRef.current.delete(clientId);
-                setTransformer(tr, ar, [], setSelectedNode);
             }
         });
     }, []);
@@ -353,6 +354,8 @@ export function useSessionActions({ roomRef, stageRef, animationRef }: SessionPr
 
         setLoading(true);
 
+        updateTransformer(tr, ar, localData.shape, setSelectedNode);
+
         localData.stream.getTracks().forEach((track) => {
             track.stop();
             track.onended = null;
@@ -360,8 +363,6 @@ export function useSessionActions({ roomRef, stageRef, animationRef }: SessionPr
         localData.video.remove();
         localData.shape.destroy();
         localDataRef.current = null;
-
-        setTransformer(tr, ar, [], setSelectedNode);
 
         const room = roomRef.current;
         const producers = producersRef.current;
