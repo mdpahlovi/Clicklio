@@ -9,17 +9,7 @@ export default function Actions({ currentObject }: ActionsProps) {
     const localStream = useSessionStore((state) => state.localStream);
     const { handleDuplicate, handleDelete, stopCamera } = useCanvas();
 
-    if (currentObject.type === "Session") {
-        if (localStream) {
-            return (
-                <Tooltip content="Delete">
-                    <Button variant="destructive" onClick={stopCamera}>
-                        <DeleteIcon />
-                    </Button>
-                </Tooltip>
-            );
-        }
-    } else {
+    if (currentObject.canClipboard) {
         return (
             <>
                 <Tooltip content="Duplicate">
@@ -33,6 +23,14 @@ export default function Actions({ currentObject }: ActionsProps) {
                     </Button>
                 </Tooltip>
             </>
+        );
+    } else if (localStream) {
+        return (
+            <Tooltip content="Delete">
+                <Button variant="destructive" onClick={stopCamera}>
+                    <DeleteIcon />
+                </Button>
+            </Tooltip>
         );
     }
 }

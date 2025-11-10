@@ -7,8 +7,8 @@ import type { BuildRecord, CurrentObject, ShapeEvent, Tool } from "@/types";
 import type { Connector, Text } from "@/constants/konva";
 import { getCanvasNodes, getLayer, getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { CImage } from "@/constants/konva";
-import { NoClipboard } from "@/constants/config";
+import { CImage, Table } from "@/constants/konva";
+import { validate } from "@/constants/config";
 
 type ShapesActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
@@ -127,7 +127,7 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
         const tr = getOverlayNode(stage, "TR");
         const ar = getOverlayNode(stage, "AR");
 
-        return getNodes(tr, ar).filter((node) => !NoClipboard.has(node.className));
+        return getNodes(tr, ar).filter((node) => validate.canClipboard(node));
     }, []);
 
     const createShapes = useCallback((shapes: Array<Konva.Shape | Konva.Group>) => {
@@ -151,6 +151,7 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
                 type: "CREATE",
                 shapeId: newShape.id(),
                 shapeData: newShape.toObject(),
+                childData: newShape instanceof Table ? newShape.toChildren() : undefined,
             });
 
             layer.add(newShape);
@@ -183,7 +184,7 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
             throttleSyncShape({
                 type: "DELETE",
                 shapeId: shape.id(),
-                shapeData: null,
+                shapeData: shape.toObject(),
             });
         });
 

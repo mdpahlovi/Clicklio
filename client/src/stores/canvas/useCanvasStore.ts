@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { CurrentObject, Tool } from "@/types";
 import type Konva from "konva";
+import { validate } from "@/constants/config";
 import { getMaxCornerRadius } from "@/utils/utils";
 
 type CanvasStateStore = {
@@ -39,6 +40,7 @@ export const useCanvasStore = create<CanvasStateStore>((set, get) => ({
                     cornerRadius: nodeData.attrs.cornerRadius ? String(nodeData.attrs.cornerRadius) : "",
                     maxCornerRadius: String(getMaxCornerRadius(nodeData.className, nodeData.attrs.width || 0, nodeData.attrs.height || 0)),
                     opacity: String(nodeData.attrs.opacity ?? 1),
+                    canClipboard: validate.canClipboard(node),
                 },
             });
         } else if (get().currentObject) {

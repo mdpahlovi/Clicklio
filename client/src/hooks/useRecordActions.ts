@@ -2,6 +2,7 @@ import { useCallback, useRef } from "react";
 import type { Connector } from "@/constants/konva";
 import type { BuildRecord, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
+import { Table } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { renderShape } from "@/utils/canvas";
 import { syncDbShape } from "@/utils/shapesDB";
@@ -36,12 +37,14 @@ export function useRecordActions({ roomRef, stageRef, connectorRef, selectedTool
                 event.push({
                     type: prop.type,
                     shapeId: shape.id(),
-                    shapeData: prop.type === "DELETE" ? null : shape.toObject(),
+                    shapeData: shape.toObject(),
+                    childData: prop.type === "CREATE" && shape instanceof Table ? shape.toChildren() : undefined,
                 });
                 inverseEvent.push({
                     type: getReverseType(prop.type),
                     shapeId: shape.id(),
-                    shapeData: getReverseType(prop.type) === "DELETE" ? null : shape.toObject(),
+                    shapeData: shape.toObject(),
+                    childData: getReverseType(prop.type) === "CREATE" && shape instanceof Table ? shape.toChildren() : undefined,
                 });
             }
         } else {

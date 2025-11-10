@@ -7,6 +7,7 @@ import { Shape } from "@/constants/config";
 export class Table extends Konva.Group {
     _cellRects: Array<Rect> = [];
     _cellTexts: Array<Text> = [];
+    _children: Array<string> = [];
 
     constructor(config: Konva.GroupConfig) {
         super(config);
@@ -56,11 +57,13 @@ export class Table extends Konva.Group {
                     stroke,
                     strokeWidth,
                     cornerRadius: cellCornerRadius,
+                    id: `${this.id()}-cell-rect-${i}-${j}`,
                     listening: false,
                 });
 
                 this.add(rect);
                 this._cellRects.push(rect);
+                this._children.push(rect.id());
             }
         }
 
@@ -76,7 +79,7 @@ export class Table extends Konva.Group {
                     fontFamily: "Poppins",
                     lineHeight: 1.2,
                     padding: 6,
-                    id: `${this.id()}-cell-${i}-${j}`,
+                    id: `${this.id()}-cell-text-${i}-${j}`,
                 });
 
                 text.on("mouseover touchover", (e) => {
@@ -85,6 +88,7 @@ export class Table extends Konva.Group {
 
                 this.add(text);
                 this._cellTexts.push(text);
+                this._children.push(text.id());
             }
         }
     }
@@ -118,6 +122,17 @@ export class Table extends Konva.Group {
                 });
             }
         }
+    }
+
+    toObject() {
+        const object = super.toObject();
+
+        object.children = this._children;
+        return object;
+    }
+
+    toChildren() {
+        return this.children.map((child) => child.toObject());
     }
 }
 

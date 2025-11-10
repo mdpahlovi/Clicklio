@@ -1,3 +1,4 @@
+import type Konva from "konva";
 import { defaultColors } from "@/constants";
 
 export const Shape = {
@@ -17,6 +18,10 @@ export const NoClipboard = new Set([Shape.Session]);
 export const NoBackup = new Set([Shape.Session]);
 export const NoConnection = new Set([Shape.Line, Shape.Freehand]);
 export const SkipStroke = new Set([Shape.Line]);
+
+export const validate = {
+    canClipboard: (shape: Konva.Shape | Konva.Group) => !!shape.id() && !shape.id().includes("-cell-") && !NoClipboard.has(shape.className),
+};
 
 const baseAttrs = {
     x: 0,

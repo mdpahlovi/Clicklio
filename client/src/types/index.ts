@@ -1,6 +1,7 @@
 import type { Anchor, ConnectionPoint, Connector, SnapLine, Transformer } from "@/constants/konva";
 import type { SnapHelper } from "@/constants/snap-helper";
 import type { EditProps } from "@/hooks/useShapesActions";
+import type { PortEnds } from "@/constants/snap-helper/types";
 import type Konva from "konva";
 
 export type Action = "CREATE" | "UPDATE" | "DELETE";
@@ -20,6 +21,7 @@ export type CurrentObject = {
     cornerRadius: string;
     maxCornerRadius: string;
     opacity: string;
+    canClipboard: boolean;
 };
 
 export type Tool =
@@ -245,13 +247,22 @@ export type WindowKeyDown = {
 export type ShapeEvent = {
     type: Action;
     shapeId: string;
-    shapeData: Record<string, any> | null;
+    shapeData: {
+        attrs: Record<string, unknown>;
+        className: string;
+        children?: Array<string>;
+    };
+    childData?: Array<ShapeEvent["shapeData"]>;
 };
 
 export type ConnectionEvent = {
     type: Action;
     connectionId: string;
-    connectionData: Record<string, any> | null;
+    connectionData: {
+        lineId: string;
+        source?: PortEnds;
+        target?: PortEnds;
+    };
 };
 
 export type BuildRecord =

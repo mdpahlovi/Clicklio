@@ -10,7 +10,7 @@ import { useCanvas, withCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore } from "@/stores/room/useUserStore";
 import { createConnection, createShape, renderConnection, renderShape } from "@/utils/canvas";
-import { getAllConnection, getAllShape, resetDatabase, syncDbConnection, syncDbShape } from "@/utils/shapesDB";
+import { buildShapes, getAllConnection, getAllShape, resetDatabase, syncDbConnection, syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
 
@@ -44,14 +44,13 @@ export default function HomePage() {
                 if (response.success) {
                     resetDatabase();
                     Object.entries(response.data.users).forEach(([key, value]) => createUser(key, JSON.parse(value)));
-                    Object.entries(response.data.shapes).forEach(([shapeId, value]) => {
+                    for (const { shapeId, shapeData } of buildShapes(response.data.shapes)) {
                         const stage = stageRef.current;
-                        const shapeData = JSON.parse(value);
                         if (stage) {
                             createShape({ stage, shapeData });
                             syncDbShape({ event: { type: "CREATE", shapeId, shapeData } });
                         }
-                    });
+                    }
                     Object.entries(response.data.connections).forEach(([connectionId, value]) => {
                         const connector = connectorRef.current;
                         const connectionData = JSON.parse(value);
@@ -67,10 +66,10 @@ export default function HomePage() {
                     navigate({ to: "/", search: {} });
 
                     getAllShape().then((shapes) => {
-                        shapes.forEach((shapeData) => {
+                        for (const { shapeData } of buildShapes(shapes)) {
                             const stage = stageRef.current;
                             if (stage) createShape({ stage, shapeData });
-                        });
+                        }
                     });
 
                     getAllConnection().then((connections) => {
@@ -85,10 +84,10 @@ export default function HomePage() {
             deleteCurrUser();
 
             getAllShape().then((shapes) => {
-                shapes.forEach((shapeData) => {
+                for (const { shapeData } of buildShapes(shapes)) {
                     const stage = stageRef.current;
                     if (stage) createShape({ stage, shapeData });
-                });
+                }
             });
 
             getAllConnection().then((connections) => {

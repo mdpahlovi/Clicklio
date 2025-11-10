@@ -175,8 +175,17 @@ export class RoomService {
 
             if (event.type === "DELETE") {
                 await this.redisService.client.hdel(this.getRoomShapesKey(room), event.shapeId);
-            } else if (event.shapeData?.className !== "Session") {
+
+                for (const shapeId of event.shapeData.children || []) {
+                    await this.redisService.client.hdel(this.getRoomShapesKey(room), shapeId);
+                }
+            } else if (event.shapeData.className !== "Session") {
                 await this.redisService.client.hset(this.getRoomShapesKey(room), event.shapeId, JSON.stringify(event.shapeData));
+
+                for (const shapeData of event.childData || []) {
+                    const shapeId = shapeData.attrs.id as string;
+                    await this.redisService.client.hset(this.getRoomShapesKey(room), shapeId, JSON.stringify(shapeData));
+                }
             }
 
             client.to(room).emit("create:event", { event });

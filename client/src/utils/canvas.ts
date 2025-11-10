@@ -21,7 +21,7 @@ import type {
     RenderShape,
 } from "@/types";
 import { selectRectConfig } from "@/constants";
-import { NoClipboard, defaultAttrs } from "@/constants/config";
+import { defaultAttrs, validate } from "@/constants/config";
 import { Anchor, ConnectionPoint, Connector, Freehand, GridView, Line, SnapLine, Table, Text, Transformer } from "@/constants/konva";
 import { SnapHelper } from "@/constants/snap-helper";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
@@ -120,6 +120,7 @@ export const handleCanvasMouseDown = ({
             type: "CREATE",
             shapeId: shape.id(),
             shapeData: shape.toObject(),
+            childData: shape instanceof Table ? shape.toChildren() : undefined,
         });
 
         const connection = cp.getConnectionShape();
@@ -161,7 +162,7 @@ export const handleCanvasMouseMove = ({
     }
 
     if (selectedToolRef.current === "eraser" && erasableShapesRef.current !== null) {
-        if (!NoClipboard.has(e.target.className) && e.target.id()) {
+        if (validate.canClipboard(e.target)) {
             e.target.opacity(0.5);
             erasableShapesRef.current.set(e.target.id(), e.target);
             throttleSyncShape({
@@ -235,7 +236,7 @@ export const handleCanvasMouseUp = ({
             throttleSyncShape({
                 type: "DELETE",
                 shapeId: shape.id(),
-                shapeData: null,
+                shapeData: shape.toObject(),
             });
         });
 
@@ -274,7 +275,7 @@ export const handleCanvasMouseUp = ({
             throttleSyncShape({
                 type: "DELETE",
                 shapeId: shape.id(),
-                shapeData: null,
+                shapeData: shape.toObject(),
             });
         }
     }
@@ -369,7 +370,7 @@ export const handleCanvasEditorClose = ({
     const nextRecord = [];
 
     if (e.key === "esc") {
-        tNode.setAttr("text", prevRecord[0].shapeData?.attrs?.text);
+        tNode.setAttr("text", prevRecord[0].shapeData.attrs.text);
 
         if (tNode.id()) {
             throttleSyncShape({
@@ -406,20 +407,11 @@ export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.
 
     const connection = tNode.getConnection();
 
-    let event: ConnectionEvent;
-    if (connection) {
-        event = {
-            type: "CREATE",
-            connectionId: tNode.id(),
-            connectionData: { lineId: tNode.id(), ...connection },
-        };
-    } else {
-        event = {
-            type: "DELETE",
-            connectionId: tNode.id(),
-            connectionData: null,
-        };
-    }
+    const event = {
+        type: connection ? "CREATE" : "DELETE",
+        connectionId: tNode.id(),
+        connectionData: { lineId: tNode.id(), ...connection },
+    } as ConnectionEvent;
 
     syncDbConnection({ event });
 
@@ -793,26 +785,26 @@ export const handleAnchorDragEnd = ({
 
 export const renderShape = ({ stage, connector, event, nodes }: RenderShape) => {
     let layer: Konva.Layer;
-    if (event.shapeData?.className === "Session") {
+    if (event.shapeData.className === "Session") {
         layer = getLayer(stage, "Animate");
     } else {
         layer = getLayer(stage, "Content");
     }
 
-    if (event.type === "CREATE" && event.shapeData) {
-        const shape = Konva.Node.create(event.shapeData, undefined);
+    if (event.type === "CREATE") {
+        const shape = Konva.Node.create({ ...event.shapeData, children: event.childData }, undefined);
         if (shape) {
             layer.add(shape);
             nodes.push(shape);
         }
-    } else if (event.type === "UPDATE" && event.shapeData) {
+    } else if (event.type === "UPDATE") {
         const shape = layer.findOne<Konva.Shape>(`#${event.shapeId}`);
         if (shape) {
             shape.setAttrs({ ...defaultAttrs[shape.className], ...event.shapeData.attrs });
             connector.update(shape);
             nodes.push(shape);
         }
-    } else if (event.type === "DELETE") {
+    } else {
         const shape = layer.findOne<Konva.Shape>(`#${event.shapeId}`);
         if (shape) {
             shape.destroy();

@@ -28,8 +28,24 @@ function getDB() {
 }
 
 export async function getAllShape() {
-    if (typeof window === "undefined") return [];
-    return (await getDB()).getAll("shapes");
+    if (typeof window === "undefined") return {};
+
+    const db = await getDB();
+    const tx = db.transaction("shapes", "readonly");
+    const store = tx.objectStore("shapes");
+
+    const shapes: Record<string, string> = {};
+    let cursor = await store.openCursor();
+
+    while (cursor) {
+        if (typeof cursor.key === "string") {
+            shapes[cursor.key] = JSON.stringify(cursor.value);
+        }
+        cursor = await cursor.continue();
+    }
+
+    await tx.done;
+    return shapes;
 }
 
 export async function getAllShapeWithKey() {
@@ -49,6 +65,35 @@ export async function getAllShapeWithKey() {
 
     await tx.done;
     return result;
+}
+
+export function buildShapes(shapes: Record<string, string>) {
+    const result: Array<{ shapeId: string; shapeData: ShapeEvent["shapeData"] }> = [];
+
+    const childIds: Set<string> = new Set();
+    for (const shapeId in shapes) {
+        const shapeData = JSON.parse(shapes[shapeId] || "null");
+        if (!shapeData) continue;
+
+        const children = [];
+        for (const childId of shapeData.children || []) {
+            const childData = JSON.parse(shapes[childId] || "null");
+            if (!childData) continue;
+
+            childIds.add(childId);
+            children.push(childData);
+        }
+
+        result.push({
+            shapeId,
+            shapeData: {
+                ...shapeData,
+                ...(children.length ? { children } : {}),
+            },
+        });
+    }
+
+    return result.filter(({ shapeId }) => !childIds.has(shapeId));
 }
 
 export async function getAllConnection() {
@@ -77,14 +122,23 @@ export async function getAllConnectionWithKey() {
 
 export async function syncDbShape({ event }: { event: ShapeEvent }) {
     if (typeof window === "undefined") return;
-    if (NoBackup.has(event.shapeData?.className)) return;
+    if (NoBackup.has(event.shapeData.className)) return;
 
     const db = await getDB();
 
     if (event.type === "DELETE") {
         await db.delete("shapes", event.shapeId);
+
+        for (const shapeId of event.shapeData.children || []) {
+            await db.delete("shapes", shapeId);
+        }
     } else {
         await db.put("shapes", event.shapeData, event.shapeId);
+
+        for (const shapeData of event.childData || []) {
+            const shapeId = shapeData.attrs.id as string;
+            await db.put("shapes", shapeData, shapeId);
+        }
     }
 }
 
