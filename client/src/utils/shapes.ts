@@ -174,6 +174,9 @@ export const createSpecificShape = (tool: Tool, pointer: Vector2d, pressure: num
 
         case "table":
             return createTable(pointer);
+
+        default:
+            return null;
     }
 };
 

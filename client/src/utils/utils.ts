@@ -1,10 +1,9 @@
 import { clsx } from "clsx";
 import Konva from "konva";
 import { twMerge } from "tailwind-merge";
-import type { ClassValue } from "clsx";
-import type { Action } from "@/types";
 import type { Anchor, ConnectionPoint, Transformer } from "@/constants/konva";
-import { Line } from "@/constants/konva";
+import type { Action } from "@/types";
+import type { ClassValue } from "clsx";
 import { Shape } from "@/constants/config";
 
 export const getRandomName = () => {
@@ -167,7 +166,7 @@ export const setTransformer = (
     if (nodes.length === 1 && nodes[0] instanceof Konva.Shape) {
         const node = nodes[0];
 
-        if (node instanceof Line) {
+        if (node instanceof Konva.Line) {
             tr.setNodes([]);
             ar.setLine(node);
         } else {

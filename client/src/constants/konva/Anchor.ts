@@ -1,10 +1,9 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
-import type { Line } from "@/constants/konva";
 import type { PortEnds } from "@/constants/snap-helper/types";
 
 export class Anchor extends Konva.Group {
-    _line?: Line;
+    _line?: Konva.Line;
     _movingAnchorName?: "source" | "target";
     _connection?: { source?: PortEnds; target?: PortEnds };
 
@@ -12,7 +11,7 @@ export class Anchor extends Konva.Group {
         super(config);
     }
 
-    setLine(line: Line | null) {
+    setLine(line: Konva.Line | null) {
         if (line) {
             this._line = line;
             this._movingAnchorName = undefined;

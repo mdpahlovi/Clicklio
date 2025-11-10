@@ -162,6 +162,13 @@ export class Text extends Konva.Text {
         }
     }
 
+    toObject() {
+        const object = super.toObject();
+
+        delete object.attrs.visible;
+        return object;
+    }
+
     destroy() {
         this._removeEventListeners();
 

@@ -110,7 +110,7 @@ export const handleCanvasMouseDown = ({
         return;
     }
 
-    const shape = createSpecificShape(selectedToolRef.current, pointer, e.evt.pressure) || null;
+    const shape = createSpecificShape(selectedToolRef.current, pointer, e.evt.pressure);
     if (shape) {
         layer.add(shape);
 
@@ -369,7 +369,7 @@ export const handleCanvasEditorClose = ({
     const nextRecord = [];
 
     if (e.key === "esc") {
-        tNode.setAttr("text", (prevRecord[0].shapeData as any)?.attrs?.text);
+        tNode.setAttr("text", prevRecord[0].shapeData?.attrs?.text);
 
         if (tNode.id()) {
             throttleSyncShape({
@@ -401,22 +401,22 @@ export const handleCanvasEditorClose = ({
 };
 
 export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.RefObject<string | null> }) => {
-    const line = e.target;
-    if (!(line instanceof Line)) return;
+    const tNode = e.target;
+    if (!(tNode instanceof Line)) return;
 
-    const connection = line.getConnection();
+    const connection = tNode.getConnection();
 
     let event: ConnectionEvent;
     if (connection) {
         event = {
             type: "CREATE",
-            connectionId: line.id(),
-            connectionData: { lineId: line.id(), ...connection },
+            connectionId: tNode.id(),
+            connectionData: { lineId: tNode.id(), ...connection },
         };
     } else {
         event = {
             type: "DELETE",
-            connectionId: line.id(),
+            connectionId: tNode.id(),
             connectionData: null,
         };
     }
@@ -765,7 +765,7 @@ export const handleAnchorDragEnd = ({
     const nextRecord = [];
 
     const connection = ar.getConnection();
-    if (connection) {
+    if (connection && tNode instanceof Line) {
         connector.setConnection(tNode, connection);
     }
 
