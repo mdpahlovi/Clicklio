@@ -5,18 +5,11 @@ import { Text } from "./Text";
 import { Shape } from "@/constants/config";
 
 export class Table extends Konva.Group {
-    _cellRects: Array<Rect> = [];
-    _cellTexts: Array<Text> = [];
-    _children: Array<string> = [];
-
     constructor(config: Konva.GroupConfig) {
         super(config);
-
-        this._createTable();
-        this._createEvent();
     }
 
-    _createTable() {
+    createTable() {
         const rows = this.getAttr("rows") || 2;
         const columns = this.getAttr("columns") || 2;
         const cellWidth = this.width() / columns;
@@ -62,8 +55,6 @@ export class Table extends Konva.Group {
                 });
 
                 this.add(rect);
-                this._cellRects.push(rect);
-                this._children.push(rect.id());
             }
         }
 
@@ -87,39 +78,6 @@ export class Table extends Konva.Group {
                 });
 
                 this.add(text);
-                this._cellTexts.push(text);
-                this._children.push(text.id());
-            }
-        }
-    }
-    _createEvent() {
-        this.on("widthChange heightChange", () => {
-            this._updateTable();
-        });
-    }
-    _updateTable() {
-        const rows = this.getAttr("rows") || 2;
-        const columns = this.getAttr("columns") || 2;
-        const cellWidth = this.width() / columns;
-        const cellHeight = this.height() / rows;
-
-        for (let i = 0; i < rows; i++) {
-            for (let j = 0; j < columns; j++) {
-                const rect = this._cellRects[i * columns + j];
-                rect.setAttrs({
-                    x: j * cellWidth,
-                    y: i * cellHeight,
-                    width: cellWidth,
-                    height: cellHeight,
-                });
-
-                const text = this._cellTexts[i * columns + j];
-                text.setAttrs({
-                    x: j * cellWidth,
-                    y: i * cellHeight,
-                    width: cellWidth,
-                    height: cellHeight,
-                });
             }
         }
     }
@@ -127,7 +85,7 @@ export class Table extends Konva.Group {
     toObject() {
         const object = super.toObject();
 
-        object.children = this._children;
+        object.children = this.children.map((child) => child.id());
         return object;
     }
 

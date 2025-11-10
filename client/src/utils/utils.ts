@@ -161,9 +161,9 @@ export const setTransformer = (
     tr: Transformer,
     ar: Anchor,
     nodes: Array<Konva.Shape | Konva.Group>,
-    setSelectedNode?: (object: Konva.Shape | null) => void
+    setSelectedNode?: (node: Konva.Shape | Konva.Group | null) => void
 ) => {
-    if (nodes.length === 1 && nodes[0] instanceof Konva.Shape) {
+    if (nodes.length === 1) {
         const node = nodes[0];
 
         if (node instanceof Konva.Line) {
@@ -187,7 +187,7 @@ export const updateTransformer = (
     tr: Transformer,
     ar: Anchor,
     tNode: Konva.Shape | Konva.Group,
-    setSelectedNode: (object: Konva.Shape | null) => void
+    setSelectedNode: (node: Konva.Shape | Konva.Group | null) => void
 ) => {
     const nodes: Array<Konva.Shape | Konva.Group> = [];
 

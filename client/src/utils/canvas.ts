@@ -95,8 +95,8 @@ export const handleCanvasMouseDown = ({
         sr.setAttrs({
             x: pointer.x,
             y: pointer.y,
-            width: 1,
-            height: 1,
+            width: 0,
+            height: 0,
             visible: true,
         });
 
@@ -148,7 +148,7 @@ export const handleCanvasMouseMove = ({
     }
 
     if (selectedToolRef.current === "select") {
-        if (!sr.width() && !sr.height()) return;
+        if (!sr.visible()) return;
 
         sr.setAttrs({
             x: Math.min(startPointRef.current.x, pointer.x),
@@ -221,7 +221,7 @@ export const handleCanvasMouseUp = ({
         setTransformer(tr, ar, nodes, setSelectedNode);
         startPointRef.current = null;
 
-        sr.setAttrs({ width: 0, height: 0, visible: false });
+        sr.setAttrs({ visible: false });
         return;
     }
 
@@ -656,6 +656,7 @@ export const handleTransform = ({ e, tr, sl, selectedShapesRef, snapHelperRef, t
                     scaleY: 1,
                 });
             }
+        } else if (shape instanceof Table) {
         } else {
             const newWidth = shape.width() * shape.scaleX();
             const newHeight = shape.height() * shape.scaleY();

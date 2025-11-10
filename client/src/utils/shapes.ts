@@ -131,7 +131,7 @@ export const createText = (pointer: Vector2d, stroke: string) => {
 };
 
 export const createTable = (pointer: Vector2d) => {
-    return new Table({
+    const table = new Table({
         x: pointer.x,
         y: pointer.y,
         rows: 3,
@@ -142,6 +142,10 @@ export const createTable = (pointer: Vector2d) => {
         draggable: true,
         perfectDrawEnabled: false,
     });
+
+    table.createTable();
+
+    return table;
 };
 
 export const createSpecificShape = (tool: Tool, pointer: Vector2d, pressure: number = 0.5) => {
