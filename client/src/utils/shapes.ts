@@ -123,7 +123,7 @@ export const createText = (pointer: Vector2d) => {
         fill: "#000000",
         fontSize: 16,
         fontFamily: "Poppins",
-        lineHeight: 1.2,
+        lineHeight: 1.25,
         id: uuid(),
         draggable: true,
         perfectDrawEnabled: false,

@@ -19,7 +19,7 @@ export class SnapHelper {
 
         for (const node of getCanvasNodes(this.stage)) {
             if (nodes.includes(node)) continue;
-            if (node instanceof Line && node.getConnection()) return;
+            if (node instanceof Line && node.getConnection()) continue;
 
             const boundingBox = new BoundingBox(this.stage, node);
             this.xAxisLines.push(...boundingBox.getXAxisLines());

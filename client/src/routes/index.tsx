@@ -37,6 +37,20 @@ export default function HomePage() {
     const { roomRef, stageRef, connectorRef, startSession } = useCanvas();
 
     useEffect(() => {
+        const renderCurrData = async () => {
+            const shapes = await getAllShape();
+            for (const { shapeData } of buildShapes(shapes)) {
+                const stage = stageRef.current;
+                if (stage) createShape({ stage, shapeData });
+            }
+
+            const connections = await getAllConnection();
+            connections.forEach((connectionData) => {
+                const connector = connectorRef.current;
+                if (connector) createConnection({ connector, connectionData });
+            });
+        };
+
         if (room) {
             let roomUser = currUser;
             if (!roomUser) roomUser = createCurrUser(room, "VIEWER");
@@ -63,39 +77,13 @@ export default function HomePage() {
                     startSession(room);
                 } else {
                     deleteCurrUser();
+                    renderCurrData();
                     navigate({ to: "/", search: {} });
-
-                    getAllShape().then((shapes) => {
-                        for (const { shapeData } of buildShapes(shapes)) {
-                            const stage = stageRef.current;
-                            if (stage) createShape({ stage, shapeData });
-                        }
-                    });
-
-                    getAllConnection().then((connections) => {
-                        connections.forEach((connectionData) => {
-                            const connector = connectorRef.current;
-                            if (connector) createConnection({ connector, connectionData });
-                        });
-                    });
                 }
             });
         } else {
             deleteCurrUser();
-
-            getAllShape().then((shapes) => {
-                for (const { shapeData } of buildShapes(shapes)) {
-                    const stage = stageRef.current;
-                    if (stage) createShape({ stage, shapeData });
-                }
-            });
-
-            getAllConnection().then((connections) => {
-                connections.forEach((connectionData) => {
-                    const connector = connectorRef.current;
-                    if (connector) createConnection({ connector, connectionData });
-                });
-            });
+            renderCurrData();
         }
 
         socket.on("create:user", ({ key, value }: { key: string; value: RoomUser }) => createUser(key, value));
