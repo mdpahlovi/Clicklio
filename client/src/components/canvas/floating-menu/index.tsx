@@ -6,11 +6,14 @@ import Text from "@/components/canvas/floating-menu/Text";
 import { NavigationMenu, NavigationMenuList } from "@/components/ui/navigation-menu";
 import { floatingMenu } from "@/constants/config";
 import { useCanvas } from "@/contexts/CanvasContext";
+import { useIsMobile } from "@/hooks/useIsMobile";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 
 export default function FloatingMenu() {
+    const isMobile = useIsMobile();
     const currentObject = useCanvasStore((state) => state.currentObject);
     const [render, setRender] = useState(false);
+
     const { handleEdit } = useCanvas();
 
     const menuElementRef = useRef<HTMLDivElement | null>(null);
@@ -51,7 +54,12 @@ export default function FloatingMenu() {
     if (!currentObject) return null;
 
     return (
-        <NavigationMenu ref={menuElementRef} style={menuPosition} className="dark fixed z-20 -translate-x-1/2 transition-opacity">
+        <NavigationMenu
+            ref={menuElementRef}
+            style={menuPosition}
+            viewport={isMobile}
+            className="dark fixed z-20 -translate-x-1/2 transition-opacity"
+        >
             <NavigationMenuList>
                 {floatingMenu[currentObject.type].has("text") && <Text currentObject={currentObject} handleEdit={handleEdit} />}
                 {floatingMenu[currentObject.type].has("fill") && (

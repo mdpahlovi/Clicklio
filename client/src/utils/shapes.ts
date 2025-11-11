@@ -115,12 +115,12 @@ export const createPath = (pointer: Vector2d, stroke: string, pressure: number) 
     return freehand;
 };
 
-export const createText = (pointer: Vector2d, stroke: string) => {
+export const createText = (pointer: Vector2d) => {
     return new Text({
         x: pointer.x,
         y: pointer.y,
         text: "Tap To Type",
-        fill: stroke,
+        fill: "#000000",
         fontSize: 16,
         fontFamily: "Poppins",
         lineHeight: 1.2,
@@ -174,7 +174,7 @@ export const createSpecificShape = (tool: Tool, pointer: Vector2d, pressure: num
             return createPath(pointer, stroke, pressure);
 
         case "text":
-            return createText(pointer, stroke);
+            return createText(pointer);
 
         case "table":
             return createTable(pointer);

@@ -99,14 +99,13 @@ export const handleCanvasMouseDown = ({
             height: 0,
             visible: true,
         });
-
         return;
     }
 
     e.target.stopDrag();
 
     if (selectedToolRef.current === "eraser" && erasableShapesRef.current === null) {
-        erasableShapesRef.current = new Map<string, Konva.Shape>();
+        erasableShapesRef.current = new Map();
         return;
     }
 
@@ -157,7 +156,6 @@ export const handleCanvasMouseMove = ({
             height: Math.abs(pointer.y - startPointRef.current.y),
             strokeWidth: 1 / stage.scaleX(),
         });
-
         return;
     }
 
@@ -205,6 +203,10 @@ export const handleCanvasMouseUp = ({
     const pointer = stage.getRelativePointerPosition();
     if (!pointer || !startPointRef.current) return;
 
+    const dx = pointer.x - startPointRef.current.x;
+    const dy = pointer.y - startPointRef.current.y;
+    const dragDistance = Math.hypot(dx, dy);
+
     if (selectedToolRef.current === "panning") {
         stage.draggable(false);
         stage.container().style.cursor = "grab";
@@ -212,7 +214,8 @@ export const handleCanvasMouseUp = ({
     }
 
     if (selectedToolRef.current === "select") {
-        if (!sr.width() && !sr.height()) return;
+        sr.setAttrs({ visible: false });
+        if (dragDistance < 10) return;
 
         const nodes = getCanvasNodes(stage).filter((nd) => {
             return Konva.Util.haveIntersection(sr.getClientRect(), nd.getClientRect());
@@ -220,8 +223,6 @@ export const handleCanvasMouseUp = ({
 
         setTransformer(tr, ar, nodes, setSelectedNode);
         startPointRef.current = null;
-
-        sr.setAttrs({ visible: false });
         return;
     }
 
@@ -264,8 +265,7 @@ export const handleCanvasMouseUp = ({
                 shapes: [shape],
             });
 
-            if (shape instanceof Freehand) shape.deletePoints();
-            if (shape instanceof Text || shape instanceof Table) {
+            if (dragDistance < 10) {
                 setTool("select");
                 setTransformer(tr, ar, [shape], setSelectedNode);
             }
