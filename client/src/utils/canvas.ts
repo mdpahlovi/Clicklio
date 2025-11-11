@@ -203,19 +203,16 @@ export const handleCanvasMouseUp = ({
     const pointer = stage.getRelativePointerPosition();
     if (!pointer || !startPointRef.current) return;
 
-    const dx = pointer.x - startPointRef.current.x;
-    const dy = pointer.y - startPointRef.current.y;
-    const dragDistance = Math.hypot(dx, dy);
-
     if (selectedToolRef.current === "panning") {
         stage.draggable(false);
         stage.container().style.cursor = "grab";
+        startPointRef.current = null;
         return;
     }
 
     if (selectedToolRef.current === "select") {
         sr.setAttrs({ visible: false });
-        if (dragDistance < 10) return;
+        if (sr.width() < 10 && sr.height() < 10) return;
 
         const nodes = getCanvasNodes(stage).filter((nd) => {
             return Konva.Util.haveIntersection(sr.getClientRect(), nd.getClientRect());
@@ -227,9 +224,7 @@ export const handleCanvasMouseUp = ({
     }
 
     const erasableShapes = erasableShapesRef.current;
-    if (selectedToolRef.current === "eraser" && erasableShapes !== null) {
-        if (erasableShapes.size === 0) return;
-
+    if (selectedToolRef.current === "eraser" && erasableShapes?.size) {
         erasableShapes.forEach((shape) => {
             shape.destroy();
             shape.opacity(1);
@@ -265,7 +260,8 @@ export const handleCanvasMouseUp = ({
                 shapes: [shape],
             });
 
-            if (dragDistance < 10) {
+            if (shape instanceof Freehand) shape.deletePoints();
+            if (new Set(["text", "table"]).has(selectedToolRef.current)) {
                 setTool("select");
                 setTransformer(tr, ar, [shape], setSelectedNode);
             }
@@ -431,6 +427,7 @@ export const handleCanvasDragStart = ({
     snapHelperRef,
     setSelectedNode,
 }: CanvasDragStart) => {
+    if (e.target instanceof Konva.Stage) return;
     if (selectedShapesRef.current.length) return;
 
     const nodes = getNodes(tr, ar);
