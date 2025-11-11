@@ -9,7 +9,7 @@ import { fontFamilyOptions } from "@/constants";
 import { useCanvas } from "@/contexts/CanvasContext";
 import { cn } from "@/utils/utils";
 
-export default function Text({ currentObject, handleEdit }: FloatingMenuItemProps) {
+export default function Text({ currentObject, handleEdit, fields }: FloatingMenuItemProps) {
     const [fontFamily, setFontFamily] = useState("");
     const [fontSize, setFontSize] = useState("");
 
@@ -24,46 +24,50 @@ export default function Text({ currentObject, handleEdit }: FloatingMenuItemProp
 
     return (
         <>
-            <NavigationMenuItem>
-                <Tooltip content="Typography">
-                    <NavigationMenuTrigger>
-                        <TypographyIcon />
-                    </NavigationMenuTrigger>
-                </Tooltip>
-                <NavigationMenuContent>
-                    {fontFamilyOptions.map((option) => {
-                        const selected = fontFamily === option.value;
+            {fields.has("fontFamily") ? (
+                <NavigationMenuItem>
+                    <Tooltip content="Typography">
+                        <NavigationMenuTrigger>
+                            <TypographyIcon />
+                        </NavigationMenuTrigger>
+                    </Tooltip>
+                    <NavigationMenuContent className="p-0">
+                        {fontFamilyOptions.map((option) => {
+                            const selected = fontFamily === option.value;
 
-                        return (
-                            <button
-                                key={option.value}
-                                onClick={() => {
-                                    setFontFamily(option.value);
-                                    handleEdit({ attr: "fontFamily", value: option.value });
-                                }}
-                                className={cn(
-                                    "px-2 py-1 w-32 rounded text-xs text-left text-foreground flex items-center gap-2 cursor-pointer",
-                                    selected ? "bg-primary" : "hover:bg-border/50 dark:hover:bg-border/75"
-                                )}
-                            >
-                                {selected ? <CheckIcon className="size-3" /> : <div className="size-3" />}
-                                {option.label}
-                            </button>
-                        );
-                    })}
-                </NavigationMenuContent>
-            </NavigationMenuItem>
-            <Tooltip content="Font Size">
-                <Input
-                    value={fontSize}
-                    onValueChange={(value) => {
-                        setFontSize(value);
-                        if (Number.isInteger(Number(value))) {
-                            debouncedEdit(value.toString());
-                        }
-                    }}
-                />
-            </Tooltip>
+                            return (
+                                <button
+                                    key={option.value}
+                                    onClick={() => {
+                                        setFontFamily(option.value);
+                                        handleEdit({ attr: "fontFamily", value: option.value });
+                                    }}
+                                    className={cn(
+                                        "px-2 py-1.5 w-32 rounded text-xs text-left text-foreground flex items-center gap-2 cursor-pointer",
+                                        selected ? "bg-primary" : "hover:bg-border/50 dark:hover:bg-border/75"
+                                    )}
+                                >
+                                    {selected ? <CheckIcon className="size-3" /> : <div className="size-3" />}
+                                    {option.label}
+                                </button>
+                            );
+                        })}
+                    </NavigationMenuContent>
+                </NavigationMenuItem>
+            ) : null}
+            {fields.has("fontSize") ? (
+                <Tooltip content="Font Size">
+                    <Input
+                        value={fontSize}
+                        onValueChange={(value) => {
+                            setFontSize(value);
+                            if (Number.isInteger(Number(value))) {
+                                debouncedEdit(value.toString());
+                            }
+                        }}
+                    />
+                </Tooltip>
+            ) : null}
         </>
     );
 }

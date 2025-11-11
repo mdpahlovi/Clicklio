@@ -1,5 +1,4 @@
 import type Konva from "konva";
-import { defaultColors } from "@/constants";
 
 export const Shape = {
     Rect: "CRect",
@@ -111,39 +110,47 @@ export const defaultAttrs = {
     },
 };
 
-export const floatingMenu = {
-    [Shape.Rect]: new Map<string, any>([
-        ["fill", defaultColors.fill],
-        ["stroke", defaultColors.stroke],
-        ["cornerRadius", true],
+export const floatingMenu: { [key in string]?: Map<string, Set<string>> } = {
+    [Shape.Rect]: new Map([
+        ["fill", new Set(["fill"])],
+        ["stroke", new Set(["stroke", "strokeWidth", "strokeStyle"])],
+        ["properties", new Set(["cornerRadius", "opacity"])],
     ]),
-    [Shape.Diamond]: new Map<string, any>([
-        ["fill", defaultColors.fill],
-        ["stroke", defaultColors.stroke],
-        ["cornerRadius", true],
+    [Shape.Diamond]: new Map([
+        ["fill", new Set(["fill"])],
+        ["stroke", new Set(["stroke", "strokeWidth", "strokeStyle"])],
+        ["properties", new Set(["cornerRadius", "opacity"])],
     ]),
-    [Shape.Triangle]: new Map<string, any>([
-        ["fill", defaultColors.fill],
-        ["stroke", defaultColors.stroke],
-        ["cornerRadius", true],
+    [Shape.Triangle]: new Map([
+        ["fill", new Set(["fill"])],
+        ["stroke", new Set(["stroke", "strokeWidth", "strokeStyle"])],
+        ["properties", new Set(["cornerRadius", "opacity"])],
     ]),
-    [Shape.Circle]: new Map<string, any>([
-        ["fill", defaultColors.fill],
-        ["stroke", defaultColors.stroke],
+    [Shape.Circle]: new Map([
+        ["fill", new Set(["fill"])],
+        ["stroke", new Set(["stroke", "strokeWidth", "strokeStyle"])],
+        ["properties", new Set(["opacity"])],
     ]),
-    [Shape.Line]: new Map<string, any>([["stroke", defaultColors.stroke]]),
-    [Shape.Freehand]: new Map<string, any>([["fill", defaultColors.stroke]]),
-    [Shape.Text]: new Map<string, any>([
-        ["text", true],
-        ["fill", defaultColors.stroke],
+    [Shape.Line]: new Map([
+        ["stroke", new Set(["stroke", "strokeWidth", "strokeStyle"])],
+        ["properties", new Set(["opacity"])],
     ]),
-    [Shape.Table]: new Map<string, any>([]),
-    [Shape.Image]: new Map<string, any>([
-        ["stroke", defaultColors.stroke],
-        ["cornerRadius", true],
+    [Shape.Freehand]: new Map([
+        ["fill", new Set(["fill"])],
+        ["properties", new Set(["opacity"])],
     ]),
-    [Shape.Session]: new Map<string, any>([
-        ["stroke", defaultColors.stroke],
-        ["cornerRadius", true],
+    [Shape.Text]: new Map([
+        ["text", new Set(["fontSize", "fontFamily"])],
+        ["stroke", new Set(["stroke"])],
+        ["properties", new Set(["opacity"])],
+    ]),
+    [Shape.Table]: new Map([]),
+    [Shape.Image]: new Map([
+        ["stroke", new Set(["stroke", "strokeWidth", "strokeStyle"])],
+        ["properties", new Set(["cornerRadius", "opacity"])],
+    ]),
+    [Shape.Session]: new Map([
+        ["stroke", new Set(["stroke", "strokeWidth", "strokeStyle"])],
+        ["properties", new Set(["cornerRadius", "opacity"])],
     ]),
 };

@@ -14,6 +14,13 @@ export class Text extends Konva.Text {
         this._createEditor();
     }
 
+    _fillFunc = (context: Konva.Context) => {
+        context.fillStyle = this.stroke() || "#000000";
+        context.fillText(this._partialText, this._partialTextX, this._partialTextY);
+    };
+
+    _strokeFunc = () => {};
+
     _createEditor() {
         if (this._textContainer) return;
 
@@ -90,7 +97,7 @@ export class Text extends Konva.Text {
         this._textContainer.style.lineHeight = this.lineHeight().toString();
         this._textContainer.style.fontFamily = this.fontFamily();
         this._textContainer.style.textAlign = this.align();
-        this._textContainer.style.color = this.fill().toString();
+        this._textContainer.style.color = this.stroke().toString() || "#000000";
 
         this._textContainer.focus({ preventScroll: true });
 

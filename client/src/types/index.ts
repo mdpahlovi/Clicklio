@@ -1,7 +1,7 @@
 import type { Anchor, ConnectionPoint, Connector, SnapLine, Transformer } from "@/constants/konva";
 import type { SnapHelper } from "@/constants/snap-helper";
-import type { EditProps } from "@/hooks/useShapesActions";
 import type { PortEnds } from "@/constants/snap-helper/types";
+import type { EditProps } from "@/hooks/useShapesActions";
 import type Konva from "konva";
 
 export type Action = "CREATE" | "UPDATE" | "DELETE";
@@ -47,11 +47,7 @@ export type SidebarProps = {
 export type FloatingMenuItemProps = {
     currentObject: CurrentObject;
     handleEdit: (props: EditProps) => void;
-};
-
-export type FloatingMenuSubItemProps = {
-    currentObject: CurrentObject;
-    handleEdit: (props: EditProps) => void;
+    fields: Set<string>;
 };
 
 export type ActionsProps = {

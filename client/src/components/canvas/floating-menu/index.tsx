@@ -61,14 +61,36 @@ export default function FloatingMenu() {
             className="dark fixed z-20 -translate-x-1/2 transition-opacity"
         >
             <NavigationMenuList>
-                {floatingMenu[currentObject.type].has("text") && <Text currentObject={currentObject} handleEdit={handleEdit} />}
-                {floatingMenu[currentObject.type].has("fill") && (
-                    <Colors name="fill" currentObject={currentObject} handleEdit={handleEdit} />
-                )}
-                {floatingMenu[currentObject.type].has("stroke") && (
-                    <Colors name="stroke" currentObject={currentObject} handleEdit={handleEdit} />
-                )}
-                <Properties currentObject={currentObject} handleEdit={handleEdit} />
+                {floatingMenu[currentObject.type]?.has("text") ? (
+                    <Text
+                        currentObject={currentObject}
+                        handleEdit={handleEdit}
+                        fields={floatingMenu[currentObject.type]!.get("text") || new Set()}
+                    />
+                ) : null}
+                {floatingMenu[currentObject.type]?.has("fill") ? (
+                    <Colors
+                        name="fill"
+                        currentObject={currentObject}
+                        handleEdit={handleEdit}
+                        fields={floatingMenu[currentObject.type]!.get("fill") || new Set()}
+                    />
+                ) : null}
+                {floatingMenu[currentObject.type]?.has("stroke") ? (
+                    <Colors
+                        name="stroke"
+                        currentObject={currentObject}
+                        handleEdit={handleEdit}
+                        fields={floatingMenu[currentObject.type]!.get("stroke") || new Set()}
+                    />
+                ) : null}
+                {floatingMenu[currentObject.type]?.has("properties") ? (
+                    <Properties
+                        currentObject={currentObject}
+                        handleEdit={handleEdit}
+                        fields={floatingMenu[currentObject.type]!.get("properties") || new Set()}
+                    />
+                ) : null}
                 <Actions currentObject={currentObject} />
             </NavigationMenuList>
         </NavigationMenu>

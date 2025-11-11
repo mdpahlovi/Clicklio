@@ -3,9 +3,8 @@ import type { FloatingMenuItemProps } from "@/types";
 import { NavigationMenuContent, NavigationMenuItem, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip } from "@/components/ui/tooltip";
-import { floatingMenu } from "@/constants/config";
 
-export default function Properties({ currentObject, handleEdit }: FloatingMenuItemProps) {
+export default function Properties({ currentObject, handleEdit, fields }: FloatingMenuItemProps) {
     const [cornerRadius, setCornerRadius] = useState(0);
     const [opacity, setOpacity] = useState(0);
 
@@ -42,7 +41,7 @@ export default function Properties({ currentObject, handleEdit }: FloatingMenuIt
             </Tooltip>
             <NavigationMenuContent>
                 <div className="w-48 grid gap-2">
-                    {floatingMenu[currentObject.type].has("cornerRadius") ? (
+                    {fields.has("cornerRadius") ? (
                         <div className="grid gap-1">
                             <div className="flex justify-between items-center">
                                 <label className="text-xs">Corner Radius</label>
@@ -62,24 +61,26 @@ export default function Properties({ currentObject, handleEdit }: FloatingMenuIt
                             />
                         </div>
                     ) : null}
-                    <div className="grid gap-1">
-                        <div className="flex justify-between items-center">
-                            <label className="text-xs">Opacity</label>
-                            <label className="text-xs">{`${opacity * 100}%`}</label>
+                    {fields.has("opacity") ? (
+                        <div className="grid gap-1">
+                            <div className="flex justify-between items-center">
+                                <label className="text-xs">Opacity</label>
+                                <label className="text-xs">{`${opacity * 100}%`}</label>
+                            </div>
+                            <Slider
+                                min={0}
+                                max={1}
+                                step={0.1}
+                                value={[opacity]}
+                                onValueChange={([value]) => {
+                                    if (typeof value === "number") {
+                                        setOpacity(value);
+                                        handleEdit({ attr: "opacity", value: String(value) });
+                                    }
+                                }}
+                            />
                         </div>
-                        <Slider
-                            min={0}
-                            max={1}
-                            step={0.1}
-                            value={[opacity]}
-                            onValueChange={([value]) => {
-                                if (typeof value === "number") {
-                                    setOpacity(value);
-                                    handleEdit({ attr: "opacity", value: String(value) });
-                                }
-                            }}
-                        />
-                    </div>
+                    ) : null}
                 </div>
             </NavigationMenuContent>
         </NavigationMenuItem>

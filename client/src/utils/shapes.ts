@@ -120,7 +120,7 @@ export const createText = (pointer: Vector2d) => {
         x: pointer.x,
         y: pointer.y,
         text: "Tap To Type",
-        fill: "#000000",
+        stroke: "#000000",
         fontSize: 16,
         fontFamily: "Poppins",
         lineHeight: 1.25,
