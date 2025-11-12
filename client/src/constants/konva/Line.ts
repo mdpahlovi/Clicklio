@@ -1,6 +1,9 @@
 import Konva from "konva";
+import { Factory } from "konva/lib/Factory";
 import { _registerNode } from "konva/lib/Global";
+import { getBooleanValidator } from "konva/lib/Validators";
 import type { PortEnds } from "@/constants/snap-helper/types";
+import type { GetSet } from "konva/lib/types";
 import { Shape } from "@/constants/config";
 
 function getDirection(side?: PortEnds["side"]) {
@@ -18,49 +21,53 @@ function getDirection(side?: PortEnds["side"]) {
     return directions[side];
 }
 
+export type LineConfig = Konva.LineConfig & {
+    arrow?: boolean;
+};
+
 export class Line extends Konva.Line {
     _connection?: { source: PortEnds | null; target: PortEnds | null };
 
-    constructor(config?: Konva.LineConfig) {
+    constructor(config?: LineConfig) {
         super(config);
     }
 
-    _sceneFunc(ctx: Konva.Context) {
+    _sceneFunc(context: Konva.Context) {
         const points = this._getPoints();
         const n = points.length;
 
-        ctx.beginPath();
-        ctx.moveTo(points[0], points[1]);
+        context.beginPath();
+        context.moveTo(points[0], points[1]);
 
         if (this._connection) {
             let i = 2;
             while (i < n) {
-                ctx.bezierCurveTo(points[i++], points[i++], points[i++], points[i++], points[i++], points[i++]);
+                context.bezierCurveTo(points[i++], points[i++], points[i++], points[i++], points[i++], points[i++]);
             }
         } else {
             for (let i = 2; i < points.length; i += 2) {
-                ctx.lineTo(points[i], points[i + 1]);
+                context.lineTo(points[i], points[i + 1]);
             }
         }
 
-        ctx.strokeShape(this);
+        context.strokeShape(this);
 
-        if (this.getAttr("isArrow")) {
+        if (this.arrow()) {
             const PI2 = Math.PI * 2;
             const dx = points[n - 2] - points[0];
             const dy = points[n - 1] - points[1];
 
             const radians = (Math.atan2(dy, dx) + PI2) % PI2;
 
-            ctx.save();
-            ctx.beginPath();
-            ctx.translate(points[n - 2], points[n - 1]);
-            ctx.rotate(radians);
-            ctx.moveTo(-10, 5);
-            ctx.lineTo(0, 0);
-            ctx.lineTo(-10, -5);
-            ctx.restore();
-            ctx.strokeShape(this);
+            context.save();
+            context.beginPath();
+            context.translate(points[n - 2], points[n - 1]);
+            context.rotate(radians);
+            context.moveTo(-10, 5);
+            context.lineTo(0, 0);
+            context.lineTo(-10, -5);
+            context.restore();
+            context.strokeShape(this);
         }
     }
     _getPoints() {
@@ -95,7 +102,11 @@ export class Line extends Konva.Line {
     getConnection() {
         return this._connection || null;
     }
+
+    declare arrow: GetSet<boolean, this>;
 }
 
 Line.prototype.className = Shape.Line;
 _registerNode(Line);
+
+Factory.addGetterSetter(Line, "arrow", false, getBooleanValidator());

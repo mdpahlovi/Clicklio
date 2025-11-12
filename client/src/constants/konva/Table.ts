@@ -17,29 +17,10 @@ export class Table extends Konva.Group {
 
         const stroke = this.getAttr("stroke") || "#CCCCCC";
         const strokeWidth = this.getAttr("strokeWidth") || 1;
-        const cornerRadius = this.getAttr("cornerRadius") || 8;
 
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < columns; j++) {
                 const fill = i % 2 === 0 ? "#FFFFFF" : "#F5F5F5";
-
-                const cellCornerRadius = [0, 0, 0, 0];
-
-                if (i === 0 && j === 0) {
-                    cellCornerRadius[0] = cornerRadius;
-                }
-
-                if (i === 0 && j === columns - 1) {
-                    cellCornerRadius[1] = cornerRadius;
-                }
-
-                if (i === rows - 1 && j === columns - 1) {
-                    cellCornerRadius[2] = cornerRadius;
-                }
-
-                if (i === rows - 1 && j === 0) {
-                    cellCornerRadius[3] = cornerRadius;
-                }
 
                 const rect = new Rect({
                     x: j * cellWidth,
@@ -49,7 +30,6 @@ export class Table extends Konva.Group {
                     fill,
                     stroke,
                     strokeWidth,
-                    cornerRadius: cellCornerRadius,
                     id: `${this.id()}-cell-rect-${i}-${j}`,
                     listening: false,
                 });

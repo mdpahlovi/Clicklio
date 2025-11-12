@@ -85,11 +85,11 @@ export const createLine = (pointer: Vector2d, stroke: string) => {
 
 export const createArrow = (pointer: Vector2d, stroke: string) => {
     return new Line({
+        arrow: true,
         points: [pointer.x, pointer.y, pointer.x, pointer.y],
         stroke,
         strokeWidth: 3,
         lineCap: "round",
-        isArrow: true,
         id: uuid(),
         draggable: true,
         listening: false,
@@ -121,7 +121,7 @@ export const createText = (pointer: Vector2d) => {
         y: pointer.y,
         text: "Tap To Type",
         stroke: "#000000",
-        fontSize: 16,
+        fontSize: 14,
         fontFamily: "Poppins",
         lineHeight: 1.25,
         id: uuid(),
