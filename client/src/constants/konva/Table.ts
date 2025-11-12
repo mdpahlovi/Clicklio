@@ -1,7 +1,6 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
 import { Rect } from "./Rect";
-import { Text } from "./Text";
 import { Shape } from "@/constants/config";
 
 export class Table extends Konva.Group {
@@ -17,10 +16,29 @@ export class Table extends Konva.Group {
 
         const stroke = this.getAttr("stroke") || "#CCCCCC";
         const strokeWidth = this.getAttr("strokeWidth") || 1;
+        const cornerRadius = this.getAttr("cornerRadius") || 8;
 
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < columns; j++) {
                 const fill = i % 2 === 0 ? "#FFFFFF" : "#F5F5F5";
+
+                const cellCornerRadius = [0, 0, 0, 0];
+
+                if (i === 0 && j === 0) {
+                    cellCornerRadius[0] = cornerRadius;
+                }
+
+                if (i === 0 && j === columns - 1) {
+                    cellCornerRadius[1] = cornerRadius;
+                }
+
+                if (i === rows - 1 && j === columns - 1) {
+                    cellCornerRadius[2] = cornerRadius;
+                }
+
+                if (i === rows - 1 && j === 0) {
+                    cellCornerRadius[3] = cornerRadius;
+                }
 
                 const rect = new Rect({
                     x: j * cellWidth,
@@ -30,34 +48,14 @@ export class Table extends Konva.Group {
                     fill,
                     stroke,
                     strokeWidth,
-                    id: `${this.id()}-cell-rect-${i}-${j}`,
-                    listening: false,
+                    cornerRadius: cellCornerRadius,
+                    align: "center",
+                    verticalAlign: "middle",
+                    padding: 8,
+                    id: `${this.id()}-cell-${i}-${j}`,
                 });
 
                 this.add(rect);
-            }
-        }
-
-        for (let i = 0; i < rows; i++) {
-            for (let j = 0; j < columns; j++) {
-                const text = new Text({
-                    x: j * cellWidth,
-                    y: i * cellHeight,
-                    width: cellWidth,
-                    height: cellHeight,
-                    text: "",
-                    fontSize: 16,
-                    fontFamily: "Poppins",
-                    lineHeight: 1.2,
-                    padding: 6,
-                    id: `${this.id()}-cell-text-${i}-${j}`,
-                });
-
-                text.on("mouseover touchover", (e) => {
-                    e.cancelBubble = true;
-                });
-
-                this.add(text);
             }
         }
     }

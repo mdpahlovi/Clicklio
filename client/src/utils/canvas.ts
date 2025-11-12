@@ -21,7 +21,7 @@ import type {
     RenderShape,
 } from "@/types";
 import { selectRectConfig } from "@/constants";
-import { defaultAttrs, validate } from "@/constants/config";
+import { Shape, defaultAttrs, validate } from "@/constants/config";
 import { Anchor, ConnectionPoint, Connector, Freehand, GridView, Line, SnapLine, Table, Text, Transformer } from "@/constants/konva";
 import { SnapHelper } from "@/constants/snap-helper";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
@@ -629,7 +629,7 @@ export const handleTransform = ({ e, tr, sl, selectedShapesRef, snapHelperRef, t
                 y: 0,
             });
         } else if (shape instanceof Freehand) {
-        } else if (shape instanceof Text) {
+        } else if (shape instanceof Text && shape.className === Shape.Text) {
             if (shapes.length === 1 && activeAnchor?.includes("middle-")) {
                 const newWidth = shape.width() * shape.scaleX();
 

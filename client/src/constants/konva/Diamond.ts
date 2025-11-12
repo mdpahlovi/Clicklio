@@ -1,12 +1,18 @@
+import { Factory } from "konva/lib/Factory";
 import { _registerNode } from "konva/lib/Global";
-import { Rect } from "./Rect";
+import { Text } from "./Text";
 import type Konva from "konva";
-import type { RectConfig } from "./Rect";
-import { Shape } from "@/constants/config";
+import type { GetSet } from "konva/lib/types";
+import type { TextConfig } from "./Text";
 import { getMaxCornerRadius } from "@/utils/utils";
+import { Shape } from "@/constants/config";
 
-export class Diamond extends Rect {
-    constructor(config?: RectConfig) {
+export type DiamondConfig = TextConfig & {
+    cornerRadius?: number;
+};
+
+export class Diamond extends Text {
+    constructor(config?: DiamondConfig) {
         super(config);
     }
 
@@ -46,8 +52,14 @@ export class Diamond extends Rect {
 
         context.closePath();
         context.fillStrokeShape(this);
+
+        super._sceneFunc(context);
     }
+
+    declare cornerRadius: GetSet<number, this>;
 }
 
 Diamond.prototype.className = Shape.Diamond;
 _registerNode(Diamond);
+
+Factory.addGetterSetter(Diamond, "cornerRadius", 0);

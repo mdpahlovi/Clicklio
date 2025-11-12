@@ -1,12 +1,18 @@
+import { Factory } from "konva/lib/Factory";
 import { _registerNode } from "konva/lib/Global";
-import { Rect } from "./Rect";
+import { Text } from "./Text";
 import type Konva from "konva";
-import type { RectConfig } from "./Rect";
-import { Shape } from "@/constants/config";
+import type { GetSet } from "konva/lib/types";
+import type { TextConfig } from "./Text";
 import { getMaxCornerRadius } from "@/utils/utils";
+import { Shape } from "@/constants/config";
 
-export class Triangle extends Rect {
-    constructor(config?: RectConfig) {
+export type TriangleConfig = TextConfig & {
+    cornerRadius?: number;
+};
+
+export class Triangle extends Text {
+    constructor(config?: TriangleConfig) {
         super(config);
     }
 
@@ -45,8 +51,14 @@ export class Triangle extends Rect {
 
         context.closePath();
         context.fillStrokeShape(this);
+
+        super._sceneFunc(context);
     }
+
+    declare cornerRadius: GetSet<number, this>;
 }
 
 Triangle.prototype.className = Shape.Triangle;
 _registerNode(Triangle);
+
+Factory.addGetterSetter(Triangle, "cornerRadius", 0);

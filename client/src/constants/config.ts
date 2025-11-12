@@ -112,21 +112,25 @@ export const defaultAttrs = {
 
 export const floatingMenu: { [key in string]?: Map<string, Set<string>> } = {
     [Shape.Rect]: new Map([
+        ["text", new Set(["fontSize", "fontFamily"])],
         ["fill", new Set(["fill"])],
         ["stroke", new Set(["stroke", "strokeWidth", "strokeStyle"])],
         ["properties", new Set(["cornerRadius", "opacity"])],
     ]),
     [Shape.Diamond]: new Map([
+        ["text", new Set(["fontSize", "fontFamily"])],
         ["fill", new Set(["fill"])],
         ["stroke", new Set(["stroke", "strokeWidth", "strokeStyle"])],
         ["properties", new Set(["cornerRadius", "opacity"])],
     ]),
     [Shape.Triangle]: new Map([
+        ["text", new Set(["fontSize", "fontFamily"])],
         ["fill", new Set(["fill"])],
         ["stroke", new Set(["stroke", "strokeWidth", "strokeStyle"])],
         ["properties", new Set(["cornerRadius", "opacity"])],
     ]),
     [Shape.Circle]: new Map([
+        ["text", new Set(["fontSize", "fontFamily"])],
         ["fill", new Set(["fill"])],
         ["stroke", new Set(["stroke", "strokeWidth", "strokeStyle"])],
         ["properties", new Set(["opacity"])],
