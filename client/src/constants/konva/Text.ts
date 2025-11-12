@@ -102,6 +102,7 @@ export class Text extends Konva.Shape<TextConfig> {
     textArr: Array<{ text: string; width: number; lastInParagraph: boolean }>;
     textWidth: number;
     textHeight: number;
+    _isEditing = false;
     _textContainer: HTMLTextAreaElement | null = null;
     _boundHandleClick: ((e: MouseEvent) => void) | null = null;
     _boundHandleEscape: ((e: KeyboardEvent) => void) | null = null;
@@ -122,7 +123,7 @@ export class Text extends Konva.Shape<TextConfig> {
         const textArr = this.textArr,
             textArrLen = textArr.length;
 
-        if (!this.text()) {
+        if (!this.text() || this._isEditing) {
             return;
         }
 
@@ -423,7 +424,8 @@ export class Text extends Konva.Shape<TextConfig> {
         const stage = this.getStage();
         if (!stage) return;
 
-        this.hide();
+        this._isEditing = true;
+        this._requestDraw();
 
         const absPos = this.getAbsolutePosition();
 
@@ -451,7 +453,9 @@ export class Text extends Konva.Shape<TextConfig> {
     _hideEditor(key: "click" | "enter" | "esc") {
         if (!this._textContainer) return;
 
-        this.show();
+        this._isEditing = false;
+        this._requestDraw();
+
         this._textContainer.style.display = "none";
 
         this._removeEventListeners();
@@ -489,13 +493,6 @@ export class Text extends Konva.Shape<TextConfig> {
             this._textContainer.removeEventListener("input", this._boundHandleInput);
             this._boundHandleInput = null;
         }
-    }
-
-    toObject() {
-        const object = super.toObject();
-
-        delete object.attrs.visible;
-        return object;
     }
 
     destroy() {
