@@ -94,7 +94,6 @@ export const defaultAttrs = {
     [Shape.Table]: {
         ...baseAttrs,
         ...dimensionAttrs,
-        ...cornerRadiusAttrs,
     },
     [Shape.Image]: {
         ...baseAttrs,

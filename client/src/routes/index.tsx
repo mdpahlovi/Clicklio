@@ -39,9 +39,9 @@ export default function HomePage() {
     useEffect(() => {
         const renderCurrData = async () => {
             const shapes = await getAllShape();
-            for (const { shapeData } of buildShapes(shapes)) {
+            for (const event of buildShapes(shapes)) {
                 const stage = stageRef.current;
-                if (stage) createShape({ stage, shapeData });
+                if (stage) createShape({ stage, event });
             }
 
             const connections = await getAllConnection();
@@ -58,11 +58,11 @@ export default function HomePage() {
                 if (response.success) {
                     resetDatabase();
                     Object.entries(response.data.users).forEach(([key, value]) => createUser(key, JSON.parse(value)));
-                    for (const { shapeId, shapeData } of buildShapes(response.data.shapes)) {
+                    for (const event of buildShapes(response.data.shapes)) {
                         const stage = stageRef.current;
                         if (stage) {
-                            createShape({ stage, shapeData });
-                            syncDbShape({ event: { type: "CREATE", shapeId, shapeData } });
+                            createShape({ stage, event });
+                            syncDbShape({ event });
                         }
                     }
                     Object.entries(response.data.connections).forEach(([connectionId, value]) => {

@@ -1,22 +1,34 @@
-import Konva from "konva";
-import { _registerNode } from "konva/lib/Global";
-import { Rect } from "./Rect";
 import { Shape } from "@/constants/config";
+import Konva from "konva";
+import { Factory } from "konva/lib/Factory";
+import { _registerNode } from "konva/lib/Global";
+import type { GetSet } from "konva/lib/types";
+import { Rect } from "./Rect";
+
+export type TableConfig = Konva.GroupConfig & {
+    rows?: number;
+    columns?: number;
+    childId?: Array<string>;
+};
+
+const CHANGE_KONVA = "Change.konva",
+    ATTR_CHANGE_LIST = ["width", "height"],
+    attrChangeListLen = ATTR_CHANGE_LIST.length;
 
 export class Table extends Konva.Group {
-    constructor(config: Konva.GroupConfig) {
+    constructor(config: TableConfig) {
         super(config);
+
+        for (let n = 0; n < attrChangeListLen; n++) {
+            this.on(ATTR_CHANGE_LIST[n] + CHANGE_KONVA, this.updateTable);
+        }
     }
 
     createTable() {
-        const rows = this.getAttr("rows") || 2;
-        const columns = this.getAttr("columns") || 2;
+        const rows = this.rows() || 2;
+        const columns = this.columns() || 2;
         const cellWidth = this.width() / columns;
         const cellHeight = this.height() / rows;
-
-        const stroke = this.getAttr("stroke") || "#CCCCCC";
-        const strokeWidth = this.getAttr("strokeWidth") || 1;
-        const cornerRadius = this.getAttr("cornerRadius") || 8;
 
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < columns; j++) {
@@ -25,19 +37,19 @@ export class Table extends Konva.Group {
                 const cellCornerRadius = [0, 0, 0, 0];
 
                 if (i === 0 && j === 0) {
-                    cellCornerRadius[0] = cornerRadius;
+                    cellCornerRadius[0] = 8;
                 }
 
                 if (i === 0 && j === columns - 1) {
-                    cellCornerRadius[1] = cornerRadius;
+                    cellCornerRadius[1] = 8;
                 }
 
                 if (i === rows - 1 && j === columns - 1) {
-                    cellCornerRadius[2] = cornerRadius;
+                    cellCornerRadius[2] = 8;
                 }
 
                 if (i === rows - 1 && j === 0) {
-                    cellCornerRadius[3] = cornerRadius;
+                    cellCornerRadius[3] = 8;
                 }
 
                 const rect = new Rect({
@@ -46,8 +58,8 @@ export class Table extends Konva.Group {
                     width: cellWidth,
                     height: cellHeight,
                     fill,
-                    stroke,
-                    strokeWidth,
+                    stroke: "#000000",
+                    strokeWidth: 0.5,
                     cornerRadius: cellCornerRadius,
                     align: "center",
                     verticalAlign: "middle",
@@ -56,21 +68,57 @@ export class Table extends Konva.Group {
                 });
 
                 this.add(rect);
+                this.childId([...this.childId(), rect.id()]);
+            }
+        }
+    }
+
+    updateTable() {
+        const rows = this.rows() || 2;
+        const columns = this.columns() || 2;
+        const cellWidth = this.width() / columns;
+        const cellHeight = this.height() / rows;
+
+        if (this.children.length !== rows * columns) {
+            this.destroyChildren();
+            this.childId([]);
+
+            this.createTable();
+            return;
+        }
+
+        for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < columns; j++) {
+                const cell = this.children[i * columns + j];
+
+                if (cell) {
+                    cell.setAttrs({
+                        x: j * cellWidth,
+                        y: i * cellHeight,
+                        width: cellWidth,
+                        height: cellHeight,
+                    });
+                }
             }
         }
     }
 
     toObject() {
-        const object = super.toObject();
-
-        object.children = this.children.map((child) => child.id());
-        return object;
+        return Konva.Node.prototype.toObject.call(this);
     }
 
     toChildren() {
         return this.children.map((child) => child.toObject());
     }
+
+    declare rows: GetSet<number, this>;
+    declare columns: GetSet<number, this>;
+    declare childId: GetSet<Array<string>, this>;
 }
 
 Table.prototype.className = Shape.Table;
 _registerNode(Table);
+
+Factory.addGetterSetter(Table, "rows", 3);
+Factory.addGetterSetter(Table, "columns", 2);
+Factory.addGetterSetter(Table, "childId", []);

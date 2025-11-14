@@ -55,7 +55,7 @@ export async function getAllShapeWithKey() {
     const tx = db.transaction("shapes", "readonly");
     const store = tx.objectStore("shapes");
 
-    const result: Array<{ shapeId: IDBValidKey; shapeData: any }> = [];
+    const result: Array<{ shapeId: IDBValidKey; shapeData: ShapeEvent["shapeData"] }> = [];
     let cursor = await store.openCursor();
 
     while (cursor) {
@@ -68,7 +68,7 @@ export async function getAllShapeWithKey() {
 }
 
 export function buildShapes(shapes: Record<string, string>) {
-    const result: Array<{ shapeId: string; shapeData: ShapeEvent["shapeData"] }> = [];
+    const result: Array<ShapeEvent> = [];
 
     const childIds: Set<string> = new Set();
     for (const shapeId in shapes) {
@@ -76,20 +76,21 @@ export function buildShapes(shapes: Record<string, string>) {
         if (!shapeData) continue;
 
         const children = [];
-        for (const childId of shapeData.children || []) {
-            const childData = JSON.parse(shapes[childId] || "null");
-            if (!childData) continue;
+        if (Array.isArray(shapeData.attrs.childId)) {
+            for (const childId of shapeData.attrs.childId) {
+                const childData = JSON.parse(shapes[childId] || "null");
+                if (!childData) continue;
 
-            childIds.add(childId);
-            children.push(childData);
+                childIds.add(childId);
+                children.push(childData);
+            }
         }
 
         result.push({
+            type: "CREATE",
             shapeId,
-            shapeData: {
-                ...shapeData,
-                ...(children.length ? { children } : {}),
-            },
+            shapeData,
+            childData: children,
         });
     }
 
@@ -108,7 +109,7 @@ export async function getAllConnectionWithKey() {
     const tx = db.transaction("connections", "readonly");
     const store = tx.objectStore("connections");
 
-    const result: Array<{ connectionId: IDBValidKey; connectionData: any }> = [];
+    const result: Array<{ connectionId: IDBValidKey; connectionData: ConnectionEvent["connectionData"] }> = [];
     let cursor = await store.openCursor();
 
     while (cursor) {
@@ -129,15 +130,19 @@ export async function syncDbShape({ event }: { event: ShapeEvent }) {
     if (event.type === "DELETE") {
         await db.delete("shapes", event.shapeId);
 
-        for (const shapeId of event.shapeData.children || []) {
-            await db.delete("shapes", shapeId);
+        if (Array.isArray(event.shapeData.attrs.childId)) {
+            for (const shapeId of event.shapeData.attrs.childId) {
+                await db.delete("shapes", shapeId);
+            }
         }
     } else {
         await db.put("shapes", event.shapeData, event.shapeId);
 
-        for (const shapeData of event.childData || []) {
-            const shapeId = shapeData.attrs.id as string;
-            await db.put("shapes", shapeData, shapeId);
+        if (Array.isArray(event.childData)) {
+            for (const shapeData of event.childData) {
+                const shapeId = shapeData.attrs.id as string;
+                await db.put("shapes", shapeData, shapeId);
+            }
         }
     }
 }

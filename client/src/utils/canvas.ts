@@ -19,6 +19,7 @@ import type {
     ConnectionEvent,
     InitializeKonva,
     RenderShape,
+    ShapeEvent,
 } from "@/types";
 import { selectRectConfig } from "@/constants";
 import { Shape, defaultAttrs, validate } from "@/constants/config";
@@ -366,8 +367,6 @@ export const handleCanvasEditorClose = ({
     const nextRecord = [];
 
     if (e.key === "esc") {
-        tNode.setAttr("text", prevRecord[0].shapeData.attrs.text);
-
         if (tNode.id()) {
             throttleSyncShape({
                 type: "UPDATE",
@@ -653,7 +652,6 @@ export const handleTransform = ({ e, tr, sl, selectedShapesRef, snapHelperRef, t
                     scaleY: 1,
                 });
             }
-        } else if (shape instanceof Table) {
         } else {
             const newWidth = shape.width() * shape.scaleX();
             const newHeight = shape.height() * shape.scaleY();
@@ -789,8 +787,12 @@ export const renderShape = ({ stage, connector, event, nodes }: RenderShape) => 
         layer = getLayer(stage, "Content");
     }
 
+    if ((event.childData || []).length) {
+        event.shapeData.children = event.childData as any;
+    }
+
     if (event.type === "CREATE") {
-        const shape = Konva.Node.create({ ...event.shapeData, children: event.childData }, undefined);
+        const shape = Konva.Node.create(event.shapeData, undefined);
         if (shape) {
             layer.add(shape);
             nodes.push(shape);
@@ -811,9 +813,14 @@ export const renderShape = ({ stage, connector, event, nodes }: RenderShape) => 
     }
 };
 
-export const createShape = ({ stage, shapeData }: { stage: Konva.Stage; shapeData: any }) => {
+export const createShape = ({ stage, event }: { stage: Konva.Stage; event: ShapeEvent }) => {
     const layer = getLayer(stage, "Content");
-    const shape = Konva.Node.create(shapeData, undefined);
+
+    if ((event.childData || []).length) {
+        event.shapeData.children = event.childData as any;
+    }
+
+    const shape = Konva.Node.create(event.shapeData, undefined);
     if (shape) {
         layer.add(shape);
     }
@@ -827,7 +834,13 @@ export const renderConnection = ({ connector, event }: { connector: Connector; e
     }
 };
 
-export const createConnection = ({ connector, connectionData }: { connector: Connector; connectionData: any }) => {
+export const createConnection = ({
+    connector,
+    connectionData,
+}: {
+    connector: Connector;
+    connectionData: ConnectionEvent["connectionData"];
+}) => {
     connector.createConnection(connectionData);
 };
 

@@ -17,6 +17,7 @@ export class TextEditor {
     _textWrapper: HTMLDivElement | null = null;
     _textElement: HTMLDivElement | null = null;
     _shape: Text | null = null;
+    _value: string | null = null;
     _boundHandleClick: ((e: MouseEvent) => void) | null = null;
     _boundHandleEscape: ((e: KeyboardEvent) => void) | null = null;
     _boundHandleInput: ((e: Event) => void) | null = null;
@@ -103,7 +104,8 @@ export class TextEditor {
         Number.isFinite(height) ? (this._textWrapper.style.height = height + "px") : (this._textWrapper.style.height = "auto");
         this._textWrapper.style.transform = `scale(${stage.scaleX()}, ${stage.scaleY()})`;
 
-        this._textElement.innerText = shape.text();
+        this._value = shape.text();
+        this._textElement.innerText = this._value;
 
         this._textElement.style.padding = shape.padding() + "px";
         this._textElement.style.fontSize = shape.fontSize() + "px";
@@ -130,12 +132,14 @@ export class TextEditor {
         this._shape._requestDraw();
 
         this._textWrapper.style.display = "none";
+        if (key === "esc") this._shape.text(this._value);
 
         this._removeEventListeners();
 
         this._shape.getStage()?._fire("editor:close", { key, target: this._shape });
 
         this._shape = null;
+        this._value = null;
     }
 
     _addEventListeners() {

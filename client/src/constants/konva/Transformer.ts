@@ -54,7 +54,7 @@ export class Transformer extends Konva.Transformer {
                         height: 6,
                         offsetX: 9,
                         offsetY: 3 + padding,
-                        visible: !isText,
+                        visible: !isText && !isCell,
                     };
                 } else if (anchor.name().includes("top-right")) {
                     anchorAttrs = {
@@ -109,7 +109,7 @@ export class Transformer extends Konva.Transformer {
                         height: 6,
                         offsetX: 9,
                         offsetY: 3 - padding,
-                        visible: !isText,
+                        visible: !isText && !isCell,
                     };
                 } else if (anchor.name().includes("bottom-right")) {
                     anchorAttrs = {
