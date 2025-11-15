@@ -7,7 +7,7 @@ import type { BuildRecord, CurrentObject, ShapeEvent, Tool } from "@/types";
 import type { Connector, Text } from "@/constants/konva";
 import { getCanvasNodes, getLayer, getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { CImage, Table } from "@/constants/konva";
+import { Image, Table } from "@/constants/konva";
 import { validate } from "@/constants/config";
 
 type ShapesActionsProps = {
@@ -282,7 +282,7 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
 
             const reader = new FileReader();
             reader.onload = () => {
-                CImage.createFromURL(reader.result as string, (shape) => {
+                Image.createFromURL(reader.result as string, (shape) => {
                     layer.add(shape);
                     shape.setDefaultAttrs();
                     shape.setAttrs({

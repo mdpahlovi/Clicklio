@@ -1,10 +1,16 @@
 import Konva from "konva";
+import { Factory } from "konva/lib/Factory";
 import { _registerNode } from "konva/lib/Global";
-import { Shape } from "@/constants/config";
+import type { GetSet } from "konva/lib/types";
 import { getCanvasCenter } from "@/utils/utils";
+import { Shape } from "@/constants/config";
 
-export class CImage extends Konva.Image {
-    constructor(config: Konva.ImageConfig) {
+export type ImageConfig = Konva.ImageConfig & {
+    imageData?: string;
+};
+
+export class Image extends Konva.Image {
+    constructor(config: ImageConfig) {
         super(config);
 
         this._createImage();
@@ -13,22 +19,20 @@ export class CImage extends Konva.Image {
     private _createImage() {
         if (this.image()) return;
 
-        const image = new Image();
-        image.src = this.getAttr("imageData");
+        const image = Konva.Util.createImageElement();
 
         image.onload = () => {
             this.image(image);
         };
-
-        image.onerror = () => {
-            this.destroy();
-        };
+        image.onerror = () => this.destroy();
+        image.crossOrigin = "Anonymous";
+        image.src = this.imageData();
     }
 
-    static createFromURL(imageData: string, callback: (image: CImage) => void, onError = null) {
+    static createFromURL(imageData: string, callback: (image: Image) => void, onError = null) {
         const image = Konva.Util.createImageElement();
         image.onload = () => {
-            const shape = new CImage({
+            const shape = new Image({
                 image,
             });
 
@@ -53,7 +57,11 @@ export class CImage extends Konva.Image {
             height,
         });
     }
+
+    declare imageData: GetSet<string, this>;
 }
 
-CImage.prototype.className = Shape.Image;
-_registerNode(CImage);
+Image.prototype.className = Shape.Image;
+_registerNode(Image);
+
+Factory.addGetterSetter(Image, "imageData");
