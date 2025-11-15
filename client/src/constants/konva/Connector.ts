@@ -91,7 +91,7 @@ export class Connector {
         line.setConnection(connection);
     }
 
-    createConnection({ lineId, source, target }: any) {
+    createConnection(lineId: string, ports: { source: PortEnds | null; target: PortEnds | null }) {
         const layer = getLayer(this._stage, "Content");
 
         let line;
@@ -105,7 +105,8 @@ export class Connector {
 
         this._lineConnections.set(line.id(), line);
 
-        for (const data of [source, target]) {
+        for (const ends of ["source", "target"] as const) {
+            const data = ports[ends];
             if (!data) continue;
 
             let shapeConnection = this._shapeConnections.get(data.shapeId);
@@ -119,7 +120,7 @@ export class Connector {
             shapeConnection.connections.add(line.id());
         }
 
-        line.setConnection({ source: source || null, target: target || null });
+        line.setConnection(ports);
 
         this.updatePosition(lineId);
     }

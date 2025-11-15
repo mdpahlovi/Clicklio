@@ -15,8 +15,7 @@ export type ConnectionEvent = {
     type: "CREATE" | "DELETE";
     connectionId: string;
     connectionData: {
-        lineId: string;
-        source?: PortEnds;
-        target?: PortEnds;
+        source: PortEnds | null;
+        target: PortEnds | null;
     };
 };

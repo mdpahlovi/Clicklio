@@ -9,7 +9,7 @@ import { DialogClose, DialogContent, DialogHeader, DialogTitle } from "@/compone
 import { Separator } from "@/components/ui/separator";
 import { useCanvas } from "@/contexts/CanvasContext";
 import { useUserStore } from "@/stores/room/useUserStore";
-import { getAllConnectionWithKey, getAllShapeWithKey } from "@/utils/shapesDB";
+import { getAllConnection, getAllShape } from "@/utils/shapesDB";
 import { socket, socketResponse } from "@/utils/socket";
 import { cn } from "@/utils/utils";
 
@@ -92,8 +92,8 @@ export default function ShareDialog() {
                                     await socketResponse("create:room", {
                                         room,
                                         user,
-                                        shapes: await getAllShapeWithKey(),
-                                        connections: await getAllConnectionWithKey(),
+                                        shapes: await getAllShape(),
+                                        connections: await getAllConnection(),
                                     });
                                     roomRef.current = room;
                                     navigate({ to: "/", search: { room } });

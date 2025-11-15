@@ -403,7 +403,7 @@ export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.
     const event = {
         type: connection ? "CREATE" : "DELETE",
         connectionId: tNode.id(),
-        connectionData: { lineId: tNode.id(), ...connection },
+        connectionData: connection,
     } as ConnectionEvent;
 
     syncDbConnection({ event });
@@ -830,20 +830,10 @@ export const createShape = ({ stage, event }: { stage: Konva.Stage; event: Shape
 
 export const renderConnection = ({ connector, event }: { connector: Connector; event: ConnectionEvent }) => {
     if (event.type === "CREATE") {
-        connector.createConnection(event.connectionData);
+        connector.createConnection(event.connectionId, event.connectionData);
     } else if (event.type === "DELETE") {
         connector.deleteConnection(event.connectionId);
     }
-};
-
-export const createConnection = ({
-    connector,
-    connectionData,
-}: {
-    connector: Connector;
-    connectionData: ConnectionEvent["connectionData"];
-}) => {
-    connector.createConnection(connectionData);
 };
 
 export const handleResize = ({ stage }: { stage: Konva.Stage | null }) => {

@@ -9,8 +9,16 @@ import Navbar from "@/components/home/navbar";
 import { useCanvas, withCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { useUserStore } from "@/stores/room/useUserStore";
-import { createConnection, createShape, renderConnection, renderShape } from "@/utils/canvas";
-import { buildShapes, getAllConnection, getAllShape, resetDatabase, syncDbConnection, syncDbShape } from "@/utils/shapesDB";
+import { createShape, renderConnection, renderShape } from "@/utils/canvas";
+import {
+    buildConnectionEvent,
+    buildShapeEvent,
+    getAllConnection,
+    getAllShape,
+    resetDatabase,
+    syncDbConnection,
+    syncDbShape,
+} from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { getOverlayNode, updateTransformer } from "@/utils/utils";
 
@@ -39,16 +47,16 @@ export default function HomePage() {
     useEffect(() => {
         const renderCurrData = async () => {
             const shapes = await getAllShape();
-            for (const event of buildShapes(shapes)) {
+            for (const event of buildShapeEvent(shapes)) {
                 const stage = stageRef.current;
                 if (stage) createShape({ stage, event });
             }
 
             const connections = await getAllConnection();
-            connections.forEach((connectionData) => {
+            for (const event of buildConnectionEvent(connections)) {
                 const connector = connectorRef.current;
-                if (connector) createConnection({ connector, connectionData });
-            });
+                if (connector) renderConnection({ connector, event });
+            }
         };
 
         if (room) {
@@ -58,21 +66,20 @@ export default function HomePage() {
                 if (response.success) {
                     resetDatabase();
                     Object.entries(response.data.users).forEach(([key, value]) => createUser(key, JSON.parse(value)));
-                    for (const event of buildShapes(response.data.shapes)) {
+                    for (const event of buildShapeEvent(response.data.shapes)) {
                         const stage = stageRef.current;
                         if (stage) {
                             createShape({ stage, event });
                             syncDbShape({ event });
                         }
                     }
-                    Object.entries(response.data.connections).forEach(([connectionId, value]) => {
+                    for (const event of buildConnectionEvent(response.data.connections)) {
                         const connector = connectorRef.current;
-                        const connectionData = JSON.parse(value);
                         if (connector) {
-                            createConnection({ connector, connectionData });
-                            syncDbConnection({ event: { type: "CREATE", connectionId, connectionData } });
+                            renderConnection({ connector, event });
+                            syncDbConnection({ event });
                         }
-                    });
+                    }
                     roomRef.current = room;
                     startSession(room);
                 } else {

@@ -12,9 +12,7 @@ import { Server, Socket } from "socket.io";
 import { RoomService } from "src/common/service/room.service";
 import { Pointer, RoomUser } from "src/types/user";
 
-type Shape = { shapeId: string; shapeData: string };
-type Connection = { connectionId: string; connectionData: string };
-type CreateRoom = { room: string; user: RoomUser; shapes: Shape[]; connections: Connection[] };
+type CreateRoom = { room: string; user: RoomUser; shapes: Record<string, string>; connections: Record<string, string> };
 type JoinRoom = { room: string; user: RoomUser };
 type JoinRoomPvt = { room: string; user: RoomUser };
 type UpdateUser = { room: string; user: RoomUser };

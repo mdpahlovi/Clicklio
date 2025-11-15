@@ -34,32 +34,13 @@ export async function getAllShape() {
     const tx = db.transaction("shapes", "readonly");
     const store = tx.objectStore("shapes");
 
-    const shapes: Record<string, string> = {};
+    const result: Record<string, string> = {};
     let cursor = await store.openCursor();
 
     while (cursor) {
         if (typeof cursor.key === "string") {
-            shapes[cursor.key] = JSON.stringify(cursor.value);
+            result[cursor.key] = JSON.stringify(cursor.value);
         }
-        cursor = await cursor.continue();
-    }
-
-    await tx.done;
-    return shapes;
-}
-
-export async function getAllShapeWithKey() {
-    if (typeof window === "undefined") return [];
-
-    const db = await getDB();
-    const tx = db.transaction("shapes", "readonly");
-    const store = tx.objectStore("shapes");
-
-    const result: Array<{ shapeId: IDBValidKey; shapeData: ShapeEvent["shapeData"] }> = [];
-    let cursor = await store.openCursor();
-
-    while (cursor) {
-        result.push({ shapeId: cursor.key, shapeData: cursor.value });
         cursor = await cursor.continue();
     }
 
@@ -67,7 +48,7 @@ export async function getAllShapeWithKey() {
     return result;
 }
 
-export function buildShapes(shapes: Record<string, string>) {
+export function buildShapeEvent(shapes: Record<string, string>) {
     const result: Array<ShapeEvent> = [];
 
     const childIds: Set<string> = new Set();
@@ -98,26 +79,40 @@ export function buildShapes(shapes: Record<string, string>) {
 }
 
 export async function getAllConnection() {
-    if (typeof window === "undefined") return [];
-    return (await getDB()).getAll("connections");
-}
-
-export async function getAllConnectionWithKey() {
-    if (typeof window === "undefined") return [];
+    if (typeof window === "undefined") return {};
 
     const db = await getDB();
     const tx = db.transaction("connections", "readonly");
     const store = tx.objectStore("connections");
 
-    const result: Array<{ connectionId: IDBValidKey; connectionData: ConnectionEvent["connectionData"] }> = [];
+    const result: Record<string, string> = {};
     let cursor = await store.openCursor();
 
     while (cursor) {
-        result.push({ connectionId: cursor.key, connectionData: cursor.value });
+        if (typeof cursor.key === "string") {
+            result[cursor.key] = JSON.stringify(cursor.value);
+        }
         cursor = await cursor.continue();
     }
 
     await tx.done;
+    return result;
+}
+
+export function buildConnectionEvent(connections: Record<string, string>) {
+    const result: Array<ConnectionEvent> = [];
+
+    for (const connectionId in connections) {
+        const connectionData = JSON.parse(connections[connectionId] || "null");
+        if (!connectionData) continue;
+
+        result.push({
+            type: "CREATE",
+            connectionId,
+            connectionData,
+        });
+    }
+
     return result;
 }
 

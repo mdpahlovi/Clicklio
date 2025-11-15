@@ -256,9 +256,8 @@ export type ConnectionEvent = {
     type: Action;
     connectionId: string;
     connectionData: {
-        lineId: string;
-        source?: PortEnds;
-        target?: PortEnds;
+        source: PortEnds | null;
+        target: PortEnds | null;
     };
 };
 
