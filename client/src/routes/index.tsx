@@ -69,15 +69,15 @@ export default function HomePage() {
                     for (const event of buildShapeEvent(response.data.shapes)) {
                         const stage = stageRef.current;
                         if (stage) {
-                            createShape({ stage, event });
                             syncDbShape({ event });
+                            createShape({ stage, event });
                         }
                     }
                     for (const event of buildConnectionEvent(response.data.connections)) {
                         const connector = connectorRef.current;
                         if (connector) {
-                            renderConnection({ connector, event });
                             syncDbConnection({ event });
+                            renderConnection({ connector, event });
                         }
                     }
                     roomRef.current = room;

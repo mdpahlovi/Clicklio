@@ -201,7 +201,11 @@ export class RoomService {
             if (event.type === "DELETE") {
                 await this.redisService.client.hdel(this.getRoomConnectionsKey(room), event.connectionId);
             } else {
-                await this.redisService.client.hset(this.getRoomConnectionsKey(room), event.connectionId, JSON.stringify(event));
+                await this.redisService.client.hset(
+                    this.getRoomConnectionsKey(room),
+                    event.connectionId,
+                    JSON.stringify(event.connectionData),
+                );
             }
 
             client.to(room).emit("create:connection", { event });
