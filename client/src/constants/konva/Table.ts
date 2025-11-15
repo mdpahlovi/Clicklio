@@ -1,6 +1,7 @@
 import Konva from "konva";
 import { Factory } from "konva/lib/Factory";
 import { _registerNode } from "konva/lib/Global";
+import { v4 as uuid } from "uuid";
 import { Rect } from "./Rect";
 import type { GetSet } from "konva/lib/types";
 import { Shape } from "@/constants/config";
@@ -64,7 +65,8 @@ export class Table extends Konva.Group {
                     align: "center",
                     verticalAlign: "middle",
                     padding: 8,
-                    id: `${this.id()}-cell-${i}-${j}`,
+                    id: uuid(),
+                    name: `cell-${i + 1}-${j + 1}`,
                 });
 
                 this.add(rect);

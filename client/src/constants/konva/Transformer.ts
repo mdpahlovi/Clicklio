@@ -1,6 +1,6 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
-import { Shape } from "@/constants/config";
+import { Shape, validate } from "@/constants/config";
 
 export class Transformer extends Konva.Transformer {
     constructor(config?: Konva.TransformerConfig) {
@@ -24,7 +24,7 @@ export class Transformer extends Konva.Transformer {
         const height = attrs.height;
         const padding = this.padding();
         const isText = this._nodes.length === 1 && this._nodes[0].className === Shape.Text;
-        const isCell = this._nodes.length === 1 && this._nodes[0].id().includes("-cell-");
+        const isCell = this._nodes.length === 1 && validate.isTableCell(this._nodes[0]);
         this.children.forEach((anchor) => {
             if (anchor.name().includes("anchor")) {
                 let anchorAttrs: Konva.ShapeConfig = {

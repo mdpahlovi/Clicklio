@@ -19,7 +19,8 @@ export const NoConnection = new Set([Shape.Line, Shape.Freehand]);
 export const SkipStroke = new Set([Shape.Line]);
 
 export const validate = {
-    canClipboard: (shape: Konva.Shape | Konva.Group) => !!shape.id() && !shape.id().includes("-cell-") && !NoClipboard.has(shape.className),
+    isTableCell: (node: Konva.Node) => node.name().startsWith("cell-"),
+    canClipboard: (node: Konva.Node) => !!node.id() && !validate.isTableCell(node) && !NoClipboard.has(node.className),
 };
 
 const baseAttrs = {

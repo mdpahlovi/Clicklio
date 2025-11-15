@@ -139,6 +139,17 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
                 id: uuid(),
             });
 
+            if (newShape instanceof Konva.Group) {
+                const childId: Array<string> = [];
+
+                newShape.children.forEach((child) => {
+                    child.setAttrs({ id: uuid() });
+                    childId.push(child.id());
+                });
+
+                newShape.setAttrs({ childId });
+            }
+
             layer.add(newShape);
             newShapes.push(newShape);
 
@@ -161,13 +172,13 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
         const tr = getOverlayNode(stage, "TR");
         const ar = getOverlayNode(stage, "AR");
 
+        handleBuildRecord({ kind: "action", type: "DELETE", shapes: shapes });
+
         shapes.forEach((shape) => {
             shape.destroy();
             connector.destroy(shape);
             throttleSyncShape({ type: "DELETE", shape });
         });
-
-        handleBuildRecord({ kind: "action", type: "DELETE", shapes: shapes });
 
         setTransformer(tr, ar, [], setSelectedNode);
     }, []);

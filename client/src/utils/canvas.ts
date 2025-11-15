@@ -216,17 +216,17 @@ export const handleCanvasMouseUp = ({
 
     const erasableShapes = erasableShapesRef.current;
     if (selectedToolRef.current === "eraser" && erasableShapes?.size) {
+        handleBuildRecord({
+            kind: "action",
+            type: "DELETE",
+            shapes: Array.from(erasableShapes.values()),
+        });
+
         erasableShapes.forEach((shape) => {
             shape.destroy();
             shape.opacity(1);
             connector.destroy(shape);
             throttleSyncShape({ type: "DELETE", shape });
-        });
-
-        handleBuildRecord({
-            kind: "action",
-            type: "DELETE",
-            shapes: Array.from(erasableShapes.values()),
         });
     }
 
@@ -270,6 +270,11 @@ export const handleCanvasClick = ({ e, tr, ar, startPointRef, setSelectedNode }:
         return;
     }
 
+    if (validate.isTableCell(e.target)) {
+        setTransformer(tr, ar, [e.target], setSelectedNode);
+        return;
+    }
+
     const isMPressed = e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey;
     const isSelected = getNodes(tr, ar).includes(e.target);
 
@@ -277,7 +282,7 @@ export const handleCanvasClick = ({ e, tr, ar, startPointRef, setSelectedNode }:
     if (!isMPressed) {
         nodes = [e.target];
     } else {
-        nodes = getNodes(tr, ar).filter((node) => !node.id().includes("-cell-"));
+        nodes = getNodes(tr, ar).filter((node) => !validate.isTableCell(node));
         if (isSelected) {
             const index = nodes.indexOf(e.target);
             if (index > -1) nodes.splice(index, 1);
