@@ -67,6 +67,7 @@ export type CanvasMouseDown = {
     connector: Connector;
     sr: Konva.Rect;
     cp: ConnectionPoint;
+    isEditing: React.RefObject<boolean>;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;

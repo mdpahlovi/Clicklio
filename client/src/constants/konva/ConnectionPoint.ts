@@ -4,7 +4,7 @@ import { _registerNode } from "konva/lib/Global";
 const ANCHORS_NAMES = ["left", "right", "top", "bottom"] as const;
 
 export class ConnectionPoint extends Konva.Group {
-    _shape?: Konva.Shape;
+    _shape?: Konva.Shape | Konva.Group;
     _activeAnchor?: (typeof ANCHORS_NAMES)[number] | null;
 
     constructor(config?: Konva.GroupConfig) {
@@ -13,9 +13,9 @@ export class ConnectionPoint extends Konva.Group {
         this.hide();
     }
 
-    setNode(shape?: Konva.Shape) {
+    setNode(shape?: Konva.Shape | Konva.Group) {
         if (shape) {
-            if (this.children.includes(shape)) return;
+            if (Object.is(shape, this)) return;
             this._updateAnchor(shape);
             this._shape = shape;
         } else {
@@ -58,7 +58,7 @@ export class ConnectionPoint extends Konva.Group {
 
         this.add(anchor);
     }
-    _updateAnchor(shape: Konva.Shape) {
+    _updateAnchor(shape: Konva.Shape | Konva.Group) {
         const x = shape.x();
         const y = shape.y();
         const width = shape.width();

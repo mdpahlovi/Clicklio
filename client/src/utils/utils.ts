@@ -146,6 +146,16 @@ export function getOverlayNode(stage: Konva.Stage, type: "TR" | "AR" | "CP") {
     }
 }
 
+export const getTNode = (node: Konva.Shape | Konva.Group): Konva.Shape | Konva.Group => {
+    const parent = node.parent;
+
+    if (parent && parent instanceof Konva.Group) {
+        return getTNode(parent);
+    }
+
+    return node;
+};
+
 export const getNodes = (tr: Transformer, ar: Anchor) => {
     const trNodes = tr.getNodes();
     const arLine = ar.getLine();

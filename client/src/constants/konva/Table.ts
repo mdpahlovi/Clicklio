@@ -1,9 +1,9 @@
-import { Shape } from "@/constants/config";
 import Konva from "konva";
 import { Factory } from "konva/lib/Factory";
 import { _registerNode } from "konva/lib/Global";
-import type { GetSet } from "konva/lib/types";
 import { Rect } from "./Rect";
+import type { GetSet } from "konva/lib/types";
+import { Shape } from "@/constants/config";
 
 export type TableConfig = Konva.GroupConfig & {
     rows?: number;
@@ -91,14 +91,12 @@ export class Table extends Konva.Group {
             for (let j = 0; j < columns; j++) {
                 const cell = this.children[i * columns + j];
 
-                if (cell) {
-                    cell.setAttrs({
-                        x: j * cellWidth,
-                        y: i * cellHeight,
-                        width: cellWidth,
-                        height: cellHeight,
-                    });
-                }
+                cell.setAttrs({
+                    x: j * cellWidth,
+                    y: i * cellHeight,
+                    width: cellWidth,
+                    height: cellHeight,
+                });
             }
         }
     }

@@ -34,7 +34,7 @@ import {
 import { handleKeyDown } from "@/utils/key-event";
 import { syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import { getLayer, getOverlayNode, setTransformer } from "@/utils/utils";
+import { getLayer, getOverlayNode, getTNode, setTransformer } from "@/utils/utils";
 
 type TCanvasMouseMove = {
     e: Konva.KonvaEventObject<PointerEvent>;
@@ -243,6 +243,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 connector: konva.connector,
                 sr: konva.sr,
                 cp: konva.cp,
+                isEditing,
                 startPointRef,
                 selectedToolRef,
                 selectedShapesRef,
@@ -284,7 +285,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             if (e.target instanceof Konva.Stage || NoConnection.has(e.target.className)) {
                 konva.cp.setNode();
             } else {
-                konva.cp.setNode(e.target);
+                konva.cp.setNode(getTNode(e.target));
             }
         });
 

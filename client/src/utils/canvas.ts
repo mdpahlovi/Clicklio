@@ -28,7 +28,7 @@ import { SnapHelper } from "@/constants/snap-helper";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { syncDbConnection } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import { getCanvasNodes, getLayer, getNodes, round, setTransformer } from "@/utils/utils";
+import { getCanvasNodes, getLayer, getNodes, getTNode, round, setTransformer } from "@/utils/utils";
 
 export const initializeKonva = ({ stageRef, animationRef, connectorRef }: InitializeKonva) => {
     const stage = new Konva.Stage({
@@ -73,12 +73,14 @@ export const handleCanvasMouseDown = ({
     connector,
     sr,
     cp,
+    isEditing,
     startPointRef,
     selectedToolRef,
     selectedShapesRef,
     erasableShapesRef,
     throttleSyncShape,
 }: CanvasMouseDown) => {
+    if (isEditing.current) return;
     const pointer = stage.getRelativePointerPosition();
     if (!pointer) return;
 
@@ -161,13 +163,14 @@ export const handleCanvasMouseMove = ({
     }
 
     if (selectedToolRef.current === "eraser" && erasableShapesRef.current !== null) {
-        if (validate.canClipboard(e.target)) {
-            e.target.opacity(0.5);
-            erasableShapesRef.current.set(e.target.id(), e.target);
+        const tNode = getTNode(e.target);
+        if (validate.canClipboard(tNode)) {
+            tNode.opacity(0.5);
+            erasableShapesRef.current.set(tNode.id(), tNode);
             throttleSyncShape({
                 type: "UPDATE",
-                shapeId: e.target.id(),
-                shapeData: e.target.toObject(),
+                shapeId: tNode.id(),
+                shapeData: tNode.toObject(),
             });
         }
         return;
@@ -289,11 +292,6 @@ export const handleCanvasClick = ({ e, tr, ar, startPointRef, setSelectedNode }:
 
     if (e.target instanceof Konva.Stage) {
         setTransformer(tr, ar, [], setSelectedNode);
-        return;
-    }
-
-    if (e.target.id().includes("-cell-")) {
-        setTransformer(tr, ar, [e.target], setSelectedNode);
         return;
     }
 
@@ -822,6 +820,10 @@ export const createShape = ({ stage, event }: { stage: Konva.Stage; event: Shape
 
     const shape = Konva.Node.create(event.shapeData, undefined);
     if (shape) {
+        if (shape instanceof Table) {
+            shape.updateTable();
+        }
+
         layer.add(shape);
     }
 };
