@@ -3,18 +3,18 @@ import React, { useCallback, useRef } from "react";
 import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
-import type { BuildRecord, CurrentObject, ShapeEvent, Tool } from "@/types";
+import type { BuildEvent, BuildRecord, CurrentObject, ShapeEvent, Tool } from "@/types";
 import type { Connector, Text } from "@/constants/konva";
 import { getCanvasNodes, getLayer, getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { Image, Table } from "@/constants/konva";
+import { Image } from "@/constants/konva";
 import { validate } from "@/constants/config";
 
 type ShapesActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
     connectorRef: React.RefObject<Connector | null>;
     selectedToolRef: React.RefObject<Tool>;
-    throttleSyncShape: (event: ShapeEvent) => void;
+    throttleSyncShape: (prop: BuildEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
 };
 
@@ -30,7 +30,9 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
     const debouncedBuildRecord = useDebouncedCallback((shapes: Array<Konva.Shape | Konva.Group>) => {
         if (!prevRecordRef.current.length) return;
 
+        const prevRecord = prevRecordRef.current;
         const nextRecord: Array<ShapeEvent> = [];
+
         shapes.forEach((shape) => {
             if (shape.id()) {
                 nextRecord.push({
@@ -41,11 +43,7 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
             }
         });
 
-        handleBuildRecord({
-            kind: "record",
-            prevRecord: prevRecordRef.current,
-            nextRecord: nextRecord,
-        });
+        handleBuildRecord({ kind: "record", prevRecord, nextRecord });
 
         prevRecordRef.current = [];
     }, 500);
@@ -109,13 +107,7 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
                     continue;
             }
 
-            if (node.id()) {
-                throttleSyncShape({
-                    type: "UPDATE",
-                    shapeId: node.id(),
-                    shapeData: node.toObject(),
-                });
-            }
+            throttleSyncShape({ type: "UPDATE", shape: node });
         }
 
         debouncedBuildRecord(nodes);
@@ -147,22 +139,13 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
                 id: uuid(),
             });
 
-            throttleSyncShape({
-                type: "CREATE",
-                shapeId: newShape.id(),
-                shapeData: newShape.toObject(),
-                childData: newShape instanceof Table ? newShape.toChildren() : undefined,
-            });
-
             layer.add(newShape);
             newShapes.push(newShape);
+
+            throttleSyncShape({ type: "CREATE", shape: newShape });
         });
 
-        handleBuildRecord({
-            kind: "action",
-            type: "CREATE",
-            shapes: newShapes,
-        });
+        handleBuildRecord({ kind: "action", type: "CREATE", shapes: newShapes });
 
         if (selectedToolRef.current === "select") {
             setTransformer(tr, ar, newShapes, setSelectedNode);
@@ -181,18 +164,10 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
         shapes.forEach((shape) => {
             shape.destroy();
             connector.destroy(shape);
-            throttleSyncShape({
-                type: "DELETE",
-                shapeId: shape.id(),
-                shapeData: shape.toObject(),
-            });
+            throttleSyncShape({ type: "DELETE", shape });
         });
 
-        handleBuildRecord({
-            kind: "action",
-            type: "DELETE",
-            shapes: shapes,
-        });
+        handleBuildRecord({ kind: "action", type: "DELETE", shapes: shapes });
 
         setTransformer(tr, ar, [], setSelectedNode);
     }, []);
@@ -292,16 +267,9 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
                         perfectDrawEnabled: false,
                     });
 
-                    throttleSyncShape({
-                        type: "CREATE",
-                        shapeId: shape.id(),
-                        shapeData: shape.toObject(),
-                    });
-                    handleBuildRecord({
-                        kind: "action",
-                        type: "CREATE",
-                        shapes: [shape],
-                    });
+                    throttleSyncShape({ type: "CREATE", shape });
+                    handleBuildRecord({ kind: "action", type: "CREATE", shapes: [shape] });
+
                     setTransformer(tr, ar, [shape], setSelectedNode);
                     cleanup();
                 });

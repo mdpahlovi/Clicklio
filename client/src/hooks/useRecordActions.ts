@@ -38,13 +38,13 @@ export function useRecordActions({ roomRef, stageRef, connectorRef, selectedTool
                     type: prop.type,
                     shapeId: shape.id(),
                     shapeData: shape.toObject(),
-                    childData: prop.type === "CREATE" && shape instanceof Table ? shape.toChildren() : undefined,
+                    ...(prop.type === "CREATE" && shape instanceof Table ? { childData: shape.toChildren() } : {}),
                 });
                 inverseEvent.push({
                     type: getReverseType(prop.type),
                     shapeId: shape.id(),
                     shapeData: shape.toObject(),
-                    childData: getReverseType(prop.type) === "CREATE" && shape instanceof Table ? shape.toChildren() : undefined,
+                    ...(getReverseType(prop.type) === "CREATE" && shape instanceof Table ? { childData: shape.toChildren() } : {}),
                 });
             }
         } else {

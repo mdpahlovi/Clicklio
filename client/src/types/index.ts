@@ -72,7 +72,7 @@ export type CanvasMouseDown = {
     selectedToolRef: React.RefObject<Tool>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
     erasableShapesRef: React.RefObject<Map<string, Konva.Shape | Konva.Group> | null>;
-    throttleSyncShape: (event: ShapeEvent) => void;
+    throttleSyncShape: (prop: BuildEvent) => void;
 };
 
 export type CanvasMouseMove = {
@@ -83,7 +83,7 @@ export type CanvasMouseMove = {
     selectedToolRef: React.RefObject<Tool>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
     erasableShapesRef: React.RefObject<Map<string, Konva.Shape | Konva.Group> | null>;
-    throttleSyncShape: (event: ShapeEvent) => void;
+    throttleSyncShape: (prop: BuildEvent) => void;
 };
 
 export type CanvasMouseUp = {
@@ -98,7 +98,7 @@ export type CanvasMouseUp = {
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
     erasableShapesRef: React.RefObject<Map<string, Konva.Shape | Konva.Group> | null>;
     setTool: (tool: Tool) => void;
-    throttleSyncShape: (event: ShapeEvent) => void;
+    throttleSyncShape: (prop: BuildEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
     setSelectedNode: (node: Konva.Shape | Konva.Group | null) => void;
 };
@@ -123,7 +123,7 @@ export type CanvasDoubleClick = {
 export type CanvasEditorInput = {
     e: any;
     isEditing: React.RefObject<boolean>;
-    throttleSyncShape: (event: ShapeEvent) => void;
+    throttleSyncShape: (prop: BuildEvent) => void;
 };
 
 export type CanvasEditorClose = {
@@ -133,7 +133,7 @@ export type CanvasEditorClose = {
     isEditing: React.RefObject<boolean>;
     prevRecordRef: React.RefObject<Array<ShapeEvent>>;
     setSelectedNode: (node: Konva.Shape | Konva.Group | null) => void;
-    throttleSyncShape: (event: ShapeEvent) => void;
+    throttleSyncShape: (prop: BuildEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
 };
 
@@ -155,7 +155,7 @@ export type CanvasDragMove = {
     sl: SnapLine;
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
     snapHelperRef: React.RefObject<SnapHelper | null>;
-    throttleSyncShape: (event: ShapeEvent) => void;
+    throttleSyncShape: (prop: BuildEvent) => void;
 };
 
 export type CanvasDragEnd = {
@@ -185,7 +185,7 @@ export type CanvasTransform = {
     sl: SnapLine;
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
     snapHelperRef: React.RefObject<SnapHelper | null>;
-    throttleSyncShape: (event: ShapeEvent) => void;
+    throttleSyncShape: (prop: BuildEvent) => void;
 };
 
 export type AnchorDragStart = {
@@ -202,7 +202,7 @@ export type AnchorDragMove = {
     ar: Anchor;
     sl: SnapLine;
     snapHelperRef: React.RefObject<SnapHelper | null>;
-    throttleSyncShape: (event: ShapeEvent) => void;
+    throttleSyncShape: (prop: BuildEvent) => void;
 };
 
 export type AnchorDragEnd = {
@@ -260,6 +260,8 @@ export type ConnectionEvent = {
         target: PortEnds | null;
     };
 };
+
+export type BuildEvent = { type: Action; shape: Konva.Shape | Konva.Group };
 
 export type BuildRecord =
     | { kind: "action"; type: Action; shapes: Array<Konva.Shape | Konva.Group> }

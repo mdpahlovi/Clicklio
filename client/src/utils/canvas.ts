@@ -118,12 +118,7 @@ export const handleCanvasMouseDown = ({
 
         selectedShapesRef.current = [shape];
 
-        throttleSyncShape({
-            type: "CREATE",
-            shapeId: shape.id(),
-            shapeData: shape.toObject(),
-            childData: shape instanceof Table ? shape.toChildren() : undefined,
-        });
+        throttleSyncShape({ type: "CREATE", shape });
 
         const connection = cp.getConnectionShape();
         if (connection && shape instanceof Line) {
@@ -167,11 +162,7 @@ export const handleCanvasMouseMove = ({
         if (validate.canClipboard(tNode)) {
             tNode.opacity(0.5);
             erasableShapesRef.current.set(tNode.id(), tNode);
-            throttleSyncShape({
-                type: "UPDATE",
-                shapeId: tNode.id(),
-                shapeData: tNode.toObject(),
-            });
+            throttleSyncShape({ type: "UPDATE", shape: tNode });
         }
         return;
     }
@@ -180,11 +171,7 @@ export const handleCanvasMouseMove = ({
         const shape = selectedShapesRef.current[0];
         updateSpecificShape(selectedToolRef.current, startPointRef.current, pointer, shape, e.evt.shiftKey);
 
-        throttleSyncShape({
-            type: "UPDATE",
-            shapeId: shape.id(),
-            shapeData: shape.toObject(),
-        });
+        throttleSyncShape({ type: "UPDATE", shape });
     }
 };
 
@@ -233,11 +220,7 @@ export const handleCanvasMouseUp = ({
             shape.destroy();
             shape.opacity(1);
             connector.destroy(shape);
-            throttleSyncShape({
-                type: "DELETE",
-                shapeId: shape.id(),
-                shapeData: shape.toObject(),
-            });
+            throttleSyncShape({ type: "DELETE", shape });
         });
 
         handleBuildRecord({
@@ -258,11 +241,7 @@ export const handleCanvasMouseUp = ({
             }
 
             shape.listening(true);
-            handleBuildRecord({
-                kind: "action",
-                type: "CREATE",
-                shapes: [shape],
-            });
+            handleBuildRecord({ kind: "action", type: "CREATE", shapes: [shape] });
 
             if (shape instanceof Freehand) shape.deletePoints();
             if (new Set(["text", "table"]).has(selectedToolRef.current)) {
@@ -272,11 +251,7 @@ export const handleCanvasMouseUp = ({
         } else {
             shape.destroy();
             connector.destroy(shape);
-            throttleSyncShape({
-                type: "DELETE",
-                shapeId: shape.id(),
-                shapeData: shape.toObject(),
-            });
+            throttleSyncShape({ type: "DELETE", shape });
         }
     }
 
@@ -337,13 +312,7 @@ export const handleCanvasEditorInput = ({ e, isEditing, throttleSyncShape }: Can
     const tNode = e.target;
     if (!isEditing.current) return;
 
-    if (tNode.id()) {
-        throttleSyncShape({
-            type: "UPDATE",
-            shapeId: tNode.id(),
-            shapeData: tNode.toObject(),
-        });
-    }
+    throttleSyncShape({ type: "UPDATE", shape: tNode });
 };
 
 export const handleCanvasEditorClose = ({
@@ -362,32 +331,20 @@ export const handleCanvasEditorClose = ({
     setTransformer(tr, ar, [tNode], setSelectedNode);
 
     const prevRecord = prevRecordRef.current;
-    const nextRecord = [];
+    const nextRecord: Array<ShapeEvent> = [];
 
     if (e.key === "esc") {
+        throttleSyncShape({ type: "UPDATE", shape: tNode });
+    } else {
         if (tNode.id()) {
-            throttleSyncShape({
+            nextRecord.push({
                 type: "UPDATE",
                 shapeId: tNode.id(),
                 shapeData: tNode.toObject(),
             });
         }
-    } else {
-        if (tNode.id()) {
-            nextRecord.push({
-                type: "UPDATE" as const,
-                shapeId: tNode.id(),
-                shapeData: tNode.toObject(),
-            });
-        }
 
-        if (prevRecord.length && nextRecord.length) {
-            handleBuildRecord({
-                kind: "record",
-                prevRecord: prevRecord,
-                nextRecord: nextRecord,
-            });
-        }
+        handleBuildRecord({ kind: "record", prevRecord, nextRecord });
     }
 
     isEditing.current = false;
@@ -481,13 +438,7 @@ export const handleCanvasDragMove = ({ e, tr, ar, sl, selectedShapesRef, snapHel
     }
 
     shapes.forEach((shape) => {
-        if (shape.id()) {
-            throttleSyncShape({
-                type: "UPDATE",
-                shapeId: shape.id(),
-                shapeData: shape.toObject(),
-            });
-        }
+        throttleSyncShape({ type: "UPDATE", shape });
     });
 };
 
@@ -507,7 +458,7 @@ export const handleCanvasDragEnd = ({
 
     const shapes = selectedShapesRef.current;
     const prevRecord = prevRecordRef.current;
-    const nextRecord = [];
+    const nextRecord: Array<ShapeEvent> = [];
 
     const connection = ar.getConnection();
     if (connection && shapes[0] instanceof Line) {
@@ -517,20 +468,14 @@ export const handleCanvasDragEnd = ({
     for (const shape of shapes) {
         if (shape.id()) {
             nextRecord.push({
-                type: "UPDATE" as const,
+                type: "UPDATE",
                 shapeId: shape.id(),
                 shapeData: shape.toObject(),
             });
         }
     }
 
-    if (prevRecord.length && nextRecord.length) {
-        handleBuildRecord({
-            kind: "record",
-            prevRecord,
-            nextRecord,
-        });
-    }
+    handleBuildRecord({ kind: "record", prevRecord, nextRecord });
 
     selectedShapesRef.current = [];
     prevRecordRef.current = [];
@@ -662,13 +607,7 @@ export const handleTransform = ({ e, tr, sl, selectedShapesRef, snapHelperRef, t
             });
         }
 
-        if (shape.id()) {
-            throttleSyncShape({
-                type: "UPDATE",
-                shapeId: shape.id(),
-                shapeData: shape.toObject(),
-            });
-        }
+        throttleSyncShape({ type: "UPDATE", shape });
     });
 
     if (snapHelper) {
@@ -703,8 +642,8 @@ export const handleAnchorDragStart = ({ stage, ar, connector, prevRecordRef, sna
 };
 
 export const handleAnchorDragMove = ({ e, ar, sl, snapHelperRef, throttleSyncShape }: AnchorDragMove) => {
-    const tNode = ar.getLine();
-    if (!tNode) return;
+    const shape = ar.getLine();
+    if (!shape) return;
 
     const snapHelper = snapHelperRef.current;
 
@@ -718,19 +657,13 @@ export const handleAnchorDragMove = ({ e, ar, sl, snapHelperRef, throttleSyncSha
         snapLines.forEach((line) => sl.setLine(line));
 
         ar.setConnection(null);
-        const connection = snapHelper.detectConnection(tNode);
+        const connection = snapHelper.detectConnection(shape);
         ar.setConnection(connection);
     }
 
     ar.updatePoint(e.target);
 
-    if (tNode.id()) {
-        throttleSyncShape({
-            type: "UPDATE",
-            shapeId: tNode.id(),
-            shapeData: tNode.toObject(),
-        });
-    }
+    throttleSyncShape({ type: "UPDATE", shape });
 };
 
 export const handleAnchorDragEnd = ({
@@ -748,7 +681,7 @@ export const handleAnchorDragEnd = ({
     sl.removeChildren();
 
     const prevRecord = prevRecordRef.current;
-    const nextRecord = [];
+    const nextRecord: Array<ShapeEvent> = [];
 
     const connection = ar.getConnection();
     if (connection && tNode instanceof Line) {
@@ -763,13 +696,7 @@ export const handleAnchorDragEnd = ({
         });
     }
 
-    if (prevRecord.length && nextRecord.length) {
-        handleBuildRecord({
-            kind: "record",
-            prevRecord,
-            nextRecord,
-        });
-    }
+    handleBuildRecord({ kind: "record", prevRecord, nextRecord });
 
     prevRecordRef.current = [];
     snapHelperRef.current = null;

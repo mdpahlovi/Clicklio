@@ -3,8 +3,9 @@ import { createContext, useCallback, useContext, useEffect, useRef } from "react
 import { useThrottledCallback } from "use-debounce";
 import type { Anchor, Connector, SnapLine, Transformer } from "@/constants/konva";
 import type { SnapHelper } from "@/constants/snap-helper";
-import type { ShapeEvent, Tool } from "@/types";
+import type { BuildEvent, ShapeEvent, Tool } from "@/types";
 import { NoConnection } from "@/constants/config";
+import { Table } from "@/constants/konva";
 import { ThrottleHelper } from "@/constants/throttle-helper";
 import { useRecordActions } from "@/hooks/useRecordActions";
 import { useSessionActions } from "@/hooks/useSessionActions";
@@ -123,8 +124,17 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         };
     }, []);
 
-    const throttleSyncShape = useCallback((event: ShapeEvent) => {
-        throttleHelperRef.current?.execute(event);
+    const throttleSyncShape = useCallback(({ type, shape }: BuildEvent) => {
+        if (shape.id()) {
+            const event = {
+                type,
+                shapeId: shape.id(),
+                shapeData: shape.toObject(),
+                ...(type === "CREATE" && shape instanceof Table ? { childData: shape.toChildren() } : {}),
+            };
+
+            throttleHelperRef.current?.execute(event);
+        }
     }, []);
 
     const recordActions = useRecordActions({ roomRef, stageRef, connectorRef, selectedToolRef });
