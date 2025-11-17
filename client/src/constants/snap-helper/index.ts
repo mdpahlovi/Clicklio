@@ -1,11 +1,10 @@
 import { BoundingBox } from "./BoundingBox";
 import { SnapPosition } from "./types";
 import { Utils } from "./utils";
-import type Konva from "konva";
 import type { CoordKey, PortEnds, SnapLine, SnapResult, SorbResult } from "./types";
-import { NoConnection } from "@/constants/config";
-import { Line } from "@/constants/konva";
+import type Konva from "konva";
 import { getCanvasNodes } from "@/utils/utils";
+import { NoConnection, validate } from "@/constants/config";
 
 export class SnapHelper {
     stage: Konva.Stage;
@@ -19,7 +18,7 @@ export class SnapHelper {
 
         for (const node of getCanvasNodes(this.stage)) {
             if (nodes.includes(node)) continue;
-            if (node instanceof Line && node.getConnection()) continue;
+            if (validate.isLine(node) && node.getConnection()) continue;
 
             const boundingBox = new BoundingBox(this.stage, node);
             this.xAxisLines.push(...boundingBox.getXAxisLines());
@@ -107,7 +106,7 @@ export class SnapHelper {
     }
 
     detectConnection(node: Konva.Node) {
-        if (!(node instanceof Line)) return null;
+        if (!validate.isLine(node)) return null;
 
         const points = node.points();
         const lineSource = {

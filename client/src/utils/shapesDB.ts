@@ -1,7 +1,6 @@
 import { openDB } from "idb";
 import type { ConnectionEvent, ShapeEvent } from "@/types";
 import type { IDBPDatabase } from "idb";
-import { NoBackup } from "@/constants/config";
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
@@ -118,7 +117,6 @@ export function buildConnectionEvent(connections: Record<string, string>) {
 
 export async function syncDbShape({ event }: { event: ShapeEvent }) {
     if (typeof window === "undefined") return;
-    if (NoBackup.has(event.shapeData.className)) return;
 
     const db = await getDB();
 
@@ -130,7 +128,7 @@ export async function syncDbShape({ event }: { event: ShapeEvent }) {
                 await db.delete("shapes", shapeId);
             }
         }
-    } else {
+    } else if (event.shapeData.className !== "Session") {
         await db.put("shapes", event.shapeData, event.shapeId);
 
         if (Array.isArray(event.childData)) {

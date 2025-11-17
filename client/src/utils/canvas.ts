@@ -22,8 +22,8 @@ import type {
     ShapeEvent,
 } from "@/types";
 import { selectRectConfig } from "@/constants";
-import { Shape, defaultAttrs, validate } from "@/constants/config";
-import { Anchor, ConnectionPoint, Connector, Freehand, GridView, Line, SnapLine, Table, Text, Transformer } from "@/constants/konva";
+import { defaultAttrs, validate } from "@/constants/config";
+import { Anchor, ConnectionPoint, Connector, GridView, SnapLine, Text, Transformer } from "@/constants/konva";
 import { SnapHelper } from "@/constants/snap-helper";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { syncDbConnection } from "@/utils/shapesDB";
@@ -121,8 +121,8 @@ export const handleCanvasMouseDown = ({
         throttleSyncShape({ type: "CREATE", shape, delete: ["listening"] });
 
         const connection = cp.getConnectionShape();
-        if (connection && shape instanceof Line) {
-            connector.setConnection(shape, { source: connection });
+        if (connection) {
+            connector.createConnection(shape, { source: connection });
         }
     }
 };
@@ -209,6 +209,8 @@ export const handleCanvasMouseUp = ({
             return Konva.Util.haveIntersection(sr.getClientRect(), nd.getClientRect());
         });
 
+        sr.setSize({ width: 0, height: 0 });
+
         setTransformer(tr, ar, nodes, setSelectedNode);
         startPointRef.current = null;
         return;
@@ -235,15 +237,15 @@ export const handleCanvasMouseUp = ({
 
         if (cRect.width > 10 || cRect.height > 10) {
             const connection = cp.getConnectionShape();
-            if (connection && shape instanceof Line) {
-                connector.setConnection(shape, { target: connection });
+            if (connection) {
+                connector.createConnection(shape, { target: connection });
             }
 
             shape.listening(true);
             handleBuildRecord({ type: "CREATE", shapes: [shape] });
 
-            if (shape instanceof Freehand) shape.deletePoints();
-            if (new Set(["text", "table"]).has(selectedToolRef.current)) {
+            if (validate.isFreehand(shape)) shape.deletePoints();
+            if (validate.isText(shape) || validate.isTable(shape)) {
                 setTool("select");
                 setTransformer(tr, ar, [shape], setSelectedNode);
             }
@@ -343,7 +345,7 @@ export const handleCanvasEditorClose = ({
 
 export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.RefObject<string | null> }) => {
     const tNode = e.target;
-    if (!(tNode instanceof Line)) return;
+    if (!validate.isLine(tNode)) return;
 
     const connection = tNode.getConnection();
 
@@ -408,8 +410,8 @@ export const handleCanvasDragMove = ({ e, tr, ar, sl, selectedShapesRef, snapHel
         sl.removeChildren();
         snapLines.forEach((line) => sl.setLine(line));
 
-        ar.setConnection(null);
         const connection = snapHelper.detectConnection(sNode);
+        ar.setConnection(null);
         ar.setConnection(connection);
     }
 
@@ -439,8 +441,8 @@ export const handleCanvasDragEnd = ({
     const shapes = selectedShapesRef.current;
 
     const connection = ar.getConnection();
-    if (connection && shapes[0] instanceof Line) {
-        connector.setConnection(shapes[0], connection);
+    if (connection) {
+        connector.createConnection(shapes[0], connection);
     }
 
     handleBuildRecord({
@@ -510,7 +512,7 @@ export const handleTransform = ({ e, tr, sl, selectedShapesRef, snapHelperRef, t
     const snapHelper = snapHelperRef.current;
 
     shapes.forEach((shape) => {
-        if (shape instanceof Line) {
+        if (validate.isLine(shape)) {
             const points = shape.points();
             const x = shape.x();
             const y = shape.y();
@@ -532,8 +534,7 @@ export const handleTransform = ({ e, tr, sl, selectedShapesRef, snapHelperRef, t
                 x: 0,
                 y: 0,
             });
-        } else if (shape instanceof Freehand) {
-        } else if (shape instanceof Text && shape.className === Shape.Text) {
+        } else if (validate.isText(shape)) {
             if (shapes.length === 1 && activeAnchor?.includes("middle-")) {
                 const newWidth = shape.width() * shape.scaleX();
 
@@ -557,7 +558,7 @@ export const handleTransform = ({ e, tr, sl, selectedShapesRef, snapHelperRef, t
                     scaleY: 1,
                 });
             }
-        } else {
+        } else if (!validate.isFreehand(shape)) {
             const newWidth = shape.width() * shape.scaleX();
             const newHeight = shape.height() * shape.scaleY();
 
@@ -590,7 +591,7 @@ export const handleAnchorDragStart = ({ stage, ar, connector, prevRecordRef, sna
 
     setSelectedNode(null);
 
-    connector.removeConnection(tNode.id(), ar.getActiveAnchor());
+    connector.deleteConnection(tNode.id(), ar.getActiveAnchor());
 
     prevRecordRef.current = createEvents("UPDATE", [tNode]);
     snapHelperRef.current = new SnapHelper(stage, [tNode]);
@@ -611,8 +612,8 @@ export const handleAnchorDragMove = ({ e, ar, sl, snapHelperRef, throttleSyncSha
         sl.removeChildren();
         snapLines.forEach((line) => sl.setLine(line));
 
-        ar.setConnection(null);
         const connection = snapHelper.detectConnection(shape);
+        ar.setConnection(null);
         ar.setConnection(connection);
     }
 
@@ -636,8 +637,8 @@ export const handleAnchorDragEnd = ({
     sl.removeChildren();
 
     const connection = ar.getConnection();
-    if (connection && tNode instanceof Line) {
-        connector.setConnection(tNode, connection);
+    if (connection) {
+        connector.createConnection(tNode, connection);
     }
 
     handleBuildRecord({
@@ -689,9 +690,7 @@ export const createShape = ({ stage, event }: { stage: Konva.Stage; event: Shape
 
     const shape = Konva.Node.create(event.shapeData, undefined);
     if (shape) {
-        if (shape instanceof Table) {
-            shape.updateTable();
-        }
+        if (validate.isTable(shape)) shape.updateTable();
 
         layer.add(shape);
         return shape as Konva.Shape | Konva.Group;
@@ -702,9 +701,11 @@ export const createShape = ({ stage, event }: { stage: Konva.Stage; event: Shape
 
 export const renderConnection = ({ connector, event }: { connector: Connector; event: ConnectionEvent }) => {
     if (event.type === "CREATE") {
-        connector.createConnection(event.connectionId, event.connectionData);
+        const line = connector.getLine(event.connectionId);
+        if (!line) return;
+        connector.createConnection(line, event.connectionData, false);
     } else if (event.type === "DELETE") {
-        connector.deleteConnection(event.connectionId);
+        connector.deleteConnection(event.connectionId, undefined, false);
     }
 };
 

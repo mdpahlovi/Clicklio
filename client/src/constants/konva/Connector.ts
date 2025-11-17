@@ -1,7 +1,8 @@
+import type { Line } from "@/constants/konva";
 import type { PortEnds } from "@/constants/snap-helper/types";
 import type Konva from "konva";
-import { Line } from "@/constants/konva";
 import { getLayer } from "@/utils/utils";
+import { validate } from "@/constants/config";
 
 type ShapeConnection = {
     shape: Konva.Shape;
@@ -17,8 +18,23 @@ export class Connector {
         this._stage = stage;
     }
 
-    setConnection(line: Line, ports: { source?: PortEnds; target?: PortEnds }) {
+    getLine(lineId: string) {
         const layer = getLayer(this._stage, "Content");
+
+        let line;
+        if (this._lineConnections.has(lineId)) {
+            line = this._lineConnections.get(lineId);
+        } else {
+            line = layer.findOne<Konva.Shape | Konva.Group>(`#${lineId}`);
+        }
+
+        return line;
+    }
+
+    createConnection(line: Konva.Shape | Konva.Group, ports: { source?: PortEnds | null; target?: PortEnds | null }, sync: boolean = true) {
+        const layer = getLayer(this._stage, "Content");
+
+        if (!validate.isLine(line)) return;
 
         let connection = line.getConnection();
         if (!connection) {
@@ -32,7 +48,7 @@ export class Connector {
 
         for (const ends of ["source", "target"] as const) {
             const data = ports[ends];
-            if (!data || connection[ends]) continue;
+            if (!data) continue;
 
             let shapeConnection = this._shapeConnections.get(data.shapeId);
             if (!shapeConnection) {
@@ -51,10 +67,11 @@ export class Connector {
 
         this.updatePosition(line.id());
 
+        if (!sync) return;
         this._stage.fire("create:connection", { target: line });
     }
 
-    removeConnection(lineId: string, end?: "source" | "target") {
+    deleteConnection(lineId: string, end?: "source" | "target", sync: boolean = true) {
         const line = this._lineConnections.get(lineId);
         if (!line) return;
 
@@ -66,6 +83,7 @@ export class Connector {
             this.removeConnectionEnd(lineId, end);
         }
 
+        if (!sync) return;
         this._stage.fire("create:connection", { target: line });
     }
 
@@ -89,49 +107,6 @@ export class Connector {
 
         connection[end] = null;
         line.setConnection(connection);
-    }
-
-    createConnection(lineId: string, ports: { source: PortEnds | null; target: PortEnds | null }) {
-        const layer = getLayer(this._stage, "Content");
-
-        let line;
-        if (this._lineConnections.has(lineId)) {
-            line = this._lineConnections.get(lineId);
-        } else {
-            line = layer.findOne(`#${lineId}`);
-        }
-
-        if (!(line instanceof Line)) return;
-
-        this._lineConnections.set(line.id(), line);
-
-        for (const ends of ["source", "target"] as const) {
-            const data = ports[ends];
-            if (!data) continue;
-
-            let shapeConnection = this._shapeConnections.get(data.shapeId);
-            if (!shapeConnection) {
-                const shape = layer.findOne<Konva.Shape>(`#${data.shapeId}`);
-                if (!shape) continue;
-                shapeConnection = { shape, connections: new Set() };
-                this._shapeConnections.set(shape.id(), shapeConnection);
-                this.setShapeEventListener(shape);
-            }
-            shapeConnection.connections.add(line.id());
-        }
-
-        line.setConnection(ports);
-
-        this.updatePosition(lineId);
-    }
-
-    deleteConnection(lineId: string) {
-        const line = this._lineConnections.get(lineId);
-        if (!line) return;
-
-        this.removeConnectionEnd(lineId, "source");
-        this.removeConnectionEnd(lineId, "target");
-        this._lineConnections.delete(lineId);
     }
 
     update(shape: Konva.Shape | Konva.Group) {
@@ -202,7 +177,7 @@ export class Connector {
     }
 
     destroy(shape: Konva.Shape | Konva.Group) {
-        if (shape instanceof Line) {
+        if (validate.isLine(shape)) {
             const line = this._lineConnections.get(shape.id());
             if (!line) return;
 

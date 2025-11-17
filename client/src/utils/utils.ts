@@ -1,11 +1,10 @@
 import { clsx } from "clsx";
 import Konva from "konva";
 import { twMerge } from "tailwind-merge";
-import type { ClassValue } from "clsx";
-import type { Action, ShapeEvent } from "@/types";
 import type { Anchor, ConnectionPoint, Transformer } from "@/constants/konva";
-import { Table } from "@/constants/konva";
-import { Shape } from "@/constants/config";
+import type { Action, ShapeEvent } from "@/types";
+import type { ClassValue } from "clsx";
+import { Shape, validate } from "@/constants/config";
 
 export const getRandomName = () => {
     const firstNames = [
@@ -204,9 +203,7 @@ export const updateTransformer = (
 
     let shouldUpdateTr = false;
     for (const node of getNodes(tr, ar)) {
-        if (Object.is(node, tNode)) {
-            shouldUpdateTr = true;
-        } else if (tNode instanceof Konva.Group && tNode.children.includes(node)) {
+        if (Object.is(getTNode(node), tNode)) {
             shouldUpdateTr = true;
         } else {
             nodes.push(node);
@@ -229,7 +226,7 @@ export const createEvent = (type: Action, shape: Konva.Shape | Konva.Group, attr
         type,
         shapeId,
         shapeData,
-        ...(type === "CREATE" && shape instanceof Table ? { childData: shape.toChildren() } : {}),
+        ...(type === "CREATE" && validate.isTable(shape) ? { childData: shape.toChildren() } : {}),
     };
 };
 

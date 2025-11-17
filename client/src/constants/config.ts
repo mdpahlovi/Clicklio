@@ -1,4 +1,5 @@
 import type Konva from "konva";
+import type { Circle, Diamond, Freehand, Image, Line, Rect, Session, Table, Text, Triangle } from "./konva";
 
 export const Shape = {
     Rect: "CRect",
@@ -13,14 +14,21 @@ export const Shape = {
     Session: "Session",
 };
 
-export const NoClipboard = new Set([Shape.Session]);
-export const NoBackup = new Set([Shape.Session]);
 export const NoConnection = new Set([Shape.Line, Shape.Freehand]);
-export const SkipStroke = new Set([Shape.Line]);
 
 export const validate = {
+    isRect: (node: Konva.Node): node is Rect => node.className === Shape.Rect,
+    isDiamond: (node: Konva.Node): node is Diamond => node.className === Shape.Diamond,
+    isTriangle: (node: Konva.Node): node is Triangle => node.className === Shape.Triangle,
+    isCircle: (node: Konva.Node): node is Circle => node.className === Shape.Circle,
+    isLine: (node: Konva.Node): node is Line => node.className === Shape.Line,
+    isFreehand: (node: Konva.Node): node is Freehand => node.className === Shape.Freehand,
+    isText: (node: Konva.Node): node is Text => node.className === Shape.Text,
+    isTable: (node: Konva.Node): node is Table => node.className === Shape.Table,
+    isImage: (node: Konva.Node): node is Image => node.className === Shape.Image,
+    isSession: (node: Konva.Node): node is Session => node.className === Shape.Session,
     isTableCell: (node: Konva.Node) => node.name().startsWith("cell-"),
-    canClipboard: (node: Konva.Node) => !!node.id() && !validate.isTableCell(node) && !NoClipboard.has(node.className),
+    canClipboard: (node: Konva.Node) => !!node.id() && !validate.isTableCell(node) && node.className !== Shape.Session,
 };
 
 const baseAttrs = {

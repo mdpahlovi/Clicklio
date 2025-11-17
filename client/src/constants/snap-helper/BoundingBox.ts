@@ -2,7 +2,7 @@ import { SnapPosition } from "./types";
 import { Utils } from "./utils";
 import type Konva from "konva";
 import type { SnapLine } from "./types";
-import { SkipStroke } from "@/constants/config";
+import { validate } from "@/constants/config";
 import { Transformer } from "@/constants/konva";
 
 export class BoundingBox {
@@ -32,7 +32,7 @@ export class BoundingBox {
         } else {
             const clientRect = node.getClientRect({
                 skipShadow: true,
-                skipStroke: SkipStroke.has(node.className),
+                skipStroke: validate.isLine(node),
                 skipTransform: false,
                 relativeTo: stage,
             });

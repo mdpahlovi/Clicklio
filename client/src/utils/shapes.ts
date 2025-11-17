@@ -3,6 +3,7 @@ import type { Tool } from "@/types";
 import type Konva from "konva";
 import type { Vector2d } from "konva/lib/types";
 import { getRandomColor } from "@/constants";
+import { validate } from "@/constants/config";
 import { Circle, Diamond, Freehand, Line, Rect, Table, Text, Triangle } from "@/constants/konva";
 
 export const createRectangle = (pointer: Vector2d, fill: string, stroke: string) => {
@@ -223,7 +224,7 @@ export const updateSpecificShape = (
         }
         case "line":
         case "arrow": {
-            if (!(shape instanceof Line)) return;
+            if (!validate.isLine(shape)) return;
             const [...points] = shape.points();
 
             let endX = pointer.x;
@@ -244,7 +245,7 @@ export const updateSpecificShape = (
             break;
         }
         case "path": {
-            if (!(shape instanceof Freehand)) return;
+            if (!validate.isFreehand(shape)) return;
             shape.setPoints([pointer.x, pointer.y, 0.5]);
             break;
         }
