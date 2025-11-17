@@ -261,8 +261,8 @@ export type ConnectionEvent = {
     };
 };
 
-export type BuildEvent = { type: Action; shape: Konva.Shape | Konva.Group };
+export type BuildEvent = { type: Action; shape: Konva.Shape | Konva.Group; delete?: Array<string> };
 
 export type BuildRecord =
-    | { kind: "action"; type: Action; shapes: Array<Konva.Shape | Konva.Group> }
-    | { kind: "record"; prevRecord: Array<ShapeEvent>; nextRecord: Array<ShapeEvent> };
+    | { type: Action; shapes: Array<Konva.Shape | Konva.Group>; delete?: Array<string> }
+    | { prevRecord: Array<ShapeEvent>; nextRecord: Array<ShapeEvent> };

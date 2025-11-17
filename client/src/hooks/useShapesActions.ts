@@ -3,12 +3,13 @@ import React, { useCallback, useRef } from "react";
 import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
-import type { BuildEvent, BuildRecord, CurrentObject, ShapeEvent, Tool } from "@/types";
 import type { Connector, Text } from "@/constants/konva";
-import { getCanvasNodes, getLayer, getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
-import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { Image } from "@/constants/konva";
+import type { BuildEvent, BuildRecord, CurrentObject, ShapeEvent, Tool } from "@/types";
 import { validate } from "@/constants/config";
+import { Image } from "@/constants/konva";
+import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
+import { createShape } from "@/utils/canvas";
+import { createEvent, createEvents, getCanvasNodes, getLayer, getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
 
 type ShapesActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
@@ -24,26 +25,16 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
     const setTool = useCanvasStore((state) => state.setTool);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
-    const copiedShapesRef = React.useRef<Array<Konva.Shape | Konva.Group> | null>(null);
+    const copiedEventsRef = React.useRef<Array<ShapeEvent> | null>(null);
     const prevRecordRef = useRef<Array<ShapeEvent>>([]);
 
-    const debouncedBuildRecord = useDebouncedCallback((shapes: Array<Konva.Shape | Konva.Group>) => {
+    const debouncedBuildRecord = useDebouncedCallback((nodes: Array<Konva.Shape | Konva.Group>) => {
         if (!prevRecordRef.current.length) return;
 
-        const prevRecord = prevRecordRef.current;
-        const nextRecord: Array<ShapeEvent> = [];
-
-        shapes.forEach((shape) => {
-            if (shape.id()) {
-                nextRecord.push({
-                    type: "UPDATE",
-                    shapeId: shape.id(),
-                    shapeData: shape.toObject(),
-                });
-            }
+        handleBuildRecord({
+            prevRecord: prevRecordRef.current,
+            nextRecord: createEvents("UPDATE", nodes),
         });
-
-        handleBuildRecord({ kind: "record", prevRecord, nextRecord });
 
         prevRecordRef.current = [];
     }, 500);
@@ -58,15 +49,7 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
         if (!nodes.length) return;
 
         if (prevRecordRef.current.length === 0) {
-            for (const node of nodes) {
-                if (node.id()) {
-                    prevRecordRef.current.push({
-                        type: "UPDATE",
-                        shapeId: node.id(),
-                        shapeData: node.toObject(),
-                    });
-                }
-            }
+            prevRecordRef.current = createEvents("UPDATE", nodes);
         }
 
         for (const node of nodes) {
@@ -122,47 +105,49 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
         return getNodes(tr, ar).filter((node) => validate.canClipboard(node));
     }, []);
 
-    const createShapes = useCallback((shapes: Array<Konva.Shape | Konva.Group>) => {
+    const createShapes = useCallback((cpEvents: Array<ShapeEvent>) => {
         const stage = stageRef.current;
-        if (!stage || !shapes.length) return [];
-        const layer = getLayer(stage, "Content");
+        if (!stage || !cpEvents.length) return [];
         const tr = getOverlayNode(stage, "TR");
         const ar = getOverlayNode(stage, "AR");
 
-        const newShapes: Array<Konva.Shape | Konva.Group> = [];
-        shapes.forEach((shape) => {
-            const newShape = shape.clone();
+        const events: Array<ShapeEvent> = [];
+        const shapes: Array<Konva.Shape | Konva.Group> = [];
 
-            newShape.setAttrs({
+        for (const event of cpEvents) {
+            const shape = createShape({ stage, event });
+            if (!shape) continue;
+
+            shape.setAttrs({
                 x: shape.x() + 20,
                 y: shape.y() + 20,
                 id: uuid(),
             });
 
-            if (newShape instanceof Konva.Group) {
+            if (shape instanceof Konva.Group) {
                 const childId: Array<string> = [];
 
-                newShape.children.forEach((child) => {
+                shape.children.forEach((child) => {
                     child.setAttrs({ id: uuid() });
                     childId.push(child.id());
                 });
 
-                newShape.setAttrs({ childId });
+                shape.setAttrs({ childId });
             }
 
-            layer.add(newShape);
-            newShapes.push(newShape);
+            events.push(createEvent("CREATE", shape));
+            shapes.push(shape);
 
-            throttleSyncShape({ type: "CREATE", shape: newShape });
-        });
-
-        handleBuildRecord({ kind: "action", type: "CREATE", shapes: newShapes });
-
-        if (selectedToolRef.current === "select") {
-            setTransformer(tr, ar, newShapes, setSelectedNode);
+            throttleSyncShape({ type: "CREATE", shape });
         }
 
-        return newShapes;
+        handleBuildRecord({ type: "CREATE", shapes });
+
+        if (selectedToolRef.current === "select") {
+            setTransformer(tr, ar, shapes, setSelectedNode);
+        }
+
+        return events;
     }, []);
 
     const deleteShapes = useCallback((shapes: Array<Konva.Shape | Konva.Group>) => {
@@ -172,7 +157,7 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
         const tr = getOverlayNode(stage, "TR");
         const ar = getOverlayNode(stage, "AR");
 
-        handleBuildRecord({ kind: "action", type: "DELETE", shapes: shapes });
+        handleBuildRecord({ type: "DELETE", shapes });
 
         shapes.forEach((shape) => {
             shape.destroy();
@@ -184,31 +169,31 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
     }, []);
 
     const handleCopy = useCallback(() => {
-        copiedShapesRef.current = getSelectedShapes();
+        copiedEventsRef.current = createEvents("CREATE", getSelectedShapes());
     }, []);
 
     const handleCut = useCallback(() => {
         const selectedShapes = getSelectedShapes();
         if (!selectedShapes.length) return;
 
-        copiedShapesRef.current = selectedShapes;
+        copiedEventsRef.current = createEvents("CREATE", selectedShapes);
         deleteShapes(selectedShapes);
     }, []);
 
     const handlePaste = useCallback(() => {
-        const copiedShapes = copiedShapesRef.current;
-        if (!copiedShapes?.length) return;
+        const copiedEvents = copiedEventsRef.current;
+        if (!copiedEvents?.length) return;
 
-        const pastedShapes = createShapes(copiedShapes);
-        copiedShapesRef.current = pastedShapes;
+        const pastedEvents = createShapes(copiedEvents);
+        copiedEventsRef.current = pastedEvents;
     }, []);
 
     const handleDuplicate = useCallback(() => {
-        const selectedShapes = getSelectedShapes();
+        const selectedShapes = createEvents("CREATE", getSelectedShapes());
         if (!selectedShapes.length) return;
 
-        const duplicatedShapes = createShapes(selectedShapes);
-        copiedShapesRef.current = duplicatedShapes;
+        const duplicatedEvents = createShapes(selectedShapes);
+        copiedEventsRef.current = duplicatedEvents;
     }, []);
 
     const handleDelete = useCallback(() => {
@@ -279,7 +264,7 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
                     });
 
                     throttleSyncShape({ type: "CREATE", shape });
-                    handleBuildRecord({ kind: "action", type: "CREATE", shapes: [shape] });
+                    handleBuildRecord({ type: "CREATE", shapes: [shape] });
 
                     setTransformer(tr, ar, [shape], setSelectedNode);
                     cleanup();

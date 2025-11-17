@@ -2,12 +2,11 @@ import { useCallback, useRef } from "react";
 import type { Connector } from "@/constants/konva";
 import type { BuildRecord, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
-import { Table } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { renderShape } from "@/utils/canvas";
 import { syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import { getOverlayNode, getReverseType, setTransformer } from "@/utils/utils";
+import { createEvent, getOverlayNode, getReverseType, setTransformer } from "@/utils/utils";
 
 export type RecordEntry = {
     event: Array<ShapeEvent>;
@@ -32,20 +31,10 @@ export function useRecordActions({ roomRef, stageRef, connectorRef, selectedTool
         let event: Array<ShapeEvent> = [];
         let inverseEvent: Array<ShapeEvent> = [];
 
-        if (prop.kind === "action") {
+        if ("type" in prop) {
             for (const shape of prop.shapes) {
-                event.push({
-                    type: prop.type,
-                    shapeId: shape.id(),
-                    shapeData: shape.toObject(),
-                    ...(prop.type === "CREATE" && shape instanceof Table ? { childData: shape.toChildren() } : {}),
-                });
-                inverseEvent.push({
-                    type: getReverseType(prop.type),
-                    shapeId: shape.id(),
-                    shapeData: shape.toObject(),
-                    ...(getReverseType(prop.type) === "CREATE" && shape instanceof Table ? { childData: shape.toChildren() } : {}),
-                });
+                event.push(createEvent(prop.type, shape, prop.delete));
+                inverseEvent.push(createEvent(getReverseType(prop.type), shape, prop.delete));
             }
         } else {
             event = prop.nextRecord;

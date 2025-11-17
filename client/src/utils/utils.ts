@@ -1,9 +1,10 @@
 import { clsx } from "clsx";
 import Konva from "konva";
 import { twMerge } from "tailwind-merge";
-import type { Anchor, ConnectionPoint, Transformer } from "@/constants/konva";
-import type { Action } from "@/types";
 import type { ClassValue } from "clsx";
+import type { Action, ShapeEvent } from "@/types";
+import type { Anchor, ConnectionPoint, Transformer } from "@/constants/konva";
+import { Table } from "@/constants/konva";
 import { Shape } from "@/constants/config";
 
 export const getRandomName = () => {
@@ -215,6 +216,32 @@ export const updateTransformer = (
     if (shouldUpdateTr) {
         setTransformer(tr, ar, nodes, setSelectedNode);
     }
+};
+
+export const createEvent = (type: Action, shape: Konva.Shape | Konva.Group, attrs?: Array<string>): ShapeEvent => {
+    const shapeId = shape.id();
+    const shapeData = shape.toObject();
+    attrs?.forEach((attr) => {
+        delete shapeData.attrs[attr];
+    });
+
+    return {
+        type,
+        shapeId,
+        shapeData,
+        ...(type === "CREATE" && shape instanceof Table ? { childData: shape.toChildren() } : {}),
+    };
+};
+
+export const createEvents = (type: Action, shapes: Array<Konva.Shape | Konva.Group>, attrs?: Array<string>): Array<ShapeEvent> => {
+    const events = [];
+
+    for (const shape of shapes) {
+        if (!shape.id()) continue;
+        events.push(createEvent(type, shape, attrs));
+    }
+
+    return events;
 };
 
 export const getReverseType = (type: Action): Action => {

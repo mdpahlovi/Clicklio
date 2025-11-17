@@ -5,7 +5,6 @@ import type { Anchor, Connector, SnapLine, Transformer } from "@/constants/konva
 import type { SnapHelper } from "@/constants/snap-helper";
 import type { BuildEvent, ShapeEvent, Tool } from "@/types";
 import { NoConnection } from "@/constants/config";
-import { Table } from "@/constants/konva";
 import { ThrottleHelper } from "@/constants/throttle-helper";
 import { useRecordActions } from "@/hooks/useRecordActions";
 import { useSessionActions } from "@/hooks/useSessionActions";
@@ -35,7 +34,7 @@ import {
 import { handleKeyDown } from "@/utils/key-event";
 import { syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import { getLayer, getOverlayNode, getTNode, setTransformer } from "@/utils/utils";
+import { createEvent, getLayer, getOverlayNode, getTNode, setTransformer } from "@/utils/utils";
 
 type TCanvasMouseMove = {
     e: Konva.KonvaEventObject<PointerEvent>;
@@ -109,8 +108,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
     useEffect(() => {
         throttleHelperRef.current = new ThrottleHelper((event: ShapeEvent) => {
-            delete event.shapeData.attrs.listening;
-
             syncDbShape({ event });
 
             const room = roomRef.current;
@@ -124,16 +121,9 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         };
     }, []);
 
-    const throttleSyncShape = useCallback(({ type, shape }: BuildEvent) => {
+    const throttleSyncShape = useCallback(({ type, shape, delete: attrs }: BuildEvent) => {
         if (shape.id()) {
-            const event = {
-                type,
-                shapeId: shape.id(),
-                shapeData: shape.toObject(),
-                ...(type === "CREATE" && shape instanceof Table ? { childData: shape.toChildren() } : {}),
-            };
-
-            throttleHelperRef.current?.execute(event);
+            throttleHelperRef.current?.execute(createEvent(type, shape, attrs));
         }
     }, []);
 
