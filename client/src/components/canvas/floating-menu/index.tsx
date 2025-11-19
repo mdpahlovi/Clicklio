@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Actions from "@/components/canvas/floating-menu/Actions";
 import Colors from "@/components/canvas/floating-menu/Colors";
 import Properties from "@/components/canvas/floating-menu/Properties";
+import Table from "@/components/canvas/floating-menu/Table";
 import Text from "@/components/canvas/floating-menu/Text";
 import { NavigationMenu, NavigationMenuList } from "@/components/ui/navigation-menu";
 import { floatingMenu } from "@/constants/config";
@@ -82,6 +83,13 @@ export default function FloatingMenu() {
                         currentObject={currentObject}
                         handleEdit={handleEdit}
                         fields={floatingMenu[currentObject.type]!.get("stroke") || new Set()}
+                    />
+                ) : null}
+                {floatingMenu[currentObject.type]?.has("table") ? (
+                    <Table
+                        currentObject={currentObject}
+                        handleEdit={handleEdit}
+                        fields={floatingMenu[currentObject.type]!.get("table") || new Set()}
                     />
                 ) : null}
                 {floatingMenu[currentObject.type]?.has("properties") ? (

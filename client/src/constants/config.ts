@@ -156,7 +156,10 @@ export const floatingMenu: { [key in string]?: Map<string, Set<string>> } = {
         ["stroke", new Set(["stroke"])],
         ["properties", new Set(["opacity"])],
     ]),
-    [Shape.Table]: new Map([]),
+    [Shape.Table]: new Map([
+        ["table", new Set(["rows", "columns"])],
+        ["properties", new Set(["opacity"])],
+    ]),
     [Shape.Image]: new Map([
         ["stroke", new Set(["stroke", "strokeWidth", "strokeStyle"])],
         ["properties", new Set(["cornerRadius", "opacity"])],
@@ -166,3 +169,14 @@ export const floatingMenu: { [key in string]?: Map<string, Set<string>> } = {
         ["properties", new Set(["cornerRadius", "opacity"])],
     ]),
 };
+
+export const supportAttrs = Object.entries(floatingMenu).reduce(
+    (acc, [shape, menuMap]) => {
+        if (!menuMap) return acc;
+
+        acc[shape] = new Set(Array.from(menuMap.values()).flatMap((set) => Array.from(set)));
+
+        return acc;
+    },
+    {} as { [key in string]: Set<string> }
+);

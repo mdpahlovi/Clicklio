@@ -41,18 +41,18 @@ export default function BottomTooler() {
                 </Tooltip>
             </BottomToolbarSheet>
             <BottomToolbarSheet className="right-4">
-                <Tooltip content="Zoom In" side="top">
+                <Tooltip content="Zoom Out" side="top">
                     <Button
                         variant="ghost"
                         size="icon"
                         onClick={() => {
                             if (stageRef.current) {
-                                setCanvasZoom(stageRef.current, "zoomIn");
+                                setCanvasZoom(stageRef.current, "zoomOut");
                             }
                         }}
-                        disabled={zoom === 1000}
+                        disabled={zoom === 10}
                     >
-                        <PlusIcon />
+                        <MinusIcon />
                     </Button>
                 </Tooltip>
                 <ButtonGroupSeparator />
@@ -70,18 +70,18 @@ export default function BottomTooler() {
                     </Button>
                 </Tooltip>
                 <ButtonGroupSeparator />
-                <Tooltip content="Zoom Out" side="top">
+                <Tooltip content="Zoom In" side="top">
                     <Button
                         variant="ghost"
                         size="icon"
                         onClick={() => {
                             if (stageRef.current) {
-                                setCanvasZoom(stageRef.current, "zoomOut");
+                                setCanvasZoom(stageRef.current, "zoomIn");
                             }
                         }}
-                        disabled={zoom === 10}
+                        disabled={zoom === 1000}
                     >
-                        <MinusIcon />
+                        <PlusIcon />
                     </Button>
                 </Tooltip>
             </BottomToolbarSheet>

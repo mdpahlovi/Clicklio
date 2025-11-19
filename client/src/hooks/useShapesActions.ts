@@ -3,9 +3,9 @@ import React, { useCallback, useRef } from "react";
 import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
-import type { Connector, Text } from "@/constants/konva";
+import type { Connector } from "@/constants/konva";
 import type { BuildEvent, BuildRecord, CurrentObject, ShapeEvent, Tool } from "@/types";
-import { validate } from "@/constants/config";
+import { supportAttrs, validate } from "@/constants/config";
 import { Image } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { createShape } from "@/utils/canvas";
@@ -53,38 +53,44 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
         }
 
         for (const node of nodes) {
-            if (node instanceof Konva.Group) continue;
+            if (!supportAttrs[node.className].has(attr)) continue;
 
             switch (attr) {
                 case "fontSize":
-                    (node as Text).fontSize(Number(value));
+                    node.setAttrs({ fontSize: Number(value) });
                     break;
                 case "fontFamily":
-                    (node as Text).fontFamily(value);
+                    node.setAttrs({ fontFamily: value });
                     break;
                 case "fill":
-                    node.fill(value);
+                    node.setAttrs({ fill: value });
                     break;
                 case "stroke":
-                    node.stroke(value);
+                    node.setAttrs({ stroke: value });
                     break;
                 case "strokeWidth":
-                    node.strokeWidth(Number(value));
+                    node.setAttrs({ strokeWidth: Number(value) });
                     break;
                 case "strokeStyle":
                     if (value === "solid") {
-                        node.dash([]);
+                        node.setAttrs({ dash: [] });
                     } else if (value === "dashed") {
-                        node.dash([8, 4]);
+                        node.setAttrs({ dash: [8, 4] });
                     } else if (value === "dotted") {
-                        node.dash([2, 2]);
+                        node.setAttrs({ dash: [2, 2] });
                     }
                     break;
+                case "rows":
+                    node.setAttrs({ rows: Number(value) });
+                    break;
+                case "columns":
+                    node.setAttrs({ columns: Number(value) });
+                    break;
                 case "cornerRadius":
-                    node.setAttr("cornerRadius", Number(value));
+                    node.setAttrs({ cornerRadius: Number(value) });
                     break;
                 case "opacity":
-                    node.opacity(Number(value));
+                    node.setAttrs({ opacity: Number(value) });
                     break;
                 default:
                     continue;

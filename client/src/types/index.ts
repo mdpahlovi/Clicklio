@@ -18,6 +18,8 @@ export type CurrentObject = {
     stroke: string;
     strokeWidth: string;
     strokeStyle: string;
+    rows: string;
+    columns: string;
     cornerRadius: string;
     maxCornerRadius: string;
     opacity: string;

@@ -26,8 +26,8 @@ export class Table extends Konva.Group {
     }
 
     createTable() {
-        const rows = this.rows() || 2;
-        const columns = this.columns() || 2;
+        const rows = 3;
+        const columns = 2;
         const cellWidth = this.width() / columns;
         const cellHeight = this.height() / rows;
 
@@ -76,18 +76,10 @@ export class Table extends Konva.Group {
     }
 
     updateTable() {
-        const rows = this.rows() || 2;
-        const columns = this.columns() || 2;
+        const rows = 3;
+        const columns = 2;
         const cellWidth = this.width() / columns;
         const cellHeight = this.height() / rows;
-
-        if (this.children.length !== rows * columns) {
-            this.destroyChildren();
-            this.childId([]);
-
-            this.createTable();
-            return;
-        }
 
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < columns; j++) {
@@ -119,6 +111,6 @@ export class Table extends Konva.Group {
 Table.prototype.className = Shape.Table;
 _registerNode(Table);
 
-Factory.addGetterSetter(Table, "rows", 3);
-Factory.addGetterSetter(Table, "columns", 2);
+Factory.addGetterSetter(Table, "rows", 0);
+Factory.addGetterSetter(Table, "columns", 0);
 Factory.addGetterSetter(Table, "childId", []);
