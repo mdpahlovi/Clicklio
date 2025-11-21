@@ -100,7 +100,7 @@ export class Line extends Konva.Line {
         }
     }
     getConnection() {
-        return this._connection || null;
+        return this._connection;
     }
 
     declare arrow: GetSet<boolean, this>;

@@ -1,5 +1,6 @@
 import Konva from "konva";
 import { _registerNode } from "konva/lib/Global";
+import { validate } from "@/constants/config";
 
 const ANCHORS_NAMES = ["left", "right", "top", "bottom"] as const;
 
@@ -110,14 +111,20 @@ export class ConnectionPoint extends Konva.Group {
             });
         });
     }
-    getConnectionShape() {
-        if (this._shape && this._activeAnchor) {
-            return {
-                shapeId: this._shape.id(),
-                side: this._activeAnchor,
-            };
-        } else {
-            return null;
+    detectConnection(shape: Konva.Shape | Konva.Group, ends: "source" | "target") {
+        if (!this._shape || !this._activeAnchor || !validate.isLine(shape)) return;
+
+        switch (ends) {
+            case "source":
+                return {
+                    source: { shapeId: this._shape.id(), side: this._activeAnchor },
+                    target: null,
+                };
+            case "target":
+                return {
+                    source: shape.getConnection()?.source || null,
+                    target: { shapeId: this._shape.id(), side: this._activeAnchor },
+                };
         }
     }
 }

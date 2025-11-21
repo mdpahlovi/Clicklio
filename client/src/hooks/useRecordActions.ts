@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react";
-import type { Connector } from "@/constants/konva";
+import type { Connection } from "@/constants/konva";
 import type { BuildRecord, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
@@ -17,11 +17,11 @@ export type RecordEntry = {
 type RecordActionsProps = {
     roomRef: React.RefObject<string | null>;
     stageRef: React.RefObject<Konva.Stage | null>;
-    connectorRef: React.RefObject<Connector | null>;
+    connectionRef: React.RefObject<Connection | null>;
     selectedToolRef: React.RefObject<Tool>;
 };
 
-export function useRecordActions({ roomRef, stageRef, connectorRef, selectedToolRef }: RecordActionsProps) {
+export function useRecordActions({ roomRef, stageRef, connectionRef, selectedToolRef }: RecordActionsProps) {
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
     const recordRef = useRef<Array<RecordEntry>>([]);
@@ -37,8 +37,8 @@ export function useRecordActions({ roomRef, stageRef, connectorRef, selectedTool
                 inverseEvent.push(createEvent(getReverseType(prop.type), shape, prop.delete));
             }
         } else {
-            event = prop.nextRecord;
-            inverseEvent = prop.prevRecord;
+            event = prop.nextEvents;
+            inverseEvent = prop.prevEvents;
         }
 
         if (event.length && inverseEvent.length && event.length === inverseEvent.length) {
@@ -87,8 +87,8 @@ export function useRecordActions({ roomRef, stageRef, connectorRef, selectedTool
 
     const applyRecordAction = useCallback((action: "undo" | "redo") => {
         const stage = stageRef.current;
-        const connector = connectorRef.current;
-        if (!stage || !connector) return;
+        const connection = connectionRef.current;
+        if (!stage || !connection) return;
         const tr = getOverlayNode(stage, "TR");
         const ar = getOverlayNode(stage, "AR");
 
@@ -100,7 +100,7 @@ export function useRecordActions({ roomRef, stageRef, connectorRef, selectedTool
 
         for (const event of recordEvent) {
             syncDbShape({ event });
-            renderShape({ stage, connector, event, nodes });
+            renderShape({ stage, connection, event, nodes });
 
             const room = roomRef.current;
             if (socket.connected && room) {

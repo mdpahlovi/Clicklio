@@ -106,7 +106,7 @@ export class SnapHelper {
     }
 
     detectConnection(node: Konva.Node) {
-        if (!validate.isLine(node)) return null;
+        if (!validate.isLine(node)) return;
 
         const points = node.points();
         const lineSource = {
@@ -118,35 +118,33 @@ export class SnapHelper {
             y: points[points.length - 1] + node.y(),
         };
 
-        let sourceConnection: PortEnds | undefined = undefined;
-        let targetConnection: PortEnds | undefined = undefined;
+        let source: PortEnds | null = null;
+        let target: PortEnds | null = null;
 
         for (const [key, ports] of this.portPoints) {
             const [x, y] = key.split("_").map(Number);
 
-            if (!sourceConnection) {
+            if (!source) {
                 const sourceDistance = Math.hypot(lineSource.x - x, lineSource.y - y);
                 if (sourceDistance <= this.snapTolerance && ports.length > 0) {
-                    sourceConnection = ports[0];
+                    source = ports[0];
                 }
             }
 
-            if (!targetConnection) {
+            if (!target) {
                 const targetDistance = Math.hypot(lineTarget.x - x, lineTarget.y - y);
                 if (targetDistance <= this.snapTolerance && ports.length > 0) {
-                    targetConnection = ports[0];
+                    target = ports[0];
                 }
             }
 
-            if (sourceConnection && targetConnection) {
+            if (source && target) {
                 break;
             }
         }
 
-        if (sourceConnection || targetConnection) {
-            return { source: sourceConnection, target: targetConnection };
-        } else {
-            return null;
+        if (source || target) {
+            return { source, target };
         }
     }
 }

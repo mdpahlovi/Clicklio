@@ -5,7 +5,7 @@ import type { PortEnds } from "@/constants/snap-helper/types";
 export class Anchor extends Konva.Group {
     _line?: Konva.Line;
     _movingAnchorName?: "source" | "target";
-    _connection?: { source?: PortEnds; target?: PortEnds };
+    _connection?: { source: PortEnds | null; target: PortEnds | null };
 
     constructor(config?: Konva.GroupConfig) {
         super(config);
@@ -159,7 +159,7 @@ export class Anchor extends Konva.Group {
         });
     }
 
-    setConnection(connection: { source?: PortEnds; target?: PortEnds } | null) {
+    setConnection(connection?: { source: PortEnds | null; target: PortEnds | null }) {
         if (connection) {
             this._connection = connection;
             this.children.forEach((anchor) => {
@@ -181,13 +181,7 @@ export class Anchor extends Konva.Group {
     }
 
     getConnection() {
-        const connection = this._connection;
-
-        if (connection) {
-            return connection;
-        } else {
-            return null;
-        }
+        return this._connection;
     }
 }
 

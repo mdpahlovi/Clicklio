@@ -215,12 +215,11 @@ export const updateTransformer = (
     }
 };
 
-export const createEvent = (type: Action, shape: Konva.Shape | Konva.Group, attrs?: Array<string>): ShapeEvent => {
+export const createEvent = (type: Action, shape: Konva.Shape | Konva.Group): ShapeEvent => {
     const shapeId = shape.id();
     const shapeData = shape.toObject();
-    attrs?.forEach((attr) => {
-        delete shapeData.attrs[attr];
-    });
+
+    delete shapeData.attrs["listening"];
 
     return {
         type,
@@ -230,12 +229,12 @@ export const createEvent = (type: Action, shape: Konva.Shape | Konva.Group, attr
     };
 };
 
-export const createEvents = (type: Action, shapes: Array<Konva.Shape | Konva.Group>, attrs?: Array<string>): Array<ShapeEvent> => {
+export const createEvents = (type: Action, shapes: Array<Konva.Shape | Konva.Group>): Array<ShapeEvent> => {
     const events = [];
 
     for (const shape of shapes) {
         if (!shape.id()) continue;
-        events.push(createEvent(type, shape, attrs));
+        events.push(createEvent(type, shape));
     }
 
     return events;

@@ -42,7 +42,7 @@ export default function HomePage() {
     const deleteUser = useUserStore((state) => state.deleteUser);
     const resetUser = useUserStore((state) => state.resetUser);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
-    const { roomRef, stageRef, connectorRef, startSession } = useCanvas();
+    const { roomRef, stageRef, connectionRef, startSession } = useCanvas();
 
     useEffect(() => {
         const renderCurrData = async () => {
@@ -54,8 +54,8 @@ export default function HomePage() {
 
             const connections = await getAllConnection();
             for (const event of buildConnectionEvent(connections)) {
-                const connector = connectorRef.current;
-                if (connector) renderConnection({ connector, event });
+                const connection = connectionRef.current;
+                if (connection) renderConnection({ connection, event });
             }
         };
 
@@ -74,10 +74,10 @@ export default function HomePage() {
                         }
                     }
                     for (const event of buildConnectionEvent(response.data.connections)) {
-                        const connector = connectorRef.current;
-                        if (connector) {
+                        const connection = connectionRef.current;
+                        if (connection) {
                             syncDbConnection({ event });
-                            renderConnection({ connector, event });
+                            renderConnection({ connection, event });
                         }
                     }
                     roomRef.current = room;
@@ -98,25 +98,25 @@ export default function HomePage() {
 
         socket.on("create:event", ({ event }: { event: ShapeEvent }) => {
             const stage = stageRef.current;
-            const connector = connectorRef.current;
-            if (!stage || !connector) return;
+            const connection = connectionRef.current;
+            if (!stage || !connection) return;
             const tr = getOverlayNode(stage, "TR");
             const ar = getOverlayNode(stage, "AR");
 
             const nodes: Array<Konva.Shape | Konva.Group> = [];
 
             syncDbShape({ event });
-            renderShape({ stage, connector, event, nodes });
+            renderShape({ stage, connection, event, nodes });
 
             updateTransformer(tr, ar, nodes[0], setSelectedNode);
         });
 
         socket.on("create:connection", ({ event }: { event: ConnectionEvent }) => {
-            const connector = connectorRef.current;
-            if (!connector) return;
+            const connection = connectionRef.current;
+            if (!connection) return;
 
             syncDbConnection({ event });
-            renderConnection({ connector, event });
+            renderConnection({ connection, event });
         });
 
         return () => {

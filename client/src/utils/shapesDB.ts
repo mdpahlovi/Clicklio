@@ -159,8 +159,3 @@ export async function resetDatabase() {
     await db.clear("shapes");
     await db.clear("connections");
 }
-
-export async function delAllConnection() {
-    if (typeof window === "undefined") return;
-    return (await getDB()).clear("connections");
-}

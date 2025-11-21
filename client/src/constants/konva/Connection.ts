@@ -9,7 +9,7 @@ type ShapeConnection = {
     connections: Set<string>;
 };
 
-export class Connector {
+export class Connection {
     _stage: Konva.Stage;
     _lineConnections: Map<string, Line> = new Map();
     _shapeConnections: Map<string, ShapeConnection> = new Map();
@@ -31,18 +31,10 @@ export class Connector {
         return line;
     }
 
-    createConnection(line: Konva.Shape | Konva.Group, ports: { source?: PortEnds | null; target?: PortEnds | null }, sync: boolean = true) {
+    createConnection(line: Konva.Shape | Konva.Group, ports?: { source: PortEnds | null; target: PortEnds | null }, sync: boolean = true) {
         const layer = getLayer(this._stage, "Content");
 
-        if (!validate.isLine(line)) return;
-
-        let connection = line.getConnection();
-        if (!connection) {
-            connection = {
-                source: null,
-                target: null,
-            };
-        }
+        if (!validate.isLine(line) || !ports) return;
 
         this._lineConnections.set(line.id(), line);
 
@@ -59,11 +51,9 @@ export class Connector {
                 this.setShapeEventListener(shape);
             }
             shapeConnection.connections.add(line.id());
-
-            connection[ends] = data;
         }
 
-        line.setConnection(connection);
+        line.setConnection(ports);
 
         this.updatePosition(line.id());
 
@@ -127,16 +117,16 @@ export class Connector {
 
         const points = line.points();
 
-        const sourcePoint = this.getConnectionPoint(line, { x: points[0], y: points[1] }, connection.source);
-        const targetPoint = this.getConnectionPoint(line, { x: points[2], y: points[3] }, connection.target);
+        const sourcePoint = this.getPortPoint(line, { x: points[0], y: points[1] }, connection.source);
+        const targetPoint = this.getPortPoint(line, { x: points[2], y: points[3] }, connection.target);
 
         line.points([sourcePoint.x, sourcePoint.y, targetPoint.x, targetPoint.y]);
     }
 
-    private getConnectionPoint(line: Line, fallbackPos: { x: number; y: number }, connection?: PortEnds | null) {
-        if (!connection) return fallbackPos;
+    private getPortPoint(line: Line, fallbackPos: { x: number; y: number }, port?: PortEnds | null) {
+        if (!port) return fallbackPos;
 
-        const shape = this._shapeConnections.get(connection.shapeId)?.shape;
+        const shape = this._shapeConnections.get(port.shapeId)?.shape;
         if (!shape) return fallbackPos;
 
         const point = { x: 0, y: 0 };
@@ -144,7 +134,7 @@ export class Connector {
         const height = shape.height();
         const triangle = shape.className === "Triangle";
 
-        switch (connection.side) {
+        switch (port.side) {
             case "left":
                 point.x = shape.x();
                 point.y = shape.y() + height / (!triangle ? 2 : 1);
@@ -166,7 +156,7 @@ export class Connector {
         return {
             x: point.x - line.x(),
             y: point.y - line.y(),
-            side: connection.side,
+            side: port.side,
         };
     }
 

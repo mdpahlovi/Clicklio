@@ -1,9 +1,10 @@
 import Konva from "konva";
-import React, { useCallback, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
-import type { Connector } from "@/constants/konva";
+import type React from "react";
+import type { Connection } from "@/constants/konva";
 import type { BuildEvent, BuildRecord, CurrentObject, ShapeEvent, Tool } from "@/types";
 import { supportAttrs, validate } from "@/constants/config";
 import { Image } from "@/constants/konva";
@@ -13,7 +14,7 @@ import { createEvent, createEvents, getCanvasNodes, getLayer, getNodes, getOverl
 
 type ShapesActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
-    connectorRef: React.RefObject<Connector | null>;
+    connectionRef: React.RefObject<Connection | null>;
     selectedToolRef: React.RefObject<Tool>;
     throttleSyncShape: (prop: BuildEvent) => void;
     handleBuildRecord: (prop: BuildRecord) => void;
@@ -21,22 +22,22 @@ type ShapesActionsProps = {
 
 export type EditProps = { attr: keyof CurrentObject; value: string };
 
-export function useShapesActions({ stageRef, connectorRef, selectedToolRef, throttleSyncShape, handleBuildRecord }: ShapesActionsProps) {
+export function useShapesActions({ stageRef, connectionRef, selectedToolRef, throttleSyncShape, handleBuildRecord }: ShapesActionsProps) {
     const setTool = useCanvasStore((state) => state.setTool);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
-    const copiedEventsRef = React.useRef<Array<ShapeEvent> | null>(null);
-    const prevRecordRef = useRef<Array<ShapeEvent>>([]);
+    const copiedEventsRef = useRef<Array<ShapeEvent>>([]);
+    const prevEventsRef = useRef<Array<ShapeEvent>>([]);
 
     const debouncedBuildRecord = useDebouncedCallback((nodes: Array<Konva.Shape | Konva.Group>) => {
-        if (!prevRecordRef.current.length) return;
+        if (!prevEventsRef.current.length) return;
 
         handleBuildRecord({
-            prevRecord: prevRecordRef.current,
-            nextRecord: createEvents("UPDATE", nodes),
+            prevEvents: prevEventsRef.current,
+            nextEvents: createEvents("UPDATE", nodes),
         });
 
-        prevRecordRef.current = [];
+        prevEventsRef.current = [];
     }, 500);
 
     const handleEdit = useCallback(({ attr, value }: EditProps) => {
@@ -48,8 +49,8 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
         const nodes = getNodes(tr, ar);
         if (!nodes.length) return;
 
-        if (prevRecordRef.current.length === 0) {
-            prevRecordRef.current = createEvents("UPDATE", nodes);
+        if (prevEventsRef.current.length === 0) {
+            prevEventsRef.current = createEvents("UPDATE", nodes);
         }
 
         for (const node of nodes) {
@@ -111,16 +112,17 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
         return getNodes(tr, ar).filter((node) => validate.canClipboard(node));
     }, []);
 
-    const createShapes = useCallback((cpEvents: Array<ShapeEvent>) => {
+    const createShapes = useCallback((events: Array<ShapeEvent>) => {
         const stage = stageRef.current;
-        if (!stage || !cpEvents.length) return [];
+        if (!stage || !events.length) return [];
         const tr = getOverlayNode(stage, "TR");
         const ar = getOverlayNode(stage, "AR");
 
-        const events: Array<ShapeEvent> = [];
         const shapes: Array<Konva.Shape | Konva.Group> = [];
+        const prevEvents: Array<ShapeEvent> = [];
+        const nextEvents: Array<ShapeEvent> = [];
 
-        for (const event of cpEvents) {
+        for (const event of events) {
             const shape = createShape({ stage, event });
             if (!shape) continue;
 
@@ -141,13 +143,14 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
                 shape.setAttrs({ childId });
             }
 
-            events.push(createEvent("CREATE", shape));
             shapes.push(shape);
+            prevEvents.push(createEvent("DELETE", shape));
+            nextEvents.push(createEvent("CREATE", shape));
 
             throttleSyncShape({ type: "CREATE", shape });
         }
 
-        handleBuildRecord({ type: "CREATE", shapes });
+        handleBuildRecord({ prevEvents, nextEvents });
 
         if (selectedToolRef.current === "select") {
             setTransformer(tr, ar, shapes, setSelectedNode);
@@ -158,18 +161,24 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
 
     const deleteShapes = useCallback((shapes: Array<Konva.Shape | Konva.Group>) => {
         const stage = stageRef.current;
-        const connector = connectorRef.current;
-        if (!stage || !connector || !shapes.length) return;
+        const connection = connectionRef.current;
+        if (!stage || !connection || !shapes.length) return;
         const tr = getOverlayNode(stage, "TR");
         const ar = getOverlayNode(stage, "AR");
 
-        handleBuildRecord({ type: "DELETE", shapes });
+        const prevEvents: Array<ShapeEvent> = [];
+        const nextEvents: Array<ShapeEvent> = [];
 
         shapes.forEach((shape) => {
+            prevEvents.push(createEvent("CREATE", shape));
+            nextEvents.push(createEvent("DELETE", shape));
+
             shape.destroy();
-            connector.destroy(shape);
+            connection.destroy(shape);
             throttleSyncShape({ type: "DELETE", shape });
         });
+
+        handleBuildRecord({ prevEvents, nextEvents });
 
         setTransformer(tr, ar, [], setSelectedNode);
     }, []);
@@ -188,7 +197,7 @@ export function useShapesActions({ stageRef, connectorRef, selectedToolRef, thro
 
     const handlePaste = useCallback(() => {
         const copiedEvents = copiedEventsRef.current;
-        if (!copiedEvents?.length) return;
+        if (!copiedEvents.length) return;
 
         const pastedEvents = createShapes(copiedEvents);
         copiedEventsRef.current = pastedEvents;
