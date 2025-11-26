@@ -1,26 +1,17 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "react-toastify";
-import * as yup from "yup";
+import * as z from "zod";
 import { authClient } from "@/utils/auth";
 import { Button } from "@/components/ui/button";
 
-const searchSchema = yup.object().shape({
-    user: yup.string().email().required(),
-    type: yup.string().required().oneOf(["signup", "reset"]),
+const searchSchema = z.object({
+    user: z.email(),
+    type: z.enum(["signup", "reset"]),
 });
 
-type Search = yup.InferType<typeof searchSchema>;
-
 export const Route = createFileRoute("/__auth/verify-email")({
-    beforeLoad: ({ search }) => {
-        if (!searchSchema.isValidSync(search)) {
-            throw redirect({ to: "/signin" });
-        } else {
-            return search;
-        }
-    },
-    validateSearch: (search: Search) => search,
+    validateSearch: searchSchema,
     component: VerifyEmailPage,
 });
 

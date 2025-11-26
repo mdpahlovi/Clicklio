@@ -1,19 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "react-toastify";
-import * as yup from "yup";
+import * as z from "zod";
 import { useAppForm } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/utils/auth";
 
-const updateProfileSchema = yup.object().shape({
-    first_name: yup.string().required("Please provide your first name."),
-    last_name: yup.string().required("Please provide your last name."),
-    email: yup.string().email("Please provide a valid email address.").required("Please provide your email address."),
-    phone: yup.string().required("Please provide your phone number."),
-    image: yup.string().required("Please provide your photo."),
-    address: yup.string().required("Please provide your address."),
+const updateProfileSchema = z.object({
+    first_name: z.string().min(2, "Please provide your first name."),
+    last_name: z.string().min(2, "Please provide your last name."),
+    email: z.email("Please provide a valid email address."),
+    phone: z.string().min(2, "Please provide your phone number."),
+    image: z.string().min(2, "Please provide your photo."),
+    address: z.string().min(2, "Please provide your address."),
 });
 
 export const Route = createFileRoute("/__dashboard/setting")({
@@ -34,8 +34,7 @@ function RouteComponent() {
             address: user.address ? user.address : "",
         },
         validators: {
-            onChangeAsyncDebounceMs: 500,
-            onChangeAsync: updateProfileSchema,
+            onChange: updateProfileSchema,
         },
         onSubmit: async ({ value: { first_name, last_name, image, phone, address } }) => {
             await authClient.updateUser(

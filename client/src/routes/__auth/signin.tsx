@@ -1,19 +1,15 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useTransition } from "react";
 import { toast } from "react-toastify";
-import * as yup from "yup";
+import * as z from "zod";
 import { useAppForm } from "@/components/form";
 import { GoogleIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/utils/auth";
 
-const signinSchema = yup.object().shape({
-    email: yup.string().required("Please provide your email.").email("Please provide a valid email."),
-    password: yup
-        .string()
-        .required("Please provide your password.")
-        .min(8, "Password must be at least 8 characters.")
-        .max(40, "Password must not exceed 40 characters."),
+const signinSchema = z.object({
+    email: z.email("Please provide a valid email"),
+    password: z.string().min(8, "Password must be at least 8 characters").max(40, "Password must not exceed 40 characters"),
 });
 
 export const Route = createFileRoute("/__auth/signin")({
@@ -27,8 +23,7 @@ function SignInPage() {
     const form = useAppForm({
         defaultValues: { email: "", password: "" },
         validators: {
-            onChangeAsyncDebounceMs: 500,
-            onChangeAsync: signinSchema,
+            onChange: signinSchema,
         },
         onSubmit: async ({ value }) => {
             await authClient.signIn.email(value, {

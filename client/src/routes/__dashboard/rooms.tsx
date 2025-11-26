@@ -1,7 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "react-toastify";
-import * as yup from "yup";
+import * as z from "zod";
 import type { Room } from "@/types/room";
 import { useAppForm } from "@/components/form";
 import { PlusIcon } from "@/components/icons";
@@ -12,14 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import axios from "@/utils/axios";
 
-const createRoomSchema = yup.object().shape({
-    id: yup.string().default(""),
-    name: yup
-        .string()
-        .required("Please provide your room name.")
-        .min(3, "Room name must be at least 3 characters.")
-        .max(50, "Room name must not exceed 50 characters."),
-    description: yup.string().default(""),
+const createRoomSchema = z.object({
+    id: z.string(),
+    name: z.string().min(3, "Room name must be at least 3 characters").max(50, "Room name must not exceed 50 characters"),
+    description: z.string(),
 });
 
 type Response = {
@@ -46,8 +42,7 @@ function RoomsPage() {
     const form = useAppForm({
         defaultValues: { id: "", name: "", description: "" },
         validators: {
-            onChangeAsyncDebounceMs: 500,
-            onChangeAsync: createRoomSchema,
+            onChange: createRoomSchema,
         },
         onSubmit: async ({ value: { id, ...value } }) => {
             try {

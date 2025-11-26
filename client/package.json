@@ -38,7 +38,7 @@
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "idb": "^8.0.3",
-        "konva": "^10.0.8",
+        "konva": "^10.0.12",
         "lucide-react": "^0.553.0",
         "mediasoup-client": "^3.18.0",
         "nitro": "^3.0.1-alpha.0",
@@ -54,7 +54,7 @@
         "use-debounce": "^10.0.6",
         "uuid": "^13.0.0",
         "vite-tsconfig-paths": "^5.1.4",
-        "yup": "^1.7.1",
+        "zod": "^4.1.13",
         "zustand": "^5.0.8"
     },
     "devDependencies": {

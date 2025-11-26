@@ -1,11 +1,11 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "react-toastify";
-import * as yup from "yup";
+import * as z from "zod";
 import { authClient } from "@/utils/auth";
 import { useAppForm } from "@/components/form";
 
-const forgotPasswordSchema = yup.object().shape({
-    email: yup.string().required("Please provide your email.").email("Please provide a valid email."),
+const forgotPasswordSchema = z.object({
+    email: z.email("Please provide a valid email"),
 });
 
 export const Route = createFileRoute("/__auth/forgot-password")({
@@ -18,8 +18,7 @@ function ForgotPasswordPage() {
     const form = useAppForm({
         defaultValues: { email: "" },
         validators: {
-            onChangeAsyncDebounceMs: 500,
-            onChangeAsync: forgotPasswordSchema,
+            onChange: forgotPasswordSchema,
         },
         onSubmit: async ({ value }) => {
             await authClient.forgetPassword(

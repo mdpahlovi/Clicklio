@@ -1,19 +1,15 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "react-toastify";
-import * as yup from "yup";
+import * as z from "zod";
 import { useAppForm } from "@/components/form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/utils/auth";
 
-const signupSchema = yup.object().shape({
-    name: yup.string().required("Please provide your name"),
-    email: yup.string().required("Please provide your email").email("Please provide a valid email address."),
-    password: yup
-        .string()
-        .required("Please provide your password")
-        .min(8, "Password must be at least 8 characters")
-        .max(40, "Password must not exceed 40 characters"),
+const signupSchema = z.object({
+    name: z.string().min(2, "Please provide your name"),
+    email: z.email("Please provide a valid email address"),
+    password: z.string().min(8, "Password must be at least 8 characters").max(40, "Password must not exceed 40 characters"),
 });
 
 export const Route = createFileRoute("/__auth/signup")({
@@ -26,8 +22,7 @@ function SignUpPage() {
     const form = useAppForm({
         defaultValues: { name: "", email: "", password: "" },
         validators: {
-            onChangeAsyncDebounceMs: 500,
-            onChangeAsync: signupSchema,
+            onChange: signupSchema,
         },
         onSubmit: async ({ value }) => {
             await authClient.signUp.email(

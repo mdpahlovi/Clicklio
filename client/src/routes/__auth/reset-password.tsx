@@ -1,36 +1,25 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "react-toastify";
-import * as yup from "yup";
+import * as z from "zod";
 import { authClient } from "@/utils/auth";
 import { useAppForm } from "@/components/form";
 
-const searchSchema = yup.object().shape({
-    token: yup.string().required(),
+const searchSchema = z.object({
+    token: z.string().min(1),
 });
 
-const resetPasswordSchema = yup.object().shape({
-    password: yup
-        .string()
-        .required("Please provide your password.")
-        .min(8, "Password must be at least 8 characters")
-        .max(40, "Password must not exceed 40 characters"),
-    confirmPassword: yup
-        .string()
-        .required("Please provide your confirm password.")
-        .oneOf([yup.ref("password")], "Passwords do not match."),
-});
-
-type Search = yup.InferType<typeof searchSchema>;
+const resetPasswordSchema = z
+    .object({
+        password: z.string().min(8, "Password must be at least 8 characters").max(40, "Password must not exceed 40 characters"),
+        confirmPassword: z.string().min(1, "Please provide your confirm password"),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+        message: "Passwords do not match",
+        path: ["confirmPassword"],
+    });
 
 export const Route = createFileRoute("/__auth/reset-password")({
-    beforeLoad: ({ search }) => {
-        if (!searchSchema.isValidSync(search)) {
-            throw redirect({ to: "/signin" });
-        } else {
-            return search;
-        }
-    },
-    validateSearch: (search: Search) => search,
+    validateSearch: searchSchema,
     component: ResetPasswordPage,
 });
 
@@ -41,8 +30,7 @@ function ResetPasswordPage() {
     const form = useAppForm({
         defaultValues: { password: "", confirmPassword: "" },
         validators: {
-            onChangeAsyncDebounceMs: 500,
-            onChangeAsync: resetPasswordSchema,
+            onChange: resetPasswordSchema,
         },
         onSubmit: async ({ value }) => {
             await authClient.resetPassword(
