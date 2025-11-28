@@ -10,7 +10,7 @@ import { supportAttrs, validate } from "@/constants/config";
 import { Image } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { createShape } from "@/utils/canvas";
-import { createEvent, createEvents, getCanvasNodes, getLayer, getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
+import { createEvent, getCanvasNodes, getLayer, getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
 
 type ShapesActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
@@ -25,19 +25,10 @@ export type EditProps = { attr: keyof CurrentObject; value: string };
 export function useShapesActions({ stageRef, connectionRef, selectedToolRef, throttleSyncShape, handleBuildRecord }: ShapesActionsProps) {
     const setTool = useCanvasStore((state) => state.setTool);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
-
     const copiedEventsRef = useRef<Array<ShapeEvent>>([]);
-    const prevEventsRef = useRef<Array<ShapeEvent>>([]);
 
-    const debouncedBuildRecord = useDebouncedCallback((nodes: Array<Konva.Shape | Konva.Group>) => {
-        if (!prevEventsRef.current.length) return;
-
-        handleBuildRecord({
-            prevEvents: prevEventsRef.current,
-            nextEvents: createEvents("UPDATE", nodes),
-        });
-
-        prevEventsRef.current = [];
+    const debouncedBuildRecord = useDebouncedCallback((prop: BuildRecord) => {
+        handleBuildRecord(prop);
     }, 500);
 
     const handleEdit = useCallback(({ attr, value }: EditProps) => {
@@ -49,12 +40,13 @@ export function useShapesActions({ stageRef, connectionRef, selectedToolRef, thr
         const nodes = getNodes(tr, ar);
         if (!nodes.length) return;
 
-        if (prevEventsRef.current.length === 0) {
-            prevEventsRef.current = createEvents("UPDATE", nodes);
-        }
+        const prevEvents: Array<ShapeEvent> = [];
+        const nextEvents: Array<ShapeEvent> = [];
 
         for (const node of nodes) {
             if (!supportAttrs[node.className].has(attr)) continue;
+
+            prevEvents.push(createEvent("UPDATE", node));
 
             switch (attr) {
                 case "fontSize":
@@ -97,19 +89,31 @@ export function useShapesActions({ stageRef, connectionRef, selectedToolRef, thr
                     continue;
             }
 
+            nextEvents.push(createEvent("UPDATE", node));
+
             throttleSyncShape({ type: "UPDATE", shape: node });
         }
 
-        debouncedBuildRecord(nodes);
+        debouncedBuildRecord({ prevEvents, nextEvents });
     }, []);
 
     const getSelectedShapes = useCallback(() => {
         const stage = stageRef.current;
-        if (!stage) return [];
+        if (!stage) return { shapes: [], events: [] };
         const tr = getOverlayNode(stage, "TR");
         const ar = getOverlayNode(stage, "AR");
 
-        return getNodes(tr, ar).filter((node) => validate.canClipboard(node));
+        const shapes: Array<Konva.Shape | Konva.Group> = [];
+        const events: Array<ShapeEvent> = [];
+
+        for (const node of getNodes(tr, ar)) {
+            if (validate.canClipboard(node)) {
+                shapes.push(node);
+                events.push(createEvent("CREATE", node));
+            }
+        }
+
+        return { shapes, events };
     }, []);
 
     const createShapes = useCallback((events: Array<ShapeEvent>) => {
@@ -184,38 +188,36 @@ export function useShapesActions({ stageRef, connectionRef, selectedToolRef, thr
     }, []);
 
     const handleCopy = useCallback(() => {
-        copiedEventsRef.current = createEvents("CREATE", getSelectedShapes());
+        const { events } = getSelectedShapes();
+
+        copiedEventsRef.current = events;
     }, []);
 
     const handleCut = useCallback(() => {
-        const selectedShapes = getSelectedShapes();
-        if (!selectedShapes.length) return;
+        const { shapes, events } = getSelectedShapes();
 
-        copiedEventsRef.current = createEvents("CREATE", selectedShapes);
-        deleteShapes(selectedShapes);
+        copiedEventsRef.current = events;
+        deleteShapes(shapes);
     }, []);
 
     const handlePaste = useCallback(() => {
         const copiedEvents = copiedEventsRef.current;
-        if (!copiedEvents.length) return;
-
         const pastedEvents = createShapes(copiedEvents);
+
         copiedEventsRef.current = pastedEvents;
     }, []);
 
     const handleDuplicate = useCallback(() => {
-        const selectedShapes = createEvents("CREATE", getSelectedShapes());
-        if (!selectedShapes.length) return;
+        const { events } = getSelectedShapes();
+        const pastedEvents = createShapes(events);
 
-        const duplicatedEvents = createShapes(selectedShapes);
-        copiedEventsRef.current = duplicatedEvents;
+        copiedEventsRef.current = pastedEvents;
     }, []);
 
     const handleDelete = useCallback(() => {
-        const selectedShapes = getSelectedShapes();
-        if (!selectedShapes.length) return;
+        const { shapes } = getSelectedShapes();
 
-        deleteShapes(selectedShapes);
+        deleteShapes(shapes);
     }, []);
 
     const handleSelect = useCallback(() => {
