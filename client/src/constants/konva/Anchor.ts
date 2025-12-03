@@ -65,9 +65,7 @@ export class Anchor extends Konva.Group {
             stroke: "#6729FF",
             strokeWidth: 1 / scaleX,
             name: "anchor_" + attrs.name,
-            dragDistance: 0,
             draggable: true,
-            hitStrokeWidth: 10,
             perfectDrawEnabled: false,
         });
 

@@ -4,7 +4,7 @@ import { Utils } from "./utils";
 import type { CoordKey, PortEnds, SnapLine, SnapResult, SorbResult } from "./types";
 import type Konva from "konva";
 import { getCanvasNodes } from "@/utils/utils";
-import { NoConnection, validate } from "@/constants/config";
+import { validate } from "@/constants/config";
 
 export class SnapHelper {
     stage: Konva.Stage;
@@ -24,7 +24,7 @@ export class SnapHelper {
             this.xAxisLines.push(...boundingBox.getXAxisLines());
             this.yAxisLines.push(...boundingBox.getYAxisLines());
 
-            if (!NoConnection.has(node.className)) {
+            if (validate.canConnect(node)) {
                 const triangle = node.className === "Triangle";
                 const portKeys = boundingBox.getPortKeys(triangle);
 

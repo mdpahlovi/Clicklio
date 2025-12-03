@@ -14,8 +14,6 @@ export const Shape = {
     Session: "Session",
 };
 
-export const NoConnection = new Set([Shape.Line, Shape.Freehand]);
-
 export const validate = {
     isRect: (node: Konva.Node): node is Rect => node.className === Shape.Rect,
     isDiamond: (node: Konva.Node): node is Diamond => node.className === Shape.Diamond,
@@ -29,6 +27,12 @@ export const validate = {
     isSession: (node: Konva.Node): node is Session => node.className === Shape.Session,
     isTableCell: (node: Konva.Node) => node.name().startsWith("cell-"),
     canClipboard: (node: Konva.Node) => !!node.id() && !validate.isTableCell(node) && node.className !== Shape.Session,
+    canConnect: (node: Konva.Node) =>
+        new Set([Shape.Rect, Shape.Diamond, Shape.Triangle, Shape.Circle, Shape.Text, Shape.Table, Shape.Image, Shape.Session]).has(
+            node.className
+        ),
+    hasDimension: (node: Konva.Node): node is Konva.Shape =>
+        new Set([Shape.Rect, Shape.Diamond, Shape.Triangle, Shape.Circle, Shape.Image, Shape.Session]).has(node.className),
 };
 
 const baseAttrs = {
@@ -102,7 +106,6 @@ export const defaultAttrs = {
     },
     [Shape.Table]: {
         ...baseAttrs,
-        ...dimensionAttrs,
     },
     [Shape.Image]: {
         ...baseAttrs,

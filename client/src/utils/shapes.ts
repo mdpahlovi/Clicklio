@@ -20,7 +20,6 @@ export const createRectangle = (pointer: Vector2d, fill: string, stroke: string)
         padding: 8,
         id: uuid(),
         draggable: true,
-        listening: false,
         perfectDrawEnabled: false,
     });
 };
@@ -39,7 +38,6 @@ export const createDiamond = (pointer: Vector2d, fill: string, stroke: string) =
         padding: 8,
         id: uuid(),
         draggable: true,
-        listening: false,
         perfectDrawEnabled: false,
     });
 };
@@ -58,7 +56,6 @@ export const createTriangle = (pointer: Vector2d, fill: string, stroke: string) 
         padding: 8,
         id: uuid(),
         draggable: true,
-        listening: false,
         perfectDrawEnabled: false,
     });
 };
@@ -77,7 +74,6 @@ export const createCircle = (pointer: Vector2d, fill: string, stroke: string) =>
         padding: 8,
         id: uuid(),
         draggable: true,
-        listening: false,
         perfectDrawEnabled: false,
     });
 };
@@ -90,8 +86,6 @@ export const createLine = (pointer: Vector2d, stroke: string) => {
         lineCap: "round",
         id: uuid(),
         draggable: true,
-        listening: false,
-        hitStrokeWidth: 20,
         perfectDrawEnabled: false,
     });
 };
@@ -105,8 +99,6 @@ export const createArrow = (pointer: Vector2d, stroke: string) => {
         lineCap: "round",
         id: uuid(),
         draggable: true,
-        listening: false,
-        hitStrokeWidth: 20,
         perfectDrawEnabled: false,
     });
 };
@@ -119,7 +111,6 @@ export const createPath = (pointer: Vector2d, stroke: string, pressure: number) 
         fill: stroke,
         id: uuid(),
         draggable: true,
-        listening: false,
         perfectDrawEnabled: false,
     });
 
@@ -149,8 +140,6 @@ export const createTable = (pointer: Vector2d) => {
         y: pointer.y,
         rows: 3,
         columns: 2,
-        width: 256,
-        height: 256,
         id: uuid(),
         draggable: true,
         perfectDrawEnabled: false,

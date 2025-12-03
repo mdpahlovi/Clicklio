@@ -4,7 +4,6 @@ import { useThrottledCallback } from "use-debounce";
 import type { Anchor, Connection, SnapLine, Transformer } from "@/constants/konva";
 import type { SnapHelper } from "@/constants/snap-helper";
 import type { BuildEvent, ShapeEvent, Tool } from "@/types";
-import { NoConnection } from "@/constants/config";
 import { ThrottleHelper } from "@/constants/throttle-helper";
 import { useRecordActions } from "@/hooks/useRecordActions";
 import { useSessionActions } from "@/hooks/useSessionActions";
@@ -101,6 +100,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
     const erasableShapesRef = useRef<Map<string, Konva.Shape | Konva.Group> | null>(null);
 
     const prevEventsRef = useRef<Array<ShapeEvent>>([]);
+    const nextEventsRef = useRef<Array<ShapeEvent>>([]);
     const snapHelperRef = useRef<SnapHelper | null>(null);
 
     const throttleHelperRef = useRef<ThrottleHelper | null>(null);
@@ -120,9 +120,11 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         };
     }, []);
 
-    const throttleSyncShape = useCallback(({ type, shape }: BuildEvent) => {
-        if (shape.id()) {
-            throttleHelperRef.current?.execute(createEvent(type, shape));
+    const throttleSyncShape = useCallback((props: BuildEvent) => {
+        if ("type" in props) {
+            throttleHelperRef.current?.execute(createEvent(props.type, props.shape));
+        } else {
+            throttleHelperRef.current?.execute(props.event);
         }
     }, []);
 
@@ -158,6 +160,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             ar,
             sl,
             selectedShapesRef,
+            prevEventsRef,
+            nextEventsRef,
             snapHelperRef,
             throttleSyncShape,
         });
@@ -169,6 +173,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             tr,
             sl,
             selectedShapesRef,
+            prevEventsRef,
+            nextEventsRef,
             snapHelperRef,
             throttleSyncShape,
         });
@@ -180,6 +186,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             ar,
             sl,
             selectedShapesRef,
+            prevEventsRef,
+            nextEventsRef,
             snapHelperRef,
             throttleSyncShape,
         });
@@ -282,7 +290,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         konva.stage.on("mouseover touchover", (e) => {
             if (!["line", "arrow"].includes(selectedToolRef.current)) return;
 
-            if (e.target instanceof Konva.Stage || NoConnection.has(e.target.className)) {
+            if (e.target instanceof Konva.Stage) {
                 konva.cp.setNode();
             } else {
                 konva.cp.setNode(getTNode(e.target));
@@ -305,15 +313,14 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 tr: konva.tr,
                 ar: konva.ar,
                 isEditing,
-                selectedShapesRef,
                 prevEventsRef,
                 setSelectedNode,
             });
         });
 
-        konva.stage.on("editor:input", () => {
+        konva.stage.on("editor:input", (e) => {
             handleCanvasEditorInput({
-                selectedShapesRef,
+                e,
                 throttleSyncShape,
             });
         });
@@ -324,7 +331,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 tr: konva.tr,
                 ar: konva.ar,
                 isEditing,
-                selectedShapesRef,
                 prevEventsRef,
                 setSelectedNode,
                 throttleSyncShape,
@@ -332,7 +338,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             });
         });
 
-        konva.stage.on("create:connection", (e: any) => {
+        konva.stage.on("create:connection", (e) => {
             handleCreateConnection({
                 e,
                 roomRef,
@@ -346,7 +352,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 tr: konva.tr,
                 ar: konva.ar,
                 selectedShapesRef,
-                prevEventsRef,
                 snapHelperRef,
                 setSelectedNode,
             });
@@ -368,6 +373,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 sl: konva.sl,
                 selectedShapesRef,
                 prevEventsRef,
+                nextEventsRef,
                 snapHelperRef,
                 setSelectedNode,
                 handleBuildRecord: recordActions.handleBuildRecord,
@@ -380,7 +386,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 tr: konva.tr,
                 ar: konva.ar,
                 selectedShapesRef,
-                prevEventsRef,
                 snapHelperRef,
                 setSelectedNode,
             });
@@ -401,6 +406,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 sl: konva.sl,
                 selectedShapesRef,
                 prevEventsRef,
+                nextEventsRef,
                 snapHelperRef,
                 setSelectedNode,
                 handleBuildRecord: recordActions.handleBuildRecord,
@@ -413,7 +419,6 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 connection: konva.connection,
                 ar: konva.ar,
                 selectedShapesRef,
-                prevEventsRef,
                 snapHelperRef,
                 setSelectedNode,
             });
@@ -434,6 +439,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
                 sl: konva.sl,
                 selectedShapesRef,
                 prevEventsRef,
+                nextEventsRef,
                 snapHelperRef,
                 setSelectedNode,
                 handleBuildRecord: recordActions.handleBuildRecord,
@@ -459,6 +465,10 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             konva.stage.destroy();
             window.removeEventListener("resize", () => throttledResize(null));
             window.removeEventListener("keydown", (e) => throttledKeyDown({ e, stage: null }));
+
+            stageRef.current = null;
+            animationRef.current = null;
+            connectionRef.current = null;
 
             throttledMouseMove.cancel();
             throttledDragMove.cancel();

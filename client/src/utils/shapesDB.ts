@@ -50,31 +50,18 @@ export async function getAllShape() {
 export function buildShapeEvent(shapes: Record<string, string>) {
     const result: Array<ShapeEvent> = [];
 
-    const childIds: Set<string> = new Set();
     for (const shapeId in shapes) {
         const shapeData = JSON.parse(shapes[shapeId] || "null");
         if (!shapeData) continue;
-
-        const children = [];
-        if (Array.isArray(shapeData.attrs.childId)) {
-            for (const childId of shapeData.attrs.childId) {
-                const childData = JSON.parse(shapes[childId] || "null");
-                if (!childData) continue;
-
-                childIds.add(childId);
-                children.push(childData);
-            }
-        }
 
         result.push({
             type: "CREATE",
             shapeId,
             shapeData,
-            childData: children,
         });
     }
 
-    return result.filter(({ shapeId }) => !childIds.has(shapeId));
+    return result;
 }
 
 export async function getAllConnection() {
@@ -122,21 +109,8 @@ export async function syncDbShape({ event }: { event: ShapeEvent }) {
 
     if (event.type === "DELETE") {
         await db.delete("shapes", event.shapeId);
-
-        if (Array.isArray(event.shapeData.attrs.childId)) {
-            for (const shapeId of event.shapeData.attrs.childId) {
-                await db.delete("shapes", shapeId);
-            }
-        }
     } else if (event.shapeData.className !== "Session") {
         await db.put("shapes", event.shapeData, event.shapeId);
-
-        if (Array.isArray(event.childData)) {
-            for (const shapeData of event.childData) {
-                const shapeId = shapeData.attrs.id as string;
-                await db.put("shapes", shapeData, shapeId);
-            }
-        }
     }
 }
 

@@ -3,6 +3,7 @@ import type {
     AnchorDragMove,
     AnchorDragStart,
     CanvasClick,
+    CanvasCreateConnection,
     CanvasDoubleClick,
     CanvasDragEnd,
     CanvasDragMove,
@@ -27,7 +28,7 @@ import { SnapHelper } from "@/constants/snap-helper";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { syncDbConnection } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
-import { createEvent, createEvents, getCanvasNodes, getLayer, getNodes, getTNode, round, setTransformer } from "@/utils/utils";
+import { createEvent, forEachShape, getCanvasNodes, getLayer, getNodes, getTNode, round, setTransformer } from "@/utils/utils";
 
 export const initializeKonva = ({ stageRef, animationRef, connectionRef }: InitializeKonva) => {
     const stage = new Konva.Stage({
@@ -234,7 +235,6 @@ export const handleCanvasMouseUp = ({
         if (cRect.width > 10 || cRect.height > 10) {
             connection.createConnection(shape, cp.detectConnection(shape, "target"));
 
-            shape.listening(true);
             handleBuildRecord({ type: "CREATE", shapes: [shape] });
 
             if (validate.isFreehand(shape)) shape.deletePoints();
@@ -269,18 +269,24 @@ export const handleCanvasClick = ({ e, tr, ar, startPointRef, setSelectedNode }:
         return;
     }
 
-    const isMPressed = e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey;
-    const isSelected = getNodes(tr, ar).includes(e.target);
-
     let nodes = [];
-    if (!isMPressed) {
+
+    if (!(e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey)) {
         nodes = [e.target];
     } else {
-        nodes = getNodes(tr, ar).filter((node) => !validate.isTableCell(node));
-        if (isSelected) {
-            const index = nodes.indexOf(e.target);
-            if (index > -1) nodes.splice(index, 1);
-        } else {
+        let isSelect = false;
+
+        for (const node of getNodes(tr, ar)) {
+            if (validate.isTableCell(node)) continue;
+            if (Object.is(node, e.target)) {
+                isSelect = true;
+                continue;
+            }
+
+            nodes.push(node);
+        }
+
+        if (!isSelect) {
             nodes.push(e.target);
         }
     }
@@ -288,27 +294,24 @@ export const handleCanvasClick = ({ e, tr, ar, startPointRef, setSelectedNode }:
     setTransformer(tr, ar, nodes, setSelectedNode);
 };
 
-export const handleCanvasDoubleClick = ({ e, tr, ar, isEditing, selectedShapesRef, prevEventsRef, setSelectedNode }: CanvasDoubleClick) => {
-    const tNode = e.target;
+export const handleCanvasDoubleClick = ({ e, tr, ar, isEditing, prevEventsRef, setSelectedNode }: CanvasDoubleClick) => {
+    const shape = e.target;
     if (isEditing.current) return;
-    if (!(tNode instanceof Text)) return;
+    if (!(shape instanceof Text)) return;
 
     setTransformer(tr, ar, [], setSelectedNode);
 
     isEditing.current = true;
-    selectedShapesRef.current = [tNode];
-    prevEventsRef.current = createEvents("UPDATE", [tNode]);
+    prevEventsRef.current = [createEvent("UPDATE", shape)];
 
-    tNode._showEditor();
+    shape.showEditor();
 };
 
-export const handleCanvasEditorInput = ({ selectedShapesRef, throttleSyncShape }: CanvasEditorInput) => {
-    const shapes = selectedShapesRef.current;
-    if (!shapes.length) return;
+export const handleCanvasEditorInput = ({ e, throttleSyncShape }: CanvasEditorInput) => {
+    const shape = e.target;
+    if (!(shape instanceof Text)) return;
 
-    shapes.forEach((shape) => {
-        throttleSyncShape({ type: "UPDATE", shape });
-    });
+    throttleSyncShape({ type: "UPDATE", shape });
 };
 
 export const handleCanvasEditorClose = ({
@@ -316,40 +319,38 @@ export const handleCanvasEditorClose = ({
     tr,
     ar,
     isEditing,
-    selectedShapesRef,
     prevEventsRef,
     setSelectedNode,
     throttleSyncShape,
     handleBuildRecord,
 }: CanvasEditorClose) => {
-    const shapes = selectedShapesRef.current;
-    if (!shapes.length) return;
+    const shape = e.target;
+    if (!(shape instanceof Text)) return;
 
-    setTransformer(tr, ar, shapes, setSelectedNode);
+    setTransformer(tr, ar, [shape], setSelectedNode);
 
-    if (e.key === "esc") {
-        throttleSyncShape({ type: "UPDATE", shape: shapes[0] });
+    if (e.evt === "esc") {
+        throttleSyncShape({ type: "UPDATE", shape });
     } else {
         handleBuildRecord({
             prevEvents: prevEventsRef.current,
-            nextEvents: createEvents("UPDATE", shapes),
+            nextEvents: [createEvent("UPDATE", shape)],
         });
     }
 
     isEditing.current = false;
-    selectedShapesRef.current = [];
     prevEventsRef.current = [];
 };
 
-export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.RefObject<string | null> }) => {
-    const tNode = e.target;
-    if (!validate.isLine(tNode)) return;
+export const handleCreateConnection = ({ e, roomRef }: CanvasCreateConnection) => {
+    const shape = e.target;
+    if (!validate.isLine(shape)) return;
 
-    const connection = tNode.getConnection();
+    const connection = shape.getConnection();
 
     const event = {
         type: connection ? "CREATE" : "DELETE",
-        connectionId: tNode.id(),
+        connectionId: shape.id(),
         connectionData: connection,
     } as ConnectionEvent;
 
@@ -361,16 +362,7 @@ export const handleCreateConnection = ({ e, roomRef }: { e: any; roomRef: React.
     }
 };
 
-export const handleCanvasDragStart = ({
-    e,
-    stage,
-    tr,
-    ar,
-    selectedShapesRef,
-    prevEventsRef,
-    snapHelperRef,
-    setSelectedNode,
-}: CanvasDragStart) => {
+export const handleCanvasDragStart = ({ e, stage, tr, ar, selectedShapesRef, snapHelperRef, setSelectedNode }: CanvasDragStart) => {
     if (e.target instanceof Konva.Stage) return;
     if (selectedShapesRef.current.length) return;
 
@@ -385,15 +377,25 @@ export const handleCanvasDragStart = ({
     }
 
     selectedShapesRef.current = nodes;
-    prevEventsRef.current = createEvents("UPDATE", nodes);
     snapHelperRef.current = new SnapHelper(stage, nodes);
 };
 
-export const handleCanvasDragMove = ({ e, tr, ar, sl, selectedShapesRef, snapHelperRef, throttleSyncShape }: CanvasDragMove) => {
+export const handleCanvasDragMove = ({
+    e,
+    tr,
+    ar,
+    sl,
+    selectedShapesRef,
+    prevEventsRef,
+    nextEventsRef,
+    snapHelperRef,
+    throttleSyncShape,
+}: CanvasDragMove) => {
     const shapes = selectedShapesRef.current;
     if (!Object.is(shapes[shapes.length - 1], e.target)) return;
 
     const snapHelper = snapHelperRef.current;
+    const events: Array<ShapeEvent> = [];
 
     if (snapHelper) {
         const sNode = shapes.length > 1 ? tr : shapes[0];
@@ -418,8 +420,17 @@ export const handleCanvasDragMove = ({ e, tr, ar, sl, selectedShapesRef, snapHel
     }
 
     shapes.forEach((shape) => {
-        throttleSyncShape({ type: "UPDATE", shape });
+        const event = createEvent("UPDATE", shape);
+
+        events.push(event);
+        throttleSyncShape({ event });
     });
+
+    if (prevEventsRef.current.length === 0) {
+        prevEventsRef.current = events;
+    } else {
+        nextEventsRef.current = events;
+    }
 };
 
 export const handleCanvasDragEnd = ({
@@ -428,6 +439,7 @@ export const handleCanvasDragEnd = ({
     sl,
     selectedShapesRef,
     prevEventsRef,
+    nextEventsRef,
     snapHelperRef,
     setSelectedNode,
     handleBuildRecord,
@@ -441,25 +453,18 @@ export const handleCanvasDragEnd = ({
 
     handleBuildRecord({
         prevEvents: prevEventsRef.current,
-        nextEvents: createEvents("UPDATE", shapes),
+        nextEvents: nextEventsRef.current,
     });
 
     selectedShapesRef.current = [];
     prevEventsRef.current = [];
+    nextEventsRef.current = [];
     snapHelperRef.current = null;
 
     if (shapes.length === 1) setSelectedNode(shapes[0]);
 };
 
-export const handleCanvasTransformStart = ({
-    stage,
-    tr,
-    ar,
-    selectedShapesRef,
-    prevEventsRef,
-    snapHelperRef,
-    setSelectedNode,
-}: CanvasTransformStart) => {
+export const handleCanvasTransformStart = ({ stage, tr, ar, selectedShapesRef, snapHelperRef, setSelectedNode }: CanvasTransformStart) => {
     if (selectedShapesRef.current.length) return;
 
     setSelectedNode(null);
@@ -467,7 +472,6 @@ export const handleCanvasTransformStart = ({
     const nodes = getNodes(tr, ar);
 
     selectedShapesRef.current = nodes;
-    prevEventsRef.current = createEvents("UPDATE", nodes);
 
     const snapHelper = new SnapHelper(stage, nodes);
     snapHelperRef.current = snapHelper;
@@ -498,73 +502,21 @@ export const handleCanvasTransformStart = ({
     });
 };
 
-export const handleTransform = ({ e, tr, sl, selectedShapesRef, snapHelperRef, throttleSyncShape }: CanvasTransform) => {
+export const handleTransform = ({
+    e,
+    tr,
+    sl,
+    selectedShapesRef,
+    prevEventsRef,
+    nextEventsRef,
+    snapHelperRef,
+    throttleSyncShape,
+}: CanvasTransform) => {
     const shapes = selectedShapesRef.current;
     if (!Object.is(shapes[shapes.length - 1], e.target)) return;
 
     const snapHelper = snapHelperRef.current;
-
-    shapes.forEach((shape) => {
-        if (validate.isLine(shape)) {
-            const points = shape.points();
-            const x = shape.x();
-            const y = shape.y();
-            const scaleX = shape.scaleX();
-            const scaleY = shape.scaleY();
-
-            const updatedPoints = [];
-            for (let i = 0; i < points.length; i += 2) {
-                const pointX = points[i] * scaleX + x;
-                const pointY = points[i + 1] * scaleY + y;
-
-                updatedPoints.push(pointX, pointY);
-            }
-
-            shape.setAttrs({
-                points: updatedPoints,
-                scaleX: 1,
-                scaleY: 1,
-                x: 0,
-                y: 0,
-            });
-        } else if (validate.isText(shape)) {
-            if (shapes.length === 1 && tr.getActiveAnchor()?.includes("middle-")) {
-                const newWidth = shape.width() * shape.scaleX();
-
-                shape.setAttrs({
-                    width: newWidth,
-                    scaleX: 1,
-                    scaleY: 1,
-                });
-            } else {
-                const newScale = (shape.scaleX() + shape.scaleY()) / 2;
-
-                let newWidth = undefined;
-                if (shape.getAttrs().width) {
-                    newWidth = shape.width() * shape.scaleX();
-                }
-
-                shape.setAttrs({
-                    fontSize: shape.fontSize() * newScale,
-                    width: newWidth,
-                    scaleX: 1,
-                    scaleY: 1,
-                });
-            }
-        } else if (!validate.isFreehand(shape)) {
-            const newWidth = shape.width() * shape.scaleX();
-            const newHeight = shape.height() * shape.scaleY();
-
-            shape.setAttrs({
-                width: newWidth,
-                height: newHeight,
-                scaleX: 1,
-                scaleY: 1,
-            });
-        }
-
-        throttleSyncShape({ type: "UPDATE", shape });
-    });
+    const events: Array<ShapeEvent> = [];
 
     if (snapHelper) {
         const { xAxis, yAxis } = snapHelper.detectLinePoints(tr);
@@ -576,17 +528,96 @@ export const handleTransform = ({ e, tr, sl, selectedShapesRef, snapHelperRef, t
         if (yAxis.start) sl.setLine(yAxis.start);
         if (yAxis.end) sl.setLine(yAxis.end);
     }
+
+    shapes.forEach((shape) => {
+        const scaleX = shape.scaleX();
+        const scaleY = shape.scaleY();
+
+        forEachShape(shape, (child, depth) => {
+            const newX = depth === 0 ? child.x() : child.x() * scaleX;
+            const newY = depth === 0 ? child.y() : child.y() * scaleY;
+
+            if (validate.isLine(child)) {
+                const points = child.points();
+
+                const updatedPoints = [];
+                for (let i = 0; i < points.length; i += 2) {
+                    const pointX = points[i] * scaleX + newX;
+                    const pointY = points[i + 1] * scaleY + newY;
+
+                    updatedPoints.push(pointX, pointY);
+                }
+
+                child.setAttrs({
+                    x: 0,
+                    y: 0,
+                    points: updatedPoints,
+                    scaleX: 1,
+                    scaleY: 1,
+                });
+            } else if (validate.isFreehand(child)) {
+            } else if (validate.isText(child)) {
+                if (shapes.length === 1 && tr.getActiveAnchor()?.includes("middle-")) {
+                    const newWidth = child.width() * scaleX;
+
+                    child.setAttrs({
+                        x: newX,
+                        y: newY,
+                        width: newWidth,
+                        scaleX: 1,
+                        scaleY: 1,
+                    });
+                } else {
+                    const newScale = (scaleX + scaleY) / 2;
+
+                    let newWidth = undefined;
+                    if (child.getAttrs().width) {
+                        newWidth = child.width() * scaleX;
+                    }
+
+                    child.setAttrs({
+                        x: newX,
+                        y: newY,
+                        width: newWidth,
+                        fontSize: child.fontSize() * newScale,
+                        scaleX: 1,
+                        scaleY: 1,
+                    });
+                }
+            } else if (validate.hasDimension(child)) {
+                const newWidth = child.width() * scaleX;
+                const newHeight = child.height() * scaleY;
+
+                child.setAttrs({
+                    x: newX,
+                    y: newY,
+                    width: newWidth,
+                    height: newHeight,
+                    scaleX: 1,
+                    scaleY: 1,
+                });
+            } else if (child instanceof Konva.Group) {
+                child.setAttrs({
+                    scaleX: 1,
+                    scaleY: 1,
+                });
+            }
+        });
+
+        const event = createEvent("UPDATE", shape);
+
+        events.push(event);
+        throttleSyncShape({ event });
+    });
+
+    if (prevEventsRef.current.length === 0) {
+        prevEventsRef.current = events;
+    } else {
+        nextEventsRef.current = events;
+    }
 };
 
-export const handleAnchorDragStart = ({
-    stage,
-    connection,
-    ar,
-    selectedShapesRef,
-    prevEventsRef,
-    snapHelperRef,
-    setSelectedNode,
-}: AnchorDragStart) => {
+export const handleAnchorDragStart = ({ stage, connection, ar, selectedShapesRef, snapHelperRef, setSelectedNode }: AnchorDragStart) => {
     const tNode = ar.getLine();
     if (!tNode) return;
 
@@ -595,15 +626,24 @@ export const handleAnchorDragStart = ({
     connection.deleteConnection(tNode.id(), ar.getActiveAnchor());
 
     selectedShapesRef.current = [tNode];
-    prevEventsRef.current = createEvents("UPDATE", [tNode]);
     snapHelperRef.current = new SnapHelper(stage, [tNode]);
 };
 
-export const handleAnchorDragMove = ({ e, ar, sl, selectedShapesRef, snapHelperRef, throttleSyncShape }: AnchorDragMove) => {
+export const handleAnchorDragMove = ({
+    e,
+    ar,
+    sl,
+    selectedShapesRef,
+    prevEventsRef,
+    nextEventsRef,
+    snapHelperRef,
+    throttleSyncShape,
+}: AnchorDragMove) => {
     const shapes = selectedShapesRef.current;
     if (!shapes.length) return;
 
     const snapHelper = snapHelperRef.current;
+    const events: Array<ShapeEvent> = [];
 
     if (snapHelper) {
         const { x, y } = snapHelper.detectSnapPoints(e.target);
@@ -622,8 +662,17 @@ export const handleAnchorDragMove = ({ e, ar, sl, selectedShapesRef, snapHelperR
     ar.updatePoint(e.target);
 
     shapes.forEach((shape) => {
-        throttleSyncShape({ type: "UPDATE", shape });
+        const event = createEvent("UPDATE", shape);
+
+        events.push(event);
+        throttleSyncShape({ event });
     });
+
+    if (prevEventsRef.current.length === 0) {
+        prevEventsRef.current = events;
+    } else {
+        nextEventsRef.current = events;
+    }
 };
 
 export const renderShape = ({ stage, connection, event, nodes }: RenderShape) => {
@@ -643,6 +692,12 @@ export const renderShape = ({ stage, connection, event, nodes }: RenderShape) =>
         const shape = layer.findOne<Konva.Shape>(`#${event.shapeId}`);
         if (shape) {
             shape.setAttrs({ ...defaultAttrs[shape.className], ...event.shapeData.attrs });
+            if (shape instanceof Konva.Group) {
+                shape.children.forEach((child, index) => {
+                    const cldData = event.shapeData.children![index] || {};
+                    child.setAttrs({ ...defaultAttrs[child.className], ...cldData.attrs });
+                });
+            }
             connection.update(shape);
             nodes.push(shape);
         }
@@ -658,14 +713,8 @@ export const renderShape = ({ stage, connection, event, nodes }: RenderShape) =>
 export const createShape = ({ stage, event }: { stage: Konva.Stage; event: ShapeEvent }) => {
     const layer = getLayer(stage, "Content");
 
-    if ((event.childData || []).length) {
-        event.shapeData.children = event.childData as any;
-    }
-
     const shape = Konva.Node.create(event.shapeData, undefined);
     if (shape) {
-        if (validate.isTable(shape)) shape.updateTable();
-
         layer.add(shape);
         return shape as Konva.Shape | Konva.Group;
     } else {

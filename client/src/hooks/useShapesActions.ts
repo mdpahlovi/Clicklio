@@ -1,23 +1,23 @@
-import Konva from "konva";
 import { useCallback, useRef } from "react";
 import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
-import type React from "react";
 import type { Connection } from "@/constants/konva";
 import type { BuildEvent, BuildRecord, CurrentObject, ShapeEvent, Tool } from "@/types";
+import type Konva from "konva";
+import type React from "react";
 import { supportAttrs, validate } from "@/constants/config";
 import { Image } from "@/constants/konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { createShape } from "@/utils/canvas";
-import { createEvent, getCanvasNodes, getLayer, getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
+import { createEvent, forEachShape, getCanvasNodes, getLayer, getNodes, getOverlayNode, setTransformer } from "@/utils/utils";
 
 type ShapesActionsProps = {
     stageRef: React.RefObject<Konva.Stage | null>;
     connectionRef: React.RefObject<Connection | null>;
     selectedToolRef: React.RefObject<Tool>;
-    throttleSyncShape: (prop: BuildEvent) => void;
-    handleBuildRecord: (prop: BuildRecord) => void;
+    throttleSyncShape: (props: BuildEvent) => void;
+    handleBuildRecord: (props: BuildRecord) => void;
 };
 
 export type EditProps = { attr: keyof CurrentObject; value: string };
@@ -27,9 +27,7 @@ export function useShapesActions({ stageRef, connectionRef, selectedToolRef, thr
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
     const copiedEventsRef = useRef<Array<ShapeEvent>>([]);
 
-    const debouncedBuildRecord = useDebouncedCallback((prop: BuildRecord) => {
-        handleBuildRecord(prop);
-    }, 500);
+    const debouncedBuildRecord = useDebouncedCallback(handleBuildRecord, 500);
 
     const handleEdit = useCallback(({ attr, value }: EditProps) => {
         const stage = stageRef.current;
@@ -133,19 +131,11 @@ export function useShapesActions({ stageRef, connectionRef, selectedToolRef, thr
             shape.setAttrs({
                 x: shape.x() + 20,
                 y: shape.y() + 20,
-                id: uuid(),
             });
 
-            if (shape instanceof Konva.Group) {
-                const childId: Array<string> = [];
-
-                shape.children.forEach((child) => {
-                    child.setAttrs({ id: uuid() });
-                    childId.push(child.id());
-                });
-
-                shape.setAttrs({ childId });
-            }
+            forEachShape(shape, (child) => {
+                child.setAttrs({ id: uuid() });
+            });
 
             shapes.push(shape);
             prevEvents.push(createEvent("DELETE", shape));
@@ -160,7 +150,7 @@ export function useShapesActions({ stageRef, connectionRef, selectedToolRef, thr
             setTransformer(tr, ar, shapes, setSelectedNode);
         }
 
-        return events;
+        return nextEvents;
     }, []);
 
     const deleteShapes = useCallback((shapes: Array<Konva.Shape | Konva.Group>) => {

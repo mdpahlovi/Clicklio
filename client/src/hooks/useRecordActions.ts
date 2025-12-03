@@ -27,18 +27,18 @@ export function useRecordActions({ roomRef, stageRef, connectionRef, selectedToo
     const recordRef = useRef<Array<RecordEntry>>([]);
     const indexRef = useRef(-1);
 
-    const handleBuildRecord = useCallback((prop: BuildRecord) => {
+    const handleBuildRecord = useCallback((props: BuildRecord) => {
         let event: Array<ShapeEvent> = [];
         let inverseEvent: Array<ShapeEvent> = [];
 
-        if ("type" in prop) {
-            for (const shape of prop.shapes) {
-                event.push(createEvent(prop.type, shape, prop.delete));
-                inverseEvent.push(createEvent(getReverseType(prop.type), shape, prop.delete));
+        if ("type" in props) {
+            for (const shape of props.shapes) {
+                event.push(createEvent(props.type, shape));
+                inverseEvent.push(createEvent(getReverseType(props.type), shape));
             }
         } else {
-            event = prop.nextEvents;
-            inverseEvent = prop.prevEvents;
+            event = props.nextEvents;
+            inverseEvent = props.prevEvents;
         }
 
         if (event.length && inverseEvent.length && event.length === inverseEvent.length) {

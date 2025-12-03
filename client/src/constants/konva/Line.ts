@@ -30,6 +30,10 @@ export class Line extends Konva.Line {
 
     constructor(config?: LineConfig) {
         super(config);
+
+        this.on("mouseover touchover", (e) => {
+            e.cancelBubble = true;
+        });
     }
 
     _sceneFunc(context: Konva.Context) {
@@ -54,8 +58,32 @@ export class Line extends Konva.Line {
 
         if (this.arrow()) {
             const PI2 = Math.PI * 2;
-            const dx = points[n - 2] - points[0];
-            const dy = points[n - 1] - points[1];
+
+            let dx: number;
+            let dy: number;
+
+            if (this._connection && n === 8) {
+                dx = points[6] - points[4];
+                dy = points[7] - points[5];
+
+                if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) {
+                    dx = points[6] - points[2];
+                    dy = points[7] - points[3];
+                }
+
+                if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) {
+                    dx = points[6] - points[0];
+                    dy = points[7] - points[1];
+                }
+            } else {
+                dx = points[n - 2] - points[n - 4];
+                dy = points[n - 1] - points[n - 3];
+            }
+
+            if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) {
+                dx = 1;
+                dy = 0;
+            }
 
             const radians = (Math.atan2(dy, dx) + PI2) % PI2;
 

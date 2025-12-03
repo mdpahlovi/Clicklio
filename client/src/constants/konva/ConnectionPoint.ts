@@ -37,7 +37,6 @@ export class ConnectionPoint extends Konva.Group {
             stroke: "#6729FF",
             strokeWidth: 1,
             name: name + " _anchor",
-            hitStrokeWidth: 10,
             perfectDrawEnabled: false,
         });
         anchor.on("click tap", (e) => {

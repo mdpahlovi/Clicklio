@@ -9,27 +9,16 @@ import { Shape } from "@/constants/config";
 export type TableConfig = Konva.GroupConfig & {
     rows?: number;
     columns?: number;
-    childId?: Array<string>;
 };
-
-const CHANGE_KONVA = "Change.konva",
-    ATTR_CHANGE_LIST = ["width", "height"],
-    attrChangeListLen = ATTR_CHANGE_LIST.length;
 
 export class Table extends Konva.Group {
     constructor(config: TableConfig) {
         super(config);
-
-        for (let n = 0; n < attrChangeListLen; n++) {
-            this.on(ATTR_CHANGE_LIST[n] + CHANGE_KONVA, this.updateTable);
-        }
     }
 
     createTable() {
         const rows = 3;
         const columns = 2;
-        const cellWidth = this.width() / columns;
-        const cellHeight = this.height() / rows;
 
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < columns; j++) {
@@ -54,10 +43,10 @@ export class Table extends Konva.Group {
                 }
 
                 const rect = new Rect({
-                    x: j * cellWidth,
-                    y: i * cellHeight,
-                    width: cellWidth,
-                    height: cellHeight,
+                    x: j * 256,
+                    y: i * 56,
+                    width: 256,
+                    height: 56,
                     fill,
                     stroke: "#000000",
                     strokeWidth: 0.5,
@@ -70,42 +59,12 @@ export class Table extends Konva.Group {
                 });
 
                 this.add(rect);
-                this.childId([...this.childId(), rect.id()]);
             }
         }
-    }
-
-    updateTable() {
-        const rows = 3;
-        const columns = 2;
-        const cellWidth = this.width() / columns;
-        const cellHeight = this.height() / rows;
-
-        for (let i = 0; i < rows; i++) {
-            for (let j = 0; j < columns; j++) {
-                const cell = this.children[i * columns + j];
-
-                cell.setAttrs({
-                    x: j * cellWidth,
-                    y: i * cellHeight,
-                    width: cellWidth,
-                    height: cellHeight,
-                });
-            }
-        }
-    }
-
-    toObject() {
-        return Konva.Node.prototype.toObject.call(this);
-    }
-
-    toChildren() {
-        return this.children.map((child) => child.toObject());
     }
 
     declare rows: GetSet<number, this>;
     declare columns: GetSet<number, this>;
-    declare childId: GetSet<Array<string>, this>;
 }
 
 Table.prototype.className = Shape.Table;
@@ -113,4 +72,3 @@ _registerNode(Table);
 
 Factory.addGetterSetter(Table, "rows", 0);
 Factory.addGetterSetter(Table, "columns", 0);
-Factory.addGetterSetter(Table, "childId", []);

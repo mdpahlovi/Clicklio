@@ -74,7 +74,7 @@ export type CanvasMouseDown = {
     selectedToolRef: React.RefObject<Tool>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
     erasableShapesRef: React.RefObject<Map<string, Konva.Shape | Konva.Group> | null>;
-    throttleSyncShape: (prop: BuildEvent) => void;
+    throttleSyncShape: (props: BuildEvent) => void;
 };
 
 export type CanvasMouseMove = {
@@ -85,7 +85,7 @@ export type CanvasMouseMove = {
     selectedToolRef: React.RefObject<Tool>;
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
     erasableShapesRef: React.RefObject<Map<string, Konva.Shape | Konva.Group> | null>;
-    throttleSyncShape: (prop: BuildEvent) => void;
+    throttleSyncShape: (props: BuildEvent) => void;
 };
 
 export type CanvasMouseUp = {
@@ -100,8 +100,8 @@ export type CanvasMouseUp = {
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
     erasableShapesRef: React.RefObject<Map<string, Konva.Shape | Konva.Group> | null>;
     setTool: (tool: Tool) => void;
-    throttleSyncShape: (prop: BuildEvent) => void;
-    handleBuildRecord: (prop: BuildRecord) => void;
+    throttleSyncShape: (props: BuildEvent) => void;
+    handleBuildRecord: (props: BuildRecord) => void;
     setSelectedNode: (node: Konva.Shape | Konva.Group | null) => void;
 };
 
@@ -118,26 +118,29 @@ export type CanvasDoubleClick = {
     tr: Transformer;
     ar: Anchor;
     isEditing: React.RefObject<boolean>;
-    selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
     prevEventsRef: React.RefObject<Array<ShapeEvent>>;
     setSelectedNode: (node: Konva.Shape | Konva.Group | null) => void;
 };
 
 export type CanvasEditorInput = {
-    selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
-    throttleSyncShape: (prop: BuildEvent) => void;
+    e: Konva.KonvaEventObject<undefined>;
+    throttleSyncShape: (props: BuildEvent) => void;
 };
 
 export type CanvasEditorClose = {
-    e: any;
+    e: Konva.KonvaEventObject<"click" | "enter" | "esc" | "switch">;
     tr: Transformer;
     ar: Anchor;
     isEditing: React.RefObject<boolean>;
-    selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
     prevEventsRef: React.RefObject<Array<ShapeEvent>>;
     setSelectedNode: (node: Konva.Shape | Konva.Group | null) => void;
-    throttleSyncShape: (prop: BuildEvent) => void;
-    handleBuildRecord: (prop: BuildRecord) => void;
+    throttleSyncShape: (props: BuildEvent) => void;
+    handleBuildRecord: (props: BuildRecord) => void;
+};
+
+export type CanvasCreateConnection = {
+    e: Konva.KonvaEventObject<undefined>;
+    roomRef: React.RefObject<string | null>;
 };
 
 export type CanvasDragStart = {
@@ -146,7 +149,6 @@ export type CanvasDragStart = {
     tr: Transformer;
     ar: Anchor;
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
-    prevEventsRef: React.RefObject<Array<ShapeEvent>>;
     snapHelperRef: React.RefObject<SnapHelper | null>;
     setSelectedNode: (node: Konva.Shape | Konva.Group | null) => void;
 };
@@ -157,8 +159,10 @@ export type CanvasDragMove = {
     ar: Anchor;
     sl: SnapLine;
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
+    prevEventsRef: React.RefObject<Array<ShapeEvent>>;
+    nextEventsRef: React.RefObject<Array<ShapeEvent>>;
     snapHelperRef: React.RefObject<SnapHelper | null>;
-    throttleSyncShape: (prop: BuildEvent) => void;
+    throttleSyncShape: (props: BuildEvent) => void;
 };
 
 export type CanvasDragEnd = {
@@ -167,9 +171,10 @@ export type CanvasDragEnd = {
     sl: SnapLine;
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
     prevEventsRef: React.RefObject<Array<ShapeEvent>>;
+    nextEventsRef: React.RefObject<Array<ShapeEvent>>;
     snapHelperRef: React.RefObject<SnapHelper | null>;
     setSelectedNode: (node: Konva.Shape | Konva.Group | null) => void;
-    handleBuildRecord: (prop: BuildRecord) => void;
+    handleBuildRecord: (props: BuildRecord) => void;
 };
 
 export type CanvasTransformStart = {
@@ -177,7 +182,6 @@ export type CanvasTransformStart = {
     tr: Transformer;
     ar: Anchor;
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
-    prevEventsRef: React.RefObject<Array<ShapeEvent>>;
     snapHelperRef: React.RefObject<SnapHelper | null>;
     setSelectedNode: (node: Konva.Shape | Konva.Group | null) => void;
 };
@@ -187,8 +191,10 @@ export type CanvasTransform = {
     tr: Transformer;
     sl: SnapLine;
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
+    prevEventsRef: React.RefObject<Array<ShapeEvent>>;
+    nextEventsRef: React.RefObject<Array<ShapeEvent>>;
     snapHelperRef: React.RefObject<SnapHelper | null>;
-    throttleSyncShape: (prop: BuildEvent) => void;
+    throttleSyncShape: (props: BuildEvent) => void;
 };
 
 export type AnchorDragStart = {
@@ -196,7 +202,6 @@ export type AnchorDragStart = {
     connection: Connection;
     ar: Anchor;
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
-    prevEventsRef: React.RefObject<Array<ShapeEvent>>;
     snapHelperRef: React.RefObject<SnapHelper | null>;
     setSelectedNode: (node: Konva.Shape | Konva.Group | null) => void;
 };
@@ -206,8 +211,10 @@ export type AnchorDragMove = {
     ar: Anchor;
     sl: SnapLine;
     selectedShapesRef: React.RefObject<Array<Konva.Shape | Konva.Group>>;
+    prevEventsRef: React.RefObject<Array<ShapeEvent>>;
+    nextEventsRef: React.RefObject<Array<ShapeEvent>>;
     snapHelperRef: React.RefObject<SnapHelper | null>;
-    throttleSyncShape: (prop: BuildEvent) => void;
+    throttleSyncShape: (props: BuildEvent) => void;
 };
 
 export type RenderShape = {
@@ -242,9 +249,8 @@ export type ShapeEvent = {
     shapeData: {
         attrs: Record<string, unknown>;
         className: string;
-        children?: Array<string>;
+        children?: Array<ShapeEvent["shapeData"]>;
     };
-    childData?: Array<ShapeEvent["shapeData"]>;
 };
 
 export type ConnectionEvent = {
@@ -256,7 +262,7 @@ export type ConnectionEvent = {
     };
 };
 
-export type BuildEvent = { type: Action; shape: Konva.Shape | Konva.Group };
+export type BuildEvent = { type: Action; shape: Konva.Shape | Konva.Group } | { event: ShapeEvent };
 
 export type BuildRecord =
     | { type: Action; shapes: Array<Konva.Shape | Konva.Group> }

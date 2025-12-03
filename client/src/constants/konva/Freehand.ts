@@ -42,6 +42,10 @@ export class Freehand extends Konva.Path {
 
     constructor(config: Konva.PathConfig) {
         super(config);
+
+        this.on("mouseover touchover", (e) => {
+            e.cancelBubble = true;
+        });
     }
 
     setPoints(points: Array<number>) {

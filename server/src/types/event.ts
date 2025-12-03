@@ -6,9 +6,8 @@ export type ShapeEvent = {
     shapeData: {
         attrs: Record<string, unknown>;
         className: string;
-        children?: Array<string>;
+        children?: Array<ShapeEvent["shapeData"]>;
     };
-    childData?: Array<ShapeEvent["shapeData"]>;
 };
 
 export type ConnectionEvent = {

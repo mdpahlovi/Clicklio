@@ -125,18 +125,18 @@ export class TextEditor {
         this._addEventListeners();
     }
 
-    _hideEditor(key: "click" | "enter" | "esc" | "switch") {
+    _hideEditor(evt: "click" | "enter" | "esc" | "switch") {
         if (!this._textWrapper || !this._shape) return;
 
         this._shape._isEditing = false;
         this._shape._requestDraw();
 
         this._textWrapper.style.display = "none";
-        if (key === "esc") this._shape.text(this._value);
+        if (evt === "esc") this._shape.text(this._value);
 
         this._removeEventListeners();
 
-        this._shape.getStage()?._fire("editor:close", { key, target: this._shape });
+        this._shape.getStage()?._fire("editor:close", { evt, target: this._shape });
 
         this._shape = null;
         this._value = null;

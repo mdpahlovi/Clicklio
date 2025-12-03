@@ -362,7 +362,7 @@ export class Text extends Konva.Shape<TextConfig> {
         this.textWidth = textWidth;
     }
 
-    _showEditor() {
+    showEditor() {
         this._isEditing = true;
         this._requestDraw();
 

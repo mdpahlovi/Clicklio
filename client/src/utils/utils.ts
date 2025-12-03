@@ -4,7 +4,7 @@ import { twMerge } from "tailwind-merge";
 import type { Anchor, ConnectionPoint, Transformer } from "@/constants/konva";
 import type { Action, ShapeEvent } from "@/types";
 import type { ClassValue } from "clsx";
-import { Shape, validate } from "@/constants/config";
+import { Shape } from "@/constants/config";
 
 export const getRandomName = () => {
     const firstNames = [
@@ -167,6 +167,19 @@ export const getNodes = (tr: Transformer, ar: Anchor) => {
     }
 };
 
+export const forEachShape = (
+    shape: Konva.Shape | Konva.Group,
+    callback: (child: Konva.Shape | Konva.Group, depth: number) => void,
+    depth: number = 0
+) => {
+    callback(shape, depth);
+    if (shape instanceof Konva.Group) {
+        shape.children.forEach((child) => {
+            forEachShape(child, callback, depth + 1);
+        });
+    }
+};
+
 export const setTransformer = (
     tr: Transformer,
     ar: Anchor,
@@ -216,28 +229,16 @@ export const updateTransformer = (
 };
 
 export const createEvent = (type: Action, shape: Konva.Shape | Konva.Group): ShapeEvent => {
+    shape = getTNode(shape);
+
     const shapeId = shape.id();
     const shapeData = shape.toObject();
-
-    delete shapeData.attrs["listening"];
 
     return {
         type,
         shapeId,
         shapeData,
-        ...(type === "CREATE" && validate.isTable(shape) ? { childData: shape.toChildren() } : {}),
     };
-};
-
-export const createEvents = (type: Action, shapes: Array<Konva.Shape | Konva.Group>): Array<ShapeEvent> => {
-    const events = [];
-
-    for (const shape of shapes) {
-        if (!shape.id()) continue;
-        events.push(createEvent(type, shape));
-    }
-
-    return events;
 };
 
 export const getReverseType = (type: Action): Action => {
