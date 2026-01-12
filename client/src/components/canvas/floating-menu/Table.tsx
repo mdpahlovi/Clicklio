@@ -9,14 +9,14 @@ import { Tooltip } from "@/components/ui/tooltip";
 
 type EditProps = { attr: "rows" | "columns"; value: number };
 
-export default function Table({ currentObject, handleEdit, fields }: FloatingMenuItemProps) {
+export default function Table({ selectedNode, handleEdit, fields }: FloatingMenuItemProps) {
     const [rows, setRows] = useState(0);
     const [columns, setColumns] = useState(0);
 
     useEffect(() => {
-        setRows(Number(currentObject.rows) || 0);
-        setColumns(Number(currentObject.columns) || 0);
-    }, [currentObject]);
+        setRows(Number(selectedNode.rows) || 0);
+        setColumns(Number(selectedNode.columns) || 0);
+    }, [selectedNode]);
 
     const debouncedEdit = useDebouncedCallback(({ attr, value }: EditProps) => {
         handleEdit({ attr, value: String(value) });

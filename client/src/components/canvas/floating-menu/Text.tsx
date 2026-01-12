@@ -9,14 +9,14 @@ import { fontFamilyOptions } from "@/constants";
 import { useCanvas } from "@/contexts/CanvasContext";
 import { cn } from "@/utils/utils";
 
-export default function Text({ currentObject, handleEdit, fields }: FloatingMenuItemProps) {
+export default function Text({ selectedNode, handleEdit, fields }: FloatingMenuItemProps) {
     const [fontFamily, setFontFamily] = useState("");
     const [fontSize, setFontSize] = useState("");
 
     useEffect(() => {
-        setFontFamily(currentObject.fontFamily ? currentObject.fontFamily : "");
-        setFontSize(currentObject.fontSize ? currentObject.fontSize.split(".")[0] : "");
-    }, [currentObject]);
+        setFontFamily(selectedNode.fontFamily ? selectedNode.fontFamily : "");
+        setFontSize(selectedNode.fontSize ? selectedNode.fontSize.split(".")[0] : "");
+    }, [selectedNode]);
 
     const debouncedEdit = useDebouncedCallback((value: string) => {
         handleEdit({ attr: "fontSize", value });

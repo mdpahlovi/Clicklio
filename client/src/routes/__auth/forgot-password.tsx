@@ -21,7 +21,7 @@ function ForgotPasswordPage() {
             onChange: forgotPasswordSchema,
         },
         onSubmit: async ({ value }) => {
-            await authClient.forgetPassword(
+            await authClient.requestPasswordReset(
                 {
                     email: value.email,
                     redirectTo: `${import.meta.env.VITE_APP_CLIENT}/reset-password`,

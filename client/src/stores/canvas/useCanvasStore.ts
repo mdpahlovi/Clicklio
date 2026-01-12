@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { CurrentObject, Tool } from "@/types";
+import type { SelectedNode, Tool } from "@/types";
 import type Konva from "konva";
 import { validate } from "@/constants/config";
 import { getMaxCornerRadius } from "@/utils/utils";
@@ -7,7 +7,7 @@ import { getMaxCornerRadius } from "@/utils/utils";
 type CanvasStateStore = {
     tool: Tool;
     zoom: number;
-    currentObject: CurrentObject | null;
+    selectedNode: SelectedNode | null;
     setTool: (tool: Tool) => void;
     setZoom: (zoom: number) => void;
     setSelectedNode: (node: Konva.Shape | Konva.Group | null) => void;
@@ -16,7 +16,7 @@ type CanvasStateStore = {
 export const useCanvasStore = create<CanvasStateStore>((set, get) => ({
     tool: "select",
     zoom: 100,
-    currentObject: null,
+    selectedNode: null,
     setTool: (tool) => set({ tool }),
     setZoom: (zoom) => set({ zoom }),
     setSelectedNode: (node) => {
@@ -25,7 +25,7 @@ export const useCanvasStore = create<CanvasStateStore>((set, get) => ({
             const nodeData = node.toObject();
 
             set({
-                currentObject: {
+                selectedNode: {
                     type: node.className,
                     x: String(nodeRect.x),
                     y: String(nodeRect.y),
@@ -45,8 +45,8 @@ export const useCanvasStore = create<CanvasStateStore>((set, get) => ({
                     canClipboard: validate.canClipboard(node),
                 },
             });
-        } else if (get().currentObject) {
-            set({ currentObject: null });
+        } else if (get().selectedNode) {
+            set({ selectedNode: null });
         }
     },
 }));

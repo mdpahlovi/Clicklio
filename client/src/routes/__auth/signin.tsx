@@ -69,7 +69,7 @@ function SignInPage() {
                                 await authClient.signIn.social(
                                     {
                                         provider: "google",
-                                        callbackURL: import.meta.env.VITE_APP_CLIENT + "/signin",
+                                        callbackURL: `${import.meta.env.VITE_APP_CLIENT}/signin`,
                                     },
                                     {
                                         onSuccess: () => {

@@ -8,7 +8,7 @@ import { defaultColors } from "@/constants";
 
 type ColorProps = { name: "fill" | "stroke" } & FloatingMenuItemProps;
 
-export default function Colors({ name, currentObject, handleEdit, fields }: ColorProps) {
+export default function Colors({ name, selectedNode, handleEdit, fields }: ColorProps) {
     return (
         <NavigationMenuItem>
             <Tooltip content={name.charAt(0).toUpperCase() + name.slice(1)}>
@@ -16,14 +16,14 @@ export default function Colors({ name, currentObject, handleEdit, fields }: Colo
             </Tooltip>
             <NavigationMenuContent>
                 <div className="w-48 grid gap-2">
-                    {name === "stroke" ? <StrokeWidth {...{ currentObject, handleEdit, fields }} /> : null}
+                    {name === "stroke" ? <StrokeWidth {...{ selectedNode, handleEdit, fields }} /> : null}
                     {fields.has(name) ? (
                         <div className="grid gap-1">
                             <label className="text-xs">{name.charAt(0).toUpperCase() + name.slice(1)} Color</label>
                             <ColorPicker
-                                defaultValue={currentObject[name]}
+                                defaultValue={selectedNode[name]}
                                 onChange={(color) => handleEdit({ attr: name, value: color })}
-                                presetColors={currentObject.type !== "Freehand" ? defaultColors[name] : defaultColors.stroke}
+                                presetColors={selectedNode.type !== "Freehand" ? defaultColors[name] : defaultColors.stroke}
                             />
                         </div>
                     ) : null}

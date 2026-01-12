@@ -3,12 +3,12 @@ import type { FloatingMenuItemProps } from "@/types";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
-export default function StrokeWidth({ currentObject, handleEdit, fields }: FloatingMenuItemProps) {
+export default function StrokeWidth({ selectedNode, handleEdit, fields }: FloatingMenuItemProps) {
     const [strokeWidth, setStrokeWidth] = useState(0);
 
     useEffect(() => {
-        setStrokeWidth(Number(currentObject.strokeWidth) || 0);
-    }, [currentObject]);
+        setStrokeWidth(Number(selectedNode.strokeWidth) || 0);
+    }, [selectedNode]);
 
     return (
         <>
@@ -39,7 +39,7 @@ export default function StrokeWidth({ currentObject, handleEdit, fields }: Float
                         type="single"
                         variant="outline"
                         size="sm"
-                        defaultValue={currentObject.strokeStyle || ""}
+                        defaultValue={selectedNode.strokeStyle || ""}
                         onValueChange={(value) => {
                             if (typeof value === "string") {
                                 handleEdit({ attr: "strokeStyle", value });

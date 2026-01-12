@@ -5,11 +5,11 @@ import { useCanvas } from "@/contexts/CanvasContext";
 import { useSessionStore } from "@/stores/canvas/useSessionStore";
 import { cn } from "@/utils/utils";
 
-export default function Actions({ currentObject }: ActionsProps) {
+export default function Actions({ selectedNode }: ActionsProps) {
     const localStream = useSessionStore((state) => state.localStream);
     const { handleDuplicate, handleDelete, stopCamera } = useCanvas();
 
-    if (currentObject.canClipboard) {
+    if (selectedNode.canClipboard) {
         return (
             <>
                 <Tooltip content="Duplicate">

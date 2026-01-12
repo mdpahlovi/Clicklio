@@ -3,7 +3,7 @@ import { toast } from "react-toastify";
 import { useDebouncedCallback } from "use-debounce";
 import { v4 as uuid } from "uuid";
 import type { Connection } from "@/constants/konva";
-import type { BuildEvent, BuildRecord, CurrentObject, ShapeEvent, Tool } from "@/types";
+import type { BuildEvent, BuildRecord, SelectedNode, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
 import type React from "react";
 import { supportAttrs, validate } from "@/constants/config";
@@ -20,7 +20,7 @@ type ShapesActionsProps = {
     handleBuildRecord: (props: BuildRecord) => void;
 };
 
-export type EditProps = { attr: keyof CurrentObject; value: string };
+export type EditProps = { attr: keyof SelectedNode; value: string };
 
 export function useShapesActions({ stageRef, connectionRef, selectedToolRef, throttleSyncShape, handleBuildRecord }: ShapesActionsProps) {
     const setTool = useCanvasStore((state) => state.setTool);

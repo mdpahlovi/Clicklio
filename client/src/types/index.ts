@@ -6,7 +6,7 @@ import type Konva from "konva";
 
 export type Action = "CREATE" | "UPDATE" | "DELETE";
 
-export type CurrentObject = {
+export type SelectedNode = {
     type: string;
     x: string;
     y: string;
@@ -47,13 +47,13 @@ export type SidebarProps = {
 };
 
 export type FloatingMenuItemProps = {
-    currentObject: CurrentObject;
+    selectedNode: SelectedNode;
     handleEdit: (props: EditProps) => void;
     fields: Set<string>;
 };
 
 export type ActionsProps = {
-    currentObject: CurrentObject;
+    selectedNode: SelectedNode;
 };
 
 export type InitializeKonva = {

@@ -8,12 +8,15 @@ import { PendingComp } from "./components/ui/pending-comp";
 
 // Create a new router instance
 export const getRouter = () => {
-    return createRouter({
+    const router = createRouter({
         routeTree,
+        context: {},
         scrollRestoration: true,
         defaultPreloadStaleTime: 0,
         defaultPendingComponent: PendingComp,
         defaultErrorComponent: ErrorComp,
         defaultNotFoundComponent: NotFoundComp,
     });
+
+    return router;
 };

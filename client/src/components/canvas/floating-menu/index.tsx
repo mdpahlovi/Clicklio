@@ -12,7 +12,7 @@ import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 
 export default function FloatingMenu() {
     const isMobile = useIsMobile();
-    const currentObject = useCanvasStore((state) => state.currentObject);
+    const selectedNode = useCanvasStore((state) => state.selectedNode);
     const [render, setRender] = useState(false);
 
     const { handleEdit } = useCanvas();
@@ -22,7 +22,7 @@ export default function FloatingMenu() {
 
     useEffect(() => {
         const menuElement = menuElementRef.current;
-        if (!menuElement || !currentObject) return;
+        if (!menuElement || !selectedNode) return;
 
         menuMeasureRef.current = {
             width: menuElement.offsetWidth,
@@ -30,15 +30,15 @@ export default function FloatingMenu() {
         };
 
         if (!render) setRender(true);
-    }, [currentObject, render]);
+    }, [selectedNode, render]);
 
     const menuPosition = useMemo(() => {
-        if (!currentObject || !render) {
+        if (!selectedNode || !render) {
             return { left: 0, top: 0, opacity: 0 };
         }
 
-        const absoluteX = Number(currentObject.x || 0) + Number(currentObject.width || 0) / 2;
-        const absoluteY = Number(currentObject.y || 0) - 36 - 16;
+        const absoluteX = Number(selectedNode.x || 0) + Number(selectedNode.width || 0) / 2;
+        const absoluteY = Number(selectedNode.y || 0) - 36 - 16;
 
         const menuHalfWidth = menuMeasureRef.current.width / 2 + 16;
 
@@ -50,9 +50,9 @@ export default function FloatingMenu() {
             top: adjustedY,
             opacity: 1,
         };
-    }, [currentObject?.x, currentObject?.y, currentObject?.width, currentObject?.height, render]);
+    }, [selectedNode?.x, selectedNode?.y, selectedNode?.width, selectedNode?.height, render]);
 
-    if (!currentObject) return null;
+    if (!selectedNode) return null;
 
     return (
         <NavigationMenu
@@ -62,44 +62,44 @@ export default function FloatingMenu() {
             className="dark fixed z-20 -translate-x-1/2 transition-opacity"
         >
             <NavigationMenuList>
-                {floatingMenu[currentObject.type]?.has("text") ? (
+                {floatingMenu[selectedNode.type]?.has("text") ? (
                     <Text
-                        currentObject={currentObject}
+                        selectedNode={selectedNode}
                         handleEdit={handleEdit}
-                        fields={floatingMenu[currentObject.type]!.get("text") || new Set()}
+                        fields={floatingMenu[selectedNode.type]!.get("text") || new Set()}
                     />
                 ) : null}
-                {floatingMenu[currentObject.type]?.has("fill") ? (
+                {floatingMenu[selectedNode.type]?.has("fill") ? (
                     <Colors
                         name="fill"
-                        currentObject={currentObject}
+                        selectedNode={selectedNode}
                         handleEdit={handleEdit}
-                        fields={floatingMenu[currentObject.type]!.get("fill") || new Set()}
+                        fields={floatingMenu[selectedNode.type]!.get("fill") || new Set()}
                     />
                 ) : null}
-                {floatingMenu[currentObject.type]?.has("stroke") ? (
+                {floatingMenu[selectedNode.type]?.has("stroke") ? (
                     <Colors
                         name="stroke"
-                        currentObject={currentObject}
+                        selectedNode={selectedNode}
                         handleEdit={handleEdit}
-                        fields={floatingMenu[currentObject.type]!.get("stroke") || new Set()}
+                        fields={floatingMenu[selectedNode.type]!.get("stroke") || new Set()}
                     />
                 ) : null}
-                {floatingMenu[currentObject.type]?.has("table") ? (
+                {floatingMenu[selectedNode.type]?.has("table") ? (
                     <Table
-                        currentObject={currentObject}
+                        selectedNode={selectedNode}
                         handleEdit={handleEdit}
-                        fields={floatingMenu[currentObject.type]!.get("table") || new Set()}
+                        fields={floatingMenu[selectedNode.type]!.get("table") || new Set()}
                     />
                 ) : null}
-                {floatingMenu[currentObject.type]?.has("properties") ? (
+                {floatingMenu[selectedNode.type]?.has("properties") ? (
                     <Properties
-                        currentObject={currentObject}
+                        selectedNode={selectedNode}
                         handleEdit={handleEdit}
-                        fields={floatingMenu[currentObject.type]!.get("properties") || new Set()}
+                        fields={floatingMenu[selectedNode.type]!.get("properties") || new Set()}
                     />
                 ) : null}
-                <Actions currentObject={currentObject} />
+                <Actions selectedNode={selectedNode} />
             </NavigationMenuList>
         </NavigationMenu>
     );

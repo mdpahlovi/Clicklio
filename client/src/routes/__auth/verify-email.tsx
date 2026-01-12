@@ -35,7 +35,7 @@ function VerifyEmailPage() {
         startTransition(async () => {
             try {
                 if (type === "reset") {
-                    await authClient.forgetPassword({
+                    await authClient.requestPasswordReset({
                         email: user,
                         redirectTo: `${import.meta.env.VITE_APP_CLIENT}/reset-password`,
                     });

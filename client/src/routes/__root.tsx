@@ -1,8 +1,10 @@
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
+import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { TanStackDevtools } from "@tanstack/react-devtools";
 import { ToastContainer } from "react-toastify";
 
 import appCss from "../styles.css?url";
-import { seo } from "@/utils/seo";
+import seo from "@/utils/seo";
 
 export const Route = createRootRoute({
     head: () => ({
@@ -12,11 +14,11 @@ export const Route = createRootRoute({
             },
             {
                 name: "viewport",
-                content: "width=device-width, initial-scale=1.0, user-scalable=no",
+                content: "width=device-width, initial-scale=1",
             },
             ...seo({
                 title: "Clicklio | Whiteboard",
-                description: "Clicklio: A virtual whiteboard for teams to brainstorm, plan, and collaborate in real time.",
+                description: "Clicklio: A virtual whiteboard to brainstorm, plan, and collaborate in real time.",
             }),
         ],
         links: [
@@ -50,6 +52,17 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <body>
                 {children}
                 <ToastContainer />
+                <TanStackDevtools
+                    config={{
+                        position: "bottom-right",
+                    }}
+                    plugins={[
+                        {
+                            name: "Tanstack Router",
+                            render: <TanStackRouterDevtoolsPanel />,
+                        },
+                    ]}
+                />
                 <Scripts />
             </body>
         </html>
