@@ -161,14 +161,14 @@ declare module '@tanstack/react-router' {
     '/__dashboard': {
       id: '/__dashboard'
       path: ''
-      fullPath: ''
+      fullPath: '/'
       preLoaderRoute: typeof _dashboardRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/__auth': {
       id: '/__auth'
       path: ''
-      fullPath: ''
+      fullPath: '/'
       preLoaderRoute: typeof _authRouteRouteImport
       parentRoute: typeof rootRouteImport
     }

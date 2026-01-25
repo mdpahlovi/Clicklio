@@ -472,34 +472,7 @@ export const handleCanvasTransformStart = ({ stage, tr, ar, selectedShapesRef, s
     const nodes = getNodes(tr, ar);
 
     selectedShapesRef.current = nodes;
-
-    const snapHelper = new SnapHelper(stage, nodes);
-    snapHelperRef.current = snapHelper;
-
-    tr.anchorDragBoundFunc((_, newPos) => {
-        let newX = newPos.x;
-        let newY = newPos.y;
-        const { x, y } = snapHelper.detectSnapPoints(tr);
-
-        const transform = stage.getAbsoluteTransform().copy();
-        const start = transform.point({ x: x.absolute.start || 0, y: y.absolute.start || 0 });
-        const end = transform.point({ x: x.absolute.end || 0, y: y.absolute.end || 0 });
-
-        if (start.y && Math.abs(newY - start.y) <= snapHelper.snapTolerance) {
-            newY = start.y;
-        }
-        if (end.y && Math.abs(newY - end.y) <= snapHelper.snapTolerance) {
-            newY = end.y;
-        }
-        if (start.x && Math.abs(newX - start.x) <= snapHelper.snapTolerance) {
-            newX = start.x;
-        }
-        if (end.x && Math.abs(newX - end.x) <= snapHelper.snapTolerance) {
-            newX = end.x;
-        }
-
-        return { x: newX, y: newY };
-    });
+    snapHelperRef.current = new SnapHelper(stage, nodes);
 };
 
 export const handleTransform = ({

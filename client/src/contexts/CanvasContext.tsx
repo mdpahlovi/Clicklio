@@ -413,6 +413,34 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             });
         });
 
+        konva.tr.anchorDragBoundFunc((_, newPos) => {
+            const snapHelper = snapHelperRef.current;
+            if (!snapHelper) return newPos;
+
+            let newX = newPos.x;
+            let newY = newPos.y;
+            const { x, y } = snapHelper.detectSnapPoints(konva.tr);
+
+            const transform = konva.stage.getAbsoluteTransform().copy();
+            const start = transform.point({ x: x.absolute.start || 0, y: y.absolute.start || 0 });
+            const end = transform.point({ x: x.absolute.end || 0, y: y.absolute.end || 0 });
+
+            if (start.x && Math.abs(newX - start.x) <= snapHelper.snapTolerance) {
+                newX = start.x;
+            }
+            if (end.x && Math.abs(newX - end.x) <= snapHelper.snapTolerance) {
+                newX = end.x;
+            }
+            if (start.y && Math.abs(newY - start.y) <= snapHelper.snapTolerance) {
+                newY = start.y;
+            }
+            if (end.y && Math.abs(newY - end.y) <= snapHelper.snapTolerance) {
+                newY = end.y;
+            }
+
+            return { x: newX, y: newY };
+        });
+
         konva.ar.on("anchor:dragstart", () => {
             handleAnchorDragStart({
                 stage: konva.stage,
