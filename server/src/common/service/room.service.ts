@@ -50,8 +50,11 @@ export class RoomService {
             pipeline.hset(this.getRoomUsersKey(room), client.id, JSON.stringify(user));
             pipeline.set(this.getClientRoomKey(client.id), room);
 
-            pipeline.hset(this.getRoomShapesKey(room), ...Object.entries(shapes).flat());
-            pipeline.hset(this.getRoomConnectionsKey(room), ...Object.entries(connections).flat());
+            const shapesEntries = Object.entries(shapes).flat();
+            if (shapesEntries.length) pipeline.hset(this.getRoomShapesKey(room), ...shapesEntries);
+
+            const connectionsEntries = Object.entries(connections).flat();
+            if (connectionsEntries.length) pipeline.hset(this.getRoomConnectionsKey(room), ...connectionsEntries);
 
             await pipeline.exec();
 

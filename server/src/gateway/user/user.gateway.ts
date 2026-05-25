@@ -22,7 +22,7 @@ type Cursor = { room: string; cursor: Pointer };
 export class UserGateway implements OnGatewayConnection, OnGatewayDisconnect {
     private readonly logger = new Logger(UserGateway.name);
 
-    @WebSocketServer() server: Server;
+    @WebSocketServer() server!: Server;
 
     constructor(private readonly roomService: RoomService) {}
 

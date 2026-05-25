@@ -1,19 +1,20 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect } from "react";
-import type { RoomUser } from "@/stores/room/useUserStore";
-import type { ShapeEvent } from "@/types";
-import type Konva from "konva";
 import Canvas from "@/components/canvas";
 import Navbar from "@/components/rooms/room-navbar";
 import { PendingComp } from "@/components/ui/pending-comp";
 import { useCanvas, withCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
+import type { RoomUser } from "@/stores/room/useUserStore";
 import { useUserStore } from "@/stores/room/useUserStore";
+import type { ConnectionEvent, ShapeEvent } from "@/types";
 import { validateSession } from "@/utils/auth";
 import axios from "@/utils/axios";
-import { renderShape } from "@/utils/canvas";
+import { renderConnection, renderShape } from "@/utils/canvas";
+import { syncDbConnection, syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { getOverlayNode, updateTransformer } from "@/utils/utils";
+import { createFileRoute } from "@tanstack/react-router";
+import type Konva from "konva";
+import { useEffect } from "react";
 
 type Response = {
     room: string;
@@ -65,9 +66,18 @@ export default function RoomPage() {
 
             const nodes: Array<Konva.Shape | Konva.Group> = [];
 
+            syncDbShape({ event });
             renderShape({ stage, connection, event, nodes });
 
             updateTransformer(tr, ar, nodes[0], setSelectedNode);
+        });
+
+        socket.on("create:connection", ({ event }: { event: ConnectionEvent }) => {
+            const connection = connectionRef.current;
+            if (!connection) return;
+
+            syncDbConnection({ event });
+            renderConnection({ connection, event });
         });
 
         return () => {
@@ -75,6 +85,7 @@ export default function RoomPage() {
             socket.off("create:user");
             socket.off("delete:user");
             socket.off("create:event");
+            socket.off("create:connection");
             resetUser();
             roomRef.current = null;
         };
