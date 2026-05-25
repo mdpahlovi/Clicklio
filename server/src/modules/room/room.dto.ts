@@ -3,19 +3,19 @@ import { IsNotEmpty, IsOptional, IsString } from "class-validator";
 export class CreateRoomDto {
     @IsString()
     @IsNotEmpty()
-    name: string;
+    name!: string;
 
     @IsString()
     @IsOptional()
-    description: string;
+    description!: string;
 }
 
 export class UpdateRoomDto {
     @IsString()
     @IsNotEmpty()
-    name: string;
+    name!: string;
 
     @IsString()
     @IsOptional()
-    description: string;
+    description!: string;
 }

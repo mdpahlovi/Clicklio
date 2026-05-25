@@ -486,13 +486,16 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             setZoom(Math.round(e.newVal * 100));
         });
 
-        window.addEventListener("resize", () => throttledResize(konva.stage));
-        window.addEventListener("keydown", (e) => throttledKeyDown({ e, stage: konva.stage }));
+        const handleResize = () => throttledResize(konva.stage);
+        const handleKeyDown = (e: KeyboardEvent) => throttledKeyDown({ e, stage: konva.stage });
+
+        window.addEventListener("resize", handleResize);
+        window.addEventListener("keydown", handleKeyDown);
 
         return () => {
             konva.stage.destroy();
-            window.removeEventListener("resize", () => throttledResize(null));
-            window.removeEventListener("keydown", (e) => throttledKeyDown({ e, stage: null }));
+            window.removeEventListener("resize", handleResize);
+            window.removeEventListener("keydown", handleKeyDown);
 
             stageRef.current = null;
             animationRef.current = null;

@@ -8,7 +8,7 @@ type CreateConnectionEvent = { room: string; event: ConnectionEvent };
 
 @WebSocketGateway({ cors: { origin: "*" } })
 export class CanvasGateway {
-    @WebSocketServer() server: Server;
+    @WebSocketServer() server!: Server;
 
     constructor(private readonly roomService: RoomService) {}
 

@@ -12,8 +12,13 @@
         "allowSyntheticDefaultImports": true,
         "target": "ES2023",
         "sourceMap": true,
+        "rootDir": "./src",
         "outDir": "./dist",
-        "baseUrl": "./",
+        "paths": {
+            "src/*": [
+                "./src/*"
+            ]
+        },
         "incremental": true,
         "skipLibCheck": true,
         "strictNullChecks": true,
@@ -25,5 +30,6 @@
     "exclude": [
         "node_modules",
         "dist",
+        "drizzle.config.ts"
     ]
 }

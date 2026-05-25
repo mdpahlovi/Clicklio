@@ -425,6 +425,7 @@ export class MediasoupService implements OnModuleInit, OnApplicationShutdown {
                 rtpCapabilities,
                 appData: { clientId: client.id, room },
             });
+            await consumer.resume();
             routerData.consumers.set(consumer.id, {
                 consumer,
                 producerId,

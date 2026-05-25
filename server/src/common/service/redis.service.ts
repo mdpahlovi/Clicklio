@@ -10,8 +10,8 @@ export class RedisService implements OnModuleDestroy {
         this.redisClient = new Redis({
             host: configService.get("redis.host"),
             port: configService.get("redis.port"),
+            username: configService.get("redis.username"),
             password: configService.get("redis.password"),
-            tls: {},
         });
     }
 

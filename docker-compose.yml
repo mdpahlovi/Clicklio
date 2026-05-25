@@ -1,6 +1,17 @@
 services:
+    redis:
+        container_name: clicklio_redis
+        image: redis:alpine
+        restart: always
+        ports:
+            - "6379:6379"
+
     clicklio:
         container_name: clicklio_backend
         image: mdpahlovi/clicklio:latest
         network_mode: host
         restart: always
+        env_file:
+            - ./.env
+        depends_on:
+            - redis

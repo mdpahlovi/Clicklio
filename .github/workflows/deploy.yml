@@ -11,12 +11,6 @@ jobs:
         steps:
             - name: Checkout
               uses: actions/checkout@v2
-            - name: Create Env File
-              run: |
-                  touch .env
-                  echo "${{ secrets.ENV_PRODUCTION }}" >> .env
-            - name: Check Does Env File Exist
-              run: test -e .env || exit 1
             - name: Build Image
               run: docker build -t mdpahlovi/clicklio:latest .
             - name: Login to Docker Hub
@@ -34,6 +28,6 @@ jobs:
                   key: ${{ secrets.VPS_SSH_KEY }}
                   script: |
                       cd clicklio
-                      docker pull mdpahlovi/clicklio:latest
+                      docker compose pull
                       docker compose up -d
-                      echo "Deployed Successfully"
+                      docker image prune -f

@@ -118,6 +118,20 @@ export function useSessionActions({ roomRef, stageRef, animationRef }: SessionPr
                 }
             });
 
+            sendTransport.on("produce", async (parameters, callback, errBack) => {
+                try {
+                    const producerResponse = await socketResponse<CreateProducerResponse>("create:producer", {
+                        room,
+                        transportId: sendTransport.id,
+                        kind: parameters.kind,
+                        rtpParameters: parameters.rtpParameters,
+                    });
+                    callback({ id: producerResponse.data.id });
+                } catch (error) {
+                    errBack(error as Error);
+                }
+            });
+
             return sendTransport;
         } catch (error) {
             throw new Error("Failed to create send transport");
@@ -299,20 +313,6 @@ export function useSessionActions({ roomRef, stageRef, animationRef }: SessionPr
             const room = roomRef.current;
             const sendTransport = sendTransportRef.current;
             if (room && sendTransport) {
-                sendTransport.on("produce", async (parameters, callback, errBack) => {
-                    try {
-                        const producerResponse = await socketResponse<CreateProducerResponse>("create:producer", {
-                            room,
-                            transportId: sendTransport.id,
-                            kind: parameters.kind,
-                            rtpParameters: parameters.rtpParameters,
-                        });
-                        callback({ id: producerResponse.data.id });
-                    } catch (error) {
-                        errBack(error as Error);
-                    }
-                });
-
                 const audioProducer = await sendTransport.produce({
                     track: stream.getAudioTracks()[0],
                 });
