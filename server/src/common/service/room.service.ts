@@ -2,17 +2,13 @@ import { Injectable, Logger } from "@nestjs/common";
 import { Socket } from "socket.io";
 import { ConnectionEvent, ShapeEvent } from "src/types/event";
 import { RoomUser } from "src/types/user";
-import { MediasoupService } from "./mediasoup.service";
 import { RedisService } from "./redis.service";
 
 @Injectable()
 export class RoomService {
     private readonly logger = new Logger(RoomService.name);
 
-    constructor(
-        private readonly redisService: RedisService,
-        private readonly mediasoupService: MediasoupService,
-    ) {}
+    constructor(private readonly redisService: RedisService) {}
 
     private getRoomUsersKey(room: string): string {
         return `room:${room}:users`;
@@ -126,8 +122,6 @@ export class RoomService {
 
             await client.leave(room);
 
-            this.mediasoupService.disconnectClient(room, client);
-
             const pipeline = this.redisService.client.pipeline();
 
             pipeline.hdel(this.getRoomUsersKey(room), client.id);
@@ -171,7 +165,7 @@ export class RoomService {
 
             if (event.type === "DELETE") {
                 await this.redisService.client.hdel(this.getRoomShapesKey(room), event.shapeId);
-            } else if (event.shapeData.className !== "Session") {
+            } else if (event.shapeData.className !== "Webcam") {
                 await this.redisService.client.hset(this.getRoomShapesKey(room), event.shapeId, JSON.stringify(event.shapeData));
             }
 

@@ -1,5 +1,5 @@
 import type Konva from "konva";
-import type { Circle, Diamond, Freehand, Image, Line, Rect, Session, Table, Text, Triangle } from "./konva";
+import type { Circle, Diamond, Freehand, Image, Line, Rect, Table, Text, Triangle, Webcam } from "./konva";
 
 export const Shape = {
     Rect: "CRect",
@@ -11,7 +11,7 @@ export const Shape = {
     Text: "CText",
     Table: "Table",
     Image: "CImage",
-    Session: "Session",
+    Webcam: "Webcam",
 };
 
 export const validate = {
@@ -24,15 +24,15 @@ export const validate = {
     isText: (node: Konva.Node): node is Text => node.className === Shape.Text,
     isTable: (node: Konva.Node): node is Table => node.className === Shape.Table,
     isImage: (node: Konva.Node): node is Image => node.className === Shape.Image,
-    isSession: (node: Konva.Node): node is Session => node.className === Shape.Session,
+    isWebcam: (node: Konva.Node): node is Webcam => node.className === Shape.Webcam,
     isTableCell: (node: Konva.Node) => node.name().startsWith("cell-"),
-    canClipboard: (node: Konva.Node) => !!node.id() && !validate.isTableCell(node) && node.className !== Shape.Session,
+    canClipboard: (node: Konva.Node) => !!node.id() && !validate.isTableCell(node) && node.className !== Shape.Webcam,
     canConnect: (node: Konva.Node) =>
-        new Set([Shape.Rect, Shape.Diamond, Shape.Triangle, Shape.Circle, Shape.Text, Shape.Table, Shape.Image, Shape.Session]).has(
+        new Set([Shape.Rect, Shape.Diamond, Shape.Triangle, Shape.Circle, Shape.Text, Shape.Table, Shape.Image, Shape.Webcam]).has(
             node.className
         ),
     hasDimension: (node: Konva.Node): node is Konva.Shape =>
-        new Set([Shape.Rect, Shape.Diamond, Shape.Triangle, Shape.Circle, Shape.Image, Shape.Session]).has(node.className),
+        new Set([Shape.Rect, Shape.Diamond, Shape.Triangle, Shape.Circle, Shape.Image, Shape.Webcam]).has(node.className),
 };
 
 const baseAttrs = {
@@ -113,7 +113,7 @@ export const defaultAttrs = {
         ...strokeAttrs,
         ...cornerRadiusAttrs,
     },
-    [Shape.Session]: {
+    [Shape.Webcam]: {
         ...baseAttrs,
         ...dimensionAttrs,
         ...strokeAttrs,
@@ -167,7 +167,7 @@ export const floatingMenu: { [key in string]?: Map<string, Set<string>> } = {
         ["stroke", new Set(["stroke", "strokeWidth", "strokeStyle"])],
         ["properties", new Set(["cornerRadius", "opacity"])],
     ]),
-    [Shape.Session]: new Map([
+    [Shape.Webcam]: new Map([
         ["stroke", new Set(["stroke", "strokeWidth", "strokeStyle"])],
         ["properties", new Set(["cornerRadius", "opacity"])],
     ]),

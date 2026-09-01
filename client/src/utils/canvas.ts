@@ -1,4 +1,7 @@
-import Konva from "konva";
+import { selectRectConfig } from "@/constants";
+import { defaultAttrs, validate } from "@/constants/config";
+import { Anchor, Connection, ConnectionPoint, GridView, SnapLine, Text, Transformer } from "@/constants/konva";
+import { SnapHelper } from "@/constants/snap-helper";
 import type {
     AnchorDragMove,
     AnchorDragStart,
@@ -21,14 +24,11 @@ import type {
     RenderShape,
     ShapeEvent,
 } from "@/types";
-import { selectRectConfig } from "@/constants";
-import { defaultAttrs, validate } from "@/constants/config";
-import { Anchor, Connection, ConnectionPoint, GridView, SnapLine, Text, Transformer } from "@/constants/konva";
-import { SnapHelper } from "@/constants/snap-helper";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
 import { syncDbConnection } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { createEvent, forEachShape, getCanvasNodes, getLayer, getNodes, getTNode, round, setTransformer } from "@/utils/utils";
+import Konva from "konva";
 
 export const initializeKonva = ({ stageRef, animationRef, connectionRef }: InitializeKonva) => {
     const stage = new Konva.Stage({
@@ -650,7 +650,7 @@ export const handleAnchorDragMove = ({
 
 export const renderShape = ({ stage, connection, event, nodes }: RenderShape) => {
     let layer: Konva.Layer;
-    if (event.shapeData.className === "Session") {
+    if (event.shapeData.className === "Webcam") {
         layer = getLayer(stage, "Animate");
     } else {
         layer = getLayer(stage, "Content");

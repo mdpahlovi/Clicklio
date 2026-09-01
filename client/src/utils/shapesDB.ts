@@ -1,6 +1,6 @@
-import { openDB } from "idb";
 import type { ConnectionEvent, ShapeEvent } from "@/types";
 import type { IDBPDatabase } from "idb";
+import { openDB } from "idb";
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
@@ -109,7 +109,7 @@ export async function syncDbShape({ event }: { event: ShapeEvent }) {
 
     if (event.type === "DELETE") {
         await db.delete("shapes", event.shapeId);
-    } else if (event.shapeData.className !== "Session") {
+    } else if (event.shapeData.className !== "Webcam") {
         await db.put("shapes", event.shapeData, event.shapeId);
     }
 }

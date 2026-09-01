@@ -1,9 +1,9 @@
-import Konva from "konva";
-import { _registerNode } from "konva/lib/Global";
 import { Shape } from "@/constants/config";
 import { getCanvasCenter } from "@/utils/utils";
+import Konva from "konva";
+import { _registerNode } from "konva/lib/Global";
 
-export class Session extends Konva.Image {
+export class Webcam extends Konva.Image {
     constructor(config: Konva.ImageConfig) {
         super(config);
     }
@@ -23,5 +23,5 @@ export class Session extends Konva.Image {
     }
 }
 
-Session.prototype.className = Shape.Session;
-_registerNode(Session);
+Webcam.prototype.className = Shape.Webcam;
+_registerNode(Webcam);

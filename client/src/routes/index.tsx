@@ -1,14 +1,10 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
-import type { RoomUser } from "@/stores/room/useUserStore";
-import type { ConnectionEvent, ShapeEvent } from "@/types";
-import type { SocketResponse } from "@/utils/socket";
-import type Konva from "konva";
 import Canvas from "@/components/canvas";
 import Navbar from "@/components/home/navbar";
 import { useCanvas, withCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
+import type { RoomUser } from "@/stores/room/useUserStore";
 import { useUserStore } from "@/stores/room/useUserStore";
+import type { ConnectionEvent, ShapeEvent } from "@/types";
 import { createShape, renderConnection, renderShape } from "@/utils/canvas";
 import {
     buildConnectionEvent,
@@ -19,8 +15,12 @@ import {
     syncDbConnection,
     syncDbShape,
 } from "@/utils/shapesDB";
+import type { SocketResponse } from "@/utils/socket";
 import { socket } from "@/utils/socket";
 import { getOverlayNode, updateTransformer } from "@/utils/utils";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import type Konva from "konva";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/")({
     validateSearch: (search: Record<string, string | undefined>) => {
@@ -42,7 +42,7 @@ export default function HomePage() {
     const deleteUser = useUserStore((state) => state.deleteUser);
     const resetUser = useUserStore((state) => state.resetUser);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
-    const { roomRef, stageRef, connectionRef, startSession } = useCanvas();
+    const { roomRef, stageRef, connectionRef } = useCanvas();
 
     useEffect(() => {
         const renderCurrData = async () => {
@@ -81,7 +81,6 @@ export default function HomePage() {
                         }
                     }
                     roomRef.current = room;
-                    startSession(room);
                 } else {
                     deleteCurrUser();
                     renderCurrData();

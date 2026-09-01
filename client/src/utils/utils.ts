@@ -284,7 +284,7 @@ export function getMaxCornerRadius(type: string, width: number, height: number) 
     switch (type) {
         case Shape.Rect:
         case Shape.Image:
-        case Shape.Session: {
+        case Shape.Webcam: {
             return Math.floor(minSize / 2);
         }
         case Shape.Triangle: {

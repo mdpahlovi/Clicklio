@@ -1,14 +1,12 @@
-import Konva from "konva";
-import { createContext, useCallback, useContext, useEffect, useRef } from "react";
-import { useThrottledCallback } from "use-debounce";
+import { Shape } from "@/constants/config";
 import type { Anchor, Connection, SnapLine, Transformer } from "@/constants/konva";
 import type { SnapHelper } from "@/constants/snap-helper";
-import type { BuildEvent, ShapeEvent, Tool } from "@/types";
 import { ThrottleHelper } from "@/constants/throttle-helper";
 import { useRecordActions } from "@/hooks/useRecordActions";
-import { useSessionActions } from "@/hooks/useSessionActions";
 import { useShapesActions } from "@/hooks/useShapesActions";
+import { useWebcamActions } from "@/hooks/useWebcamActions";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
+import type { BuildEvent, ShapeEvent, Tool } from "@/types";
 import {
     handleAnchorDragMove,
     handleAnchorDragStart,
@@ -33,6 +31,9 @@ import { handleKeyDown } from "@/utils/key-event";
 import { syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { createEvent, getLayer, getOverlayNode, getTNode, setTransformer } from "@/utils/utils";
+import Konva from "konva";
+import { createContext, useCallback, useContext, useEffect, useRef } from "react";
+import { useThrottledCallback } from "use-debounce";
 
 type TCanvasMouseMove = {
     e: Konva.KonvaEventObject<PointerEvent>;
@@ -78,7 +79,7 @@ type CanvasContextType = {
     resetCanvas: () => void;
 } & ReturnType<typeof useRecordActions> &
     ReturnType<typeof useShapesActions> &
-    ReturnType<typeof useSessionActions>;
+    ReturnType<typeof useWebcamActions>;
 
 export const CanvasContext = createContext<CanvasContextType | null>(null);
 
@@ -107,6 +108,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
     useEffect(() => {
         throttleHelperRef.current = new ThrottleHelper((event: ShapeEvent) => {
+            if (event.shapeData.className === Shape.Webcam) return;
+
             syncDbShape({ event });
 
             const room = roomRef.current;
@@ -138,7 +141,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         handleBuildRecord: recordActions.handleBuildRecord,
     });
 
-    const sessionActions = useSessionActions({ roomRef, stageRef, animationRef });
+    const webcamActions = useWebcamActions({ stageRef, animationRef });
 
     const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
         handleCanvasMouseMove({
@@ -227,7 +230,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         const ar = getOverlayNode(stage, "AR");
 
         recordActions.resetRecord();
-        sessionActions.resetSession();
+        webcamActions.stopCamera();
 
         getLayer(stage, "Content").destroyChildren();
         getLayer(stage, "Animate").destroyChildren();
@@ -520,7 +523,7 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         resetCanvas,
         ...recordActions,
         ...shapesActions,
-        ...sessionActions,
+        ...webcamActions,
     };
     return (
         <CanvasContext.Provider value={value}>

@@ -32,7 +32,6 @@
         "drizzle-orm": "^0.45.2",
         "helmet": "^8.2.0",
         "ioredis": "^5.10.1",
-        "mediasoup": "^3.19.22",
         "nodemailer": "^8.0.8",
         "pg": "^8.21.0",
         "reflect-metadata": "^0.2.2",

@@ -5,7 +5,6 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { DatabaseService } from "src/database/database.service";
 import { EmailService } from "./service/email.service";
-import { MediasoupService } from "./service/mediasoup.service";
 import { RedisService } from "./service/redis.service";
 import { RoomService } from "./service/room.service";
 
@@ -88,7 +87,7 @@ import { RoomService } from "./service/room.service";
             }),
         }),
     ],
-    providers: [RedisService, MediasoupService, RoomService, EmailService],
-    exports: [RedisService, MediasoupService, RoomService, EmailService],
+    providers: [RedisService, RoomService, EmailService],
+    exports: [RedisService, RoomService, EmailService],
 })
 export class CommonModule {}

@@ -26,7 +26,6 @@
         "idb": "^8.0.3",
         "konva": "^10.3.0",
         "lucide-react": "^1.16.0",
-        "mediasoup-client": "^3.20.0",
         "nitro": "npm:nitro-nightly@latest",
         "perfect-freehand": "^1.2.3",
         "radix-ui": "^1.4.3",

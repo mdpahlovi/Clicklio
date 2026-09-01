@@ -5,7 +5,6 @@ export const config = () => ({
     apiPrefix: process.env.API_PREFIX,
     appVersion: process.env.APP_VERSION,
     client: process.env.CLIENT,
-    serverIp: process.env.SERVER_IP,
 
     betterAuth: {
         url: process.env.BETTER_AUTH_URL,

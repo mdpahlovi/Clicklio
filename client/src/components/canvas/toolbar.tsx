@@ -1,20 +1,20 @@
-import { Fragment, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Menubar, MenubarContent, MenubarMenu, MenubarTrigger } from "@/components/ui/menubar";
 import { Tooltip } from "@/components/ui/tooltip";
 import { circle, navElements } from "@/constants";
 import { useCanvas } from "@/contexts/CanvasContext";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
-import { useSessionStore } from "@/stores/canvas/useSessionStore";
+import { useWebcamStore } from "@/stores/canvas/useWebcamStore";
 import { getOverlayNode, setTransformer } from "@/utils/utils";
+import { Fragment, useEffect } from "react";
 
 export default function Toolbar() {
     const tool = useCanvasStore((state) => state.tool);
     const setTool = useCanvasStore((state) => state.setTool);
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
 
-    const loading = useSessionStore((state) => state.loading);
-    const localStream = useSessionStore((state) => state.localStream);
+    const loading = useWebcamStore((state) => state.loading);
+    const localStream = useWebcamStore((state) => state.localStream);
 
     const { stageRef, selectedToolRef, handleImageUpload, openCamera, stopCamera } = useCanvas();
 

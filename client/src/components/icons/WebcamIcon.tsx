@@ -1,4 +1,4 @@
-export default function Webcam() {
+export default function WebcamIcon() {
     return (
         <svg xmlns="http://www.w3.org/2000/svg" width="14.25" height="14.25" fill="none" viewBox="0 0 98 115">
             <circle cx="49" cy="49" r="45" stroke="currentColor" strokeWidth="8" opacity="0.78"></circle>

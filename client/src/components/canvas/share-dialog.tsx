@@ -1,17 +1,17 @@
-import { useNavigate } from "@tanstack/react-router";
-import { toast } from "react-toastify";
-import { useDebouncedCallback } from "use-debounce";
-import { v4 as uuid } from "uuid";
-import type { RoomUser } from "@/stores/room/useUserStore";
 import { PlayFillIcon, SquareFillIcon } from "@/components/icons";
 import { Button, CopyButton } from "@/components/ui/button";
 import { DialogClose, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { useCanvas } from "@/contexts/CanvasContext";
+import type { RoomUser } from "@/stores/room/useUserStore";
 import { useUserStore } from "@/stores/room/useUserStore";
 import { getAllConnection, getAllShape } from "@/utils/shapesDB";
 import { socket, socketResponse } from "@/utils/socket";
 import { cn } from "@/utils/utils";
+import { useNavigate } from "@tanstack/react-router";
+import { toast } from "react-toastify";
+import { useDebouncedCallback } from "use-debounce";
+import { v4 as uuid } from "uuid";
 
 export default function ShareDialog() {
     const currUser = useUserStore((state) => state.currUser);
@@ -19,7 +19,7 @@ export default function ShareDialog() {
     const updateCurrUser = useUserStore((state) => state.updateCurrUser);
     const deleteCurrUser = useUserStore((state) => state.deleteCurrUser);
 
-    const { roomRef, startSession, resetSession } = useCanvas();
+    const { roomRef, stopCamera } = useCanvas();
 
     const navigate = useNavigate();
 
@@ -64,7 +64,7 @@ export default function ShareDialog() {
                                         await socketResponse("leave:room", {});
                                         roomRef.current = null;
                                         navigate({ to: "/", search: {} });
-                                        resetSession();
+                                        stopCamera();
                                     } catch (error) {
                                         toast.error("Failed to leave room");
                                     }
@@ -97,7 +97,6 @@ export default function ShareDialog() {
                                     });
                                     roomRef.current = room;
                                     navigate({ to: "/", search: { room } });
-                                    startSession(room);
                                 } catch (error) {
                                     deleteCurrUser();
                                     toast.error("Failed to create room");

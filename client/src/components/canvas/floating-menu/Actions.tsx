@@ -1,12 +1,12 @@
-import type { ActionsProps } from "@/types";
 import { CopyIcon, DeleteIcon } from "@/components/icons";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useCanvas } from "@/contexts/CanvasContext";
-import { useSessionStore } from "@/stores/canvas/useSessionStore";
+import { useWebcamStore } from "@/stores/canvas/useWebcamStore";
+import type { ActionsProps } from "@/types";
 import { cn } from "@/utils/utils";
 
 export default function Actions({ selectedNode }: ActionsProps) {
-    const localStream = useSessionStore((state) => state.localStream);
+    const localStream = useWebcamStore((state) => state.localStream);
     const { handleDuplicate, handleDelete, stopCamera } = useCanvas();
 
     if (selectedNode.canClipboard) {
@@ -47,7 +47,7 @@ function Button({
                 <span
                     className={cn(
                         "w-full h-full flex justify-center items-center",
-                        variant === "default" ? "bg-primary/25 text-primary" : "bg-destructive/25 text-destructive"
+                        variant === "default" ? "bg-primary/25 text-primary" : "bg-destructive/25 text-destructive",
                     )}
                 >
                     {children}
