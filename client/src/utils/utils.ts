@@ -1,9 +1,6 @@
-import { clsx } from "clsx";
 import Konva from "konva";
-import { twMerge } from "tailwind-merge";
 import type { Anchor, ConnectionPoint, Transformer } from "@/constants/konva";
 import type { Action, ShapeEvent } from "@/types";
-import type { ClassValue } from "clsx";
 import { Shape } from "@/constants/config";
 
 export const getRandomName = () => {
@@ -170,7 +167,7 @@ export const getNodes = (tr: Transformer, ar: Anchor) => {
 export const forEachShape = (
     shape: Konva.Shape | Konva.Group,
     callback: (child: Konva.Shape | Konva.Group, depth: number) => void,
-    depth: number = 0
+    depth: number = 0,
 ) => {
     callback(shape, depth);
     if (shape instanceof Konva.Group) {
@@ -184,7 +181,7 @@ export const setTransformer = (
     tr: Transformer,
     ar: Anchor,
     nodes: Array<Konva.Shape | Konva.Group>,
-    setSelectedNode?: (node: Konva.Shape | Konva.Group | null) => void
+    setSelectedNode?: (node: Konva.Shape | Konva.Group | null) => void,
 ) => {
     if (nodes.length === 1) {
         const node = nodes[0];
@@ -210,7 +207,7 @@ export const updateTransformer = (
     tr: Transformer,
     ar: Anchor,
     tNode: Konva.Shape | Konva.Group,
-    setSelectedNode: (node: Konva.Shape | Konva.Group | null) => void
+    setSelectedNode: (node: Konva.Shape | Konva.Group | null) => void,
 ) => {
     const nodes: Array<Konva.Shape | Konva.Group> = [];
 
@@ -306,6 +303,4 @@ export function getMaxCornerRadius(type: string, width: number, height: number) 
     }
 }
 
-export function cn(...inputs: Array<ClassValue>) {
-    return twMerge(clsx(inputs));
-}
+export { cn } from "cn";

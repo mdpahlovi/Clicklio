@@ -9,59 +9,34 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as _dashboardRouteRouteImport } from './routes/__dashboard/route'
-import { Route as _authRouteRouteImport } from './routes/__auth/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as RoomIdRouteImport } from './routes/room.$id'
-import { Route as _dashboardSettingRouteImport } from './routes/__dashboard/setting'
-import { Route as _dashboardRoomsRouteImport } from './routes/__dashboard/rooms'
-import { Route as _authVerifyEmailRouteImport } from './routes/__auth/verify-email'
-import { Route as _authSignupRouteImport } from './routes/__auth/signup'
-import { Route as _authSigninRouteImport } from './routes/__auth/signin'
-import { Route as _authResetPasswordRouteImport } from './routes/__auth/reset-password'
+import { Route as _authRouteRouteImport } from './routes/__auth/route'
+import { Route as _dashboardRouteRouteImport } from './routes/__dashboard/route'
 import { Route as _authForgotPasswordRouteImport } from './routes/__auth/forgot-password'
+import { Route as _authResetPasswordRouteImport } from './routes/__auth/reset-password'
+import { Route as _authSigninRouteImport } from './routes/__auth/signin'
+import { Route as _authSignupRouteImport } from './routes/__auth/signup'
+import { Route as _authVerifyEmailRouteImport } from './routes/__auth/verify-email'
+import { Route as _dashboardRoomsRouteImport } from './routes/__dashboard/rooms'
+import { Route as _dashboardSettingRouteImport } from './routes/__dashboard/setting'
+import { Route as RoomIdRouteImport } from './routes/room.$id'
 
-const _dashboardRouteRoute = _dashboardRouteRouteImport.update({
-  id: '/__dashboard',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const _authRouteRoute = _authRouteRouteImport.update({
   id: '/__auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const _dashboardRouteRoute = _dashboardRouteRouteImport.update({
+  id: '/__dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RoomIdRoute = RoomIdRouteImport.update({
-  id: '/room/$id',
-  path: '/room/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const _dashboardSettingRoute = _dashboardSettingRouteImport.update({
-  id: '/setting',
-  path: '/setting',
-  getParentRoute: () => _dashboardRouteRoute,
-} as any)
-const _dashboardRoomsRoute = _dashboardRoomsRouteImport.update({
-  id: '/rooms',
-  path: '/rooms',
-  getParentRoute: () => _dashboardRouteRoute,
-} as any)
-const _authVerifyEmailRoute = _authVerifyEmailRouteImport.update({
-  id: '/verify-email',
-  path: '/verify-email',
-  getParentRoute: () => _authRouteRoute,
-} as any)
-const _authSignupRoute = _authSignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => _authRouteRoute,
-} as any)
-const _authSigninRoute = _authSigninRouteImport.update({
-  id: '/signin',
-  path: '/signin',
+const _authForgotPasswordRoute = _authForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => _authRouteRoute,
 } as any)
 const _authResetPasswordRoute = _authResetPasswordRouteImport.update({
@@ -69,10 +44,35 @@ const _authResetPasswordRoute = _authResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => _authRouteRoute,
 } as any)
-const _authForgotPasswordRoute = _authForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
+const _authSigninRoute = _authSigninRouteImport.update({
+  id: '/signin',
+  path: '/signin',
   getParentRoute: () => _authRouteRoute,
+} as any)
+const _authSignupRoute = _authSignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => _authRouteRoute,
+} as any)
+const _authVerifyEmailRoute = _authVerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => _authRouteRoute,
+} as any)
+const _dashboardRoomsRoute = _dashboardRoomsRouteImport.update({
+  id: '/rooms',
+  path: '/rooms',
+  getParentRoute: () => _dashboardRouteRoute,
+} as any)
+const _dashboardSettingRoute = _dashboardSettingRouteImport.update({
+  id: '/setting',
+  path: '/setting',
+  getParentRoute: () => _dashboardRouteRoute,
+} as any)
+const RoomIdRoute = RoomIdRouteImport.update({
+  id: '/room/$id',
+  path: '/room/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -158,11 +158,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/__dashboard': {
-      id: '/__dashboard'
-      path: ''
+    '/': {
+      id: '/'
+      path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof _dashboardRouteRouteImport
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/__auth': {
@@ -172,53 +172,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof _authRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
+    '/__dashboard': {
+      id: '/__dashboard'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof _dashboardRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/room/$id': {
-      id: '/room/$id'
-      path: '/room/$id'
-      fullPath: '/room/$id'
-      preLoaderRoute: typeof RoomIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/__dashboard/setting': {
-      id: '/__dashboard/setting'
-      path: '/setting'
-      fullPath: '/setting'
-      preLoaderRoute: typeof _dashboardSettingRouteImport
-      parentRoute: typeof _dashboardRouteRoute
-    }
-    '/__dashboard/rooms': {
-      id: '/__dashboard/rooms'
-      path: '/rooms'
-      fullPath: '/rooms'
-      preLoaderRoute: typeof _dashboardRoomsRouteImport
-      parentRoute: typeof _dashboardRouteRoute
-    }
-    '/__auth/verify-email': {
-      id: '/__auth/verify-email'
-      path: '/verify-email'
-      fullPath: '/verify-email'
-      preLoaderRoute: typeof _authVerifyEmailRouteImport
-      parentRoute: typeof _authRouteRoute
-    }
-    '/__auth/signup': {
-      id: '/__auth/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof _authSignupRouteImport
-      parentRoute: typeof _authRouteRoute
-    }
-    '/__auth/signin': {
-      id: '/__auth/signin'
-      path: '/signin'
-      fullPath: '/signin'
-      preLoaderRoute: typeof _authSigninRouteImport
+    '/__auth/forgot-password': {
+      id: '/__auth/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof _authForgotPasswordRouteImport
       parentRoute: typeof _authRouteRoute
     }
     '/__auth/reset-password': {
@@ -228,12 +193,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof _authResetPasswordRouteImport
       parentRoute: typeof _authRouteRoute
     }
-    '/__auth/forgot-password': {
-      id: '/__auth/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof _authForgotPasswordRouteImport
+    '/__auth/signin': {
+      id: '/__auth/signin'
+      path: '/signin'
+      fullPath: '/signin'
+      preLoaderRoute: typeof _authSigninRouteImport
       parentRoute: typeof _authRouteRoute
+    }
+    '/__auth/signup': {
+      id: '/__auth/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof _authSignupRouteImport
+      parentRoute: typeof _authRouteRoute
+    }
+    '/__auth/verify-email': {
+      id: '/__auth/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof _authVerifyEmailRouteImport
+      parentRoute: typeof _authRouteRoute
+    }
+    '/__dashboard/rooms': {
+      id: '/__dashboard/rooms'
+      path: '/rooms'
+      fullPath: '/rooms'
+      preLoaderRoute: typeof _dashboardRoomsRouteImport
+      parentRoute: typeof _dashboardRouteRoute
+    }
+    '/__dashboard/setting': {
+      id: '/__dashboard/setting'
+      path: '/setting'
+      fullPath: '/setting'
+      preLoaderRoute: typeof _dashboardSettingRouteImport
+      parentRoute: typeof _dashboardRouteRoute
+    }
+    '/room/$id': {
+      id: '/room/$id'
+      path: '/room/$id'
+      fullPath: '/room/$id'
+      preLoaderRoute: typeof RoomIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -281,12 +281,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}

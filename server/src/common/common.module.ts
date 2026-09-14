@@ -40,6 +40,16 @@ import { RoomService } from "./service/room.service";
                         delete: async (key) => {
                             await redisService.client.del(key);
                         },
+                        getAndDelete: async (key) => {
+                            return await redisService.client.getdel(key);
+                        },
+                        increment: async (key, ttl) => {
+                            const count = await redisService.client.incr(key);
+                            if (count === 1 && ttl) {
+                                await redisService.client.expire(key, ttl);
+                            }
+                            return count;
+                        },
                     },
                     emailVerification: {
                         sendOnSignUp: true,
@@ -52,7 +62,7 @@ import { RoomService } from "./service/room.service";
                     },
                     emailAndPassword: {
                         enabled: true,
-                        requireVerification: true,
+                        requireEmailVerification: true,
                         sendResetPassword: async (data) => {
                             await emailService.resetPassword({
                                 email: data.user.email,

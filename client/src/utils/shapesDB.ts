@@ -5,11 +5,6 @@ import { openDB } from "idb";
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
 function getDB() {
-    // Only initialize in browser environment
-    if (typeof window === "undefined") {
-        throw new Error("IndexedDB is only available in the browser");
-    }
-
     if (!dbPromise) {
         dbPromise = openDB("clicklio", 2, {
             upgrade(db, oldVersion) {
@@ -27,8 +22,6 @@ function getDB() {
 }
 
 export async function getAllShape() {
-    if (typeof window === "undefined") return {};
-
     const db = await getDB();
     const tx = db.transaction("shapes", "readonly");
     const store = tx.objectStore("shapes");
@@ -65,8 +58,6 @@ export function buildShapeEvent(shapes: Record<string, string>) {
 }
 
 export async function getAllConnection() {
-    if (typeof window === "undefined") return {};
-
     const db = await getDB();
     const tx = db.transaction("connections", "readonly");
     const store = tx.objectStore("connections");
@@ -103,8 +94,6 @@ export function buildConnectionEvent(connections: Record<string, string>) {
 }
 
 export async function syncDbShape({ event }: { event: ShapeEvent }) {
-    if (typeof window === "undefined") return;
-
     const db = await getDB();
 
     if (event.type === "DELETE") {
@@ -115,8 +104,6 @@ export async function syncDbShape({ event }: { event: ShapeEvent }) {
 }
 
 export async function syncDbConnection({ event }: { event: ConnectionEvent }) {
-    if (typeof window === "undefined") return;
-
     const db = await getDB();
 
     if (event.type === "DELETE") {
@@ -127,8 +114,6 @@ export async function syncDbConnection({ event }: { event: ConnectionEvent }) {
 }
 
 export async function resetDatabase() {
-    if (typeof window === "undefined") return;
-
     const db = await getDB();
     await db.clear("shapes");
     await db.clear("connections");
