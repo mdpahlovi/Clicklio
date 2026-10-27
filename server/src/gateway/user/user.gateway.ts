@@ -8,6 +8,7 @@ import {
     WebSocketGateway,
     WebSocketServer,
 } from "@nestjs/websockets";
+import { AllowAnonymous } from "@thallesp/nestjs-better-auth";
 import { Server, Socket } from "socket.io";
 import { RoomService } from "src/common/service/room.service";
 import { Pointer, RoomUser } from "src/types/user";
@@ -18,6 +19,7 @@ type JoinRoomPvt = { room: string; user: RoomUser };
 type UpdateUser = { room: string; user: RoomUser };
 type Cursor = { room: string; cursor: Pointer };
 
+@AllowAnonymous()
 @WebSocketGateway({ cors: { origin: "*" } })
 export class UserGateway implements OnGatewayConnection, OnGatewayDisconnect {
     private readonly logger = new Logger(UserGateway.name);

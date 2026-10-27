@@ -1,18 +1,17 @@
-/* eslint-disable */
+import "dotenv/config";
 import { Injectable } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
 import * as nodemailer from "nodemailer";
 
 @Injectable()
 export class EmailService {
     private transporter: nodemailer.Transporter;
 
-    constructor(private readonly config: ConfigService) {
+    constructor() {
         this.transporter = nodemailer.createTransport({
             service: "gmail",
             auth: {
-                user: this.config.get("email.user"),
-                pass: this.config.get("email.pass"),
+                user: process.env.EMAIL_USER,
+                pass: process.env.EMAIL_PASS,
             },
         });
     }

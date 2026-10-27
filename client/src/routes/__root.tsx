@@ -1,9 +1,9 @@
-import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
+import { createRootRoute, HeadContent } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { ToastContainer } from "react-toastify";
 
-import appCss from "../styles.css?url";
+import "../styles.css";
 import seo from "@/utils/seo";
 
 export const Route = createRootRoute({
@@ -18,53 +18,30 @@ export const Route = createRootRoute({
             },
             ...seo({
                 title: "Clicklio | Whiteboard",
-                description: "Clicklio: A virtual whiteboard to brainstorm, plan, and collaborate in real time.",
+                description: "Clicklio: A virtual collaborative whiteboard tool for real-time sketching and brainstorming.",
             }),
         ],
-        links: [
-            {
-                rel: "stylesheet",
-                href: appCss,
-            },
-        ],
     }),
-
     shellComponent: RootDocument,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="en">
-            <head>
-                <HeadContent />
-                <script async src="https://www.googletagmanager.com/gtag/js?id=G-5XSEHVZ65J"></script>
-                <script
-                    dangerouslySetInnerHTML={{
-                        __html: `
-                            window.dataLayer = window.dataLayer || [];
-                            function gtag(){dataLayer.push(arguments);}
-                            gtag('js', new Date());
-                            gtag('config', 'G-5XSEHVZ65J');
-                        `,
-                    }}
-                />
-            </head>
-            <body>
-                {children}
-                <ToastContainer />
-                <TanStackDevtools
-                    config={{
-                        position: "bottom-right",
-                    }}
-                    plugins={[
-                        {
-                            name: "Tanstack Router",
-                            render: <TanStackRouterDevtoolsPanel />,
-                        },
-                    ]}
-                />
-                <Scripts />
-            </body>
-        </html>
+        <>
+            <HeadContent />
+            {children}
+            <ToastContainer />
+            <TanStackDevtools
+                config={{
+                    position: "bottom-right",
+                }}
+                plugins={[
+                    {
+                        name: "Tanstack Router",
+                        render: <TanStackRouterDevtoolsPanel />,
+                    },
+                ]}
+            />
+        </>
     );
 }
