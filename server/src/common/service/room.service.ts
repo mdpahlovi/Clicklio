@@ -8,7 +8,7 @@ import { RedisService } from "./redis.service";
 export class RoomService {
     private readonly logger = new Logger(RoomService.name);
 
-    constructor(private readonly redisService: RedisService) {}
+    constructor(private readonly redis: RedisService) {}
 
     private getRoomUsersKey(room: string): string {
         return `room:${room}:users`;
@@ -31,7 +31,7 @@ export class RoomService {
     }
 
     private async roomExists(room: string): Promise<string | null> {
-        return await this.redisService.client.get(this.getRoomExistsKey(room));
+        return await this.redis.get(this.getRoomExistsKey(room));
     }
 
     async createRoom(client: Socket, room: string, user: RoomUser, shapes: Record<string, string>, connections: Record<string, string>) {
@@ -40,7 +40,7 @@ export class RoomService {
 
             await client.join(room);
 
-            const pipeline = this.redisService.client.pipeline();
+            const pipeline = this.redis.pipeline();
 
             pipeline.set(this.getRoomExistsKey(room), client.id);
             pipeline.hset(this.getRoomUsersKey(room), client.id, JSON.stringify(user));
@@ -67,7 +67,7 @@ export class RoomService {
 
             await client.join(room);
 
-            const pipeline = this.redisService.client.pipeline();
+            const pipeline = this.redis.pipeline();
 
             pipeline.hset(this.getRoomUsersKey(room), client.id, JSON.stringify(user));
             pipeline.set(this.getClientRoomKey(client.id), room);
@@ -75,9 +75,9 @@ export class RoomService {
             await pipeline.exec();
 
             const [users, shapes, connections] = await Promise.all([
-                this.redisService.client.hgetall(this.getRoomUsersKey(room)),
-                this.redisService.client.hgetall(this.getRoomShapesKey(room)),
-                this.redisService.client.hgetall(this.getRoomConnectionsKey(room)),
+                this.redis.hgetall(this.getRoomUsersKey(room)),
+                this.redis.hgetall(this.getRoomShapesKey(room)),
+                this.redis.hgetall(this.getRoomConnectionsKey(room)),
             ]);
 
             client.to(room).emit("create:user", { key: client.id, value: user });
@@ -98,7 +98,7 @@ export class RoomService {
         try {
             await client.join(room);
 
-            const pipeline = this.redisService.client.pipeline();
+            const pipeline = this.redis.pipeline();
 
             pipeline.hset(this.getRoomUsersKey(room), client.id, JSON.stringify(user));
             pipeline.set(this.getClientRoomKey(client.id), room);
@@ -116,13 +116,13 @@ export class RoomService {
 
     async leaveRoom(client: Socket) {
         try {
-            const room = await this.redisService.client.get(this.getClientRoomKey(client.id));
+            const room = await this.redis.get(this.getClientRoomKey(client.id));
 
             if (!room) return { success: false, message: "Client not in any room" };
 
             await client.leave(room);
 
-            const pipeline = this.redisService.client.pipeline();
+            const pipeline = this.redis.pipeline();
 
             pipeline.hdel(this.getRoomUsersKey(room), client.id);
             pipeline.del(this.getClientRoomKey(client.id));
@@ -140,7 +140,7 @@ export class RoomService {
 
     async updateUser(client: Socket, room: string, user: RoomUser) {
         try {
-            const userInRoom = await this.redisService.client.hexists(this.getRoomUsersKey(room), client.id);
+            const userInRoom = await this.redis.hexists(this.getRoomUsersKey(room), client.id);
 
             if (!userInRoom)
                 return {
@@ -148,7 +148,7 @@ export class RoomService {
                     message: "User not in room or room not found",
                 };
 
-            await this.redisService.client.hset(this.getRoomUsersKey(room), client.id, JSON.stringify(user));
+            await this.redis.hset(this.getRoomUsersKey(room), client.id, JSON.stringify(user));
 
             client.to(room).emit("create:user", { key: client.id, value: user });
 
@@ -164,9 +164,9 @@ export class RoomService {
             if (!(await this.roomExists(room))) return { success: false, message: "Room not found" };
 
             if (event.type === "DELETE") {
-                await this.redisService.client.hdel(this.getRoomShapesKey(room), event.shapeId);
+                await this.redis.hdel(this.getRoomShapesKey(room), event.shapeId);
             } else if (event.shapeData.className !== "Webcam") {
-                await this.redisService.client.hset(this.getRoomShapesKey(room), event.shapeId, JSON.stringify(event.shapeData));
+                await this.redis.hset(this.getRoomShapesKey(room), event.shapeId, JSON.stringify(event.shapeData));
             }
 
             client.to(room).emit("create:event", { event });
@@ -183,13 +183,9 @@ export class RoomService {
             if (!(await this.roomExists(room))) return { success: false, message: "Room not found" };
 
             if (event.type === "DELETE") {
-                await this.redisService.client.hdel(this.getRoomConnectionsKey(room), event.connectionId);
+                await this.redis.hdel(this.getRoomConnectionsKey(room), event.connectionId);
             } else {
-                await this.redisService.client.hset(
-                    this.getRoomConnectionsKey(room),
-                    event.connectionId,
-                    JSON.stringify(event.connectionData),
-                );
+                await this.redis.hset(this.getRoomConnectionsKey(room), event.connectionId, JSON.stringify(event.connectionData));
             }
 
             client.to(room).emit("create:connection", { event });
