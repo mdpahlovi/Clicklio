@@ -13,12 +13,7 @@ export const config = () => ({
 
     databaseUrl: process.env.DATABASE_URL,
 
-    redis: {
-        host: process.env.REDIS_HOST,
-        port: process.env.REDIS_PORT,
-        username: process.env.REDIS_USERNAME,
-        password: process.env.REDIS_PASSWORD,
-    },
+    redisUrl: process.env.REDIS_URL,
 
     email: {
         user: process.env.EMAIL_USER,

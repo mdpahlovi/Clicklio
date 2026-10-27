@@ -1,6 +1,8 @@
 import { ConsoleLogger, ValidationPipe, VersioningType } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
+import { type NestExpressApplication } from "@nestjs/platform-express";
+import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { AppModule } from "./app.module";
 
@@ -11,16 +13,28 @@ async function bootstrap() {
         timestamp: true,
     });
 
-    const app = await NestFactory.create(AppModule, { logger });
+    const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger });
     const configService = app.get(ConfigService);
 
     // Security
     app.use(helmet());
 
+    // Trust first proxy hop for correct req.ip behind reverse proxy
+    app.set("trust proxy", 1);
+
+    // Cookie parser
+    app.use(cookieParser());
+
     // CORS
+    const clientOrigins = (configService.get<string>("client") ?? "")
+        .split(",")
+        .map((o) => o.trim())
+        .filter(Boolean);
+    const allowAll = clientOrigins.includes("*");
+
     app.enableCors({
-        origin: configService.get<string>("client"),
-        methods: ["GET", "POST", "PATCH", "DELETE"],
+        origin: allowAll ? true : clientOrigins,
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allowedHeaders: ["Content-Type", "Authorization", "Accept", "Origin", "X-Requested-With"],
         credentials: true,
     });

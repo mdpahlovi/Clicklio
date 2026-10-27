@@ -14,7 +14,7 @@ export const Route = createFileRoute("/__dashboard")({
     component: DashboardLayout,
 });
 
-export default function DashboardLayout() {
+function DashboardLayout() {
     const { user } = Route.useRouteContext();
 
     return (
@@ -108,7 +108,7 @@ function NavLink({ selected, className, ...props }: { selected: boolean } & Reac
             className={cn(
                 "w-full flex items-center gap-2 whitespace-nowrap py-2 text-sm text-foreground no-underline font-medium rounded transition-colors",
                 selected ? "border-l-4 border-primary bg-primary/10 px-2" : "px-3 hover:bg-primary/10",
-                className
+                className,
             )}
             {...props}
         />

@@ -9,14 +9,12 @@ import { CreateRoomDto, UpdateRoomDto } from "src/modules/room/room.dto";
 @Injectable()
 export class RoomService {
     constructor(
-        private readonly databaseService: DatabaseService,
-        private readonly redisService: RedisService,
+        private readonly db: DatabaseService,
+        private readonly redis: RedisService,
     ) {}
 
     async createRoom(createRoomDto: CreateRoomDto, user: UserSession["user"]) {
-        const db = this.databaseService.database;
-
-        const createRoom = await db.transaction(async (tx) => {
+        const createRoom = await this.db.transaction(async (tx) => {
             const room = await tx
                 .insert(schema.room)
                 .values({
@@ -43,14 +41,12 @@ export class RoomService {
     }
 
     async getRooms(query: Record<string, string>, user: UserSession["user"]) {
-        const db = this.databaseService.database;
-
-        const rooms = await db.query.room.findMany({
+        const rooms = await this.db.query.room.findMany({
             where: and(
                 eq(schema.room.isActive, true),
                 inArray(
                     schema.room.id,
-                    db.select({ id: schema.roomUser.roomId }).from(schema.roomUser).where(eq(schema.roomUser.userId, user.id)),
+                    this.db.select({ id: schema.roomUser.roomId }).from(schema.roomUser).where(eq(schema.roomUser.userId, user.id)),
                 ),
             ),
             orderBy: [desc(schema.room.createdAt)],
@@ -93,9 +89,7 @@ export class RoomService {
     }
 
     async getOneRoom(id: string, user: UserSession["user"]) {
-        const db = this.databaseService.database;
-
-        const room = await db.query.room.findFirst({
+        const room = await this.db.query.room.findFirst({
             where: and(eq(schema.room.id, id), eq(schema.room.isActive, true)),
             with: {
                 roomUsers: {
@@ -126,17 +120,14 @@ export class RoomService {
             joinAt: room.roomUsers[0].joinedAt,
         };
 
-        const [users, cachedShapes] = await Promise.all([
-            this.redisService.client.hgetall(`room:${id}:users`),
-            this.redisService.client.hgetall(`room:${id}:shapes`),
-        ]);
+        const [users, cachedShapes] = await Promise.all([this.redis.hgetall(`room:${id}:users`), this.redis.hgetall(`room:${id}:shapes`)]);
 
         let shapes = cachedShapes;
         if (Object.keys(cachedShapes).length === 0) {
-            const dbShapes = await db.select().from(schema.roomShape).where(eq(schema.roomShape.roomId, id));
+            const dbShapes = await this.db.select().from(schema.roomShape).where(eq(schema.roomShape.roomId, id));
 
             if (dbShapes.length > 0) {
-                const pipeline = this.redisService.client.pipeline();
+                const pipeline = this.redis.pipeline();
                 for (const shape of dbShapes) {
                     pipeline.hset(`room:${id}:shapes`, shape.id, JSON.stringify(shape));
                 }
@@ -160,9 +151,7 @@ export class RoomService {
     }
 
     async updateRoom(id: string, updateRoomDto: UpdateRoomDto, user: UserSession["user"]) {
-        const db = this.databaseService.database;
-
-        const roomUser = await db.query.roomUser.findFirst({
+        const roomUser = await this.db.query.roomUser.findFirst({
             where: and(
                 eq(schema.roomUser.roomId, id),
                 eq(schema.roomUser.userId, user.id),
@@ -174,7 +163,7 @@ export class RoomService {
             throw new NotFoundException("Room not found or insufficient permissions");
         }
 
-        const result = await db
+        const result = await this.db
             .update(schema.room)
             .set({
                 name: updateRoomDto.name,
@@ -191,9 +180,7 @@ export class RoomService {
     }
 
     async deleteRoom(id: string, user: UserSession["user"]) {
-        const db = this.databaseService.database;
-
-        const room = await db.query.room.findFirst({
+        const room = await this.db.query.room.findFirst({
             where: and(eq(schema.room.id, id), eq(schema.room.ownerId, user.id)),
         });
 
@@ -201,9 +188,9 @@ export class RoomService {
             throw new NotFoundException("Room not found or insufficient permissions");
         }
 
-        await Promise.all([this.redisService.client.del(`room:${id}:users`), this.redisService.client.del(`room:${id}:shapes`)]);
+        await Promise.all([this.redis.del(`room:${id}:users`), this.redis.del(`room:${id}:shapes`)]);
 
-        await db.delete(schema.room).where(eq(schema.room.id, id));
+        await this.db.delete(schema.room).where(eq(schema.room.id, id));
 
         return {
             status: 200,

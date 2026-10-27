@@ -1,4 +1,5 @@
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from "@nestjs/websockets";
+import { AllowAnonymous } from "@thallesp/nestjs-better-auth";
 import { Server, Socket } from "socket.io";
 import { RoomService } from "src/common/service/room.service";
 import { ConnectionEvent, ShapeEvent } from "src/types/event";
@@ -6,6 +7,7 @@ import { ConnectionEvent, ShapeEvent } from "src/types/event";
 type CreateShapeEvent = { room: string; event: ShapeEvent };
 type CreateConnectionEvent = { room: string; event: ConnectionEvent };
 
+@AllowAnonymous()
 @WebSocketGateway({ cors: { origin: "*" } })
 export class CanvasGateway {
     @WebSocketServer() server!: Server;
