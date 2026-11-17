@@ -12,7 +12,7 @@ import { renderConnection, renderShape } from "@/utils/canvas";
 import { syncDbConnection, syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { getOverlayNode, updateTransformer } from "@/utils/utils";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import type Konva from "konva";
 import { useEffect } from "react";
 
@@ -25,14 +25,30 @@ type Response = {
 };
 
 export const Route = createFileRoute("/room/$id")({
-    beforeLoad: async () => {
-        return validateSession();
+    beforeLoad: async ({ params }) => {
+        try {
+            return await validateSession();
+        } catch (error) {
+            // Offline: the sign-in page is useless — fall back to the public canvas.
+            if (!navigator.onLine) {
+                throw redirect({ to: "/", search: { room: params.id } });
+            }
+            throw error;
+        }
     },
     component: withCanvas(RoomPage),
     loader: async ({ params }): Promise<Response> => {
         const { id } = params;
-        const response = await axios.get(`/room/${id}`);
-        return response.data;
+        try {
+            const response = await axios.get(`/room/${id}`);
+            return response.data;
+        } catch (error) {
+            // Offline: use the local snapshot instead.
+            if (!navigator.onLine) {
+                throw redirect({ to: "/", search: { room: id } });
+            }
+            throw error;
+        }
     },
     pendingComponent: PendingComp,
 });

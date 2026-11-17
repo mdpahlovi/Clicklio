@@ -4,6 +4,7 @@ import type { BuildRecord, ShapeEvent, Tool } from "@/types";
 import type Konva from "konva";
 import { useCanvasStore } from "@/stores/canvas/useCanvasStore";
 import { renderShape } from "@/utils/canvas";
+import { enqueueShapeEvent } from "@/utils/outbox";
 import { syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { createEvent, getOverlayNode, getReverseType, setTransformer } from "@/utils/utils";
@@ -103,8 +104,12 @@ export function useRecordActions({ roomRef, stageRef, connectionRef, selectedToo
             renderShape({ stage, connection, event, nodes });
 
             const room = roomRef.current;
-            if (socket.connected && room) {
-                socket.emit("create:event", { room, event });
+            if (room) {
+                if (socket.connected) {
+                    socket.emit("create:event", { room, event });
+                } else {
+                    enqueueShapeEvent(room, event);
+                }
             }
         }
 

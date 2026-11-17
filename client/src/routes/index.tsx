@@ -73,34 +73,50 @@ export default function HomePage() {
             }
         };
 
+        let joined = false;
+        let joinFallback: ReturnType<typeof setTimeout> | undefined;
+
         if (room) {
             let roomUser = currUser;
             if (!roomUser) roomUser = createCurrUser(room, "VIEWER");
-            socket.emit("join:room", { room, user: roomUser }, (response: SocketResponse<JoinRoomResponse>) => {
-                if (response.success) {
-                    resetDatabase();
-                    Object.entries(response.data.users).forEach(([key, value]) => createUser(key, JSON.parse(value)));
-                    for (const event of buildShapeEvent(response.data.shapes)) {
-                        const stage = stageRef.current;
-                        if (stage) {
-                            syncDbShape({ event });
-                            createShape({ stage, event });
+
+            if (!navigator.onLine) {
+                // Restore the local snapshot instead of joining.
+                roomRef.current = room;
+                renderCurrData();
+            } else {
+                // Fall back to the local snapshot if the join never resolves.
+                joinFallback = setTimeout(() => {
+                    if (!joined && !socket.connected) renderCurrData();
+                }, 8000);
+
+                socket.emit("join:room", { room, user: roomUser }, (response: SocketResponse<JoinRoomResponse>) => {
+                    if (response.success) {
+                        joined = true;
+                        resetDatabase();
+                        Object.entries(response.data.users).forEach(([key, value]) => createUser(key, JSON.parse(value)));
+                        for (const event of buildShapeEvent(response.data.shapes)) {
+                            const stage = stageRef.current;
+                            if (stage) {
+                                syncDbShape({ event });
+                                createShape({ stage, event });
+                            }
                         }
-                    }
-                    for (const event of buildConnectionEvent(response.data.connections)) {
-                        const connection = connectionRef.current;
-                        if (connection) {
-                            syncDbConnection({ event });
-                            renderConnection({ connection, event });
+                        for (const event of buildConnectionEvent(response.data.connections)) {
+                            const connection = connectionRef.current;
+                            if (connection) {
+                                syncDbConnection({ event });
+                                renderConnection({ connection, event });
+                            }
                         }
+                        roomRef.current = room;
+                    } else {
+                        deleteCurrUser();
+                        renderCurrData();
+                        navigate({ to: "/", search: {} });
                     }
-                    roomRef.current = room;
-                } else {
-                    deleteCurrUser();
-                    renderCurrData();
-                    navigate({ to: "/", search: {} });
-                }
-            });
+                });
+            }
         } else {
             deleteCurrUser();
             renderCurrData();
@@ -133,6 +149,7 @@ export default function HomePage() {
         });
 
         return () => {
+            clearTimeout(joinFallback);
             socket.emit("leave:room");
             socket.off("create:user");
             socket.off("delete:user");

@@ -28,6 +28,7 @@ import {
     initializeKonva,
 } from "@/utils/canvas";
 import { handleKeyDown } from "@/utils/key-event";
+import { enqueueShapeEvent } from "@/utils/outbox";
 import { syncDbShape } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { createEvent, getLayer, getOverlayNode, getTNode, setTransformer } from "@/utils/utils";
@@ -113,8 +114,12 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
             syncDbShape({ event });
 
             const room = roomRef.current;
-            if (socket.connected && room) {
-                socket.emit("create:event", { room, event });
+            if (room) {
+                if (socket.connected) {
+                    socket.emit("create:event", { room, event });
+                } else {
+                    enqueueShapeEvent(room, event);
+                }
             }
         }, 50);
 

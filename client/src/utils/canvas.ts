@@ -25,6 +25,7 @@ import type {
     ShapeEvent,
 } from "@/types";
 import { createSpecificShape, updateSpecificShape } from "@/utils/shapes";
+import { enqueueConnectionEvent } from "@/utils/outbox";
 import { syncDbConnection } from "@/utils/shapesDB";
 import { socket } from "@/utils/socket";
 import { createEvent, forEachShape, getCanvasNodes, getLayer, getNodes, getTNode, round, setTransformer } from "@/utils/utils";
@@ -357,8 +358,12 @@ export const handleCreateConnection = ({ e, roomRef }: CanvasCreateConnection) =
     syncDbConnection({ event });
 
     const room = roomRef.current;
-    if (socket.connected && room) {
-        socket.emit("create:connection", { room, event });
+    if (room) {
+        if (socket.connected) {
+            socket.emit("create:connection", { room, event });
+        } else {
+            enqueueConnectionEvent(room, event);
+        }
     }
 };
 
