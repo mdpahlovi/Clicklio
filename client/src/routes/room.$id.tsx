@@ -41,6 +41,19 @@ export default function RoomPage() {
     const { room, name, currUser, users } = Route.useLoaderData();
     const { user } = Route.useRouteContext();
 
+    // Room canvases are shared workspaces, so keep them out of search indexes.
+    useEffect(() => {
+        document.title = "Clicklio | Shared Whiteboard Room";
+        const robots = document.createElement("meta");
+        robots.name = "robots";
+        robots.content = "noindex, nofollow";
+        document.head.appendChild(robots);
+        return () => {
+            document.head.removeChild(robots);
+            document.title = "Clicklio — Virtual Collaborative Whiteboard";
+        };
+    }, []);
+
     const setInitialData = useUserStore((state) => state.setInitialData);
     const createUser = useUserStore((state) => state.createUser);
     const deleteUser = useUserStore((state) => state.deleteUser);

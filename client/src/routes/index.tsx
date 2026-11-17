@@ -44,6 +44,20 @@ export default function HomePage() {
     const setSelectedNode = useCanvasStore((state) => state.setSelectedNode);
     const { roomRef, stageRef, connectionRef } = useCanvas();
 
+    // Shared room links (?room=) are workspaces, so keep them out of search indexes.
+    useEffect(() => {
+        if (!room) return;
+        document.title = "Clicklio | Shared Whiteboard Room";
+        const robots = document.createElement("meta");
+        robots.name = "robots";
+        robots.content = "noindex, nofollow";
+        document.head.appendChild(robots);
+        return () => {
+            document.head.removeChild(robots);
+            document.title = "Clicklio — Virtual Collaborative Whiteboard";
+        };
+    }, [room]);
+
     useEffect(() => {
         const renderCurrData = async () => {
             const shapes = await getAllShape();

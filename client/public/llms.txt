@@ -1,0 +1,16 @@
+# Clicklio
+
+> Clicklio is a virtual collaborative whiteboard for sketching, diagramming, and brainstorming — it runs entirely in the browser.
+
+Clicklio lets multiple people draw together on a shared canvas at the same time. Create a room, share the link, and everyone joins instantly — no download or installation required.
+
+## Key features
+- Real-time multiplayer whiteboard rooms — share a room link and collaborators join instantly
+- Freehand drawing, shapes, and connectors on a shared canvas
+- Lightweight viewer/editor roles in public rooms
+- Private rooms for signed-in users (Google sign-in supported)
+- Works in any modern browser
+
+## Links
+- Home page: https://clicklio.vercel.app/
+- Preview image: https://clicklio.vercel.app/screenshot.jpg
