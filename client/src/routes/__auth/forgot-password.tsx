@@ -24,7 +24,7 @@ function ForgotPasswordPage() {
             await authClient.requestPasswordReset(
                 {
                     email: value.email,
-                    redirectTo: `${import.meta.env.VITE_APP_CLIENT}/reset-password`,
+                    redirectTo: `${window.location.origin}/reset-password`,
                 },
                 {
                     onSuccess: () => {
@@ -34,7 +34,7 @@ function ForgotPasswordPage() {
                     onError: ({ error }) => {
                         toast.error(error.message);
                     },
-                }
+                },
             );
         },
     });

@@ -30,7 +30,7 @@ function SignUpPage() {
                     ...value,
                     phone: "",
                     address: "",
-                    callbackURL: `${import.meta.env.VITE_APP_CLIENT}/rooms`,
+                    callbackURL: `${window.location.origin}/rooms`,
                 },
                 {
                     onSuccess: () => {
@@ -40,7 +40,7 @@ function SignUpPage() {
                     onError: ({ error }) => {
                         toast.error(error.message);
                     },
-                }
+                },
             );
         },
     });

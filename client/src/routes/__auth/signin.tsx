@@ -69,7 +69,7 @@ function SignInPage() {
                                 await authClient.signIn.social(
                                     {
                                         provider: "google",
-                                        callbackURL: `${import.meta.env.VITE_APP_CLIENT}/signin`,
+                                        callbackURL: `${window.location.origin}/signin`,
                                     },
                                     {
                                         onSuccess: () => {
@@ -78,7 +78,7 @@ function SignInPage() {
                                         onError: ({ error }) => {
                                             toast.error(error.message);
                                         },
-                                    }
+                                    },
                                 );
                             });
                         }}
