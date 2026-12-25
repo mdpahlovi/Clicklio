@@ -1,30 +1,92 @@
-# React + TypeScript + Vite
+<p align="center">
+  <img alt="Clicklio" src="./client/public/logo.png" width="96" />
+</p>
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<h1 align="center">Clicklio</h1>
 
-Currently, two official plugins are available:
+<p align="center">
+  <strong>An open-source, virtual collaborative whiteboard tool for real-time sketching and brainstorming.</strong>
+</p>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+<p align="center">
+  <a href="https://clicklio.vercel.app">Live App</a>
+</p>
 
-## Expanding the ESLint configuration
+<p align="center">
+  <img alt="Clicklio collaborative whiteboard preview" src="./client/public/screenshot.jpg" width="100%" />
+</p>
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+## Features
 
-- Configure the top-level `parserOptions` property like this:
+- **Infinite Canvas:** Zoom and pan without running out of room, with an adaptive grid, snap guides, and multi-selection. Supports undo/redo history, clipboard actions, and keyboard shortcuts.
+- **Drawing and Styling:** Sketch with rectangles, diamonds, triangles, circles, freehand strokes, text, tables, images, and an eraser. Edit text inside shapes and table cells, and customize colors, strokes, corner radius, opacity, and fonts.
+- **Smart Connectors:** Bind lines and arrows to shape connection points. Connected endpoints stay attached and update automatically as shapes are moved or resized.
+- **Real-Time Collaboration:** Start a live session and share the link to draw together in real time. Syncs shapes, connections, active participants, and cursors across connected clients.
+- **Offline and Local-First:** Autosave shapes and connections locally in IndexedDB, with a service worker caching the app for offline use. Offline edits are queued in an outbox and replayed on reconnect.
+- **Export and Recording:** Export the canvas as a PNG image. Record the screen with audio, and add a draggable webcam overlay on the canvas.
+- **Rooms and Auth:** Sign in with email and password or Google OAuth. Create and manage private rooms from a dashboard.
 
-```js
-export default {
-  // other rules...
-  parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-  },
-}
+## Tech Stack
+
+| Workspace             | Stack                                                                                                                                                       |
+| :-------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`client/`](./client) | TypeScript, React, TanStack Router, Query & Form, Konva, `perfect-freehand`, Zustand, Tailwind CSS, Radix UI / shadcn, Socket.IO Client, Better Auth, `idb` |
+| [`server/`](./server) | TypeScript, NestJS, Socket.IO, Drizzle ORM, PostgreSQL, Redis (`ioredis`), Better Auth, Nodemailer                                                          |
+
+## Getting Started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) and [Docker](https://www.docker.com/)
+
+### Run Backend with Docker Compose
+
+Create a `.env` file at the project root:
+
+```env
+NODE_ENV=development
+PORT=4000
+APP_NAME=Clicklio
+API_PREFIX=api
+CLIENT=http://localhost:3000
+
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/clicklio
+REDIS_URL=redis://localhost:6379
+
+BETTER_AUTH_URL=http://localhost:4000
+BETTER_AUTH_SECRET=your-auth-secret
+
+EMAIL_USER=you@gmail.com
+EMAIL_PASS=your-gmail-app-password
+
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
 ```
 
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+Start the services:
+
+```bash
+docker compose up -d --build
+```
+
+Once the database and backend are ready, run the migrations:
+
+```bash
+docker exec clicklio_backend npm run db:migrate
+```
+
+### Run Frontend
+
+Create `client/.env` pointing to the backend:
+
+```env
+VITE_APP_SERVER=http://localhost:4000
+```
+
+Then install dependencies and start the app:
+
+```bash
+cd client
+npm ci
+npm run dev
+```

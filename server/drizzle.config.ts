@@ -7,9 +7,11 @@ export default defineConfig({
     schema: "./src/database/schema/*.ts",
     out: "./src/database/migration",
     dialect: "postgresql",
+    migrations: {
+        schema: "public",
+    },
     dbCredentials: {
         url: process.env.DATABASE_URL!,
-        ssl: true,
     },
     verbose: true,
     strict: true,
