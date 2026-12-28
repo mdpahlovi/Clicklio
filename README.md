@@ -9,16 +9,14 @@
 </p>
 
 <p align="center">
-  <a href="https://clicklio.vercel.app">Live App</a>
-</p>
-
-<p align="center">
-  <img alt="Clicklio collaborative whiteboard preview" src="./client/public/screenshot.jpg" width="100%" />
+  <a href="https://clicklio.vercel.app/">
+    <img alt="Clicklio collaborative whiteboard preview" src="./client/public/screenshot.jpg" width="100%" />
+  </a>
 </p>
 
 ## Features
 
-- **Infinite Canvas:** Zoom and pan without running out of room, with an adaptive grid, snap guides, and multi-selection. Supports undo/redo history, clipboard actions, and keyboard shortcuts.
+- **Infinite Canvas:** Zoom and pan without running out of room, with an adaptive grid, snapping, and multi-selection. Supports undo/redo history, clipboard actions, and keyboard shortcuts.
 - **Drawing and Styling:** Sketch with rectangles, diamonds, triangles, circles, freehand strokes, text, tables, images, and an eraser. Edit text inside shapes and table cells, and customize colors, strokes, corner radius, opacity, and fonts.
 - **Smart Connectors:** Bind lines and arrows to shape connection points. Connected endpoints stay attached and update automatically as shapes are moved or resized.
 - **Real-Time Collaboration:** Start a live session and share the link to draw together in real time. Syncs shapes, connections, active participants, and cursors across connected clients.
