@@ -39,6 +39,7 @@ import { useThrottledCallback } from "use-debounce";
 type TCanvasMouseMove = {
     e: Konva.KonvaEventObject<PointerEvent>;
     stage: Konva.Stage;
+    pointer: Konva.Vector2d;
     sr: Konva.Rect;
 };
 
@@ -64,6 +65,7 @@ type TAnchorDragMove = {
 type TCanvasZoom = {
     e: Konva.KonvaEventObject<WheelEvent>;
     stage: Konva.Stage;
+    pointer: Konva.Vector2d | null;
 };
 
 type TWindowKeyDown = {
@@ -148,10 +150,11 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
     const webcamActions = useWebcamActions({ stageRef, animationRef });
 
-    const throttledMouseMove = useThrottledCallback(({ e, stage, sr }: TCanvasMouseMove) => {
+    const throttledMouseMove = useThrottledCallback(({ e, stage, pointer, sr }: TCanvasMouseMove) => {
         handleCanvasMouseMove({
             e,
             stage,
+            pointer,
             sr,
             startPointRef,
             selectedToolRef,
@@ -201,10 +204,11 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         });
     }, 16);
 
-    const throttledWheel = useThrottledCallback(({ e, stage }: TCanvasZoom) => {
+    const throttledWheel = useThrottledCallback(({ e, stage, pointer }: TCanvasZoom) => {
         handleCanvasWheel({
             e,
             stage,
+            pointer,
         });
     }, 16);
 
@@ -269,9 +273,14 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
         });
 
         konva.stage.on("mousemove touchmove", (e) => {
+            if (!startPointRef.current) return;
+            const pointer = konva.stage.getRelativePointerPosition();
+            if (!pointer) return;
+
             throttledMouseMove({
                 e,
                 stage: konva.stage,
+                pointer,
                 sr: konva.sr,
             });
         });
@@ -484,7 +493,8 @@ export const CanvasProvider = ({ children }: React.PropsWithChildren) => {
 
         konva.stage.on("wheel", (e) => {
             e.evt.preventDefault();
-            throttledWheel({ e, stage: konva.stage });
+            const pointer = konva.stage.getPointerPosition();
+            throttledWheel({ e, stage: konva.stage, pointer });
         });
 
         konva.stage.on("scaleXChange", (e: any) => {

@@ -80,6 +80,7 @@ export type CanvasMouseDown = {
 export type CanvasMouseMove = {
     e: Konva.KonvaEventObject<any>;
     stage: Konva.Stage;
+    pointer: Konva.Vector2d;
     sr: Konva.Rect;
     startPointRef: React.RefObject<{ x: number; y: number } | null>;
     selectedToolRef: React.RefObject<Tool>;
@@ -227,6 +228,7 @@ export type RenderShape = {
 export type CanvasZoom = {
     e: Konva.KonvaEventObject<WheelEvent>;
     stage: Konva.Stage;
+    pointer: Konva.Vector2d | null;
 };
 
 export type WindowKeyDown = {

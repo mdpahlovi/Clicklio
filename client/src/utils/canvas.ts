@@ -126,6 +126,7 @@ export const handleCanvasMouseDown = ({
 export const handleCanvasMouseMove = ({
     e,
     stage,
+    pointer,
     sr,
     startPointRef,
     selectedToolRef,
@@ -133,8 +134,7 @@ export const handleCanvasMouseMove = ({
     erasableShapesRef,
     throttleSyncShape,
 }: CanvasMouseMove) => {
-    const pointer = stage.getRelativePointerPosition();
-    if (!pointer || !startPointRef.current) return;
+    if (!startPointRef.current) return;
 
     if (selectedToolRef.current === "panning") {
         return;
@@ -186,8 +186,7 @@ export const handleCanvasMouseUp = ({
     handleBuildRecord,
     setSelectedNode,
 }: CanvasMouseUp) => {
-    const pointer = stage.getRelativePointerPosition();
-    if (!pointer || !startPointRef.current) return;
+    if (!startPointRef.current) return;
 
     if (selectedToolRef.current === "panning") {
         stage.draggable(false);
@@ -718,14 +717,13 @@ export const handleResize = ({ stage }: { stage: Konva.Stage | null }) => {
     stage.height(canvasElement.clientHeight);
 };
 
-export const handleCanvasWheel = ({ e, stage }: CanvasZoom) => {
+export const handleCanvasWheel = ({ e, stage, pointer }: CanvasZoom) => {
     const isMac = /Mac|iPod|iPhone|iPad/.test(navigator.platform);
     const zoomModifier = isMac ? e.evt.metaKey : e.evt.ctrlKey;
 
     if (zoomModifier) {
-        const oldZoom = stage.scaleX();
-        const pointer = stage.getPointerPosition();
         if (!pointer) return;
+        const oldZoom = stage.scaleX();
 
         const mousePointTo = {
             x: (pointer.x - stage.x()) / oldZoom,
